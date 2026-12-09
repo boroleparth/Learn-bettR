@@ -6,7 +6,7 @@ Providers are configured in pipeline/providers.yaml. Three kinds:
   thinking, server-side refusal fallbacks). Credentials: ANTHROPIC_API_KEY or an
   `ant auth login` profile.
 - openai:    any host with an OpenAI-compatible /chat/completions endpoint, such as
-             NVIDIA's API catalog for Nemotron. Key read from the env var named in the config.
+             OpenRouter or a local server. Key read from the env var named in the config.
 - mock:      no network; used by the tests.
 
 Every call is stateless: one system prompt plus one user message in, text out.
@@ -102,7 +102,7 @@ def _anthropic(p: dict, system: str, user: str) -> tuple[str, dict]:
     return text, usage
 
 
-# ── OpenAI-compatible hosts (NVIDIA API catalog for Nemotron, OpenRouter, local servers) ──
+# ── OpenAI-compatible hosts (OpenRouter, NVIDIA API catalog, local servers) ──
 def _openai(p: dict, system: str, user: str) -> tuple[str, dict]:
     key = os.environ.get(p.get("api_key_env", ""), "")
     if not key:

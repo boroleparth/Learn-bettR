@@ -14,7 +14,7 @@ topics:
       - {id: sd.basics.requirements, title: "Functional vs non-functional requirements", tier: core, prereqs: [sd.basics.what-is-system-design]}
       - {id: sd.basics.latency-throughput, title: "Latency percentiles (p50, p99) and tail latency", tier: core, prereqs: [net.basics.bandwidth-latency]}
       - {id: sd.basics.availability, title: "Availability and the 'nines'; SLA, SLO, SLI", tier: important, prereqs: [sd.basics.requirements]}
-      - {id: sd.basics.latency-numbers, title: "Latency numbers every engineer should know", tier: good, prereqs: [cs.computer.memory-hierarchy, sd.basics.latency-throughput]}
+      - {id: sd.basics.latency-numbers, title: "Latency numbers every engineer should know", tier: good, prereqs: [sd.basics.latency-throughput]}
       - {id: sd.basics.estimation, title: "Back-of-the-envelope estimation", tier: good, prereqs: [sd.basics.latency-numbers], aliases: [capacity planning, QPS]}
 
   - id: sd.scaling
@@ -31,7 +31,7 @@ topics:
     title: Caching
     stage: 4
     concepts:
-      - {id: sd.caching.why-cache, title: "Why caching works and where caches live", tier: core, prereqs: [sd.basics.latency-throughput, cs.computer.cpu-cache-locality]}
+      - {id: sd.caching.why-cache, title: "Why caching works and where caches live", tier: core, prereqs: [sd.basics.latency-throughput]}
       - {id: sd.caching.strategies, title: "Cache-aside, read-through, write-through, write-back", tier: important, prereqs: [sd.caching.why-cache]}
       - {id: sd.caching.eviction, title: "Eviction policies: LRU, LFU, TTL", tier: important, prereqs: [sd.caching.why-cache, os.memory.page-replacement]}
       - {id: sd.caching.invalidation, title: "Cache invalidation and stale data", tier: important, prereqs: [sd.caching.strategies]}

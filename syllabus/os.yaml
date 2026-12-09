@@ -10,7 +10,7 @@ topics:
     title: OS basics
     stage: 2
     concepts:
-      - {id: os.basics.what-is-os, title: "What an operating system does", tier: core, prereqs: [cs.computer.memory-hierarchy], tools: [linux, windows, macos, android]}
+      - {id: os.basics.what-is-os, title: "What an operating system does", tier: core, tools: [linux, windows, macos, android]}
       - {id: os.basics.kernel-user-mode, title: "Kernel mode vs user mode", tier: core, prereqs: [os.basics.what-is-os], aliases: [kernel space, user space, privilege rings]}
       - {id: os.basics.system-calls, title: "System calls", tier: core, prereqs: [os.basics.kernel-user-mode], tools: [linux], aliases: [syscall]}
       - {id: os.basics.interrupts, title: "Interrupts", tier: important, prereqs: [os.basics.kernel-user-mode]}
@@ -36,7 +36,7 @@ topics:
     concepts:
       - {id: os.threads.thread, title: "What a thread is", tier: core, prereqs: [os.process.memory-layout]}
       - {id: os.threads.process-vs-thread, title: "Process vs thread", tier: core, prereqs: [os.threads.thread]}
-      - {id: os.threads.concurrency-vs-parallelism, title: "Concurrency vs parallelism", tier: core, prereqs: [os.threads.thread, cs.computer.cpu-basics]}
+      - {id: os.threads.concurrency-vs-parallelism, title: "Concurrency vs parallelism", tier: core, prereqs: [os.threads.thread]}
       - {id: os.threads.user-vs-kernel-threads, title: "User threads vs kernel threads", tier: good, prereqs: [os.threads.thread, os.basics.kernel-user-mode], aliases: [green threads, virtual threads]}
       - {id: os.threads.thread-pools, title: "Thread pools", tier: important, prereqs: [os.threads.thread], tools: [java, nodejs]}
       - {id: os.threads.async-io, title: "Blocking vs non-blocking I/O and event loops", tier: important, prereqs: [os.threads.concurrency-vs-parallelism], tools: [nodejs, nginx], aliases: [async, epoll]}
@@ -88,7 +88,7 @@ topics:
       - {id: os.memory.contiguous-allocation, title: "Contiguous allocation: first, best and worst fit", tier: good, prereqs: [os.memory.address-spaces]}
       - {id: os.memory.fragmentation, title: "Internal vs external fragmentation", tier: important, prereqs: [os.memory.contiguous-allocation]}
       - {id: os.memory.paging, title: "Paging", tier: core, prereqs: [os.memory.address-spaces]}
-      - {id: os.memory.page-table-tlb, title: "Page tables and the TLB", tier: important, prereqs: [os.memory.paging, cs.computer.cpu-cache-locality]}
+      - {id: os.memory.page-table-tlb, title: "Page tables and the TLB", tier: important, prereqs: [os.memory.paging]}
       - {id: os.memory.segmentation, title: "Segmentation", tier: good, prereqs: [os.memory.address-spaces]}
       - {id: os.memory.virtual-memory, title: "Virtual memory", tier: core, prereqs: [os.memory.paging]}
       - {id: os.memory.page-faults, title: "Page faults and demand paging", tier: important, prereqs: [os.memory.virtual-memory]}
@@ -104,7 +104,6 @@ topics:
       - {id: os.storage.inodes-links, title: "Inodes, hard links and symbolic links", tier: good, prereqs: [os.storage.file-system-basics], tools: [linux]}
       - {id: os.storage.file-descriptors, title: "File descriptors and 'everything is a file'", tier: important, prereqs: [os.storage.file-system-basics, os.basics.system-calls], tools: [linux]}
       - {id: os.storage.buffering-fsync, title: "Page cache, buffering and fsync", tier: good, prereqs: [os.storage.file-system-basics, os.memory.virtual-memory]}
-      - {id: os.storage.raid, title: "RAID levels", tier: good, prereqs: [cs.computer.storage-devices]}
 
   - id: os.virtualization
     title: Virtualisation and containers

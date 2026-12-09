@@ -4,34 +4,20 @@
 #   anthropic: Claude via the official SDK. Credentials: `ant auth login`, or ANTHROPIC_API_KEY.
 #   openai:    any OpenAI-compatible /chat/completions host. Key from the env var in api_key_env.
 #
-# Swap models by editing this file; nothing else in the pipeline needs to change.
+# Packs are currently drafted by Claude in Claude Code sessions and approved by the owner;
+# these providers are for running `draft` / `review` unattended with an API key.
 
 defaults:
-  drafter: nemotron     # writes packs (free tier on build.nvidia.com)
-  reviewer: claude      # cross-checks them: a different model catches different mistakes
+  drafter: claude
+  reviewer: claude
 
 providers:
-  nemotron:
-    kind: openai
-    base_url: https://integrate.api.nvidia.com/v1
-    model: nvidia/nemotron-3-ultra-550b-a55b
-    api_key_env: NVIDIA_API_KEY
-    max_tokens: 16000
-    timeout: 900
-
   claude:
     kind: anthropic
     model: claude-opus-5-5
-    effort: high          # careful reasoning for fact-checking; thinking is adaptive
+    effort: high          # careful reasoning for writing and fact-checking; thinking is adaptive
     max_tokens: 64000     # streamed, so a large limit is safe
     fallbacks: default    # server-side refusal fallback (beta server-side-fallback-2026-07-01)
-
-  openrouter-nemotron:   # the same model through OpenRouter's free route, if you prefer
-    kind: openai
-    base_url: https://openrouter.ai/api/v1
-    model: nvidia/nemotron-3-ultra-550b-a55b:free
-    api_key_env: OPENROUTER_API_KEY
-    max_tokens: 16000
 
   mock:                  # no network; used by the tests
     kind: mock

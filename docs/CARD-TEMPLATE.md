@@ -33,7 +33,7 @@ concept: os.sync.semaphore          # must exist in syllabus/
 version: 2                          # bump on any content change
 status: draft                       # draft | reviewed | live
 drafted_by: human                   # human | <model id>
-reviewed_by: []                     # e.g. [nemotron-3-ultra, owner]
+reviewed_by: []                     # e.g. [owner]
 sources:                            # where facts were checked
   - "Operating System Concepts (Silberschatz), ch. 6"
 retired: []                         # card numbers removed from this pack; never reused

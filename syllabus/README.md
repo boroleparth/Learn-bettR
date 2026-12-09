@@ -4,14 +4,14 @@ The syllabus is the **tree of everything Learn-bettR teaches**: domains, topics,
 
 Level: **fresher**. Depth and breadth grow later. Changes are logged in [`CHANGELOG.md`](CHANGELOG.md).
 
-**Size:** 556 concepts (514 in the main feed).
+**Size:** 548 concepts (506 in the main feed).
 
 | Domain | File | Concepts | Where it appears |
 |---|---|---|---|
-| CS Fundamentals | [`cs.yaml`](cs.yaml) | 26 | Main feed |
+| CS Fundamentals | [`cs.yaml`](cs.yaml) | 19 | Main feed |
 | Object-Oriented Programming | [`oop.yaml`](oop.yaml) | 42 | Main feed |
 | Data Structures & Algorithms (conceptual) | [`dsa.yaml`](dsa.yaml) | 72 | Main feed |
-| Operating Systems | [`os.yaml`](os.yaml) | 63 | Main feed |
+| Operating Systems | [`os.yaml`](os.yaml) | 62 | Main feed |
 | Databases | [`dbms.yaml`](dbms.yaml) | 56 | Main feed |
 | Computer Networks | [`net.yaml`](net.yaml) | 49 | Main feed |
 | Web Development (frontend + backend) | [`web.yaml`](web.yaml) | 69 | Main feed |
@@ -22,7 +22,7 @@ Level: **fresher**. Depth and breadth grow later. Changes are logged in [`CHANGE
 | Interview Prep | [`interview.yaml`](interview.yaml) | 18 | Own tab only |
 | Tool registry | [`tools.yaml`](tools.yaml) | 96 tools | — |
 
-Tiers: 205 core · 241 important · 110 good.
+Tiers: 202 core · 240 important · 106 good.
 
 ---
 
@@ -68,8 +68,8 @@ Before adding a concept, search the tree for its title and aliases. If it exists
 
 | Stage | Name | What's in it (main feed) | Concepts |
 |---|---|---|---|
-| **1** | Foundations | How computers work, data, logic, how programs run · OOP basics and pillars · complexity, arrays, hashing · network basics and layers · Git | 76 |
-| **2** | Core CS | Rest of OOP principles · core data structures, recursion, sorting, trees, heaps · all of OS fundamentals · relational DBs, SQL, normalisation, transactions, indexing · IP, TCP/UDP, crypto, HTTP, DNS · browser and frontend fundamentals · Linux · testing · web foundations | 229 |
+| **1** | Foundations | Data representation, logic, how programs run · OOP basics and pillars · complexity, arrays, hashing · network basics and layers · Git | 69 |
+| **2** | Core CS | Rest of OOP principles · core data structures, recursion, sorting, trees, heaps · all of OS fundamentals · relational DBs, SQL, normalisation, transactions, indexing · IP, TCP/UDP, crypto, HTTP, DNS · browser and frontend fundamentals · Linux · testing · web foundations | 228 |
 | **3** | Applied engineering | Design patterns · graphs, greedy, DP · containers vs VMs · ORMs and NoSQL · proxies, CDNs, URL-to-page · frameworks, backend, APIs, auth, web security, performance · Docker/K8s, CI/CD, cloud, team practices | 133 |
 | **4** | Systems & beyond | System design · observability · AI for engineers | 76 |
 

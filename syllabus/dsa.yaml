@@ -20,7 +20,7 @@ topics:
     title: Arrays and strings
     stage: 1
     concepts:
-      - {id: dsa.arrays.array-basics, title: "Arrays: contiguous memory and O(1) indexing", tier: core, prereqs: [dsa.complexity.common-classes, cs.computer.cpu-cache-locality]}
+      - {id: dsa.arrays.array-basics, title: "Arrays: contiguous memory and O(1) indexing", tier: core, prereqs: [dsa.complexity.common-classes]}
       - {id: dsa.arrays.dynamic-array, title: "Dynamic arrays and resizing", tier: core, prereqs: [dsa.arrays.array-basics, dsa.complexity.amortized], tools: [java, python, cpp, javascript], aliases: [ArrayList, vector, list]}
       - {id: dsa.arrays.strings, title: "Strings and string immutability", tier: core, prereqs: [dsa.arrays.array-basics, cs.langs.mutability], tools: [java, python]}
       - {id: dsa.arrays.two-pointers, title: "Two-pointer technique", tier: core, prereqs: [dsa.arrays.array-basics]}

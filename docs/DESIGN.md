@@ -250,7 +250,7 @@ Interleaving must never make it hard to go back:
 
 ## 7. Content pipeline
 
-Content volume is the main challenge. With teach-first packs the v0.2 syllabus needs about **7,000 cards**: 514 main-feed concepts (556 including the Aptitude and Interview tabs) × ~14 cards each. At ~1.5 h/day, a mix of lessons (~2–3 min each) and reviews works through very roughly 15–25 new concepts a day, so the first pass through the main feed takes about one to two months.
+Content volume is the main challenge. With teach-first packs the syllabus needs about **7,000 cards**: 506 main-feed concepts (548 including the Aptitude and Interview tabs) × ~14 cards each. At ~1.5 h/day, a mix of lessons (~2–3 min each) and reviews works through very roughly 15–25 new concepts a day, so the first pass through the main feed takes about one to two months.
 
 The pipeline is built: [`pipeline/README.md`](../pipeline/README.md) (`python -m pipeline draft | review | approve | build`).
 
@@ -276,7 +276,7 @@ Batches are written **one topic at a time, in learning order**, so the earliest 
 
 ### 7.2 AI usage rules
 
-- **Models:** NVIDIA Nemotron 3 Ultra (free API on build.nvidia.com) is a candidate drafter/reviewer, alongside Claude.
+- **Drafting:** packs are written by Claude in Claude Code sessions (topic by topic), checked by `python -m pipeline validate`, and approved by the owner. NVIDIA Nemotron 3 Ultra was trialled on 2026-12-09 and dropped: calls took 3–25+ minutes, drafts needed heavy correction, and as a reviewer it missed every factual error in its own draft.
 - **Provider-agnostic:** the drafting script talks to an OpenAI-compatible API; the model is a config value. If a free tier changes or disappears, switch models and nothing else changes.
 - **Build-time only:** the app never calls an AI model. Cards are plain files owned by the repo.
 - **Secrets:** API keys live in local environment variables, never in the repo or the app.

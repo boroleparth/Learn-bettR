@@ -9,7 +9,7 @@ syllabus/*.yaml ──draft──▶ content/<domain>/<concept>.yaml  (status: d
                            review  ── a second model fact-checks; --fix lets the drafter correct it
                               │                                       (status: reviewed)
                               ▼
-                           approve ── you read it in Focus mode / the file and approve
+                           approve ── you read it and approve (straight from draft is fine)
                               │                                       (status: live)
                               ▼
                            build ──▶ build/syllabus.json + build/cards/<domain>.json  (the app's data)
@@ -18,7 +18,7 @@ syllabus/*.yaml ──draft──▶ content/<domain>/<concept>.yaml  (status: d
 | Status | Meaning |
 |---|---|
 | `draft` | Written by a model (or by hand) and passes the automated checks |
-| `reviewed` | A second model cross-checked it and found no errors |
+| `reviewed` | Optional: a second model cross-checked it and found no errors |
 | `live` | You approved it; only live packs ship to the app |
 
 ## Setup
@@ -29,16 +29,15 @@ From the repository root:
 pip install -r pipeline/requirements.txt
 ```
 
-Keys go in your shell environment or a git-ignored `.env` file in the repository root, never in the repo:
+### How packs are made today
 
-```bash
-# .env
-NVIDIA_API_KEY=nvapi-...          # free key from build.nvidia.com (Nemotron 3 Ultra)
-```
+Packs are drafted by **Claude in a Claude Code session**, topic by topic in curriculum order, written straight into `content/` and checked with `python -m pipeline validate`. You read them and run `approve`. No API key is needed for this.
 
-For Claude, sign in once with `ant auth login` (or set `ANTHROPIC_API_KEY`).
+### Running it unattended (optional)
 
-Models are configured in [`providers.yaml`](providers.yaml). By default **Nemotron drafts** and **Claude reviews**, so two different models see every pack. Any OpenAI-compatible host can be added as a provider; switching models is a config change.
+`draft`, `review` and `revise` can also call a model directly. [`providers.yaml`](providers.yaml) is set up for Claude through the official SDK: sign in once with `ant auth login`, or set `ANTHROPIC_API_KEY` in your shell or a git-ignored `.env` file. Any OpenAI-compatible host can be added as another provider; switching models is a config change.
+
+A review by the same model that drafted a pack is recorded but doesn't mark it `reviewed` (pass `--allow-self-review` to override): a model checking its own work tends to miss its own mistakes.
 
 ## Commands
 
@@ -50,7 +49,8 @@ python -m pipeline draft os.sync               # draft a whole topic (skips exis
 python -m pipeline draft os.sync.mutex --force # redraft one concept
 python -m pipeline review                      # cross-check every draft
 python -m pipeline review os.sync --fix        # cross-check, and let the drafter fix errors
-python -m pipeline approve os.sync.mutex       # mark a reviewed pack live
+python -m pipeline approve os.sync.mutex       # mark a pack live after reading it
+python -m pipeline revise os.sync.mutex --note "card 4 gets X wrong"   # rewrite to fix notes
 python -m pipeline build                       # write build/ for the app (live packs only)
 python -m pipeline build --include-drafts      # preview everything in the app
 python -m pipeline prompt os.sync.mutex        # print the full drafting prompt

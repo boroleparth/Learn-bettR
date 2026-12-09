@@ -1,5 +1,15 @@
 # Syllabus changelog
 
+## v0.3 — 2026-12-09 (developer focus)
+
+The owner wants software-development concepts, not hardware. Removed:
+- Topic `cs.computer` (How a computer works): `von-neumann`, `cpu-basics`, `memory-hierarchy`, `cpu-cache-locality`, `storage-devices`, `cpu-vs-gpu` (their draft packs were deleted)
+- `cs.data.endianness`, `os.storage.raid`
+
+Prerequisites that pointed at them now point at the nearest software concept or nothing. Developer-relevant takeaways remain in `sd.basics.latency-numbers` and `dsa.linked.array-vs-linked-list`.
+
+Totals: 548 concepts (506 main feed). Tiers: 202 core · 240 important · 106 good.
+
 ## v0.2 — 2026-12-09 (curation pass)
 
 Structural audit of v0 (one home per concept, ordering, coverage), plus the tree design rules in [`README.md`](README.md) §1.

@@ -36,9 +36,9 @@ class SyllabusTests(unittest.TestCase):
     def test_forward_prereq_and_unknown_tool_are_reported(self):
         repo = temp_repo()
         path = repo.syllabus_dir / "cs.yaml"
-        text = path.read_text().replace(
-            '{id: cs.computer.von-neumann, title: "Stored-program (von Neumann) model", tier: core,',
-            '{id: cs.computer.von-neumann, title: "Stored-program (von Neumann) model", tier: core, prereqs: [cs.computer.cpu-basics], tools: [not-a-tool],')
+        old = '{id: cs.data.binary-hex, title: "Binary, decimal and hexadecimal", tier: core,'
+        self.assertIn(old, path.read_text())
+        text = path.read_text().replace(old, old + ' prereqs: [cs.data.bits-bytes-units], tools: [not-a-tool],')
         path.write_text(text)
         errors = "\n".join(Syllabus(repo.syllabus_dir).errors)
         self.assertIn("comes later in the same domain", errors)
@@ -131,7 +131,7 @@ class WorkflowTests(unittest.TestCase):
         syl = Syllabus(repo.syllabus_dir)
         cfg = llm.load_providers(repo.providers_path)
         mock_p = llm.get_provider(cfg, "mock", "drafter")
-        cid = "cs.computer.von-neumann"
+        cid = "cs.data.binary-hex"
         quiet = lambda *_: None
 
         self.assertTrue(workflow.draft(repo, syl, mock_p, cid, log=quiet))

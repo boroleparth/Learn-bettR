@@ -150,9 +150,6 @@ def approve(repo: Repo, syl: Syllabus, cid: str, force: bool = False, log=print)
     if data.get("status") == "live":
         log("  already live")
         return True
-    if data.get("status") != "reviewed" and not force:
-        log(f"  not approved: status is '{data.get('status')}'; run review first, or use --force")
-        return False
     reviewed_by = list(dict.fromkeys((data.get("reviewed_by") or []) + ["owner"]))
     packs.write_pack(path, text, status="live", reviewed_by=reviewed_by)
     log("  live")
