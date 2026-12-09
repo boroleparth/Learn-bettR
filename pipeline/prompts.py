@@ -46,7 +46,9 @@ How to answer:
   leave it out or say which version or default you mean.
 - Teach only this concept. Prerequisites are assumed known (mention them, don't re-teach them);
   sibling concepts have their own packs (link to them with `see:` instead of teaching them).
-- Concepts, not code: no code blocks and nothing that requires reading or tracing code.
+- Concepts, not code: no code blocks and nothing that requires reading or tracing code. Inline
+  `code` is only for names (a command, config key, class, function or port), never a statement or a
+  snippet: describe what code does in words instead.
 """
 
 REVIEW_SYSTEM = """TASK: REVIEW

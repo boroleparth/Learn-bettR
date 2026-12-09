@@ -81,6 +81,14 @@ class PackTests(unittest.TestCase):
         errors = "\n".join(packs.validate_pack(p, self.syl, "os.sync.semaphore"))
         self.assertIn("in file order", errors)
 
+    def test_inline_code_is_rejected_but_names_pass(self):
+        p = copy.deepcopy(self.pack)
+        p["cards"][1]["body"] += " Example: `int main() { return 0; }`."
+        errors = "\n".join(packs.validate_pack(p, self.syl, "os.sync.semaphore"))
+        self.assertIn("is code to read", errors)
+        names = {"id": "x", "body": "Use `fork()`, `CREATE INDEX` and `java.util.concurrent.Semaphore`."}
+        self.assertEqual(packs.code_snippets(names), [])
+
     def test_wrong_concept_and_bad_mcq(self):
         p = copy.deepcopy(self.pack)
         mcq = next(c for c in p["cards"] if c["type"] == "mcq")

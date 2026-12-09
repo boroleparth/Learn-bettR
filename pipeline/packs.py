@@ -44,6 +44,24 @@ WORD_LIMITS = {"title": 8, "body": 120, "intro": 30, "front": 25, "back": 50, "d
                "takeaway": 30, "question": 35, "statement": 30, "explain": 45}
 STEP_TEXT_LIMIT, STEP_STATE_LIMIT, OPTION_LIMIT, CELL_LIMIT = 35, 10, 15, 8
 
+_CODE_SPAN = re.compile(r"`([^`]+)`")
+CODE_SPAN_WORDS = 6
+
+
+def code_snippets(card: dict) -> list[str]:
+    """Inline `code` that is really code to read (statements, blocks, long lines), not a name."""
+    texts = [v for k, v in card.items() if isinstance(v, str)]
+    texts += [s.get("text", "") for s in card.get("steps", []) or [] if isinstance(s, dict)]
+    texts += [str(o) for o in card.get("options", []) or []]
+    texts += [str(x) for r in card.get("rows", []) or [] if isinstance(r, list) for x in r]
+    found = []
+    for t in texts:
+        for span in _CODE_SPAN.findall(t):
+            if any(ch in span for ch in ";{}") or len(span.split()) > CODE_SPAN_WORDS:
+                found.append(span)
+    return found
+
+
 _MARKUP = re.compile(r"(?m)[`*]|^\s*(-|\d+\.)\s")
 
 
@@ -215,6 +233,9 @@ def validate_pack(pack: dict, syl: Syllabus, expect_concept: str | None = None) 
                 e.append(f"{i}: see '{ref}' is not a concept in the syllabus")
         if "```" in json.dumps(c):
             e.append(f"{i}: code blocks are not allowed")
+        for snippet in code_snippets(c):
+            e.append(f"{i}: `{snippet[:40]}` is code to read; describe it in words "
+                     f"(inline code is only for names, up to {CODE_SPAN_WORDS} words, no ; {{ }})")
 
     if numbers != list(range(1, len(numbers) + 1)) and pack.get("status") != "live":
         e.append("card numbers must run #01, #02, ... in file order with no gaps or repeats "
