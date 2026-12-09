@@ -230,4 +230,6 @@ A pack moves `draft → reviewed → live` only when all of these hold:
 - [ ] Each MCQ has exactly one correct answer, plausible distractors, and an `explain`
 - [ ] Facts checked against `sources:`; tool-specific claims say which tool
 
-The mechanical rules (IDs, phase order, required slots, word limits, `teach` links, `answer` ranges, tool tags) will be checked by a script in the content pipeline; the judgement rules are the reviewer's job.
+Statuses: `draft` = written and passes the automated checks · `reviewed` = a second model cross-checked it and found no errors · `live` = the owner approved it (only live packs ship).
+
+The mechanical rules (IDs, phase order, required slots, word limits, `teach` links, `answer` ranges, tool tags) are checked by `python -m pipeline validate`; the judgement rules are the reviewer's job. See [`pipeline/README.md`](../pipeline/README.md).
