@@ -1,0 +1,297 @@
+concept: cs.computer.von-neumann
+version: 1
+status: draft
+drafted_by: nvidia/nemotron-3-ultra-550b-a55b
+reviewed_by: []
+sources:
+  - "Patterson & Hennessy — Computer Organization and Design (RISC-V Edition), ch. 1"
+  - "Tanenbaum — Structured Computer Organization, 6th ed., ch. 1"
+  - "Knuth — The Art of Computer Programming, vol. 1, §1.1 (MMIX architecture)"
+  - "von Neumann — First Draft of a Report on the EDVAC (1945)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.computer.von-neumann#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why your laptop can run any program
+    body: >
+      Early computers like ENIAC were **hard-wired** for one task. To change
+      the calculation, engineers rewired plugboards and switches for days.
+
+
+      The breakthrough: store the **program itself in memory**, right next to
+      the data. Then the machine reads instructions one by one, just like it
+      reads numbers. Changing the program becomes "write new bytes to memory"
+      instead of "rewire the hardware."
+
+
+      That idea — the **stored-program model** — is why the same phone runs
+      games, spreadsheets, and video calls without a screwdriver.
+
+  - id: cs.computer.von-neumann#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four parts of the model
+    body: >
+      The **von Neumann architecture** splits a computer into four blocks
+      connected by a shared **bus** (wires that carry addresses and data):
+
+      - **Memory** — a single, uniform array of addressable cells holding both
+        **instructions** and **data** (the "stored program").
+
+      - **CPU** — the **Control Unit** fetches and decodes instructions; the
+        **ALU** (Arithmetic/Logic Unit) does math and logic.
+
+      - **Input/Output** — devices that move bits between the outside world
+        and memory.
+
+      - **Bus** — the shared pathway for addresses, data, and control signals.
+
+
+      Key terms defined here:
+      - **Instruction** = one operation the CPU knows (add, load, jump…).
+      - **Program counter (PC)** = register holding the address of the next
+        instruction.
+      - **Fetch–decode–execute** = the CPU's repeating cycle.
+
+  - id: cs.computer.von-neumann#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Watch one instruction cycle
+    intro: >
+      A tiny program: add the value at address 100 to the value at 101, store
+      result at 102. PC starts at 200.
+    steps:
+      - text: "Fetch: CPU reads instruction at PC (200). Instruction = LOAD 100. PC increments to 201."
+        state: "PC=201 · IR=LOAD 100 · ACC=?"
+      - text: "Decode: Control unit sees LOAD, prepares to read address 100."
+        state: "PC=201 · IR=LOAD 100 · ACC=?"
+      - text: "Execute: Memory returns value 42 from address 100 into accumulator (ACC)."
+        state: "PC=201 · IR=LOAD 100 · ACC=42"
+      - text: "Next cycle: fetch ADD 101 at PC=201, decode, execute → ACC becomes 42+58=100."
+        state: "PC=202 · IR=ADD 101 · ACC=100"
+      - text: "Next cycle: fetch STORE 102 at PC=202, execute → memory[102]=100. Program done."
+        state: "PC=203 · IR=STORE 102 · ACC=100 · mem[102]=100"
+    takeaway: >
+      The CPU just repeats fetch–decode–execute. Because instructions live in
+      the same memory as data, the same hardware runs any sequence you write.
+
+  - id: cs.computer.von-neumann#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Instructions and data share one memory
+    body: >
+      In the von Neumann model there is **no hardware distinction** between an
+      instruction and a number. Both are bit patterns in the same address
+      space.
+
+
+      Consequences:
+      - **Self-modifying code** is possible (a program can rewrite its own
+        instructions), though modern OSes forbid it for security.
+      - **The von Neumann bottleneck**: the single bus must carry both
+        instructions and data, so the CPU often waits for memory.
+      - **Universality**: a **universal Turing machine** in hardware — one
+        fixed circuit runs any computable function by loading a different
+        program.
+
+
+      Modern CPUs add caches, pipelines, and separate instruction/data caches
+      (Harvard-like inside), but the **programmer-visible model** remains von
+      Neumann: one flat memory for code and data.
+    see: [cs.computer.cpu-basics, cs.computer.cpu-cache-locality]
+
+  - id: cs.computer.von-neumann#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: From C source to stored program
+    body: >
+      You write `int main() { return 2 + 3; }`.
+      1. Compiler turns it into machine instructions (e.g. RISC-V: `addi a0, zero, 2; addi a1, zero, 3; add a0, a0, a1; ret`).
+      2. Linker places those bytes into an **executable file** with headers
+         telling the OS where code and data go.
+      3. OS loads the file into **RAM**, sets the PC to the entry point.
+      4. CPU starts fetch–decode–execute on those bytes.
+
+
+      The program is now just bytes in memory — exactly what von Neumann
+      described.
+
+  - id: cs.computer.von-neumann#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you see the model every day
+    body: >
+      - **Every general-purpose CPU** (x86, ARM, RISC-V) presents the von
+        Neumann model to software. Caches and pipelines are micro-architectural
+        tricks; the ISA still has one address space for code and data.
+
+      - **Operating systems** (Linux, Windows, macOS) load ELF/PE/Mach-O
+        binaries into processes, set the PC, and schedule the CPU — all
+        assuming stored-program semantics.
+
+      - **Interpreters and JITs** (V8 in Chrome/Node, CPython, JVM) *are*
+        programs that write new instructions into memory and jump to them,
+        proving the model's flexibility.
+    tools: [linux, v8]
+    see: [cs.computer.cpu-basics]
+
+  - id: cs.computer.von-neumann#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: von Neumann vs Harvard architecture
+    columns: [von Neumann, Harvard]
+    rows:
+      - [Memory for code & data, "One shared memory", "Separate memories"]
+      - [Bus, "Single bus", "Separate buses"]
+      - [Flexibility, "High — self-modifying code possible", "Lower — code memory often read-only"]
+      - [Typical use, "General-purpose CPUs", "Microcontrollers, DSPs, GPU instruction caches"]
+    takeaway: >
+      Pure Harvard separates code and data memory; von Neumann unifies them.
+      Modern CPUs use modified Harvard: split L1 caches, unified address space
+      — software sees von Neumann.
+
+  - id: cs.computer.von-neumann#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Stored program**: instructions and data live in the same memory.
+      - **Four blocks**: Memory, CPU (Control Unit + ALU), I/O, Bus.
+      - **Cycle**: fetch → decode → execute → repeat.
+      - **Universality**: one fixed hardware runs any program you load.
+      - **Bottleneck**: single bus limits throughput; caches and pipelines
+        mitigate it.
+      - **Modern view**: micro-architecture may separate caches (Harvard-like)
+        but the programmer model stays von Neumann.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.computer.von-neumann#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the von Neumann (stored-program) model?
+    back: >
+      A computer architecture where **instructions and data share one
+      addressable memory**, and a CPU repeatedly fetches, decodes, and
+      executes instructions from that memory.
+    deeper: >
+      The model defines four subsystems — memory, CPU (control unit + ALU),
+      I/O, and a shared bus — and the fetch–decode–execute cycle. It makes a
+      single physical machine universal: load a different bit pattern, get a
+      different behavior.
+    teach: cs.computer.von-neumann#02
+
+  - id: cs.computer.von-neumann#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: What problem did the stored-program model solve?
+    back: >
+      Early computers required **physical rewiring** to change tasks. Storing
+      the program in memory turned "change the task" into "write new bytes,"
+      enabling general-purpose computing.
+    deeper: >
+      ENIAC took days to reprogram via plugboards. EDVAC (von Neumann's
+      design) and EDSAC (first working stored-program machine) could switch
+      tasks in seconds by loading a new program tape.
+    teach: cs.computer.von-neumann#01
+
+  - id: cs.computer.von-neumann#11
+    phase: recall
+    slot: how
+    type: flashcard
+    front: In the fetch–decode–execute cycle, what does the program counter (PC) hold?
+    back: >
+      The **address of the next instruction** to fetch. After each fetch the
+      PC is incremented (or replaced by a jump target).
+    deeper: >
+      The PC is the CPU's "bookmark" in the instruction stream. Branches and
+      function calls work by overwriting the PC with a new address.
+    teach: cs.computer.von-neumann#03
+
+  - id: cs.computer.von-neumann#12
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: Which real-world system most directly demonstrates the von Neumann model's flexibility?
+    back: >
+      A **JIT compiler** (e.g. V8 in Node.js/Chrome) — it generates machine
+      code bytes into memory at runtime and jumps to them, treating code as
+      writable data.
+    deeper: >
+      V8 compiles hot JavaScript functions to native instructions, stores them
+      in executable memory pages, and executes them. That dynamic code
+      generation is only possible because code and data share one memory space.
+    tools: [v8, nodejs]
+    teach: cs.computer.von-neumann#06
+
+  - id: cs.computer.von-neumann#13
+    phase: recall
+    slot: compare
+    type: compare
+    front: von Neumann vs Harvard — recall the difference
+    columns: [von Neumann, Harvard]
+    rows:
+      - [Memories, "Unified", "Separate"]
+      - [Buses, "Single", "Separate"]
+      - [Code as data, "Yes", "No (usually)"]
+      - [Common in, "Laptops, servers, phones", "Microcontrollers, DSPs"]
+    takeaway: >
+      Modern CPUs use modified Harvard (split L1 caches, unified address
+      space), but the ISA visible to software is von Neumann.
+    teach: cs.computer.von-neumann#07
+
+  - id: cs.computer.von-neumann#14
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In a pure von Neumann machine, the CPU can distinguish an instruction from a number by looking at the bits.
+    answer: false
+    explain: >
+      There is **no hardware tag**; both are just bit patterns. The CPU treats
+      a word as an instruction only when the PC points to it during fetch.
+    teach: cs.computer.von-neumann#04
+
+  - id: cs.computer.von-neumann#15
+    phase: recall
+    slot: check
+    type: mcq
+    question: A C program is compiled to an executable. What must the OS do before the CPU can start running it?
+    options:
+      - "Rewrite the CPU's microcode"
+      - "Load the executable's bytes into RAM and set the PC to the entry point"
+      - "Allocate a separate memory bank for instructions only"
+      - "Convert the machine code back to assembly"
+    answer: 1
+    explain: >
+      The OS loads code+data into the shared memory (von Neumann) and points
+      the PC at the first instruction. No microcode changes or Harvard-style
+      separation needed.
+    teach: cs.computer.von-neumann#05
+
+  - id: cs.computer.von-neumann#16
+    phase: recall
+    slot: link
+    type: flashcard
+    front: Which concept builds directly on the stored-program model by detailing what the CPU does each cycle?
+    back: >
+      **cs.computer.cpu-basics** — it expands the fetch–decode–execute cycle
+      into pipeline stages, clock domains, and core counts.
+    deeper: >
+      The von Neumann model says "CPU repeats fetch–decode–execute."
+      cpu-basics shows how modern CPUs overlap those stages (pipelining), run
+      multiple per clock (superscalar), and replicate cores — all while
+      preserving the same programmer-visible model.
+    teach: cs.computer.von-neumann#02
+    see: [cs.computer.cpu-basics]

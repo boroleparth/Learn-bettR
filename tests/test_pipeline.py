@@ -115,6 +115,9 @@ class ReviewParsingTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        workflow.ATTEMPTS_DIR = None  # never write raw attempts from tests
+
     def test_end_to_end_with_mock_provider(self):
         repo = temp_repo()
         syl = Syllabus(repo.syllabus_dir)

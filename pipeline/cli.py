@@ -207,7 +207,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     repo = Repo()
     repo.load_dotenv()
-    workflow.ATTEMPTS_DIR = repo.reviews_dir / "attempts"
+    if args.cmd in ("draft", "review"):
+        workflow.ATTEMPTS_DIR = repo.reviews_dir / "attempts"
     syl = Syllabus(repo.syllabus_dir)
     if syl.errors and args.cmd not in ("validate",):
         print(f"warning: the syllabus has {len(syl.errors)} problem(s); run `python -m pipeline validate`", file=sys.stderr)
