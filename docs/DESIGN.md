@@ -158,32 +158,29 @@ Start level: **fresher**. Scope widens later (more depth, more domains).
 
 ## 4. Content model
 
-### 4.1 The concept pack
+### 4.1 The concept pack: teach first, then test
 
-Every concept is split into a **standard pack of about 6 to 10 cards**, each holding one idea:
+Every concept has a **pack of about 12–16 cards in two phases**:
 
-| Slot | Purpose | Typical card type |
+| Phase | What it does | Cards |
 |---|---|---|
-| **explainer** | The intro: what this is, in plain words, in 3–4 lines | explainer |
-| **what** | Crisp definition | flashcard |
-| **why** | The problem it solves; what goes wrong without it | flashcard |
-| **how** (1–3) | The mechanism, one step per card | flashcard / explainer |
-| **in-the-wild** (1–2) | Where real tools use it (e.g. "PostgreSQL uses B-tree indexes by default") | flashcard |
-| **vs / trade-off** | Compared with its alternative; costs and benefits | compare |
-| **gotcha** | A common misconception or interview trap | true/false or flashcard |
-| **check** | Tests understanding | mcq |
+| **Learn** | Teaches the concept properly, so a beginner understands it before seeing any question: the problem and intuition (**hook**), the real explanation (**concept**), a step-by-step **walkthrough** with visible state, a worked **example**, real tools (**in the wild**), a **comparison**, and a **summary** | 6–8 cards, about 2–3 minutes |
+| **Recall** | Makes it stick: definition, why, mechanism, tools, gotcha and scenario questions, scheduled by spaced repetition | 5–8 cards |
 
-Slots can repeat or be skipped when a concept needs it; the pack shape is a guide, not a cage.
+Rules: at least half of a pack's words are teaching; every Recall card links (`teach:`) to the Learn card that covers it; nothing is tested that wasn't taught. Full contract: [`CARD-TEMPLATE.md`](CARD-TEMPLATE.md).
 
 ### 4.2 Card types (taps only)
 
-| Type | Interaction | How it is graded |
-|---|---|---|
-| **Explainer** | Read, swipe on | Not graded (marks concept as "introduced") |
-| **Flashcard** | Tap to reveal the back, then tap **Didn't know** / **Knew it** | Self-graded |
-| **Compare (X vs Y)** | Tap to reveal a small comparison table, then the same two buttons | Self-graded |
-| **MCQ** | Tap one of 3–4 options; correct answer and short explanation shown | Auto-graded |
-| **True / False** | Tap True or False; explanation shown | Auto-graded |
+| Type | Phase | Interaction | Graded |
+|---|---|---|---|
+| **Explainer** | Learn | Read (up to ~120 words, bullets allowed), swipe on | No |
+| **Steps** (walkthrough) | Learn | Tap through 3–6 steps inside one card; a status line shows the state changing at each step | No |
+| **Compare (X vs Y)** | Learn: shown open · Recall: tap to reveal | Small comparison table plus a one-line takeaway | Recall only, self-graded |
+| **Flashcard** | Recall | Tap to reveal, then **Didn't know** / **Knew it**; **Explain more** opens a deeper explanation | Self-graded |
+| **MCQ** | Recall | Tap one of 3–4 options; correct answer and explanation shown | Auto-graded |
+| **True / False** | Recall | Tap True or False; explanation shown | Auto-graded |
+
+After a wrong answer or *Didn't know*, the app offers the linked Learn card again ("Re-learn this"), so a miss always turns into teaching.
 
 A card may contain a very short syntax fact (e.g. a one-line SQL clause) only where the syntax *is* the concept. Never code to read or trace.
 
@@ -208,13 +205,13 @@ Spaced repetition uses **FSRS** (Free Spaced Repetition Scheduler). Each graded 
 
 The feed is an endless queue built from three sources, **interleaved across domains**:
 
-1. **Due reviews** — cards whose FSRS due date has passed (highest priority).
+1. **Due reviews** — Recall cards whose FSRS due date has passed (highest priority). A missed review is followed by its linked Learn card.
 2. **New concepts** — the next concept packs, chosen by:
    - tier (core first),
    - learning order within its domain,
    - prerequisites reasonably learned (soft),
    - rotation across domains for interleaving.
-   A new concept's pack is shown **in order** (explainer first), with cards from other domains' reviews woven between.
+   A new concept starts with its **Learn phase as one uninterrupted mini-lesson** (hook → summary, about 2–3 minutes; nothing interleaved inside a lesson). Its Recall cards then join the spaced-repetition queue and come back **interleaved** with other domains.
 3. **Never-run-dry fallbacks** — if nothing is due and no new concept fits, the feed draws from: a parallel domain's next concept → early reviews of the weakest cards → "connection" cards linking concepts across domains.
 
 The feed **never ends**. Session length is the user's choice.
@@ -253,7 +250,7 @@ Interleaving must never make it hard to go back:
 
 ## 7. Content pipeline
 
-Content volume is the main challenge. At ~1.5 h/day (≈ 500–900 cards/day) the v0.2 syllabus needs about **4,000 cards**: 514 main-feed concepts (556 including the Aptitude and Interview tabs) × ~8 cards each.
+Content volume is the main challenge. With teach-first packs the v0.2 syllabus needs about **7,000 cards**: 514 main-feed concepts (556 including the Aptitude and Interview tabs) × ~14 cards each. At ~1.5 h/day, a mix of lessons (~2–3 min each) and reviews works through very roughly 15–25 new concepts a day, so the first pass through the main feed takes about one to two months.
 
 ### 7.1 Flow
 

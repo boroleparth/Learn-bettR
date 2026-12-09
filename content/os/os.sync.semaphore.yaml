@@ -1,5 +1,5 @@
 concept: os.sync.semaphore
-version: 1
+version: 2
 status: draft
 drafted_by: human
 reviewed_by: []
@@ -7,94 +7,254 @@ sources:
   - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 6 (Synchronization Tools)"
   - "Java SE API docs — java.util.concurrent.Semaphore"
   - "Python docs — threading.Semaphore, asyncio.Semaphore"
+  - "Linux man pages — sem_overview(7), sem_wait(3), sem_post(3)"
+  - "PostgreSQL documentation — max_connections"
+  - "HikariCP documentation — maximumPoolSize"
 retired: []
 
 cards:
+  # ───────────── LEARN ─────────────
   - id: os.sync.semaphore#01
-    slot: explainer
+    phase: learn
+    slot: hook
     type: explainer
-    title: A counter for shared slots
+    title: Some things can only be shared so far
     body: >
-      Picture a car park with a sign showing **free spaces**. Each car that
-      enters lowers the number; each car that leaves raises it. At zero, new
-      cars wait at the gate. A **semaphore** is that sign for threads: a
-      counter that lets a limited number of threads use a resource at once
-      and makes the rest wait.
+      A database accepts a limited number of connections. A server can run only
+      so many heavy jobs at once. If every thread rushes in together, things
+      crash or slow to a crawl.
+
+
+      Think of a car park with a sign showing **free spaces**. Each car that
+      enters lowers the number, each car that leaves raises it, and at zero new
+      cars wait at the gate instead of jamming the entrance.
+
+
+      A **semaphore** is that sign for threads: it lets a limited number in at
+      once and makes the rest wait their turn.
 
   - id: os.sync.semaphore#02
-    slot: what
-    type: flashcard
-    front: What is a semaphore?
-    back: >
-      A synchronisation primitive holding a **non-negative counter**, changed
-      only through two atomic operations: **wait** (decrement; block if the
-      counter is 0) and **signal** (increment; wake a waiting thread).
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a semaphore really is
+    body: >
+      A semaphore is a **counter** shared by threads, plus a **queue** of
+      threads waiting on it. The counter means "how many more threads may go
+      ahead right now".
+
+
+      Threads use it through two operations:
+
+      - **wait()** (also called *acquire*, *P* or *down*): if the counter is
+        above 0, subtract 1 and continue; if it is 0, go to sleep in the queue.
+
+      - **signal()** (also *release*, *V* or *up*): if a thread is waiting,
+        wake one; otherwise add 1.
+
+
+      Both operations are **atomic**: the OS makes each one happen as a single
+      indivisible step, so two threads can never update the counter at the
+      same moment and corrupt it.
 
   - id: os.sync.semaphore#03
-    slot: why
-    type: flashcard
-    front: What problem does a counting semaphore solve that a plain lock cannot?
-    back: >
-      It lets **up to N threads** use a pool of N identical resources at the
-      same time (say, 10 connections or 4 printers). A lock only ever lets
-      one thread in.
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Watch a semaphore work
+    intro: >
+      A semaphore starts at 2, so two threads may be inside at once. Threads
+      A, B and C all want in.
+    steps:
+      - text: A calls wait(). The count is 2, which is above 0, so A goes in and the count drops to 1.
+        state: "count 1 · inside: A · waiting: none"
+      - text: B calls wait(). The count is 1, so B goes in too and the count drops to 0.
+        state: "count 0 · inside: A, B · waiting: none"
+      - text: C calls wait(). The count is 0, so C is put to sleep in the waiting queue. It uses no CPU while it waits.
+        state: "count 0 · inside: A, B · waiting: C"
+      - text: A finishes and calls signal(). A thread is waiting, so C is woken and takes A's place. The count stays 0.
+        state: "count 0 · inside: B, C · waiting: none"
+      - text: B and C finish and each calls signal(). Nobody is waiting, so the count rises back to 2.
+        state: "count 2 · inside: none · waiting: none"
+    takeaway: >
+      The count always equals the number of free places. It never goes below
+      zero: a thread that finds no free place sleeps instead of busy-waiting.
 
   - id: os.sync.semaphore#04
-    slot: how
-    type: flashcard
-    front: What happens when a thread calls wait() on a semaphore whose value is 0?
-    back: >
-      The thread **blocks** (sleeps) until another thread calls signal().
-      Typical implementations put it in a waiting queue instead of letting it
-      burn CPU in a loop.
-    see: [os.sync.spinlock]
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two ways semaphores are used
+    body: >
+      **1. Limiting access (counting semaphore).** Start the counter at N and
+      at most N threads are inside at once: N connections, N parallel
+      downloads, N worker slots. A semaphore that only ever holds 0 or 1 is
+      called a **binary semaphore** and lets one thread in at a time, like a
+      lock.
 
-  - id: os.sync.semaphore#05
-    slot: how
-    type: flashcard
-    front: What is the difference between a binary and a counting semaphore?
-    back: >
-      - **Binary:** value is only 0 or 1, so one thread at a time (lock-like).
-      - **Counting:** value can be any non-negative number, tracking N
-        available units.
 
-  - id: os.sync.semaphore#06
-    slot: how
-    type: flashcard
-    front: What is a semaphore initialised to 0 typically used for?
-    back: >
-      **Signalling between threads.** One thread waits on it and blocks until
-      another thread signals that something happened, such as "data is
-      ready". This enforces an order of events, not just mutual exclusion.
+      **2. Signalling (start at 0).** Thread B calls wait() and sleeps, because
+      the count is 0. When thread A finishes something, say "the data is
+      ready", it calls signal() and B wakes up. Here the semaphore enforces an
+      **order of events**, not a limit. This is the core of the classic
+      producer-consumer pattern.
     see: [os.sync.producer-consumer]
 
-  - id: os.sync.semaphore#07
-    slot: in-the-wild
-    type: flashcard
-    front: Where do you meet semaphores in real backend code?
-    back: >
-      - Java: `java.util.concurrent.Semaphore` to cap concurrent calls.
-      - Python: `asyncio.Semaphore` to limit how many requests run at once.
-      - **Connection pools** behave like counting semaphores: N connections,
-        and callers wait when all are in use.
-    tools: [java, python]
+  - id: os.sync.semaphore#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: "Real case: 10 database connections"
+    body: >
+      An API server talks to PostgreSQL through a pool of **10 connections**.
+      PostgreSQL itself refuses new clients beyond its `max_connections`
+      setting (100 by default), so you can't just open more.
+
+
+      A traffic spike sends **50 requests** at once. With a counting semaphore
+      set to 10 in front of the pool, 10 requests get a connection and the
+      other 40 wait in the queue. Each request that finishes calls signal(),
+      and the next waiting request goes in.
+
+
+      Result: the database never sees more than 10 connections from this
+      server. Under load, requests take a little longer instead of failing.
+    tools: [postgresql]
     see: [dbms.apps.connection-pooling]
 
-  - id: os.sync.semaphore#08
+  - id: os.sync.semaphore#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll meet semaphores
+    body: >
+      - **Java:** `java.util.concurrent.Semaphore`, with `acquire()` and
+        `release()`, caps how many threads call a slow service at once.
+
+      - **Python:** `asyncio.Semaphore`, used with `async with`, limits how many
+        HTTP requests a script runs concurrently, which keeps you under an
+        API's rate limits.
+
+      - **Linux:** POSIX semaphores, `sem_wait()` and `sem_post()`, coordinate
+        threads and even separate processes.
+
+      - **Connection pools** such as HikariCP (its `maximumPoolSize` setting)
+        behave like counting semaphores: N connections, and callers wait when
+        all are in use.
+    tools: [java, python, linux]
+
+  - id: os.sync.semaphore#07
+    phase: learn
     slot: compare
     type: compare
-    front: Mutex vs semaphore?
+    front: Mutex vs semaphore
     columns: [Mutex, Semaphore]
     rows:
       - [Threads allowed in, "Exactly 1", "Up to N (the count)"]
       - [Ownership, "Only the locker may unlock", "Any thread may signal"]
       - [Typical use, "Protect a critical section", "Limit a pool; signal events"]
     takeaway: >
-      Use a mutex to protect shared data; use a semaphore to count resources
+      Use a mutex to protect shared data. Use a semaphore to count resources
       or to signal between threads.
     see: [os.sync.mutex, os.sync.mutex-vs-semaphore]
 
+  - id: os.sync.semaphore#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A semaphore is a **counter of free places** plus a **queue** of waiting
+        threads.
+
+      - **wait()** takes a place or sleeps; **signal()** wakes a waiter or
+        frees a place. Both are atomic.
+
+      - Start it at **N** to allow at most N threads; start it at **0** to make
+        one thread wait for another's signal.
+
+      - It has **no owner**: any thread may signal it, unlike a mutex.
+
+  # ───────────── RECALL ─────────────
   - id: os.sync.semaphore#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a semaphore?
+    back: >
+      A synchronisation primitive holding a **non-negative counter** and a
+      queue of waiting threads, used only through two atomic operations:
+      **wait** (decrement, or sleep if 0) and **signal** (wake a waiter, or
+      increment).
+    deeper: >
+      Edsger Dijkstra introduced semaphores in the 1960s; the names P and V
+      come from Dutch words. The counter is the number of free places. The
+      initial value is the whole design decision: N limits concurrency to N,
+      0 turns it into a signal between threads.
+    teach: os.sync.semaphore#02
+
+  - id: os.sync.semaphore#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: What problem does a counting semaphore solve that a plain lock cannot?
+    back: >
+      It lets **up to N threads** use a pool of N identical resources at the
+      same time, such as 10 connections. A lock only ever lets one thread in.
+    deeper: >
+      With a lock you would need one lock per connection plus logic to find a
+      free one. A counting semaphore handles "is any of the N free?" in a
+      single wait() call, and queues everyone else fairly when all N are busy.
+    teach: os.sync.semaphore#01
+
+  - id: os.sync.semaphore#11
+    phase: recall
+    slot: how
+    type: flashcard
+    front: What happens when a thread calls wait() on a semaphore whose count is 0?
+    back: >
+      The thread **blocks**: it sleeps in the semaphore's waiting queue until
+      another thread calls signal().
+    deeper: >
+      Sleeping matters. The alternative, busy-waiting (a loop that keeps
+      checking the count), burns CPU while doing nothing useful. A sleeping
+      thread costs nothing until the OS wakes it.
+    teach: os.sync.semaphore#03
+    see: [os.sync.spinlock]
+
+  - id: os.sync.semaphore#12
+    phase: recall
+    slot: how
+    type: flashcard
+    front: What is a semaphore initialised to 0 typically used for?
+    back: >
+      **Signalling between threads.** One thread waits on it and sleeps until
+      another signals that something happened, such as "data is ready".
+    deeper: >
+      Because the count starts at 0, the first wait() always sleeps. The
+      semaphore therefore enforces an order, "B continues only after A
+      signals", which is exactly what producer-consumer queues need.
+    teach: os.sync.semaphore#04
+    see: [os.sync.producer-consumer]
+
+  - id: os.sync.semaphore#13
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: In Java, which class gives you a counting semaphore, and what are its two key methods?
+    back: >
+      `java.util.concurrent.Semaphore`, with **acquire()** (wait) and
+      **release()** (signal).
+    deeper: >
+      Release in a `finally` block so a failure can't leak a permit. Python's
+      equivalent is `threading.Semaphore`, or `asyncio.Semaphore` for async
+      code, usually used with a `with` / `async with` block that releases
+      automatically.
+    tools: [java, python]
+    teach: os.sync.semaphore#06
+
+  - id: os.sync.semaphore#14
+    phase: recall
     slot: gotcha
     type: truefalse
     statement: Only the thread that called wait() on a semaphore is allowed to call signal() on it.
@@ -103,8 +263,10 @@ cards:
       Semaphores have **no owner**: any thread may signal. That is what makes
       them useful for signalling between threads, and also easy to misuse.
       Ownership is a property of mutexes.
+    teach: os.sync.semaphore#07
 
-  - id: os.sync.semaphore#10
+  - id: os.sync.semaphore#15
+    phase: recall
     slot: check
     type: mcq
     question: A service must never open more than 20 database connections at once. Which primitive fits best?
@@ -118,13 +280,16 @@ cards:
       A counting semaphore set to 20 lets exactly 20 callers in and makes the
       21st wait. A mutex would allow only one query at a time, wasting the
       other 19 connections.
+    teach: os.sync.semaphore#05
 
-  - id: os.sync.semaphore#11
+  - id: os.sync.semaphore#16
+    phase: recall
     slot: check
     type: mcq
-    question: A counting semaphore has value 3. Five threads call wait() and nobody calls signal(). How many threads block?
+    question: A counting semaphore has count 3. Five threads call wait() and nobody calls signal(). How many threads block?
     options: ["0", "2", "3", "5"]
     answer: 1
     explain: >
-      The first three waits succeed and bring the value to 0. The remaining
-      two find it at 0 and block until someone signals.
+      The first three waits succeed and bring the count to 0. The remaining
+      two find it at 0 and sleep until someone signals.
+    teach: os.sync.semaphore#03

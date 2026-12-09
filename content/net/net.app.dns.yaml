@@ -1,5 +1,5 @@
 concept: net.app.dns
-version: 1
+version: 2
 status: draft
 drafted_by: human
 reviewed_by: []
@@ -7,83 +7,149 @@ sources:
   - "RFC 1034 — Domain Names: Concepts and Facilities"
   - "RFC 1035 — Domain Names: Implementation and Specification (UDP/TCP port 53)"
   - "RFC 8484 — DNS Queries over HTTPS (DoH)"
-  - "Cloudflare Learning Center — What is DNS?"
+  - "Cloudflare Learning Center — What is DNS? / DNS records"
+  - "AWS documentation — Amazon Route 53"
 retired: []
 
 cards:
+  # ───────────── LEARN ─────────────
   - id: net.app.dns#01
-    slot: explainer
+    phase: learn
+    slot: hook
     type: explainer
-    title: The internet's phonebook
+    title: Computers don't know names
     body: >
-      Computers reach each other by **IP address**, like `203.0.113.10`,
-      but people remember names like `example.com`. The **Domain Name
-      System (DNS)** is the worldwide, distributed phonebook that turns names
-      into addresses. It's queried constantly and cached heavily so lookups
-      stay fast.
+      You type `example.com`, but networks deliver data to **IP addresses**
+      such as `203.0.113.10`. Something has to turn the name into the number,
+      every time you open a site, send an email or call an API.
+
+
+      Those numbers also **change**: companies move servers, add more, and put
+      them behind load balancers and CDNs. Names stay the same.
+
+
+      The **Domain Name System (DNS)** is the internet's phonebook: a worldwide
+      system that looks up the current address for a name, in milliseconds.
 
   - id: net.app.dns#02
-    slot: what
-    type: flashcard
-    front: What does DNS do?
-    back: >
-      It **translates domain names into IP addresses**. It also stores other
-      records about a domain, such as which servers receive its email. It is
-      hierarchical, distributed and heavily cached.
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How DNS is organised
+    body: >
+      Names are a **hierarchy**, read right to left: `www.example.com.` is
+      `www` inside `example`, inside `com`, inside the **root** (the final
+      dot).
+
+      - **Root servers** know who runs each top-level domain.
+
+      - **TLD servers** (for `.com`, `.org`, `.in`…) know who runs each domain.
+
+      - A domain's **authoritative name servers** hold its actual answers.
+
+
+      Answers are stored as **records**: an **A** record maps a name to an IPv4
+      address, **AAAA** to IPv6, **CNAME** makes one name an alias of another,
+      **MX** says where email goes.
+
+
+      You never talk to these servers directly: a **recursive resolver**
+      does the looking-up for you.
+    see: [net.app.dns-records]
 
   - id: net.app.dns#03
-    slot: why
-    type: flashcard
-    front: Why use domain names and DNS instead of just IP addresses?
-    back: >
-      IP addresses are hard to remember and **change**: servers move, scale
-      out and sit behind load balancers or CDNs. A name stays stable while
-      DNS points it at whatever the current addresses are.
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Follow a lookup
+    intro: >
+      Your laptop needs the address of `www.example.com`, and nothing is
+      cached anywhere yet.
+    steps:
+      - text: The browser and OS check their own caches. Nothing there, so the OS asks its recursive resolver, often your ISP's or a public one like 1.1.1.1.
+        state: "asking: resolver"
+      - text: The resolver asks a root server. The root doesn't know the address, but replies "ask the .com servers" and lists them.
+        state: "learned: who runs .com"
+      - text: The resolver asks a .com TLD server, which replies "ask example.com's name servers".
+        state: "learned: example.com's name servers"
+      - text: The resolver asks example.com's authoritative server and gets the A record, 203.0.113.10, valid for 1 hour (its TTL).
+        state: "answer: 203.0.113.10 · TTL 1 hour"
+      - text: The resolver caches the answer and returns it. The browser connects. Lookups in the next hour are answered straight from cache.
+        state: "cached for 1 hour"
+    takeaway: >
+      A full lookup takes several round trips. Caching at every layer is what
+      makes DNS feel instant.
 
   - id: net.app.dns#04
-    slot: how
-    type: flashcard
-    front: When a resolver has nothing cached for www.example.com, whom does it ask, in order?
-    back: >
-      1. A **root server**, which refers it to the `.com` servers
-      2. The **TLD server** for `.com`, which refers it to example.com's
-         name servers
-      3. The domain's **authoritative name server**, which returns the record
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Caching and TTL
+    body: >
+      Every record carries a **TTL** (time to live), in seconds. Browsers,
+      operating systems and resolvers may reuse a cached answer until its TTL
+      runs out.
 
-  - id: net.app.dns#05
-    slot: how
-    type: flashcard
-    front: Why doesn't a DNS change take effect for everyone instantly?
-    back: >
-      Answers are **cached** by browsers, operating systems and resolvers for
-      the record's **TTL** (time to live). Until each cached copy expires,
-      some users keep getting the old answer.
+
+      That makes DNS fast and keeps load off the authoritative servers, with
+      one big consequence: **changes are not instant**. If you change a record
+      with a 1-hour TTL, some users keep getting the old answer for up to an
+      hour. People call this waiting period "DNS propagation".
+
+
+      A short TTL means faster changes but more lookups. A long TTL means
+      fewer lookups but slower changes.
     see: [net.app.dns-caching-ttl]
 
-  - id: net.app.dns#06
-    slot: in-the-wild
-    type: flashcard
-    front: Which transport and port does DNS normally use?
-    back: >
-      **UDP port 53** for most queries, because they are small and fast.
-      **TCP port 53** is used for large responses and zone transfers. Modern
-      browsers can also use **DNS over HTTPS** on port 443 for privacy.
-    see: [net.transport.tcp-vs-udp]
+  - id: net.app.dns#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: "Real case: moving to a new server"
+    body: >
+      Your site's A record points to the old server, with a TTL of 1 hour.
+      Here is how teams switch with no downtime:
 
-  - id: net.app.dns#07
+      1. **A day before**, lower the TTL to 5 minutes, so caches soon refresh
+         often.
+
+      2. **Switch** the A record to the new server's IP.
+
+      3. **Keep the old server running** until the old TTL has expired
+         everywhere, since some users still reach it.
+
+      4. Once traffic has moved, **raise the TTL** again.
+
+
+      Skip step 1 and some users hit the old server for a full hour after the
+      switch.
+
+  - id: net.app.dns#06
+    phase: learn
     slot: in-the-wild
-    type: flashcard
-    front: Name two widely used public DNS resolvers and one managed authoritative DNS service.
-    back: >
-      - Public resolvers: Cloudflare **1.1.1.1** and Google **8.8.8.8**
-      - Managed authoritative DNS: **AWS Route 53** (Cloudflare DNS is
-        another)
+    type: explainer
+    title: DNS on the job
+    body: >
+      - **Public resolvers:** Cloudflare's **1.1.1.1** and Google's
+        **8.8.8.8** answer lookups for anyone.
+
+      - **Managed DNS:** companies host their records on services such as
+        **AWS Route 53** or **Cloudflare DNS**, editing them in a dashboard or
+        with infrastructure-as-code.
+
+      - **Debugging:** `dig example.com` and `nslookup` show exactly what a
+        name resolves to, and the TTL left.
+
+      - **Transport:** queries normally use **UDP port 53**, with **TCP 53**
+        for large answers. Browsers can also use **DNS over HTTPS** on port
+        443 for privacy.
     tools: [cloudflare, aws]
 
-  - id: net.app.dns#08
+  - id: net.app.dns#07
+    phase: learn
     slot: compare
     type: compare
-    front: Recursive resolver vs authoritative name server?
+    front: Recursive resolver vs authoritative server
     columns: [Recursive resolver, Authoritative server]
     rows:
       - [Job, "Finds answers for clients", "Holds the real records"]
@@ -91,10 +157,109 @@ cards:
       - [Examples, "ISP resolver, 1.1.1.1, 8.8.8.8", "Route 53, Cloudflare DNS"]
     takeaway: >
       Your device asks a recursive resolver, which does the legwork. The
-      authoritative server for the domain gives the final answer.
+      domain's authoritative server gives the final answer.
     tools: [cloudflare, aws]
 
+  - id: net.app.dns#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - DNS turns **names into IP addresses** using **records** (A, AAAA,
+        CNAME, MX).
+
+      - A **resolver** asks root, then TLD, then the domain's
+        **authoritative** server.
+
+      - Answers are **cached for their TTL**, which is why changes take time
+        to spread.
+
+      - Lower the TTL **before** a migration.
+
+      - DNS resolves only the **hostname**, never the path of a URL.
+
+  # ───────────── RECALL ─────────────
   - id: net.app.dns#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does DNS do?
+    back: >
+      It **translates domain names into IP addresses**, and stores other
+      records about a domain, such as where its email goes. It is
+      hierarchical, distributed and heavily cached.
+    deeper: >
+      No single server knows everything: the root knows the TLDs, the TLDs
+      know the domains, and each domain's authoritative servers know its
+      records. Spreading the data out like this is what lets DNS serve the
+      whole internet.
+    teach: net.app.dns#02
+
+  - id: net.app.dns#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use domain names and DNS instead of just IP addresses?
+    back: >
+      IP addresses are hard to remember and they **change**: servers move,
+      scale out and sit behind load balancers or CDNs. A name stays stable
+      while DNS points it at the current addresses.
+    deeper: >
+      One name can also map to several addresses, or to different addresses
+      in different regions. That lets companies spread traffic and fail over
+      to healthy servers without anyone changing the name they type.
+    teach: net.app.dns#01
+
+  - id: net.app.dns#11
+    phase: recall
+    slot: how
+    type: flashcard
+    front: When a resolver has nothing cached for www.example.com, whom does it ask, in order?
+    back: >
+      1. A **root server** (refers it to .com)
+
+      2. The **.com TLD server** (refers it to example.com's servers)
+
+      3. example.com's **authoritative server** (gives the answer)
+    deeper: >
+      Root and TLD servers only give referrals: "I don't know, ask them". The
+      resolver caches those referrals too, so it rarely needs to ask the root
+      again for other .com names.
+    teach: net.app.dns#03
+
+  - id: net.app.dns#12
+    phase: recall
+    slot: how
+    type: flashcard
+    front: Why doesn't a DNS change take effect for everyone instantly?
+    back: >
+      Answers are **cached** by browsers, operating systems and resolvers for
+      the record's **TTL**. Until each cached copy expires, some users keep
+      getting the old answer.
+    deeper: >
+      There is no way to force every cache in the world to clear. The only
+      control you have is the TTL, which is why teams lower it well before a
+      planned change.
+    teach: net.app.dns#04
+
+  - id: net.app.dns#13
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: Which transport and port does DNS normally use?
+    back: >
+      **UDP port 53** for most queries; **TCP port 53** for large responses.
+      **DNS over HTTPS** uses port 443.
+    deeper: >
+      UDP suits DNS because a query and its answer usually fit in one small
+      packet each, with no connection setup. TCP is used when an answer is too
+      big, and for copying whole zones between servers.
+    teach: net.app.dns#06
+    see: [net.transport.tcp-vs-udp]
+
+  - id: net.app.dns#14
+    phase: recall
     slot: gotcha
     type: truefalse
     statement: DNS translates a full URL like https://example.com/login into an IP address.
@@ -103,9 +268,11 @@ cards:
       DNS only resolves the **hostname** (`example.com`). The scheme
       (`https`) and path (`/login`) are handled later by the browser and
       HTTP, after the connection is made.
+    teach: net.app.dns#02
     see: [net.journey.url-to-page]
 
-  - id: net.app.dns#10
+  - id: net.app.dns#15
+    phase: recall
     slot: check
     type: mcq
     question: You move your site to a new server IP. For the next hour, some users still reach the old server. What is the most likely reason?
@@ -119,3 +286,4 @@ cards:
       Cached DNS answers live until their **TTL** runs out, so some users
       still resolve the old IP. Lowering the TTL before a migration shortens
       this window.
+    teach: net.app.dns#05
