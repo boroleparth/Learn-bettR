@@ -1,0 +1,303 @@
+concept: cs.computer.storage-devices
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 37 (Hard Disk Drives) and ch. 44 (Flash-based SSDs)"
+  - "Bryant & O'Hallaron — Computer Systems: A Programmer's Perspective, 3rd ed., §6.1 (Storage technologies)"
+  - "AWS documentation — Amazon EBS volume types (gp3, io2, st1, sc1)"
+  - "Linux man page — lsblk(8)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.computer.storage-devices#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why an SSD feels like a new computer
+    body: >
+      Swap an old laptop's hard disk for an SSD and it suddenly boots in
+      seconds instead of a minute, and apps open almost instantly. The CPU
+      and RAM didn't change.
+
+
+      Storage is where everything lives when the power is off: the operating
+      system, your apps, your databases. Starting anything means reading
+      lots of small pieces of it. The two main kinds of storage, the **hard
+      disk drive (HDD)** and the **solid-state drive (SSD)**, handle that in
+      completely different ways, and the difference shows up everywhere from
+      laptops to cloud databases.
+
+  - id: cs.computer.storage-devices#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How a hard disk works
+    body: >
+      An HDD stores data magnetically on **spinning platters**, typically
+      turning 5,400 to 7,200 times a minute (up to 15,000 in some servers).
+      A **read/write head** on a moving arm floats just above the surface.
+
+
+      Reading a random spot takes two mechanical steps:
+
+      - **Seek**: swing the arm to the right track, a few milliseconds.
+
+      - **Rotational delay**: wait for the right spot to spin under the
+        head, about 4 ms on average at 7,200 rpm.
+
+
+      So each random read costs several milliseconds. Long **sequential**
+      reads avoid most of that and stream at around 100–250 MB/s.
+
+  - id: cs.computer.storage-devices#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How an SSD works
+    body: >
+      An SSD stores data in **flash memory chips**, with no moving parts. Its
+      **controller** finds any block electronically, so a random read takes
+      tens of microseconds, roughly 100× faster than a disk seek.
+
+
+      The connection matters too: **SATA** SSDs top out around 550 MB/s,
+      while **NVMe** SSDs on the PCIe bus reach several GB/s.
+
+
+      Flash has quirks the controller hides: data is written in small pages
+      but erased in larger blocks, and each cell survives a limited number of
+      writes. **Wear levelling** spreads writes across all cells, and the OS
+      sends **TRIM** to tell the drive which blocks are no longer used.
+
+  - id: cs.computer.storage-devices#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Reading 100 small scattered files
+    intro: >
+      An app starts and must read 100 small files spread across the drive.
+      Times are typical, not exact.
+    steps:
+      - text: "HDD, first file: the arm seeks to the track (about 5 ms), then waits for the sector to spin round (about 4 ms)."
+        state: "HDD · ~9 ms per file"
+      - text: "HDD, all 100 files: every one pays the same mechanical wait, one after another."
+        state: "HDD · ~0.9 s total"
+      - text: "SSD, first file: the controller looks up where the block lives and reads it electronically."
+        state: "SSD · ~0.1 ms per file"
+      - text: "SSD, all 100 files: about 10 ms, and it can even work on several requests at once."
+        state: "SSD · ~10 ms total"
+    takeaway: >
+      For small random reads the SSD is around 100× faster. For one big
+      sequential file the gap is much smaller, which is why HDDs survive for
+      bulk storage.
+
+  - id: cs.computer.storage-devices#05
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two ways to measure storage speed
+    body: >
+      - **IOPS** (input/output operations per second): how many small,
+        random reads or writes a drive can do each second. An HDD manages
+        roughly 100–200. SSDs do tens of thousands to hundreds of thousands.
+
+      - **Throughput** (MB/s or GB/s): how much data per second moves during
+        big, sequential transfers. Here HDDs are only a few times slower than
+        SATA SSDs.
+
+
+      Which number matters depends on the workload. A database answering
+      many small queries lives or dies by IOPS. Streaming large video files
+      or backups mostly needs throughput.
+
+  - id: cs.computer.storage-devices#06
+    phase: learn
+    slot: example
+    type: explainer
+    title: "Real case: a database on HDD vs SSD"
+    body: >
+      An online shop's database answers thousands of small queries a second:
+      look up this user, this cart, this product. Each one may touch a few
+      scattered pages on disk.
+
+
+      On a hard disk, at around 150 IOPS, those random reads become the
+      bottleneck long before the CPU is busy. On an SSD, with tens of
+      thousands of IOPS, the same database keeps up easily.
+
+
+      That's why production databases, including **PostgreSQL** and
+      **MySQL** servers in the cloud, run on SSD storage by default.
+    tools: [postgresql, mysql]
+
+  - id: cs.computer.storage-devices#07
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Choosing storage on the job
+    body: >
+      - **AWS block storage (EBS)** makes the trade-off explicit: **gp3** and
+        **io2** volumes are SSD-based for general and high-IOPS use, while
+        **st1** and **sc1** are cheaper HDD volumes for big sequential or
+        rarely read data.
+
+      - **Laptops and phones** now ship with flash storage almost without
+        exception.
+
+      - On **Linux**, `lsblk` can show whether each drive is rotational: a
+        1 in its ROTA column means a spinning disk.
+    tools: [aws, linux]
+
+  - id: cs.computer.storage-devices#08
+    phase: learn
+    slot: compare
+    type: compare
+    front: HDD vs SSD
+    columns: [HDD, SSD]
+    rows:
+      - [Random read, "Several milliseconds", "Tens of microseconds"]
+      - [Moving parts, "Yes: platters and arm", "None"]
+      - [Cost per terabyte, "Lower", "Higher"]
+      - [Best for, "Bulk, archives, backups", "OS, apps, databases"]
+    takeaway: >
+      SSDs win on speed, especially random access; HDDs still win on cheap
+      capacity.
+
+  - id: cs.computer.storage-devices#09
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **HDD**: spinning platters, **seek + rotation**, several ms per
+        random read.
+
+      - **SSD**: flash, no moving parts, **tens of µs** per random read.
+
+      - **IOPS** counts small random operations; **throughput** measures
+        big sequential transfers.
+
+      - Databases need **IOPS**, so they run on SSDs.
+
+      - HDDs remain the **cheap** choice for bulk and archive data.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.computer.storage-devices#10
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the core physical difference between an HDD and an SSD?
+    back: >
+      An HDD stores data magnetically on **spinning platters** read by a
+      moving head; an SSD stores it in **flash memory chips** with no moving
+      parts.
+    deeper: >
+      Every other difference follows from this. Mechanical movement makes an
+      HDD's random reads take milliseconds, while an SSD's controller reaches
+      any block electronically in microseconds.
+    teach: cs.computer.storage-devices#03
+
+  - id: cs.computer.storage-devices#11
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does replacing an HDD with an SSD make a computer feel so much faster?
+    back: >
+      Booting and starting apps means reading many **small, scattered**
+      pieces of data. SSDs do those random reads around **100× faster**
+      because nothing has to move.
+    deeper: >
+      An HDD pays a seek and a rotational wait, several milliseconds, for
+      every scattered read, and hundreds of those add up to seconds. The CPU
+      and RAM were never the bottleneck.
+    teach: cs.computer.storage-devices#01
+
+  - id: cs.computer.storage-devices#12
+    phase: recall
+    slot: how
+    type: flashcard
+    front: What two mechanical delays make a random read slow on a hard disk?
+    back: >
+      **Seek time**: moving the arm to the right track. **Rotational delay**:
+      waiting for the right spot to spin under the head.
+    deeper: >
+      Together they take several milliseconds. At 7,200 rpm one rotation
+      lasts about 8.3 ms, so the average wait for the right spot is about
+      half of that.
+    teach: cs.computer.storage-devices#02
+
+  - id: cs.computer.storage-devices#13
+    phase: recall
+    slot: how
+    type: flashcard
+    front: What is the difference between IOPS and throughput?
+    back: >
+      **IOPS** counts small random operations per second. **Throughput**
+      measures how much data per second moves in big sequential transfers.
+    deeper: >
+      A drive can be fine at one and poor at the other. HDDs have decent
+      throughput but tiny IOPS, which is why they struggle with databases yet
+      work well for backups and video.
+    teach: cs.computer.storage-devices#05
+
+  - id: cs.computer.storage-devices#14
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: On AWS EBS, which volume types are SSD-based and which are HDD-based?
+    back: >
+      **gp3** and **io2** are SSD-based. **st1** and **sc1** are HDD-based,
+      for big sequential or rarely read data.
+    deeper: >
+      gp3 is the usual general-purpose choice; io2 is for databases that need
+      very high, consistent IOPS. The HDD types cost less per gigabyte but
+      can't handle many small random reads.
+    tools: [aws]
+    teach: cs.computer.storage-devices#07
+
+  - id: cs.computer.storage-devices#15
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An SSD is about 100× faster than an HDD for every kind of workload.
+    answer: false
+    explain: >
+      The huge gap is for **small random reads**. For big sequential
+      transfers an HDD streams at 100–250 MB/s, only a few times slower than
+      a SATA SSD.
+    teach: cs.computer.storage-devices#05
+
+  - id: cs.computer.storage-devices#16
+    phase: recall
+    slot: check
+    type: mcq
+    question: A new service's database will answer thousands of small queries a second. Which storage should it run on?
+    options:
+      - "An HDD, because it has the most capacity per dollar"
+      - "An SSD, because it handles many small random reads"
+      - "Either; storage type doesn't affect databases"
+      - "Tape, because it is the most durable"
+    answer: 1
+    explain: >
+      Small scattered queries need high **IOPS**. An HDD manages a few hundred
+      per second; an SSD manages tens of thousands or more.
+    teach: cs.computer.storage-devices#06
+
+  - id: cs.computer.storage-devices#17
+    phase: recall
+    slot: check
+    type: mcq
+    question: You must keep 50 TB of old log files that are read in large chunks a few times a year. Which choice fits best?
+    options:
+      - "High-IOPS NVMe SSDs"
+      - "Cheap HDD-based storage"
+      - "More RAM"
+      - "CPU cache"
+    answer: 1
+    explain: >
+      Rare, large, sequential reads don't need SSD speed, so cheaper HDD
+      capacity wins. Paying for high-IOPS SSDs would waste money.
+    teach: cs.computer.storage-devices#08
