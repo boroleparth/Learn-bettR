@@ -20,7 +20,7 @@ Learn-bettR is a **reels-style vertical feed of small learning cards** covering 
 5. **Organised like a library, not a game.** Everything sits in one systematic tree with a clear learning flow. Prerequisites are **suggestions, never locks**: any card is reachable at any time.
 6. **Market-graded.** Concepts carry an importance tier so time goes to what the job market actually values.
 7. **Works without the internet and without AI.** The app is self-contained. AI is used only while *writing* content.
-8. **Single user first.** Built for one person (the owner). No accounts, no social features.
+8. **A few private users.** Built for the owner plus up to 3 invited people (max 4 accounts). Each has their own private progress. No social features.
 
 ### Non-goals (for now)
 
@@ -285,7 +285,21 @@ Batches are written **one topic at a time, in learning order**, so the earliest 
 
 ---
 
-## 8. Data on the device
+## 8. Accounts and sync
+
+**Decision:** real accounts with **local-first cloud sync** (option B).
+
+- **Invite-only, max 4 users.** Public sign-up is disabled; the owner creates the accounts.
+- **Backend:** the free tier of a hosted auth + database service (Supabase or Firebase; to be chosen with the tech stack). Free tiers are far above what 4 users need.
+- **Local-first:** the device copy (IndexedDB) is the primary store, so the app is instant and works fully offline. Changes sync in the background when online, and the cloud copy restores progress on a new device or after iOS clears storage.
+- **What syncs (per user):** review state and review log, bookmarks, history, flags, settings. **What doesn't:** cards and syllabus, which are static files shipped with the app and the same for everyone.
+- **Isolation:** every row belongs to one user; database access rules stop anyone reading or changing another user's data.
+- **Flags from any user** go to the owner's review queue.
+- **No AI and no API keys in the app**; the backend stores only progress.
+
+Open: sign-in method (email + password, magic link or Google), shared devices / account switching, and what (if anything) the owner can see of other users.
+
+## 9. Data on the device
 
 | Store | Contents |
 |---|---|
@@ -297,24 +311,24 @@ Export/import of user state as a single JSON file from day one.
 
 ---
 
-## 9. Roadmap (proposed)
+## 10. Roadmap (proposed)
 
 | Phase | Scope |
 |---|---|
 | **0. Design** (now) | This doc + syllabus tree v0, reviewed by the owner |
 | **1. Content seed** | Card template finalised; pipeline script; first ~2 domains' packs drafted and reviewed |
-| **2. MVP app** | PWA shell, feed with flashcard/MCQ/T-F/explainer/compare, FSRS, Focus mode, breadcrumbs, swipe-back, offline, export/import |
+| **2. MVP app** | PWA shell, invite-only login and background sync, feed with flashcard/MCQ/T-F/explainer/compare, FSRS, Focus mode, breadcrumbs, swipe-back, offline |
 | **3. Map & search** | Tree browser, mastery colours, ID map + full-text search, bookmarks, history |
 | **4. Tabs** | Interview and Aptitude tabs; domain mix settings |
-| **5. Polish** | Notifications, flag-to-review loop, optional sync, optional AI "explain differently" |
+| **5. Polish** | Notifications, flag-to-review loop, optional AI "explain differently" |
 
 ---
 
-## 10. Open questions
+## 11. Open questions
 
 1. Tech stack (see §2) — confirm before Phase 2.
 2. Aptitude: off by default in the feed, or a small mix (e.g. 1 in 20 cards)?
-3. Sync across devices: needed, or is export/import enough?
+3. Accounts details: sign-in method, shared devices, owner visibility (see §8).
 4. Final app name and look (colour scheme, light/dark).
 5. Interview tab format: same card types, or a dedicated "question → model answer outline" card?
 6. Keep the proposed **AI for Engineers** domain (`syllabus/ai.yaml`)?
