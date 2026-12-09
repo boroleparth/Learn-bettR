@@ -84,7 +84,7 @@ def draft(repo: Repo, syl: Syllabus, provider: dict, cid: str, max_repairs: int 
 
 
 def review(repo: Repo, syl: Syllabus, reviewer: dict, cid: str, fixer: dict | None = None,
-           max_repairs: int = 2, log=print) -> str:
+           max_repairs: int = 2, log=print, allow_self_review: bool = False) -> str:
     """Cross-check a pack. Returns the verdict: pass, revise, or fixed (fixed and re-passed)."""
     path = repo.pack_path(cid)
     text, data = packs.load(path)
@@ -110,6 +110,10 @@ def review(repo: Repo, syl: Syllabus, reviewer: dict, cid: str, fixer: dict | No
             result = _review_call(repo, syl, reviewer, template, cid, text, log)
             if result["verdict"] == "pass":
                 result["verdict"] = "fixed"
+    if result["verdict"] in ("pass", "fixed") and reviewer["model"] == data.get("drafted_by") and not allow_self_review:
+        log("  not marked reviewed: the reviewer is the model that drafted it, and a model checking its own "
+            "work misses its own mistakes. Review with a different model, or pass --allow-self-review.")
+        return "self-review"
     if result["verdict"] in ("pass", "fixed"):
         reviewed_by = list(dict.fromkeys((data.get("reviewed_by") or []) + [reviewer["model"]]))
         # A live pack that passes untouched stays live; changed content needs the owner again.
@@ -152,4 +156,27 @@ def approve(repo: Repo, syl: Syllabus, cid: str, force: bool = False, log=print)
     reviewed_by = list(dict.fromkeys((data.get("reviewed_by") or []) + ["owner"]))
     packs.write_pack(path, text, status="live", reviewed_by=reviewed_by)
     log("  live")
+    return True
+
+
+def revise(repo: Repo, syl: Syllabus, provider: dict, cid: str, notes: list[str],
+           max_repairs: int = 3, log=print) -> bool:
+    """Rewrite a pack to fix the automated checks plus plain-language notes (yours or a reviewer's)."""
+    path = repo.pack_path(cid)
+    text, data = packs.load(path)
+    issues = [{"card": "pack", "severity": "error", "kind": "check", "detail": e, "fix": "make the check pass"}
+              for e in packs.validate_pack(data, syl, cid)]
+    issues += [{"card": "owner", "severity": "error", "kind": "owner", "detail": n, "fix": "as described"} for n in notes]
+    if not issues:
+        log("  nothing to revise: the pack passes the checks and no notes were given")
+        return True
+    log(f"  revising for {len(issues)} issue(s) with {provider['name']}")
+    system = prompts.draft_system(repo.template_path.read_text(), choose_example(repo, syl, cid), provider["model"])
+    new_text, problems = _generate(provider, system, prompts.fix_user(syl, cid, text, issues), syl, cid, max_repairs, log)
+    if problems:
+        log(f"  revision still fails the checks ({problems[0]}); pack left as it was")
+        return False
+    packs.write_pack(path, new_text, concept=cid, status="draft", drafted_by=data.get("drafted_by"),
+                     reviewed_by=[], version=data.get("version", 1), retired=data.get("retired") or [])
+    log(f"  revised {path.relative_to(repo.root)} (status: draft; needs review again)")
     return True

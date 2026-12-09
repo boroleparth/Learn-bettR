@@ -128,12 +128,25 @@ def cmd_review(repo, syl, args) -> int:
     for cid in targets:
         print(f"{cid}:")
         try:
-            verdicts[workflow.review(repo, syl, reviewer, cid, fixer, args.max_repairs)] += 1
+            verdicts[workflow.review(repo, syl, reviewer, cid, fixer, args.max_repairs,
+                                     allow_self_review=args.allow_self_review)] += 1
         except llm.LLMError as e:
             print(f"  error: {e}")
             verdicts["error"] += 1
     print("done: " + ", ".join(f"{k} {v}" for k, v in verdicts.items()))
     return 0
+
+
+def cmd_revise(repo, syl, args) -> int:
+    cfg = llm.load_providers(repo.providers_path)
+    provider = llm.get_provider(cfg, args.provider, "drafter")
+    notes = list(args.note or [])
+    if args.notes_file:
+        notes += [l.strip("-• ").strip() for l in open(args.notes_file) if l.strip() and not l.startswith("#")]
+    if workflow.pack_status(repo, args.concept) in (None, "broken"):
+        raise SystemExit(f"{args.concept} has no readable pack")
+    print(f"{args.concept}:")
+    return 0 if workflow.revise(repo, syl, provider, args.concept, notes, args.max_repairs) else 1
 
 
 def cmd_approve(repo, syl, args) -> int:
@@ -195,6 +208,14 @@ def main(argv=None) -> int:
     p.add_argument("--fix", action="store_true", help="let the drafter fix errors, then review again")
     p.add_argument("--fixer", help="provider that applies fixes (default: defaults.drafter)")
     p.add_argument("--max-repairs", type=int, default=3)
+    p.add_argument("--allow-self-review", action="store_true",
+                   help="let a pack pass review by the same model that drafted it")
+    p = sub.add_parser("revise", help="rewrite one pack to fix failed checks and your notes")
+    p.add_argument("concept")
+    p.add_argument("--note", action="append", help="a problem to fix, in plain words (repeatable)")
+    p.add_argument("--notes-file", help="a text file with one problem per line")
+    p.add_argument("--provider", help="who rewrites it (default: defaults.drafter)")
+    p.add_argument("--max-repairs", type=int, default=3)
     p = sub.add_parser("approve", help="mark reviewed packs live after you've read them")
     selectors(p)
     p.add_argument("--force", action="store_true", help="approve even if not AI-reviewed")
@@ -213,7 +234,7 @@ def main(argv=None) -> int:
     if syl.errors and args.cmd not in ("validate",):
         print(f"warning: the syllabus has {len(syl.errors)} problem(s); run `python -m pipeline validate`", file=sys.stderr)
     handler = {"validate": cmd_validate, "status": cmd_status, "draft": cmd_draft, "review": cmd_review,
-               "approve": cmd_approve, "build": cmd_build, "prompt": cmd_prompt}[args.cmd]
+               "revise": cmd_revise, "approve": cmd_approve, "build": cmd_build, "prompt": cmd_prompt}[args.cmd]
     try:
         return handler(repo, syl, args)
     except llm.LLMError as e:

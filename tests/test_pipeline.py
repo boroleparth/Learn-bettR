@@ -139,9 +139,11 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual((data["concept"], data["status"], data["drafted_by"]), (cid, "draft", "mock"))
         self.assertEqual(packs.validate_pack(data, syl, cid), [])
 
-        self.assertEqual(workflow.review(repo, syl, mock_p, cid, log=quiet), "pass")
+        self.assertEqual(workflow.review(repo, syl, mock_p, cid, log=quiet), "self-review")
+        self.assertEqual(workflow.pack_status(repo, cid), "draft")  # same model can't promote its own draft
+        self.assertEqual(workflow.review(repo, syl, mock_p, cid, log=quiet, allow_self_review=True), "pass")
         self.assertEqual(workflow.pack_status(repo, cid), "reviewed")
-        self.assertEqual(json.loads(repo.review_path(cid).read_text())[0]["verdict"], "pass")
+        self.assertEqual(json.loads(repo.review_path(cid).read_text())[-1]["verdict"], "pass")
 
         self.assertTrue(workflow.approve(repo, syl, cid, log=quiet))
         _, data = packs.load(repo.pack_path(cid))
@@ -154,6 +156,24 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(index["nodes"][cid]["cards"], len(data["cards"]))
         self.assertIn("oop.basics.class-object", index["byTool"]["java"])
         self.assertIn(cid, json.loads((repo.build_dir / "cards" / "cs.json").read_text()))
+
+    def test_revise_sends_notes_and_resets_review(self):
+        repo = temp_repo()
+        syl = Syllabus(repo.syllabus_dir)
+        cid = "os.sync.semaphore"
+        calls = []
+
+        def fake(provider, system, user):
+            calls.append(user)
+            return SEMAPHORE.read_text(), {}
+
+        with mock.patch.object(llm, "complete", side_effect=fake):
+            ok = workflow.revise(repo, syl, {"name": "fake", "model": "fake-1"}, cid,
+                                 ["card 10 gets a date wrong"], log=lambda *_: None)
+        self.assertTrue(ok)
+        self.assertIn("card 10 gets a date wrong", calls[0])
+        _, data = packs.load(repo.pack_path(cid))
+        self.assertEqual((data["status"], data["reviewed_by"], data["drafted_by"]), ("draft", [], "human"))
 
     def test_failed_checks_are_sent_back_for_repair(self):
         repo = temp_repo()
