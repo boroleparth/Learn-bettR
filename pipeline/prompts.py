@@ -129,7 +129,8 @@ def repair_user(syl: Syllabus, cid: str, pack_text: str, errors: list[str]) -> s
     return (
         "TASK: REPAIR\n"
         "This pack failed the template's automated checks. Return the complete corrected pack "
-        "(YAML only). Fix every problem listed; keep everything else as it is.\n\n"
+        "(YAML only). Fix every problem listed; keep everything else as it is. When a field is over its "
+        "word limit, cut it to about 80% of the limit, not just under it.\n\n"
         f"Problems:\n{bullet}\n\n{concept_context(syl, cid)}\n\n<pack>\n{pack_text.rstrip()}\n</pack>\n"
     )
 

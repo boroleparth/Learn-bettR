@@ -120,7 +120,7 @@ def _openai(p: dict, system: str, user: str) -> tuple[str, dict]:
         data=json.dumps(body).encode(),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "application/json"},
     )
-    delays = [5, 20, 60]
+    delays = [10, 30, 90, 180]  # hosted free tiers return occasional 429/502s
     for attempt in range(len(delays) + 1):
         try:
             with urllib.request.urlopen(req, timeout=p.get("timeout", 900)) as resp:
