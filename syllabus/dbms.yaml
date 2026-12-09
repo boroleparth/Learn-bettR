@@ -11,7 +11,6 @@ topics:
     stage: 2
     concepts:
       - {id: dbms.basics.what-is-dbms, title: "What a DBMS is and why not just files", tier: core, tools: [postgresql, mysql, sqlite]}
-      - {id: dbms.basics.schema-instance, title: "Schema vs instance; data independence", tier: good, prereqs: [dbms.basics.what-is-dbms]}
       - {id: dbms.basics.oltp-olap, title: "OLTP vs OLAP", tier: important, prereqs: [dbms.basics.what-is-dbms], aliases: [data warehouse, analytics]}
 
   - id: dbms.relational
@@ -48,9 +47,7 @@ topics:
     stage: 2
     concepts:
       - {id: dbms.normalization.anomalies, title: "Insert, update and delete anomalies", tier: core, prereqs: [dbms.relational.keys]}
-      - {id: dbms.normalization.functional-dependency, title: "Functional dependencies", tier: important, prereqs: [dbms.normalization.anomalies]}
-      - {id: dbms.normalization.1nf-2nf-3nf, title: "1NF, 2NF and 3NF", tier: core, prereqs: [dbms.normalization.functional-dependency]}
-      - {id: dbms.normalization.bcnf, title: "BCNF", tier: important, prereqs: [dbms.normalization.1nf-2nf-3nf]}
+      - {id: dbms.normalization.1nf-2nf-3nf, title: "1NF, 2NF and 3NF", tier: core, prereqs: [dbms.normalization.anomalies]}
       - {id: dbms.normalization.denormalization, title: "Denormalisation and when to do it", tier: important, prereqs: [dbms.normalization.1nf-2nf-3nf]}
 
   - id: dbms.transactions
@@ -63,7 +60,6 @@ topics:
       - {id: dbms.transactions.isolation-levels, title: "Isolation levels", tier: important, prereqs: [dbms.transactions.read-phenomena], tools: [postgresql, mysql], aliases: [read committed, repeatable read, serializable]}
       - {id: dbms.transactions.locking, title: "Locking: shared vs exclusive, row vs table", tier: important, prereqs: [dbms.transactions.acid, os.sync.mutex]}
       - {id: dbms.transactions.optimistic-pessimistic, title: "Optimistic vs pessimistic concurrency control", tier: important, prereqs: [dbms.transactions.locking], aliases: [version column, SELECT FOR UPDATE]}
-      - {id: dbms.transactions.two-phase-locking, title: "Two-phase locking", tier: good, prereqs: [dbms.transactions.locking]}
       - {id: dbms.transactions.mvcc, title: "MVCC (multi-version concurrency control)", tier: good, prereqs: [dbms.transactions.isolation-levels], tools: [postgresql, mysql]}
       - {id: dbms.transactions.db-deadlocks, title: "Deadlocks in databases", tier: good, prereqs: [dbms.transactions.locking, os.deadlock.deadlock]}
       - {id: dbms.transactions.wal-recovery, title: "Write-ahead logging and crash recovery", tier: good, prereqs: [dbms.transactions.acid], tools: [postgresql], aliases: [WAL]}

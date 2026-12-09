@@ -30,7 +30,7 @@ topics:
       - {id: apti.logical.coding-decoding, title: "Coding-decoding", tier: important}
       - {id: apti.logical.blood-relations, title: "Blood relations", tier: important}
       - {id: apti.logical.direction-sense, title: "Direction sense", tier: important}
-      - {id: apti.logical.syllogisms, title: "Syllogisms", tier: important, prereqs: [cs.logic.sets-relations]}
+      - {id: apti.logical.syllogisms, title: "Syllogisms", tier: important}
       - {id: apti.logical.seating-arrangement, title: "Seating and ordering arrangements", tier: core}
       - {id: apti.logical.puzzles, title: "Grid puzzles and logical deduction", tier: important, prereqs: [apti.logical.seating-arrangement]}
       - {id: apti.logical.clocks-calendars, title: "Clocks and calendars", tier: good}

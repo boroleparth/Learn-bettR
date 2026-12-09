@@ -89,6 +89,23 @@ class PackTests(unittest.TestCase):
         names = {"id": "x", "body": "Use `fork()`, `CREATE INDEX` and `java.util.concurrent.Semaphore`."}
         self.assertEqual(packs.code_snippets(names), [])
 
+    def test_brief_packs_have_their_own_rules(self):
+        cid = "cs.data.binary-hex"
+        self.assertEqual(self.syl.nodes[cid]["depth"], "brief")
+        full = copy.deepcopy(self.pack)
+        text = json.dumps(full).replace("os.sync.semaphore", cid)
+        long_pack = json.loads(text)
+        errors = "\n".join(packs.validate_pack(long_pack, self.syl, cid))
+        self.assertIn("a brief pack has at most", errors)
+        short = {**long_pack, "cards": [c for c in long_pack["cards"]
+                                        if c["id"].endswith(("#02", "#09", "#16"))]}
+        for n, c in enumerate(short["cards"], 1):
+            c["id"] = f"{cid}#{n:02d}"
+            if c["phase"] == "recall":
+                c["teach"] = f"{cid}#01"
+            c.pop("tools", None)
+        self.assertEqual(packs.validate_pack(short, self.syl, cid), [])
+
     def test_wrong_concept_and_bad_mcq(self):
         p = copy.deepcopy(self.pack)
         mcq = next(c for c in p["cards"] if c["type"] == "mcq")
@@ -131,7 +148,7 @@ class WorkflowTests(unittest.TestCase):
         syl = Syllabus(repo.syllabus_dir)
         cfg = llm.load_providers(repo.providers_path)
         mock_p = llm.get_provider(cfg, "mock", "drafter")
-        cid = "cs.data.binary-hex"
+        cid = "cs.data.character-encoding"
         quiet = lambda *_: None
 
         self.assertTrue(workflow.draft(repo, syl, mock_p, cid, log=quiet))

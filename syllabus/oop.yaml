@@ -10,24 +10,24 @@ topics:
     title: Classes and objects
     stage: 1
     concepts:
-      - {id: oop.basics.class-object, title: "Class vs object", tier: core, prereqs: [cs.langs.paradigms], tools: [java, python, typescript]}
-      - {id: oop.basics.state-behaviour, title: "State (fields) and behaviour (methods)", tier: core, prereqs: [oop.basics.class-object]}
-      - {id: oop.basics.constructors, title: "Constructors and object lifecycle", tier: important, prereqs: [oop.basics.class-object]}
-      - {id: oop.basics.static-vs-instance, title: "Static vs instance members", tier: important, prereqs: [oop.basics.state-behaviour]}
-      - {id: oop.basics.access-modifiers, title: "Access modifiers: public, private, protected", tier: core, prereqs: [oop.basics.state-behaviour]}
-      - {id: oop.basics.this-self, title: "this / self: the current object", tier: important, prereqs: [oop.basics.state-behaviour], tools: [java, python, javascript]}
+      - {id: oop.basics.class-object, title: "Class vs object", tier: core, depth: brief, prereqs: [cs.langs.paradigms], tools: [java, python, typescript]}
+      - {id: oop.basics.state-behaviour, title: "State (fields) and behaviour (methods)", tier: core, depth: brief, prereqs: [oop.basics.class-object]}
+      - {id: oop.basics.constructors, title: "Constructors and object lifecycle", tier: important, depth: brief, prereqs: [oop.basics.class-object]}
+      - {id: oop.basics.static-vs-instance, title: "Static vs instance members", tier: important, depth: brief, prereqs: [oop.basics.state-behaviour]}
+      - {id: oop.basics.access-modifiers, title: "Access modifiers: public, private, protected", tier: core, depth: brief, prereqs: [oop.basics.state-behaviour]}
+      - {id: oop.basics.this-self, title: "this / self: the current object", tier: important, depth: brief, prereqs: [oop.basics.state-behaviour], tools: [java, python, javascript]}
 
   - id: oop.pillars
     title: The four pillars
     stage: 1
     concepts:
-      - {id: oop.pillars.encapsulation, title: "Encapsulation", tier: core, prereqs: [oop.basics.access-modifiers]}
-      - {id: oop.pillars.abstraction, title: "Abstraction", tier: core, prereqs: [oop.pillars.encapsulation]}
-      - {id: oop.pillars.inheritance, title: "Inheritance", tier: core, prereqs: [oop.basics.class-object], aliases: [subclass, extends]}
-      - {id: oop.pillars.polymorphism, title: "Polymorphism", tier: core, prereqs: [oop.pillars.inheritance]}
-      - {id: oop.pillars.overloading-vs-overriding, title: "Overloading vs overriding (compile-time vs runtime polymorphism)", tier: core, prereqs: [oop.pillars.polymorphism], aliases: [method overloading, method overriding, dynamic dispatch]}
+      - {id: oop.pillars.encapsulation, title: "Encapsulation", tier: core, depth: brief, prereqs: [oop.basics.access-modifiers]}
+      - {id: oop.pillars.abstraction, title: "Abstraction", tier: core, depth: brief, prereqs: [oop.pillars.encapsulation]}
+      - {id: oop.pillars.inheritance, title: "Inheritance", tier: core, depth: brief, prereqs: [oop.basics.class-object], aliases: [subclass, extends]}
+      - {id: oop.pillars.polymorphism, title: "Polymorphism", tier: core, depth: brief, prereqs: [oop.pillars.inheritance]}
+      - {id: oop.pillars.overloading-vs-overriding, title: "Overloading vs overriding (compile-time vs runtime polymorphism)", tier: core, depth: brief, prereqs: [oop.pillars.polymorphism], aliases: [method overloading, method overriding, dynamic dispatch]}
       - {id: oop.pillars.interface-vs-abstract-class, title: "Interface vs abstract class", tier: core, prereqs: [oop.pillars.abstraction, oop.pillars.inheritance], tools: [java, typescript]}
-      - {id: oop.pillars.multiple-inheritance, title: "Multiple inheritance and the diamond problem", tier: important, prereqs: [oop.pillars.inheritance], tools: [cpp, java, python]}
+      - {id: oop.pillars.multiple-inheritance, title: "Multiple inheritance and the diamond problem", tier: important, depth: brief, prereqs: [oop.pillars.inheritance], tools: [cpp, java, python]}
 
   - id: oop.relations
     title: Relationships between classes

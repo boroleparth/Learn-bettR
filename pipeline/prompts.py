@@ -103,6 +103,12 @@ def concept_context(syl: Syllabus, cid: str) -> str:
         f"Where it sits: {syl.breadcrumb(cid)}",
         f"Market tier: {n['tier']} (core = every fresher needs it; important = common in interviews; good = useful depth)",
         f"Curriculum stage: {n['stage']} of 4",
+        f"Depth: {n.get('depth', 'full')}" + (
+            " -> write a BRIEF pack: this is first-year material the reader has likely seen. 1-3 learn cards "
+            "(at least one concept card; add a short example or comparison only if it really helps) and 2-4 recall "
+            "cards (a what card plus a check or gotcha). No hook or walkthrough needed. Focus on what a working "
+            "developer needs to remember and the common interview traps." if n.get("depth") == "brief" else
+            " -> write a FULL pack with every required learn and recall slot."),
     ]
     if n["aliases"]:
         lines.append("Also known as: " + ", ".join(map(str, n["aliases"])))

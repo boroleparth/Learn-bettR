@@ -10,10 +10,8 @@ topics:
     title: Network basics
     stage: 1
     concepts:
-      - {id: net.basics.what-is-network, title: "What a network is: hosts, links, switches, routers", tier: core}
-      - {id: net.basics.lan-wan-internet, title: "LAN, WAN and the internet", tier: good, prereqs: [net.basics.what-is-network]}
+      - {id: net.basics.what-is-network, title: "What a network is: hosts, links, switches, routers", tier: core, depth: brief}
       - {id: net.basics.bandwidth-latency, title: "Bandwidth, latency, throughput and jitter", tier: core, prereqs: [net.basics.what-is-network]}
-      - {id: net.basics.packet-switching, title: "Packet switching vs circuit switching", tier: good, prereqs: [net.basics.what-is-network]}
 
   - id: net.models
     title: Layered models
@@ -23,19 +21,17 @@ topics:
       - {id: net.models.osi, title: "The OSI model (7 layers)", tier: core, prereqs: [net.models.why-layers]}
       - {id: net.models.tcp-ip, title: "The TCP/IP model", tier: core, prereqs: [net.models.osi]}
       - {id: net.models.encapsulation, title: "Encapsulation: frames, packets, segments", tier: important, prereqs: [net.models.tcp-ip]}
-      - {id: net.models.devices-by-layer, title: "Hubs, switches, routers: which layer each works at", tier: important, prereqs: [net.models.osi]}
 
   - id: net.ip
     title: Addressing and routing
     stage: 2
     concepts:
-      - {id: net.ip.mac-vs-ip, title: "MAC address vs IP address", tier: core, prereqs: [net.models.devices-by-layer]}
+      - {id: net.ip.mac-vs-ip, title: "MAC address vs IP address", tier: core, prereqs: [net.models.osi]}
       - {id: net.ip.ipv4, title: "IPv4 addresses", tier: core, prereqs: [net.ip.mac-vs-ip, cs.data.binary-hex]}
       - {id: net.ip.subnetting-cidr, title: "Subnets and CIDR notation", tier: important, prereqs: [net.ip.ipv4], tools: [aws], aliases: [subnet mask, /24]}
       - {id: net.ip.public-private-nat, title: "Public vs private IPs and NAT", tier: core, prereqs: [net.ip.ipv4]}
       - {id: net.ip.ipv6, title: "IPv6 and why it exists", tier: important, prereqs: [net.ip.public-private-nat]}
       - {id: net.ip.dhcp, title: "DHCP", tier: important, prereqs: [net.ip.ipv4]}
-      - {id: net.ip.arp, title: "ARP", tier: good, prereqs: [net.ip.mac-vs-ip]}
       - {id: net.ip.routing, title: "Routing basics: gateways and routing tables", tier: important, prereqs: [net.ip.subnetting-cidr], aliases: [default gateway, BGP]}
       - {id: net.ip.icmp-tools, title: "ICMP, ping and traceroute", tier: good, prereqs: [net.ip.routing]}
 
@@ -74,7 +70,6 @@ topics:
       - {id: net.app.http-versions, title: "HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)", tier: important, prereqs: [net.app.http, net.transport.tcp-vs-udp]}
       - {id: net.app.https-tls, title: "HTTPS and the TLS handshake", tier: core, prereqs: [net.app.http, net.crypto.symmetric-asymmetric], tools: [lets-encrypt, openssl]}
       - {id: net.app.websockets, title: "WebSockets and real-time communication", tier: important, prereqs: [net.app.http], aliases: [long polling, server-sent events]}
-      - {id: net.app.email-protocols, title: "Email protocols: SMTP, IMAP, POP3", tier: good, prereqs: [net.transport.tcp]}
       - {id: net.app.ssh-ftp, title: "SSH, FTP and SFTP", tier: good, prereqs: [net.transport.tcp], tools: [openssh]}
 
   - id: net.security

@@ -4,25 +4,25 @@ The syllabus is the **tree of everything Learn-bettR teaches**: domains, topics,
 
 Level: **fresher**. Depth and breadth grow later. Changes are logged in [`CHANGELOG.md`](CHANGELOG.md).
 
-**Size:** 548 concepts (506 in the main feed).
+**Size:** 527 concepts (485 in the main feed): 50 **brief** (first-year material) and 435 **full**.
 
 | Domain | File | Concepts | Where it appears |
 |---|---|---|---|
 | CS Fundamentals | [`cs.yaml`](cs.yaml) | 19 | Main feed |
 | Object-Oriented Programming | [`oop.yaml`](oop.yaml) | 42 | Main feed |
-| Data Structures & Algorithms (conceptual) | [`dsa.yaml`](dsa.yaml) | 72 | Main feed |
-| Operating Systems | [`os.yaml`](os.yaml) | 62 | Main feed |
-| Databases | [`dbms.yaml`](dbms.yaml) | 56 | Main feed |
-| Computer Networks | [`net.yaml`](net.yaml) | 49 | Main feed |
-| Web Development (frontend + backend) | [`web.yaml`](web.yaml) | 69 | Main feed |
-| Engineering Tools & Practices | [`eng.yaml`](eng.yaml) | 67 | Main feed |
+| Data Structures & Algorithms (conceptual) | [`dsa.yaml`](dsa.yaml) | 68 | Main feed |
+| Operating Systems | [`os.yaml`](os.yaml) | 46 | Main feed |
+| Databases | [`dbms.yaml`](dbms.yaml) | 52 | Main feed |
+| Computer Networks | [`net.yaml`](net.yaml) | 44 | Main feed |
+| Web Development (frontend + backend) | [`web.yaml`](web.yaml) | 70 | Main feed |
+| Engineering Tools & Practices | [`eng.yaml`](eng.yaml) | 74 | Main feed |
 | System Design | [`sd.yaml`](sd.yaml) | 48 | Main feed |
 | AI for Engineers *(proposed)* | [`ai.yaml`](ai.yaml) | 22 | Main feed |
 | Aptitude & Reasoning | [`apti.yaml`](apti.yaml) | 24 | Own tab (secondary) |
 | Interview Prep | [`interview.yaml`](interview.yaml) | 18 | Own tab only |
 | Tool registry | [`tools.yaml`](tools.yaml) | 96 tools | — |
 
-Tiers: 202 core · 240 important · 106 good.
+Tiers: 201 core · 238 important · 88 good.
 
 ---
 
@@ -68,10 +68,10 @@ Before adding a concept, search the tree for its title and aliases. If it exists
 
 | Stage | Name | What's in it (main feed) | Concepts |
 |---|---|---|---|
-| **1** | Foundations | Data representation, logic, how programs run · OOP basics and pillars · complexity, arrays, hashing · network basics and layers · Git | 69 |
-| **2** | Core CS | Rest of OOP principles · core data structures, recursion, sorting, trees, heaps · all of OS fundamentals · relational DBs, SQL, normalisation, transactions, indexing · IP, TCP/UDP, crypto, HTTP, DNS · browser and frontend fundamentals · Linux · testing · web foundations | 228 |
-| **3** | Applied engineering | Design patterns · graphs, greedy, DP · containers vs VMs · ORMs and NoSQL · proxies, CDNs, URL-to-page · frameworks, backend, APIs, auth, web security, performance · Docker/K8s, CI/CD, cloud, team practices | 133 |
-| **4** | Systems & beyond | System design · observability · AI for engineers | 76 |
+| **1** | Foundations | Data representation, logic, how programs run · OOP basics and pillars · complexity, arrays, hashing · network basics and layers · Git | 67 |
+| **2** | Core CS | Rest of OOP principles · core data structures, recursion, sorting, trees, heaps · all of OS fundamentals · relational DBs, SQL, normalisation, transactions, indexing · IP, TCP/UDP, crypto, HTTP, DNS · browser and frontend fundamentals · Linux · testing · web foundations | 205 |
+| **3** | Applied engineering | Design patterns · graphs, greedy, DP · containers vs VMs · ORMs and NoSQL · proxies, CDNs, URL-to-page · frameworks, backend, APIs, auth, web security, performance · Docker/K8s, CI/CD, cloud, team practices | 135 |
+| **4** | Systems & beyond | System design · observability · AI for engineers | 78 |
 
 Rule: **a concept may only list prerequisites from its own stage or earlier.** The feed introduces stage *n + 1* concepts once stage *n* is reasonably learned, but, like everything, stages are suggestions, never locks.
 
@@ -125,6 +125,7 @@ topics:                       # in learning order
 | `tools` | no | Real-world tools where this concept shows up; IDs from [`tools.yaml`](tools.yaml) |
 | `aliases` | no | Other names, abbreviations and search terms (always strings: quote numbers like `"404"`) |
 | `roles` | no | `backend` / `frontend`. Omitted = relevant to everyone |
+| `depth` | no | `brief` for material taught before the 2nd year of a CS degree (a short refresher pack); omitted = `full` (a complete lesson). See [`docs/CARD-TEMPLATE.md`](../docs/CARD-TEMPLATE.md) §2 |
 
 ### ID rules
 

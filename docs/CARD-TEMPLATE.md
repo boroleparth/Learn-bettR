@@ -26,6 +26,17 @@ Rules of thumb:
 - **At least half of the pack's words are in the Learn phase.**
 - **Every Recall question is answerable from the Learn phase.** No question tests something that was never taught.
 
+### Depth: brief or full
+
+Each concept in the syllabus has a `depth`:
+
+| Depth | For | Pack |
+|---|---|---|
+| **full** (default) | Everything beyond first-year CS: the concepts that matter for jobs and interviews | The complete pack described below: all required Learn and Recall slots, about 12–16 cards |
+| **brief** | Material taught before the 2nd year of a CS degree (binary, Boolean logic, classes and objects, stacks and queues, binary search, ...) | A refresher: 1–3 Learn cards (at least one `concept`; a short example or comparison only if it really helps) and 2–4 Recall cards (a `what` plus a `check` or `gotcha`). No hook or walkthrough needed |
+
+Brief packs focus on what a working developer needs to remember and the common interview traps, not on teaching from scratch.
+
 ## 3. Pack file structure
 
 ```yaml

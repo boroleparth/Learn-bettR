@@ -9,6 +9,7 @@ import yaml
 SEGMENT = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 TIERS = ("core", "important", "good")
 TIER_RANK = {t: i for i, t in enumerate(TIERS)}
+DEPTHS = ("brief", "full")
 
 
 class Syllabus:
@@ -57,6 +58,7 @@ class Syllabus:
                 "kind": "concept", "title": c.get("title"), "tier": c.get("tier"), "stage": stage,
                 "domain": domain, "prereqs": list(c.get("prereqs", [])), "tools": list(c.get("tools", [])),
                 "aliases": list(c.get("aliases", [])), "roles": list(c.get("roles", [])),
+                "depth": c.get("depth", "full"),
             })
             self.concepts.append(c["id"])
 
@@ -83,6 +85,8 @@ class Syllabus:
             c = self.nodes[cid]
             if not isinstance(c["title"], str) or not c["title"]:
                 self.errors.append(f"{cid}: missing title")
+            if c["depth"] not in DEPTHS:
+                self.errors.append(f"{cid}: depth must be brief or full")
             if c["tier"] not in TIERS:
                 self.errors.append(f"{cid}: tier must be one of {', '.join(TIERS)}")
             for alias in c["aliases"]:

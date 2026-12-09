@@ -17,6 +17,7 @@ topics:
       - {id: eng.git.merge-vs-rebase, title: "Merge vs rebase", tier: core, prereqs: [eng.git.branches], tools: [git]}
       - {id: eng.git.merge-conflicts, title: "Merge conflicts", tier: core, prereqs: [eng.git.merge-vs-rebase], tools: [git]}
       - {id: eng.git.pull-requests, title: "Pull requests and code review", tier: core, prereqs: [eng.git.remotes], tools: [github]}
+      - {id: eng.git.commit-messages, title: "Good commits and commit messages", tier: important, prereqs: [eng.git.commits-snapshots], tools: [git]}
       - {id: eng.git.undoing, title: "Undoing changes: revert, reset, restore", tier: important, prereqs: [eng.git.commits-snapshots], tools: [git]}
       - {id: eng.git.workflows, title: "Branching workflows: feature branches, trunk-based, GitFlow", tier: important, prereqs: [eng.git.pull-requests]}
       - {id: eng.git.gitignore-tags, title: ".gitignore and tags", tier: good, prereqs: [eng.git.commits-snapshots], tools: [git]}
@@ -30,6 +31,7 @@ topics:
       - {id: eng.linux.shell-basics, title: "The shell and essential commands", tier: core, prereqs: [eng.linux.why-linux], tools: [bash], aliases: [terminal, ls cd grep]}
       - {id: eng.linux.permissions, title: "Users, groups and file permissions", tier: core, prereqs: [eng.linux.filesystem-layout], tools: [linux], aliases: [chmod, chown, sudo, "755"]}
       - {id: eng.linux.pipes-redirection, title: "Pipes and redirection", tier: important, prereqs: [eng.linux.shell-basics], tools: [bash], aliases: [stdin stdout stderr]}
+      - {id: eng.linux.regex, title: "Regular expressions: what they are for and their pitfalls", tier: good, prereqs: [eng.linux.shell-basics], tools: [bash, python, javascript], aliases: [regex, grep]}
       - {id: eng.linux.processes-signals, title: "Managing processes and signals", tier: important, prereqs: [eng.linux.shell-basics, os.process.process], tools: [linux], aliases: [ps, top, kill, SIGTERM]}
       - {id: eng.linux.env-vars, title: "Environment variables and PATH", tier: important, prereqs: [eng.linux.shell-basics], tools: [bash]}
       - {id: eng.linux.package-managers, title: "Package managers", tier: important, prereqs: [eng.linux.shell-basics], tools: [apt, npm, pip]}
@@ -55,6 +57,7 @@ topics:
     concepts:
       - {id: eng.cicd.ci-vs-cd, title: "Continuous integration vs continuous delivery/deployment", tier: core, prereqs: [eng.git.pull-requests]}
       - {id: eng.cicd.pipelines, title: "Build pipelines: build, test, deploy stages", tier: core, prereqs: [eng.cicd.ci-vs-cd], tools: [github-actions, jenkins]}
+      - {id: eng.cicd.linters-static-analysis, title: "Linters, formatters and static analysis", tier: important, prereqs: [eng.cicd.pipelines], aliases: [ESLint, Prettier, lint, SonarQube]}
       - {id: eng.cicd.environments, title: "Dev, staging and production environments", tier: important, prereqs: [eng.cicd.ci-vs-cd]}
       - {id: eng.cicd.deployment-strategies, title: "Deployment strategies: rolling, blue-green, canary", tier: important, prereqs: [eng.cicd.environments], tools: [kubernetes]}
       - {id: eng.cicd.feature-flags, title: "Feature flags", tier: good, prereqs: [eng.cicd.deployment-strategies]}
@@ -69,6 +72,7 @@ topics:
       - {id: eng.testing.unit-tests, title: "Unit tests", tier: core, prereqs: [eng.testing.test-pyramid], tools: [junit, pytest, jest]}
       - {id: eng.testing.integration-tests, title: "Integration tests", tier: important, prereqs: [eng.testing.unit-tests]}
       - {id: eng.testing.e2e-tests, title: "End-to-end tests", tier: important, prereqs: [eng.testing.integration-tests], tools: [playwright, selenium]}
+      - {id: eng.testing.load-testing, title: "Load and performance testing", tier: good, prereqs: [eng.testing.integration-tests], aliases: [k6, JMeter, stress test]}
       - {id: eng.testing.mocks-stubs, title: "Mocks, stubs and fakes", tier: important, prereqs: [eng.testing.unit-tests, oop.relations.dependency-injection]}
       - {id: eng.testing.tdd, title: "Test-driven development", tier: good, prereqs: [eng.testing.unit-tests], aliases: [TDD, red green refactor]}
       - {id: eng.testing.coverage, title: "Code coverage and its limits", tier: good, prereqs: [eng.testing.unit-tests]}
@@ -96,8 +100,10 @@ topics:
       - {id: eng.observability.three-pillars, title: "Logs, metrics and traces", tier: important, tools: [opentelemetry]}
       - {id: eng.observability.logging, title: "Structured logging and log levels", tier: important, prereqs: [eng.observability.three-pillars], tools: [elk]}
       - {id: eng.observability.metrics-dashboards, title: "Metrics and dashboards", tier: important, prereqs: [eng.observability.three-pillars], tools: [prometheus, grafana]}
+      - {id: eng.observability.profiling, title: "Profiling: finding where time and memory go", tier: important, prereqs: [eng.observability.metrics-dashboards], tools: [chrome-devtools, python, java], aliases: [profiler, flame graph, memory leak]}
       - {id: eng.observability.tracing, title: "Distributed tracing", tier: good, prereqs: [eng.observability.three-pillars], tools: [opentelemetry]}
       - {id: eng.observability.alerting, title: "Alerting and on-call", tier: good, prereqs: [eng.observability.metrics-dashboards]}
+      - {id: eng.observability.incidents, title: "Incidents, on-call and blameless postmortems", tier: good, prereqs: [eng.observability.alerting], aliases: [postmortem, SEV, on-call]}
       - {id: eng.observability.error-tracking, title: "Error tracking", tier: good, prereqs: [eng.observability.logging], tools: [sentry]}
 
   - id: eng.process
@@ -107,6 +113,7 @@ topics:
       - {id: eng.process.sdlc, title: "Software development life cycle", tier: important, aliases: [SDLC, waterfall]}
       - {id: eng.process.agile-scrum, title: "Agile and Scrum: sprints, standups, retros", tier: important, prereqs: [eng.process.sdlc], tools: [jira]}
       - {id: eng.process.code-review, title: "Good code review practice", tier: important, prereqs: [eng.git.pull-requests]}
+      - {id: eng.process.clean-code, title: "Readable code: naming, small functions, code smells", tier: important, prereqs: [eng.process.code-review], aliases: [clean code, refactoring, code smell]}
       - {id: eng.process.debugging, title: "Debugging methodically: reproduce, isolate, fix, prevent", tier: important, prereqs: [eng.testing.why-test], tools: [chrome-devtools], aliases: [debugger, breakpoints, root cause]}
       - {id: eng.process.semver, title: "Semantic versioning", tier: important, tools: [semver, npm], aliases: [major minor patch]}
       - {id: eng.process.dependencies, title: "Dependencies, lockfiles and supply-chain risk", tier: good, prereqs: [eng.linux.package-managers, eng.process.semver], tools: [npm, pip]}

@@ -76,6 +76,7 @@ topics:
       - {id: web.apis.graphql, title: "GraphQL and how it differs from REST", tier: important, prereqs: [web.apis.rest], tools: [graphql]}
       - {id: web.apis.grpc, title: "gRPC and protocol buffers", tier: good, prereqs: [web.apis.rest, net.app.http-versions], tools: [grpc]}
       - {id: web.apis.webhooks, title: "Webhooks", tier: important, prereqs: [web.apis.rest], tools: [github]}
+      - {id: web.apis.third-party-apis, title: "Integrating third-party APIs: keys, limits, errors, retries", tier: important, prereqs: [web.apis.rest], tools: [postman], aliases: [Stripe, SDK, rate limits]}
       - {id: web.apis.api-docs, title: "API documentation with OpenAPI/Swagger", tier: good, prereqs: [web.apis.rest-design], aliases: [swagger]}
 
   - id: web.auth

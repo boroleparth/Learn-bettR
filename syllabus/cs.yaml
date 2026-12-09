@@ -10,32 +10,32 @@ topics:
     title: Data representation
     stage: 1
     concepts:
-      - {id: cs.data.binary-hex, title: "Binary, decimal and hexadecimal", tier: core, aliases: [number systems, base 2, base 16]}
-      - {id: cs.data.bits-bytes-units, title: "Bits, bytes and size units (KB, MB, KiB)", tier: core, prereqs: [cs.data.binary-hex]}
-      - {id: cs.data.signed-integers, title: "Signed integers, two's complement and overflow", tier: important, prereqs: [cs.data.binary-hex], aliases: [integer overflow]}
-      - {id: cs.data.floating-point, title: "Floating point and why 0.1 + 0.2 != 0.3", tier: important, prereqs: [cs.data.binary-hex], aliases: [IEEE 754, float precision], tools: [javascript, python]}
+      - {id: cs.data.binary-hex, title: "Binary, decimal and hexadecimal", tier: core, depth: brief, aliases: [number systems, base 2, base 16]}
+      - {id: cs.data.bits-bytes-units, title: "Bits, bytes and size units (KB, MB, KiB)", tier: core, depth: brief, prereqs: [cs.data.binary-hex]}
+      - {id: cs.data.signed-integers, title: "Signed integers, two's complement and overflow", tier: important, depth: brief, prereqs: [cs.data.binary-hex], aliases: [integer overflow]}
+      - {id: cs.data.floating-point, title: "Floating point and why 0.1 + 0.2 != 0.3", tier: important, depth: brief, prereqs: [cs.data.binary-hex], aliases: [IEEE 754, float precision], tools: [javascript, python]}
+      - {id: cs.data.money-decimals, title: "Representing money: decimals and integer cents", tier: important, prereqs: [cs.data.floating-point], tools: [java, python, postgresql], aliases: [BigDecimal, DECIMAL, NUMERIC, cents]}
       - {id: cs.data.character-encoding, title: "Character encoding: ASCII, Unicode, UTF-8", tier: important, prereqs: [cs.data.bits-bytes-units], aliases: [utf8, charset]}
+      - {id: cs.data.dates-timezones, title: "Dates, times and time zones (UTC, ISO 8601)", tier: important, tools: [javascript, python, postgresql], aliases: [UTC, ISO 8601, DST, Unix time, epoch]}
 
   - id: cs.logic
     title: Logic and maths essentials
     stage: 1
     concepts:
-      - {id: cs.logic.boolean-logic, title: "Boolean logic and truth tables", tier: core, aliases: [AND OR NOT, logic gates]}
-      - {id: cs.logic.bitwise-ops, title: "Bitwise operations and bit masks", tier: important, prereqs: [cs.logic.boolean-logic, cs.data.binary-hex], aliases: [xor, shift, bitmask]}
-      - {id: cs.logic.logarithms, title: "Logarithms and exponents (why log n is small)", tier: core, aliases: [log n, powers of two]}
-      - {id: cs.logic.sets-relations, title: "Sets and relations", tier: good}
+      - {id: cs.logic.boolean-logic, title: "Boolean logic and truth tables", tier: core, depth: brief, aliases: [AND OR NOT, logic gates]}
+      - {id: cs.logic.bitwise-ops, title: "Bitwise operations and bit masks", tier: important, depth: brief, prereqs: [cs.logic.boolean-logic, cs.data.binary-hex], aliases: [xor, shift, bitmask]}
+      - {id: cs.logic.logarithms, title: "Logarithms and exponents (why log n is small)", tier: core, depth: brief, aliases: [log n, powers of two]}
 
   - id: cs.langs
     title: How programs run
     stage: 1
     concepts:
-      - {id: cs.langs.compiled-vs-interpreted, title: "Compiled vs interpreted languages", tier: core, tools: [c, python, java]}
-      - {id: cs.langs.compiler-pipeline, title: "Compiler stages: lexing, parsing, codegen, linking", tier: good, prereqs: [cs.langs.compiled-vs-interpreted]}
+      - {id: cs.langs.compiled-vs-interpreted, title: "Compiled vs interpreted languages", tier: core, depth: brief, tools: [c, python, java]}
       - {id: cs.langs.bytecode-vm-jit, title: "Bytecode, virtual machines and JIT compilation", tier: important, prereqs: [cs.langs.compiled-vs-interpreted], tools: [jvm, v8, nodejs], aliases: [just in time]}
-      - {id: cs.langs.static-vs-dynamic-typing, title: "Static vs dynamic typing", tier: core, tools: [java, python, typescript]}
-      - {id: cs.langs.strong-vs-weak-typing, title: "Strong vs weak typing and type coercion", tier: important, prereqs: [cs.langs.static-vs-dynamic-typing], tools: [javascript]}
-      - {id: cs.langs.stack-vs-heap, title: "Stack vs heap memory", tier: core, aliases: [call stack, heap allocation]}
+      - {id: cs.langs.static-vs-dynamic-typing, title: "Static vs dynamic typing", tier: core, depth: brief, tools: [java, python, typescript]}
+      - {id: cs.langs.strong-vs-weak-typing, title: "Strong vs weak typing and type coercion", tier: important, depth: brief, prereqs: [cs.langs.static-vs-dynamic-typing], tools: [javascript]}
+      - {id: cs.langs.stack-vs-heap, title: "Stack vs heap memory", tier: core, depth: brief, aliases: [call stack, heap allocation]}
       - {id: cs.langs.garbage-collection, title: "Garbage collection vs manual memory management", tier: important, prereqs: [cs.langs.stack-vs-heap], tools: [jvm, python, c, rust], aliases: [GC, memory leak]}
-      - {id: cs.langs.pass-by-value-reference, title: "Pass by value vs pass by reference", tier: core, prereqs: [cs.langs.stack-vs-heap]}
-      - {id: cs.langs.paradigms, title: "Programming paradigms: imperative, OOP, functional, declarative", tier: important, aliases: [functional programming]}
-      - {id: cs.langs.mutability, title: "Mutable vs immutable values", tier: important, prereqs: [cs.langs.pass-by-value-reference]}
+      - {id: cs.langs.pass-by-value-reference, title: "Pass by value vs pass by reference", tier: core, depth: brief, prereqs: [cs.langs.stack-vs-heap]}
+      - {id: cs.langs.paradigms, title: "Programming paradigms: imperative, OOP, functional, declarative", tier: important, depth: brief, aliases: [functional programming]}
+      - {id: cs.langs.mutability, title: "Mutable vs immutable values", tier: important, depth: brief, prereqs: [cs.langs.pass-by-value-reference]}

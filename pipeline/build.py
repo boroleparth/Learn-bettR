@@ -35,7 +35,7 @@ def build(repo: Repo, syl: Syllabus, statuses=("live",)) -> dict:
     nodes, by_tool, by_tier, by_stage = {}, {}, {}, {}
     for nid, n in syl.nodes.items():
         node = {k: n[k] for k in ("kind", "title", "parent", "path", "sort") if k in n}
-        for k in ("stage", "tier", "feed", "summary", "tools", "aliases", "roles", "prereqs"):
+        for k in ("stage", "tier", "depth", "feed", "summary", "tools", "aliases", "roles", "prereqs"):
             if n.get(k) not in (None, [], ""):
                 node[k] = n[k]
         if n["kind"] == "concept":

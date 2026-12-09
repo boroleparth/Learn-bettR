@@ -32,6 +32,9 @@ ALLOWED_TYPES = {
 }
 REQUIRED_LEARN = {"hook", "concept", "walkthrough", "in-the-wild", "summary"}
 REQUIRED_RECALL = {"what", "why", "gotcha", "check"}
+# Brief packs: first-year material, kept short (CARD-TEMPLATE.md §2).
+BRIEF_REQUIRED_LEARN, BRIEF_REQUIRED_RECALL = {"concept"}, {"what"}
+BRIEF_MAX_LEARN, BRIEF_MAX_RECALL = 3, 4
 REQUIRED_FIELDS = {
     "explainer": ["body"],
     "steps": ["title", "steps", "takeaway"],
@@ -140,6 +143,7 @@ def validate_pack(pack: dict, syl: Syllabus, expect_concept: str | None = None) 
     if not isinstance(cards, list) or not cards:
         return e + ["cards must be a non-empty list"]
 
+    brief = syl.nodes[cid].get("depth") == "brief"
     by_id = {c.get("id"): c for c in cards if isinstance(c, dict)}
     numbers, learn_slots, recall_slots = [], set(), set()
     learn_words = recall_words = 0
@@ -244,11 +248,21 @@ def validate_pack(pack: dict, syl: Syllabus, expect_concept: str | None = None) 
         e.append("card numbers must be unique")
     if set(numbers) & set(pack.get("retired") or []):
         e.append("a retired card number is reused")
-    if REQUIRED_LEARN - learn_slots:
-        e.append(f"missing learn slots: {', '.join(sorted(REQUIRED_LEARN - learn_slots))}")
-    if REQUIRED_RECALL - recall_slots:
-        e.append(f"missing recall slots: {', '.join(sorted(REQUIRED_RECALL - recall_slots))}")
-    if learn_words < recall_words:
+    need_learn = BRIEF_REQUIRED_LEARN if brief else REQUIRED_LEARN
+    need_recall = BRIEF_REQUIRED_RECALL if brief else REQUIRED_RECALL
+    if need_learn - learn_slots:
+        e.append(f"missing learn slots: {', '.join(sorted(need_learn - learn_slots))}")
+    if need_recall - recall_slots:
+        e.append(f"missing recall slots: {', '.join(sorted(need_recall - recall_slots))}")
+    if brief:
+        n_learn = sum(1 for c in cards if isinstance(c, dict) and c.get("phase") == "learn")
+        n_recall = sum(1 for c in cards if isinstance(c, dict) and c.get("phase") == "recall")
+        if n_learn > BRIEF_MAX_LEARN or n_recall > BRIEF_MAX_RECALL:
+            e.append(f"a brief pack has at most {BRIEF_MAX_LEARN} learn and {BRIEF_MAX_RECALL} recall cards "
+                     f"(this one has {n_learn} and {n_recall}): keep first-year material short")
+        if not ({"check", "gotcha"} & recall_slots):
+            e.append("a brief pack needs one check or gotcha question")
+    if not brief and learn_words < recall_words:
         e.append(f"learn phase has {learn_words} words but recall has {recall_words}: teach more than you test")
     if syl.nodes[cid]["tools"] and not any(c.get("tools") for c in cards if isinstance(c, dict)):
         names = ", ".join(syl.nodes[cid]["tools"])

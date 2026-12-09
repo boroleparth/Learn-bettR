@@ -1,5 +1,19 @@
 # Syllabus changelog
 
+## v0.4 — 2026-12-09 (company-grade tuning, pack depth)
+
+The owner said the syllabus read like a degree, not like what companies use, and that first-year material should be brief.
+
+**Pack depth.** New concept field `depth`. 50 concepts taught before the 2nd year of a CS degree (data representation, logic, language basics, OOP basics and pillars, intro complexity, arrays, lists, stacks, queues, basic recursion, linear/binary search, simple sorts, tree terminology, what a network is) are `brief`: 2–7 card refresher packs. Everything else is `full`.
+
+**Removed: exam material companies don't use (31):** sets and relations; compiler stages; counting/radix sort, heap sort, segment/Fenwick trees, minimum spanning trees; interrupts, kernel types, boot process, PCB; scheduling metrics, FCFS/SJF, round robin, priority and multilevel queues (one practical scheduling concept remains, now `os.process.scheduling`); dining philosophers, Banker's algorithm; logical vs physical addresses, contiguous allocation, fragmentation, segmentation, page tables/TLB; schema vs instance, functional dependencies, BCNF, two-phase locking; LAN/WAN, packet switching, devices by layer, ARP, email protocols.
+
+**Reworded to the practical version:** read-write locks; lightweight threads (Java virtual threads, goroutines); "How the OS shares CPU time".
+
+**Added: what engineers deal with at work (10):** money as decimals or integer cents; dates, times and time zones; good commits and commit messages; regular expressions; linters, formatters and static analysis; load and performance testing; profiling; incidents and postmortems; readable code and code smells; integrating third-party APIs.
+
+Totals: 527 concepts (485 main feed; 50 brief, 435 full). Tiers: 201 core · 238 important · 88 good.
+
 ## v0.3 — 2026-12-09 (developer focus)
 
 The owner wants software-development concepts, not hardware. Removed:
