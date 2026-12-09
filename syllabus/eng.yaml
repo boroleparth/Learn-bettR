@@ -8,6 +8,7 @@ domain:
 topics:
   - id: eng.git
     title: Git and version control
+    stage: 1
     concepts:
       - {id: eng.git.why-version-control, title: "Why version control", tier: core, tools: [git]}
       - {id: eng.git.commits-snapshots, title: "Commits, snapshots and the staging area", tier: core, prereqs: [eng.git.why-version-control], tools: [git], aliases: [git add, git commit]}
@@ -22,6 +23,7 @@ topics:
 
   - id: eng.linux
     title: Linux and the command line
+    stage: 2
     concepts:
       - {id: eng.linux.why-linux, title: "Why servers run Linux", tier: core, prereqs: [os.basics.what-is-os], tools: [linux]}
       - {id: eng.linux.filesystem-layout, title: "Linux filesystem layout (/etc, /var, /home, /usr)", tier: important, prereqs: [eng.linux.why-linux], tools: [linux]}
@@ -31,11 +33,12 @@ topics:
       - {id: eng.linux.processes-signals, title: "Managing processes and signals", tier: important, prereqs: [eng.linux.shell-basics, os.process.process], tools: [linux], aliases: [ps, top, kill, SIGTERM]}
       - {id: eng.linux.env-vars, title: "Environment variables and PATH", tier: important, prereqs: [eng.linux.shell-basics], tools: [bash]}
       - {id: eng.linux.package-managers, title: "Package managers", tier: important, prereqs: [eng.linux.shell-basics], tools: [apt, npm, pip]}
-      - {id: eng.linux.ssh, title: "SSH and key-based login", tier: core, prereqs: [eng.linux.shell-basics, net.security.symmetric-asymmetric], tools: [openssh]}
+      - {id: eng.linux.ssh, title: "SSH and key-based login", tier: core, prereqs: [eng.linux.shell-basics, net.crypto.symmetric-asymmetric], tools: [openssh]}
       - {id: eng.linux.services-logs, title: "Services and logs (systemd, journalctl)", tier: good, prereqs: [eng.linux.processes-signals], tools: [linux]}
 
   - id: eng.containers
     title: Containers and orchestration
+    stage: 3
     concepts:
       - {id: eng.containers.why-containers, title: "Why containers ('works on my machine')", tier: core, prereqs: [os.virtualization.containers-vs-vms], tools: [docker]}
       - {id: eng.containers.images-vs-containers, title: "Images vs containers", tier: core, prereqs: [eng.containers.why-containers], tools: [docker]}
@@ -48,6 +51,7 @@ topics:
 
   - id: eng.cicd
     title: CI/CD and deployment
+    stage: 3
     concepts:
       - {id: eng.cicd.ci-vs-cd, title: "Continuous integration vs continuous delivery/deployment", tier: core, prereqs: [eng.git.pull-requests]}
       - {id: eng.cicd.pipelines, title: "Build pipelines: build, test, deploy stages", tier: core, prereqs: [eng.cicd.ci-vs-cd], tools: [github-actions, jenkins]}
@@ -58,6 +62,7 @@ topics:
 
   - id: eng.testing
     title: Testing
+    stage: 2
     concepts:
       - {id: eng.testing.why-test, title: "Why we write automated tests", tier: core}
       - {id: eng.testing.test-pyramid, title: "The test pyramid", tier: core, prereqs: [eng.testing.why-test]}
@@ -71,6 +76,7 @@ topics:
 
   - id: eng.cloud
     title: Cloud basics
+    stage: 3
     concepts:
       - {id: eng.cloud.what-is-cloud, title: "What cloud computing is", tier: core, tools: [aws, gcp, azure]}
       - {id: eng.cloud.service-models, title: "IaaS vs PaaS vs SaaS", tier: core, prereqs: [eng.cloud.what-is-cloud], tools: [aws-ec2, vercel]}
@@ -85,6 +91,7 @@ topics:
 
   - id: eng.observability
     title: Observability
+    stage: 4
     concepts:
       - {id: eng.observability.three-pillars, title: "Logs, metrics and traces", tier: important, tools: [opentelemetry]}
       - {id: eng.observability.logging, title: "Structured logging and log levels", tier: important, prereqs: [eng.observability.three-pillars], tools: [elk]}
@@ -95,10 +102,12 @@ topics:
 
   - id: eng.process
     title: How teams work
+    stage: 3
     concepts:
       - {id: eng.process.sdlc, title: "Software development life cycle", tier: important, aliases: [SDLC, waterfall]}
       - {id: eng.process.agile-scrum, title: "Agile and Scrum: sprints, standups, retros", tier: important, prereqs: [eng.process.sdlc], tools: [jira]}
       - {id: eng.process.code-review, title: "Good code review practice", tier: important, prereqs: [eng.git.pull-requests]}
+      - {id: eng.process.debugging, title: "Debugging methodically: reproduce, isolate, fix, prevent", tier: important, prereqs: [eng.testing.why-test], tools: [chrome-devtools], aliases: [debugger, breakpoints, root cause]}
       - {id: eng.process.semver, title: "Semantic versioning", tier: important, tools: [semver, npm], aliases: [major minor patch]}
       - {id: eng.process.dependencies, title: "Dependencies, lockfiles and supply-chain risk", tier: good, prereqs: [eng.linux.package-managers, eng.process.semver], tools: [npm, pip]}
       - {id: eng.process.technical-debt, title: "Technical debt and refactoring", tier: good}

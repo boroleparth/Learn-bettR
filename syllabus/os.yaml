@@ -8,6 +8,7 @@ domain:
 topics:
   - id: os.basics
     title: OS basics
+    stage: 2
     concepts:
       - {id: os.basics.what-is-os, title: "What an operating system does", tier: core, prereqs: [cs.computer.memory-hierarchy], tools: [linux, windows, macos, android]}
       - {id: os.basics.kernel-user-mode, title: "Kernel mode vs user mode", tier: core, prereqs: [os.basics.what-is-os], aliases: [kernel space, user space, privilege rings]}
@@ -18,6 +19,7 @@ topics:
 
   - id: os.process
     title: Processes
+    stage: 2
     concepts:
       - {id: os.process.process, title: "Program vs process", tier: core, prereqs: [os.basics.what-is-os]}
       - {id: os.process.memory-layout, title: "Process memory layout: code, data, heap, stack", tier: core, prereqs: [os.process.process, cs.langs.stack-vs-heap]}
@@ -30,6 +32,7 @@ topics:
 
   - id: os.threads
     title: Threads and concurrency
+    stage: 2
     concepts:
       - {id: os.threads.thread, title: "What a thread is", tier: core, prereqs: [os.process.memory-layout]}
       - {id: os.threads.process-vs-thread, title: "Process vs thread", tier: core, prereqs: [os.threads.thread]}
@@ -41,6 +44,7 @@ topics:
 
   - id: os.scheduling
     title: CPU scheduling
+    stage: 2
     concepts:
       - {id: os.scheduling.basics, title: "Why scheduling exists; preemptive vs non-preemptive", tier: core, prereqs: [os.process.states]}
       - {id: os.scheduling.metrics, title: "Scheduling metrics: turnaround, waiting, response time", tier: important, prereqs: [os.scheduling.basics]}
@@ -51,6 +55,7 @@ topics:
 
   - id: os.sync
     title: Synchronisation
+    stage: 2
     concepts:
       - {id: os.sync.race-condition, title: "Race conditions", tier: core, prereqs: [os.threads.concurrency-vs-parallelism]}
       - {id: os.sync.critical-section, title: "Critical section problem", tier: core, prereqs: [os.sync.race-condition]}
@@ -63,9 +68,11 @@ topics:
       - {id: os.sync.producer-consumer, title: "Producer-consumer problem", tier: important, prereqs: [os.sync.semaphore], aliases: [bounded buffer]}
       - {id: os.sync.readers-writers, title: "Readers-writers problem and read-write locks", tier: good, prereqs: [os.sync.semaphore]}
       - {id: os.sync.dining-philosophers, title: "Dining philosophers problem", tier: good, prereqs: [os.sync.semaphore]}
+      - {id: os.sync.thread-safety, title: "Thread safety: shared state, immutability and concurrent collections", tier: important, prereqs: [os.sync.mutex, os.sync.atomic-operations, cs.langs.mutability], tools: [java, python], aliases: [thread-safe, ConcurrentHashMap]}
 
   - id: os.deadlock
     title: Deadlocks
+    stage: 2
     concepts:
       - {id: os.deadlock.deadlock, title: "What a deadlock is", tier: core, prereqs: [os.sync.mutex]}
       - {id: os.deadlock.coffman-conditions, title: "The four necessary conditions", tier: core, prereqs: [os.deadlock.deadlock], aliases: [coffman conditions]}
@@ -75,6 +82,7 @@ topics:
 
   - id: os.memory
     title: Memory management
+    stage: 2
     concepts:
       - {id: os.memory.address-spaces, title: "Logical vs physical addresses", tier: core, prereqs: [os.process.memory-layout]}
       - {id: os.memory.contiguous-allocation, title: "Contiguous allocation: first, best and worst fit", tier: good, prereqs: [os.memory.address-spaces]}
@@ -90,6 +98,7 @@ topics:
 
   - id: os.storage
     title: Files and storage
+    stage: 2
     concepts:
       - {id: os.storage.file-system-basics, title: "File systems: files, directories, metadata", tier: important, prereqs: [os.basics.what-is-os], tools: [linux]}
       - {id: os.storage.inodes-links, title: "Inodes, hard links and symbolic links", tier: good, prereqs: [os.storage.file-system-basics], tools: [linux]}
@@ -99,6 +108,7 @@ topics:
 
   - id: os.virtualization
     title: Virtualisation and containers
+    stage: 3
     concepts:
       - {id: os.virtualization.virtual-machines, title: "Virtual machines and hypervisors", tier: important, prereqs: [os.basics.kernel-user-mode], tools: [aws-ec2]}
       - {id: os.virtualization.namespaces-cgroups, title: "Linux namespaces and cgroups", tier: important, prereqs: [os.process.process], tools: [linux, docker]}

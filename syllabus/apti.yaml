@@ -2,12 +2,13 @@ domain:
   id: apti
   title: Aptitude & Reasoning
   feed: tab
-  order: 10
+  order: 11
   summary: Quantitative, logical and verbal aptitude as tested in online assessments. Secondary domain with its own tab; optional low mix into the main feed. Cards teach the method and shortcuts, then check with MCQs.
 
 topics:
   - id: apti.quant
     title: Quantitative aptitude
+    stage: 1
     concepts:
       - {id: apti.quant.number-system, title: "Number system: divisibility, HCF and LCM", tier: core, aliases: [GCD]}
       - {id: apti.quant.percentages, title: "Percentages", tier: core}
@@ -23,6 +24,7 @@ topics:
 
   - id: apti.logical
     title: Logical reasoning
+    stage: 1
     concepts:
       - {id: apti.logical.series, title: "Number and letter series", tier: core}
       - {id: apti.logical.coding-decoding, title: "Coding-decoding", tier: important}
@@ -35,6 +37,7 @@ topics:
 
   - id: apti.verbal
     title: Verbal ability
+    stage: 1
     concepts:
       - {id: apti.verbal.sentence-correction, title: "Sentence correction and common grammar errors", tier: important}
       - {id: apti.verbal.vocabulary, title: "Vocabulary: synonyms, antonyms, word usage", tier: good}
@@ -42,5 +45,7 @@ topics:
 
   - id: apti.di
     title: Data interpretation
+    stage: 1
     concepts:
       - {id: apti.di.tables-charts, title: "Reading tables, bar, line and pie charts", tier: important, prereqs: [apti.quant.percentages, apti.quant.ratio-proportion]}
+      - {id: apti.di.caselets-data-sufficiency, title: "Caselets and data sufficiency", tier: good, prereqs: [apti.di.tables-charts]}

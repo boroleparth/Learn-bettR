@@ -2,12 +2,13 @@ domain:
   id: interview
   title: Interview Prep
   feed: tab
-  order: 11
+  order: 12
   summary: How hiring works and how to perform in each round. Lives in its own tab and never appears in the main learning feed. Technical knowledge itself is taught in the other domains; this domain is about presenting it.
 
 topics:
   - id: interview.process
     title: The hiring process
+    stage: 1
     concepts:
       - {id: interview.process.pipeline, title: "A typical fresher hiring pipeline", tier: core}
       - {id: interview.process.resume, title: "Writing a resume that passes screening (ATS)", tier: core, prereqs: [interview.process.pipeline], aliases: [CV, ATS]}
@@ -16,6 +17,7 @@ topics:
 
   - id: interview.technical
     title: Technical rounds
+    stage: 4
     concepts:
       - {id: interview.technical.think-aloud, title: "Thinking out loud and clarifying the problem", tier: core}
       - {id: interview.technical.coding-round-strategy, title: "Coding round strategy: brute force, optimise, test", tier: core, prereqs: [interview.technical.think-aloud, dsa.patterns.pattern-recognition]}
@@ -26,6 +28,7 @@ topics:
 
   - id: interview.behavioral
     title: Behavioural and HR
+    stage: 1
     concepts:
       - {id: interview.behavioral.star-method, title: "The STAR method", tier: core}
       - {id: interview.behavioral.tell-me-about-yourself, title: "Tell me about yourself", tier: core, prereqs: [interview.behavioral.star-method]}
@@ -36,6 +39,7 @@ topics:
 
   - id: interview.offer
     title: Offers
+    stage: 4
     concepts:
       - {id: interview.offer.understanding-offers, title: "Understanding an offer: CTC, base, bonus, equity", tier: good}
       - {id: interview.offer.negotiation, title: "Negotiating politely", tier: good, prereqs: [interview.offer.understanding-offers]}

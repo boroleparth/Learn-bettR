@@ -8,6 +8,7 @@ domain:
 topics:
   - id: dbms.basics
     title: Database basics
+    stage: 2
     concepts:
       - {id: dbms.basics.what-is-dbms, title: "What a DBMS is and why not just files", tier: core, tools: [postgresql, mysql, sqlite]}
       - {id: dbms.basics.schema-instance, title: "Schema vs instance; data independence", tier: good, prereqs: [dbms.basics.what-is-dbms]}
@@ -15,6 +16,7 @@ topics:
 
   - id: dbms.relational
     title: The relational model
+    stage: 2
     concepts:
       - {id: dbms.relational.tables-rows-columns, title: "Relations: tables, rows, columns", tier: core, prereqs: [dbms.basics.what-is-dbms]}
       - {id: dbms.relational.keys, title: "Keys: super, candidate, primary", tier: core, prereqs: [dbms.relational.tables-rows-columns]}
@@ -25,6 +27,7 @@ topics:
 
   - id: dbms.sql
     title: SQL
+    stage: 2
     concepts:
       - {id: dbms.sql.categories, title: "SQL command types: DDL, DML, DCL, TCL", tier: core, prereqs: [dbms.relational.tables-rows-columns]}
       - {id: dbms.sql.select-basics, title: "SELECT, WHERE, ORDER BY, LIMIT", tier: core, prereqs: [dbms.sql.categories], tools: [postgresql, mysql]}
@@ -42,6 +45,7 @@ topics:
 
   - id: dbms.normalization
     title: Normalisation
+    stage: 2
     concepts:
       - {id: dbms.normalization.anomalies, title: "Insert, update and delete anomalies", tier: core, prereqs: [dbms.relational.keys]}
       - {id: dbms.normalization.functional-dependency, title: "Functional dependencies", tier: important, prereqs: [dbms.normalization.anomalies]}
@@ -51,6 +55,7 @@ topics:
 
   - id: dbms.transactions
     title: Transactions and concurrency
+    stage: 2
     concepts:
       - {id: dbms.transactions.transaction, title: "What a transaction is (commit and rollback)", tier: core, prereqs: [dbms.sql.categories]}
       - {id: dbms.transactions.acid, title: "ACID properties", tier: core, prereqs: [dbms.transactions.transaction]}
@@ -65,6 +70,7 @@ topics:
 
   - id: dbms.indexing
     title: Indexing and performance
+    stage: 2
     concepts:
       - {id: dbms.indexing.why-indexes, title: "Why indexes exist (full table scan vs index lookup)", tier: core, prereqs: [dbms.sql.select-basics]}
       - {id: dbms.indexing.b-tree-index, title: "B-tree indexes", tier: core, prereqs: [dbms.indexing.why-indexes, dsa.trees.b-trees], tools: [postgresql, mysql]}
@@ -77,21 +83,17 @@ topics:
 
   - id: dbms.apps
     title: Databases in applications
+    stage: 3
     concepts:
       - {id: dbms.apps.orm, title: "ORMs: what they do and what they hide", tier: important, prereqs: [dbms.sql.joins, oop.basics.class-object], tools: [hibernate, prisma, sqlalchemy, django]}
       - {id: dbms.apps.n-plus-one, title: "The N+1 query problem", tier: important, prereqs: [dbms.apps.orm]}
       - {id: dbms.apps.connection-pooling, title: "Connection pooling", tier: important, prereqs: [dbms.basics.what-is-dbms, os.sync.semaphore], tools: [postgresql, spring]}
       - {id: dbms.apps.migrations, title: "Schema migrations", tier: important, prereqs: [dbms.sql.categories], tools: [prisma, django]}
-      - {id: dbms.apps.sql-injection-prepared, title: "Prepared statements and SQL injection", tier: core, prereqs: [dbms.sql.select-basics]}
 
-  - id: dbms.scaling
-    title: Scaling databases
-    concepts:
-      - {id: dbms.scaling.replication, title: "Replication: primary-replica and read replicas", tier: important, prereqs: [dbms.transactions.wal-recovery], tools: [postgresql, mysql, aws-rds]}
-      - {id: dbms.scaling.partitioning-sharding, title: "Partitioning vs sharding", tier: important, prereqs: [dbms.scaling.replication]}
 
   - id: dbms.nosql
     title: NoSQL
+    stage: 3
     concepts:
       - {id: dbms.nosql.overview, title: "What NoSQL is and why it appeared", tier: core, prereqs: [dbms.relational.tables-rows-columns]}
       - {id: dbms.nosql.key-value, title: "Key-value stores", tier: important, prereqs: [dbms.nosql.overview, dsa.hashing.hash-table], tools: [redis, dynamodb]}

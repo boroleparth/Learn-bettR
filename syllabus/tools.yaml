@@ -1,7 +1,7 @@
 # Registry of real-world tools referenced by concepts (the `tools:` field).
 # One spelling per tool, so "show me everything about PostgreSQL" works across domains.
 # category: os | language | runtime | database | cache | messaging | web-server | cloud |
-#           devops | vcs | frontend | backend | testing | observability | networking | security | utility
+#           devops | vcs | frontend | backend | testing | observability | networking | security | utility | ai
 
 tools:
   # Operating systems
@@ -114,3 +114,12 @@ tools:
   - {id: opentelemetry, name: "OpenTelemetry", category: observability}
   - {id: sentry, name: "Sentry", category: observability}
   - {id: elk, name: "ELK stack (Elasticsearch, Logstash, Kibana)", category: observability}
+
+  # AI and machine learning
+  - {id: pytorch, name: "PyTorch", category: ai}
+  - {id: hugging-face, name: "Hugging Face", category: ai}
+  - {id: ollama, name: "Ollama", category: ai}
+  - {id: openai-api, name: "OpenAI API", category: ai}
+  - {id: claude-api, name: "Claude API (Anthropic)", category: ai}
+  - {id: langchain, name: "LangChain", category: ai}
+  - {id: pgvector, name: "pgvector", category: database}

@@ -8,6 +8,7 @@ domain:
 topics:
   - id: net.basics
     title: Network basics
+    stage: 1
     concepts:
       - {id: net.basics.what-is-network, title: "What a network is: hosts, links, switches, routers", tier: core}
       - {id: net.basics.lan-wan-internet, title: "LAN, WAN and the internet", tier: good, prereqs: [net.basics.what-is-network]}
@@ -16,6 +17,7 @@ topics:
 
   - id: net.models
     title: Layered models
+    stage: 1
     concepts:
       - {id: net.models.why-layers, title: "Why networks are built in layers", tier: core, prereqs: [net.basics.what-is-network]}
       - {id: net.models.osi, title: "The OSI model (7 layers)", tier: core, prereqs: [net.models.why-layers]}
@@ -25,6 +27,7 @@ topics:
 
   - id: net.ip
     title: Addressing and routing
+    stage: 2
     concepts:
       - {id: net.ip.mac-vs-ip, title: "MAC address vs IP address", tier: core, prereqs: [net.models.devices-by-layer]}
       - {id: net.ip.ipv4, title: "IPv4 addresses", tier: core, prereqs: [net.ip.mac-vs-ip, cs.data.binary-hex]}
@@ -38,6 +41,7 @@ topics:
 
   - id: net.transport
     title: Transport layer
+    stage: 2
     concepts:
       - {id: net.transport.ports, title: "Ports and well-known port numbers", tier: core, prereqs: [net.ip.ipv4], aliases: ["80", "443", "22"]}
       - {id: net.transport.tcp, title: "TCP: reliable, ordered byte streams", tier: core, prereqs: [net.transport.ports]}
@@ -47,8 +51,17 @@ topics:
       - {id: net.transport.flow-congestion, title: "Flow control and congestion control", tier: good, prereqs: [net.transport.tcp], aliases: [sliding window, slow start]}
       - {id: net.transport.sockets, title: "Sockets", tier: important, prereqs: [net.transport.tcp, os.storage.file-descriptors]}
 
+  - id: net.crypto
+    title: Cryptography essentials
+    stage: 2
+    concepts:
+      - {id: net.crypto.symmetric-asymmetric, title: "Symmetric vs asymmetric encryption", tier: core, aliases: [public key, private key, AES, RSA]}
+      - {id: net.crypto.hashing-vs-encryption, title: "Hashing vs encryption vs encoding", tier: core, prereqs: [net.crypto.symmetric-asymmetric], aliases: [SHA-256, base64]}
+      - {id: net.crypto.certificates, title: "Digital certificates and certificate authorities", tier: important, prereqs: [net.crypto.symmetric-asymmetric], tools: [lets-encrypt], aliases: [CA, PKI]}
+
   - id: net.app
     title: Application layer
+    stage: 2
     concepts:
       - {id: net.app.dns, title: "DNS: turning names into IP addresses", tier: core, prereqs: [net.ip.ipv4, net.transport.udp], tools: [cloudflare]}
       - {id: net.app.dns-records, title: "DNS records: A, AAAA, CNAME, MX, TXT, NS", tier: important, prereqs: [net.app.dns]}
@@ -59,23 +72,22 @@ topics:
       - {id: net.app.headers-cookies, title: "HTTP headers and cookies", tier: important, prereqs: [net.app.http]}
       - {id: net.app.http-statelessness, title: "Why HTTP is stateless", tier: important, prereqs: [net.app.headers-cookies]}
       - {id: net.app.http-versions, title: "HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)", tier: important, prereqs: [net.app.http, net.transport.tcp-vs-udp]}
-      - {id: net.app.https-tls, title: "HTTPS and the TLS handshake", tier: core, prereqs: [net.app.http, net.security.symmetric-asymmetric], tools: [lets-encrypt, openssl]}
+      - {id: net.app.https-tls, title: "HTTPS and the TLS handshake", tier: core, prereqs: [net.app.http, net.crypto.symmetric-asymmetric], tools: [lets-encrypt, openssl]}
       - {id: net.app.websockets, title: "WebSockets and real-time communication", tier: important, prereqs: [net.app.http], aliases: [long polling, server-sent events]}
       - {id: net.app.email-protocols, title: "Email protocols: SMTP, IMAP, POP3", tier: good, prereqs: [net.transport.tcp]}
       - {id: net.app.ssh-ftp, title: "SSH, FTP and SFTP", tier: good, prereqs: [net.transport.tcp], tools: [openssh]}
 
   - id: net.security
     title: Network security essentials
+    stage: 2
     concepts:
-      - {id: net.security.symmetric-asymmetric, title: "Symmetric vs asymmetric encryption", tier: core, aliases: [public key, private key, AES, RSA]}
-      - {id: net.security.hashing-vs-encryption, title: "Hashing vs encryption vs encoding", tier: core, prereqs: [net.security.symmetric-asymmetric], aliases: [SHA-256, base64]}
-      - {id: net.security.certificates, title: "Digital certificates and certificate authorities", tier: important, prereqs: [net.security.symmetric-asymmetric], tools: [lets-encrypt], aliases: [CA, PKI]}
       - {id: net.security.firewalls, title: "Firewalls and security groups", tier: important, prereqs: [net.transport.ports], tools: [aws]}
-      - {id: net.security.vpn, title: "VPNs", tier: good, prereqs: [net.security.symmetric-asymmetric]}
+      - {id: net.security.vpn, title: "VPNs", tier: good, prereqs: [net.crypto.symmetric-asymmetric]}
       - {id: net.security.common-attacks, title: "Common attacks: DDoS, man-in-the-middle, spoofing", tier: important, prereqs: [net.app.https-tls], tools: [cloudflare]}
 
   - id: net.infra
     title: Network infrastructure
+    stage: 3
     concepts:
       - {id: net.infra.proxy-vs-reverse-proxy, title: "Forward proxy vs reverse proxy", tier: core, prereqs: [net.app.http], tools: [nginx]}
       - {id: net.infra.load-balancer, title: "Load balancers: L4 vs L7", tier: core, prereqs: [net.infra.proxy-vs-reverse-proxy, net.models.osi], tools: [nginx, haproxy, aws-elb]}
@@ -83,5 +95,7 @@ topics:
 
   - id: net.journey
     title: Putting it together
+    stage: 3
     concepts:
       - {id: net.journey.url-to-page, title: "What happens when you type a URL and press Enter", tier: core, prereqs: [net.app.dns, net.transport.three-way-handshake, net.app.https-tls, net.app.http]}
+      - {id: net.journey.debugging-a-request, title: "Debugging a failing request: ping, DNS lookup, curl, DevTools network tab", tier: important, prereqs: [net.journey.url-to-page, net.ip.icmp-tools], tools: [curl, chrome-devtools, wireshark], aliases: [dig, nslookup, network tab]}

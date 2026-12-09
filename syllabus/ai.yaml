@@ -1,0 +1,44 @@
+domain:
+  id: ai
+  title: AI for Engineers
+  feed: main
+  order: 10
+  summary: What every software engineer is now expected to know about machine learning and LLMs — how they work at a high level and how to build with them safely. Engineering literacy, not ML research.
+
+topics:
+  - id: ai.ml
+    title: Machine learning foundations
+    stage: 4
+    concepts:
+      - {id: ai.ml.ai-ml-dl, title: "AI vs machine learning vs deep learning", tier: important}
+      - {id: ai.ml.learning-types, title: "Supervised, unsupervised and reinforcement learning", tier: important, prereqs: [ai.ml.ai-ml-dl]}
+      - {id: ai.ml.training-vs-inference, title: "Training vs inference", tier: important, prereqs: [ai.ml.ai-ml-dl], aliases: [model serving]}
+      - {id: ai.ml.overfitting, title: "Overfitting, generalisation and train/validation/test splits", tier: important, prereqs: [ai.ml.learning-types]}
+      - {id: ai.ml.metrics, title: "Accuracy, precision and recall", tier: good, prereqs: [ai.ml.overfitting], aliases: [F1, confusion matrix]}
+      - {id: ai.ml.neural-networks, title: "Neural networks at a high level", tier: good, prereqs: [ai.ml.training-vs-inference], tools: [pytorch]}
+
+  - id: ai.llm
+    title: Large language models
+    stage: 4
+    concepts:
+      - {id: ai.llm.what-is-llm, title: "What an LLM is: next-token prediction at scale", tier: important, prereqs: [ai.ml.neural-networks], aliases: [transformer, GPT]}
+      - {id: ai.llm.tokens-context, title: "Tokens and the context window", tier: important, prereqs: [ai.llm.what-is-llm]}
+      - {id: ai.llm.sampling, title: "Temperature and sampling", tier: good, prereqs: [ai.llm.what-is-llm]}
+      - {id: ai.llm.hallucinations, title: "Hallucinations and why LLMs sound confident when wrong", tier: important, prereqs: [ai.llm.what-is-llm]}
+      - {id: ai.llm.prompting, title: "Prompting: system prompts, examples and structure", tier: important, prereqs: [ai.llm.tokens-context], aliases: [few-shot, prompt engineering]}
+      - {id: ai.llm.embeddings, title: "Embeddings and semantic similarity", tier: important, prereqs: [ai.llm.what-is-llm], aliases: [vector, cosine similarity]}
+      - {id: ai.llm.open-vs-hosted, title: "Hosted APIs vs open-weight models", tier: good, prereqs: [ai.llm.what-is-llm], tools: [hugging-face, ollama]}
+
+  - id: ai.apps
+    title: Building with AI
+    stage: 4
+    concepts:
+      - {id: ai.apps.llm-apis, title: "Calling LLM APIs: cost, latency and rate limits", tier: important, prereqs: [ai.llm.tokens-context, web.apis.rest], tools: [openai-api, claude-api]}
+      - {id: ai.apps.structured-output, title: "Structured output and function calling", tier: good, prereqs: [ai.apps.llm-apis, web.foundations.json-serialization], aliases: [JSON mode, tool calling]}
+      - {id: ai.apps.vector-databases, title: "Vector databases and similarity search", tier: important, prereqs: [ai.llm.embeddings, dbms.indexing.why-indexes], tools: [pgvector, postgresql]}
+      - {id: ai.apps.rag, title: "Retrieval-augmented generation (RAG)", tier: important, prereqs: [ai.apps.vector-databases, ai.llm.hallucinations], tools: [langchain]}
+      - {id: ai.apps.rag-vs-fine-tuning, title: "RAG vs fine-tuning vs prompting", tier: good, prereqs: [ai.apps.rag]}
+      - {id: ai.apps.agents-tools, title: "Agents and tool use", tier: good, prereqs: [ai.apps.structured-output]}
+      - {id: ai.apps.evaluating, title: "Evaluating LLM features", tier: good, prereqs: [ai.apps.rag, ai.ml.metrics]}
+      - {id: ai.apps.security-privacy, title: "AI security and privacy: prompt injection, data leakage", tier: important, prereqs: [ai.apps.llm-apis, web.security.owasp-top-10]}
+      - {id: ai.apps.coding-assistants, title: "Using AI coding assistants well and responsibly", tier: important, prereqs: [ai.llm.hallucinations, eng.process.code-review], aliases: [copilot, code review of AI code]}

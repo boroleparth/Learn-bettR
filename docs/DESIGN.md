@@ -133,6 +133,7 @@ Tiers are an editorial judgement and will be revisited.
 - Concepts may list `prereqs` (any IDs, including in other domains — e.g. `dbms.transactions.*` builds on `os.sync.*`).
 - Prerequisites are **never locks**. Opening a concept early shows a gentle banner: *"Recommended first: Mutex (30% learned)"* with a tap to go there.
 - The feed *prefers* introducing concepts whose prerequisites are reasonably learned (see §5), but the user can always override.
+- Across domains, every topic belongs to a **stage** (1 Foundations → 2 Core CS → 3 Applied engineering → 4 Systems & beyond). Stages give the interleaved feed a global curriculum; a concept's prerequisites are always in its own stage or earlier. Full tree rules: [`syllabus/README.md`](../syllabus/README.md) §1.
 
 ### 3.6 Domains
 
@@ -147,6 +148,7 @@ Tiers are an editorial judgement and will be revisited.
 | Web Development (frontend + backend) | `web` | Main feed |
 | Engineering Tools & Practices | `eng` | Main feed |
 | System Design | `sd` | Main feed |
+| AI for Engineers *(proposed)* | `ai` | Main feed (stage 4) |
 | Aptitude & Reasoning | `apti` | Own tab; optional low mix into feed |
 | Interview Prep | `interview` | Own tab only; never in the main feed |
 
@@ -251,7 +253,7 @@ Interleaving must never make it hard to go back:
 
 ## 7. Content pipeline
 
-Content volume is the main challenge. At ~1.5 h/day (≈ 500–900 cards/day) the v0 syllabus needs about **4,000 cards**: ~495 main-feed concepts (536 including the Aptitude and Interview tabs) × ~8 cards each.
+Content volume is the main challenge. At ~1.5 h/day (≈ 500–900 cards/day) the v0.2 syllabus needs about **4,000 cards**: 514 main-feed concepts (556 including the Aptitude and Interview tabs) × ~8 cards each.
 
 ### 7.1 Flow
 
@@ -315,3 +317,4 @@ Export/import of user state as a single JSON file from day one.
 3. Sync across devices: needed, or is export/import enough?
 4. Final app name and look (colour scheme, light/dark).
 5. Interview tab format: same card types, or a dedicated "question → model answer outline" card?
+6. Keep the proposed **AI for Engineers** domain (`syllabus/ai.yaml`)?

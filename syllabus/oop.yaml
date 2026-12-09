@@ -8,6 +8,7 @@ domain:
 topics:
   - id: oop.basics
     title: Classes and objects
+    stage: 1
     concepts:
       - {id: oop.basics.class-object, title: "Class vs object", tier: core, prereqs: [cs.langs.paradigms], tools: [java, python, typescript]}
       - {id: oop.basics.state-behaviour, title: "State (fields) and behaviour (methods)", tier: core, prereqs: [oop.basics.class-object]}
@@ -18,6 +19,7 @@ topics:
 
   - id: oop.pillars
     title: The four pillars
+    stage: 1
     concepts:
       - {id: oop.pillars.encapsulation, title: "Encapsulation", tier: core, prereqs: [oop.basics.access-modifiers]}
       - {id: oop.pillars.abstraction, title: "Abstraction", tier: core, prereqs: [oop.pillars.encapsulation]}
@@ -29,6 +31,7 @@ topics:
 
   - id: oop.relations
     title: Relationships between classes
+    stage: 2
     concepts:
       - {id: oop.relations.association-aggregation-composition, title: "Association, aggregation and composition", tier: important, prereqs: [oop.pillars.inheritance], aliases: [has-a, is-a]}
       - {id: oop.relations.composition-over-inheritance, title: "Composition over inheritance", tier: core, prereqs: [oop.relations.association-aggregation-composition]}
@@ -37,6 +40,7 @@ topics:
 
   - id: oop.solid
     title: SOLID principles
+    stage: 2
     concepts:
       - {id: oop.solid.overview, title: "What SOLID is and why it matters", tier: core, prereqs: [oop.pillars.polymorphism]}
       - {id: oop.solid.srp, title: "Single Responsibility Principle", tier: core, prereqs: [oop.solid.overview, oop.relations.coupling-cohesion]}
@@ -47,6 +51,7 @@ topics:
 
   - id: oop.principles
     title: Everyday design principles
+    stage: 2
     concepts:
       - {id: oop.principles.dry-kiss-yagni, title: "DRY, KISS and YAGNI", tier: important}
       - {id: oop.principles.law-of-demeter, title: "Law of Demeter", tier: good, prereqs: [oop.relations.coupling-cohesion]}
@@ -54,6 +59,7 @@ topics:
 
   - id: oop.patterns
     title: Design patterns
+    stage: 3
     subtopics:
       - id: oop.patterns.intro
         title: What design patterns are
@@ -83,10 +89,10 @@ topics:
         title: Architectural patterns
         concepts:
           - {id: oop.patterns.architectural.mvc, title: "Model-View-Controller (MVC)", tier: important, prereqs: [oop.relations.coupling-cohesion], tools: [spring, django]}
-          - {id: oop.patterns.architectural.layered, title: "Layered architecture (controller, service, repository)", tier: important, prereqs: [oop.patterns.architectural.mvc], tools: [spring]}
 
   - id: oop.practice
     title: OOP in practice
+    stage: 2
     concepts:
       - {id: oop.practice.exceptions, title: "Exceptions and error handling", tier: important, aliases: [try catch, checked exceptions], tools: [java, python]}
       - {id: oop.practice.generics, title: "Generics", tier: important, prereqs: [oop.pillars.polymorphism], tools: [java, typescript], aliases: [templates, type parameters]}

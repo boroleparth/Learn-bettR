@@ -8,6 +8,7 @@ domain:
 topics:
   - id: cs.computer
     title: How a computer works
+    stage: 1
     concepts:
       - {id: cs.computer.von-neumann, title: "Stored-program (von Neumann) model", tier: core, aliases: [von neumann architecture]}
       - {id: cs.computer.cpu-basics, title: "CPU: cores, clock and the instruction cycle", tier: core, prereqs: [cs.computer.von-neumann], aliases: [processor, fetch decode execute]}
@@ -18,6 +19,7 @@ topics:
 
   - id: cs.data
     title: Data representation
+    stage: 1
     concepts:
       - {id: cs.data.binary-hex, title: "Binary, decimal and hexadecimal", tier: core, aliases: [number systems, base 2, base 16]}
       - {id: cs.data.bits-bytes-units, title: "Bits, bytes and size units (KB, MB, KiB)", tier: core, prereqs: [cs.data.binary-hex]}
@@ -28,6 +30,7 @@ topics:
 
   - id: cs.logic
     title: Logic and maths essentials
+    stage: 1
     concepts:
       - {id: cs.logic.boolean-logic, title: "Boolean logic and truth tables", tier: core, aliases: [AND OR NOT, logic gates]}
       - {id: cs.logic.bitwise-ops, title: "Bitwise operations and bit masks", tier: important, prereqs: [cs.logic.boolean-logic, cs.data.binary-hex], aliases: [xor, shift, bitmask]}
@@ -36,6 +39,7 @@ topics:
 
   - id: cs.langs
     title: How programs run
+    stage: 1
     concepts:
       - {id: cs.langs.compiled-vs-interpreted, title: "Compiled vs interpreted languages", tier: core, prereqs: [cs.computer.cpu-basics], tools: [c, python, java]}
       - {id: cs.langs.compiler-pipeline, title: "Compiler stages: lexing, parsing, codegen, linking", tier: good, prereqs: [cs.langs.compiled-vs-interpreted]}

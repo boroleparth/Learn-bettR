@@ -8,6 +8,7 @@ domain:
 topics:
   - id: web.foundations
     title: How web apps are put together
+    stage: 2
     concepts:
       - {id: web.foundations.client-server, title: "Client-server model", tier: core, prereqs: [net.app.http]}
       - {id: web.foundations.frontend-vs-backend, title: "Frontend vs backend vs full stack", tier: core, prereqs: [web.foundations.client-server]}
@@ -16,6 +17,7 @@ topics:
 
   - id: web.frontend
     title: Browser and frontend fundamentals
+    stage: 2
     concepts:
       - {id: web.frontend.html-semantics, title: "HTML structure and semantic tags", tier: core, prereqs: [web.foundations.frontend-vs-backend], roles: [frontend]}
       - {id: web.frontend.css-box-model, title: "CSS box model and specificity", tier: core, prereqs: [web.frontend.html-semantics], roles: [frontend], aliases: [margin padding border, cascade]}
@@ -34,6 +36,7 @@ topics:
 
   - id: web.frameworks
     title: Frontend frameworks
+    stage: 3
     concepts:
       - {id: web.frameworks.why-frameworks, title: "Why frontend frameworks exist", tier: core, prereqs: [web.frontend.dom], roles: [frontend], tools: [react, angular, vue]}
       - {id: web.frameworks.spa-vs-mpa, title: "Single-page vs multi-page applications", tier: core, prereqs: [web.frameworks.why-frameworks], roles: [frontend]}
@@ -48,19 +51,21 @@ topics:
 
   - id: web.backend
     title: Backend fundamentals
+    stage: 3
     concepts:
       - {id: web.backend.what-backend-does, title: "What a backend does", tier: core, prereqs: [web.foundations.frontend-vs-backend], roles: [backend]}
       - {id: web.backend.runtimes-frameworks, title: "Backend runtimes and frameworks", tier: important, prereqs: [web.backend.what-backend-does], roles: [backend], tools: [nodejs, express, spring, django, fastapi]}
       - {id: web.backend.web-vs-app-server, title: "Web server vs application server", tier: important, prereqs: [web.backend.what-backend-does, net.infra.proxy-vs-reverse-proxy], roles: [backend], tools: [nginx]}
       - {id: web.backend.routing-controllers, title: "Routing and controllers", tier: core, prereqs: [web.backend.what-backend-does, net.app.http-methods], roles: [backend], tools: [express, spring]}
       - {id: web.backend.middleware, title: "Middleware", tier: important, prereqs: [web.backend.routing-controllers], roles: [backend], tools: [express]}
-      - {id: web.backend.layered-backend, title: "Controller, service and repository layers", tier: important, prereqs: [web.backend.routing-controllers, oop.patterns.architectural.layered], roles: [backend], tools: [spring]}
+      - {id: web.backend.layered-backend, title: "Controller, service and repository layers", tier: important, prereqs: [web.backend.routing-controllers, oop.patterns.architectural.mvc], roles: [backend], tools: [spring]}
       - {id: web.backend.validation-errors, title: "Input validation and error responses", tier: important, prereqs: [web.backend.routing-controllers, net.app.status-codes], roles: [backend]}
-      - {id: web.backend.config-env, title: "Configuration and environment variables (12-factor)", tier: important, prereqs: [web.backend.what-backend-does], roles: [backend], aliases: [twelve factor, .env]}
+      - {id: web.backend.config-env, title: "Configuration and environment variables (12-factor)", tier: important, prereqs: [web.backend.what-backend-does, eng.linux.env-vars], roles: [backend], aliases: [twelve factor, .env]}
       - {id: web.backend.background-jobs, title: "Background jobs and cron", tier: good, prereqs: [web.backend.what-backend-does], roles: [backend]}
 
   - id: web.apis
     title: APIs
+    stage: 3
     concepts:
       - {id: web.apis.what-is-api, title: "What an API is", tier: core, prereqs: [web.foundations.client-server]}
       - {id: web.apis.rest, title: "REST principles", tier: core, prereqs: [web.apis.what-is-api, net.app.http-methods], tools: [postman]}
@@ -75,9 +80,10 @@ topics:
 
   - id: web.auth
     title: Authentication and authorisation
+    stage: 3
     concepts:
       - {id: web.auth.authn-vs-authz, title: "Authentication vs authorisation", tier: core}
-      - {id: web.auth.password-storage, title: "Storing passwords: hashing and salting", tier: core, prereqs: [net.security.hashing-vs-encryption], aliases: [bcrypt, salt]}
+      - {id: web.auth.password-storage, title: "Storing passwords: hashing and salting", tier: core, prereqs: [net.crypto.hashing-vs-encryption], aliases: [bcrypt, salt]}
       - {id: web.auth.sessions-vs-tokens, title: "Session-based vs token-based auth", tier: core, prereqs: [web.auth.authn-vs-authz, net.app.http-statelessness]}
       - {id: web.auth.jwt, title: "JWT: structure and trade-offs", tier: core, prereqs: [web.auth.sessions-vs-tokens], aliases: [json web token, bearer token]}
       - {id: web.auth.oauth2, title: "OAuth 2.0", tier: important, prereqs: [web.auth.jwt], tools: [auth0], aliases: [login with google]}
@@ -88,18 +94,20 @@ topics:
 
   - id: web.security
     title: Web security
+    stage: 3
     concepts:
       - {id: web.security.owasp-top-10, title: "The OWASP Top 10", tier: important, prereqs: [web.auth.authn-vs-authz]}
       - {id: web.security.same-origin-cors, title: "Same-origin policy and CORS", tier: core, prereqs: [web.frontend.fetch-ajax], aliases: [cross-origin]}
       - {id: web.security.xss, title: "Cross-site scripting (XSS)", tier: core, prereqs: [web.frontend.dom]}
       - {id: web.security.csrf, title: "Cross-site request forgery (CSRF)", tier: important, prereqs: [web.auth.sessions-vs-tokens]}
-      - {id: web.security.sql-injection, title: "SQL injection in web apps", tier: core, prereqs: [dbms.apps.sql-injection-prepared]}
+      - {id: web.security.sql-injection, title: "SQL injection and prepared statements", tier: core, prereqs: [dbms.sql.select-basics], tools: [postgresql, mysql]}
       - {id: web.security.secure-cookies, title: "Secure cookie flags: HttpOnly, Secure, SameSite", tier: important, prereqs: [web.security.xss, web.security.csrf]}
       - {id: web.security.secrets-management, title: "Managing secrets (never in code)", tier: important, prereqs: [web.backend.config-env], tools: [github, aws]}
       - {id: web.security.input-sanitization, title: "Validate input, escape output", tier: important, prereqs: [web.security.xss, web.security.sql-injection]}
 
   - id: web.performance
     title: Web performance
+    stage: 3
     concepts:
       - {id: web.performance.http-caching, title: "HTTP caching: Cache-Control, ETag", tier: important, prereqs: [net.app.headers-cookies]}
       - {id: web.performance.compression-minification, title: "Compression and minification", tier: good, prereqs: [web.frameworks.bundlers], aliases: [gzip, brotli]}
