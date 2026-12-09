@@ -102,7 +102,7 @@ def _anthropic(p: dict, system: str, user: str) -> tuple[str, dict]:
     return text, usage
 
 
-# ── OpenAI-compatible hosts (OpenRouter, NVIDIA API catalog, local servers) ──
+# ── OpenAI-compatible hosts (OpenRouter, local servers, other providers) ──
 def _openai(p: dict, system: str, user: str) -> tuple[str, dict]:
     key = os.environ.get(p.get("api_key_env", ""), "")
     if not key:

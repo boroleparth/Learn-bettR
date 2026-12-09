@@ -276,7 +276,7 @@ Batches are written **one topic at a time, in learning order**, so the earliest 
 
 ### 7.2 AI usage rules
 
-- **Drafting:** packs are written by Claude in Claude Code sessions (topic by topic), checked by `python -m pipeline validate`, and approved by the owner. NVIDIA Nemotron 3 Ultra was trialled on 2026-12-09 and dropped: calls took 3–25+ minutes, drafts needed heavy correction, and as a reviewer it missed every factual error in its own draft.
+- **Drafting:** packs are written by Claude in Claude Code sessions (topic by topic), checked by `python -m pipeline validate`, and approved by the owner.
 - **Provider-agnostic:** the drafting script talks to an OpenAI-compatible API; the model is a config value. If a free tier changes or disappears, switch models and nothing else changes.
 - **Build-time only:** the app never calls an AI model. Cards are plain files owned by the repo.
 - **Secrets:** API keys live in local environment variables, never in the repo or the app.
