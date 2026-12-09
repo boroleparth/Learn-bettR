@@ -186,7 +186,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("draft", help="AI-draft packs (skips concepts that already have one)")
     selectors(p)
     p.add_argument("--provider", help="provider name from providers.yaml (default: defaults.drafter)")
-    p.add_argument("--max-repairs", type=int, default=2)
+    p.add_argument("--max-repairs", type=int, default=3)
     p.add_argument("--force", action="store_true", help="redraft concepts that already have a pack")
     p.add_argument("--stop-on-error", action="store_true")
     p = sub.add_parser("review", help="AI cross-check packs (default: all drafts)")
@@ -194,7 +194,7 @@ def main(argv=None) -> int:
     p.add_argument("--provider", help="reviewer (default: defaults.reviewer)")
     p.add_argument("--fix", action="store_true", help="let the drafter fix errors, then review again")
     p.add_argument("--fixer", help="provider that applies fixes (default: defaults.drafter)")
-    p.add_argument("--max-repairs", type=int, default=2)
+    p.add_argument("--max-repairs", type=int, default=3)
     p = sub.add_parser("approve", help="mark reviewed packs live after you've read them")
     selectors(p)
     p.add_argument("--force", action="store_true", help="approve even if not AI-reviewed")
@@ -207,6 +207,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     repo = Repo()
     repo.load_dotenv()
+    workflow.ATTEMPTS_DIR = repo.reviews_dir / "attempts"
     syl = Syllabus(repo.syllabus_dir)
     if syl.errors and args.cmd not in ("validate",):
         print(f"warning: the syllabus has {len(syl.errors)} problem(s); run `python -m pipeline validate`", file=sys.stderr)

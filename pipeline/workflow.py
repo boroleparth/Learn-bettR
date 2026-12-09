@@ -45,7 +45,8 @@ def _generate(provider: dict, system: str, user: str, syl: Syllabus, cid: str, m
     for attempt in range(max_repairs + 1):
         text, usage = llm.complete(provider, system, user)
         log(f"  {'draft' if attempt == 0 else 'repair'} {attempt + 1}: {usage.get('input')} in / {usage.get('output')} out tokens")
-        last_text = packs.strip_fences(text)
+        _keep_attempt(provider, cid, attempt, text)
+        last_text = packs.prune_tools(packs.strip_fences(text), syl)
         data, err = packs.parse(last_text)
         errors = [err] if err else packs.validate_pack(data, syl, cid)
         if not errors:
@@ -53,6 +54,16 @@ def _generate(provider: dict, system: str, user: str, syl: Syllabus, cid: str, m
         log(f"  {len(errors)} check(s) failed: {errors[0]}" + (" ..." if len(errors) > 1 else ""))
         user = prompts.repair_user(syl, cid, last_text, errors)
     return last_text, errors
+
+
+ATTEMPTS_DIR = None  # set by the CLI to keep every raw model answer for debugging
+
+
+def _keep_attempt(provider, cid, attempt, text):
+    if ATTEMPTS_DIR is None:
+        return
+    ATTEMPTS_DIR.mkdir(parents=True, exist_ok=True)
+    (ATTEMPTS_DIR / f"{cid}.{provider['name']}.{attempt + 1}.txt").write_text(text)
 
 
 def draft(repo: Repo, syl: Syllabus, provider: dict, cid: str, max_repairs: int = 2, log=print) -> bool:

@@ -60,10 +60,37 @@ def card_words(card: dict) -> int:
 
 
 def strip_fences(text: str) -> str:
-    """Remove a ```yaml ... ``` wrapper and any <think> block a model may add."""
+    """Remove a ```yaml ... ``` wrapper, any <think> block, and chatter before the pack."""
     text = re.sub(r"(?s)<think>.*?</think>", "", text).strip()
     m = re.search(r"(?s)```(?:ya?ml)?\s*\n(.*?)```", text)
-    return (m.group(1) if m else text).strip() + "\n"
+    text = m.group(1) if m else text
+    start = re.search(r"(?m)^concept:", text)
+    if start:
+        text = text[start.start():]
+    return text.strip() + "\n"
+
+
+def prune_tools(text: str, syl: Syllabus) -> str:
+    """Drop `tools:` tags a card never names in its own text (models over-tag).
+
+    Works on the text, card by card, so the authored formatting is kept.
+    """
+    out = []
+    for part in re.split(r"(?m)^(?=  - id: )", text):
+        m = re.search(r"(?m)^([ \t]+)tools: \[(.*)\][ \t]*(\n|$)", part)
+        if not m or not part.startswith("  - id: "):
+            out.append(part)
+            continue
+        rest = (part[: m.start()] + part[m.end():]).lower()
+        kept = []
+        for tool in (t.strip() for t in m.group(2).split(",") if t.strip()):
+            name = str(syl.tools.get(tool, {}).get("name", "")).lower()
+            names = {tool.lower(), name, name.split(" (")[0], name.split(" / ")[0]} - {""}
+            if any(re.search(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", rest) for n in names):
+                kept.append(tool)
+        line = f"{m.group(1)}tools: [{', '.join(kept)}]{m.group(3)}" if kept else ""
+        out.append(part[: m.start()] + line + part[m.end():])
+    return "".join(out)
 
 
 def parse(text: str) -> tuple[dict | None, str | None]:
@@ -202,8 +229,9 @@ def validate_pack(pack: dict, syl: Syllabus, expect_concept: str | None = None) 
         e.append(f"missing recall slots: {', '.join(sorted(REQUIRED_RECALL - recall_slots))}")
     if learn_words < recall_words:
         e.append(f"learn phase has {learn_words} words but recall has {recall_words}: teach more than you test")
-    if not any(c.get("tools") for c in cards if isinstance(c, dict)):
-        e.append("no card is tagged with real tools (tools: [...])")
+    if syl.nodes[cid]["tools"] and not any(c.get("tools") for c in cards if isinstance(c, dict)):
+        names = ", ".join(syl.nodes[cid]["tools"])
+        e.append(f"no card is tagged with real tools; the syllabus links this concept to: {names}")
     for c in cards:
         if isinstance(c, dict) and len(c.get("tools") or []) > 5:
             e.append(f"{c.get('id')}: tag at most 5 tools, only ones the card actually names")

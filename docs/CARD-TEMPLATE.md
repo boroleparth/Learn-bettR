@@ -226,7 +226,7 @@ A pack moves `draft → reviewed → live` only when all of these hold:
 - [ ] Every Recall card has a valid `teach:` link, and its answer is covered by that card
 - [ ] Every card within its word limits and fits one screen
 - [ ] No code to read or trace; formatting only from §6
-- [ ] Real tools named and tagged (`tools:`) from the registry
+- [ ] Real tools named; tagged (`tools:`) only with registry tools the card actually names
 - [ ] Each MCQ has exactly one correct answer, plausible distractors, and an `explain`
 - [ ] Facts checked against `sources:`; tool-specific claims say which tool
 
