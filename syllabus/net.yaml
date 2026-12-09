@@ -1,0 +1,87 @@
+domain:
+  id: net
+  title: Computer Networks
+  feed: main
+  order: 6
+  summary: How data moves from one machine to another — layers, addressing, TCP/UDP, DNS, HTTP and HTTPS.
+
+topics:
+  - id: net.basics
+    title: Network basics
+    concepts:
+      - {id: net.basics.what-is-network, title: "What a network is: hosts, links, switches, routers", tier: core}
+      - {id: net.basics.lan-wan-internet, title: "LAN, WAN and the internet", tier: good, prereqs: [net.basics.what-is-network]}
+      - {id: net.basics.bandwidth-latency, title: "Bandwidth, latency, throughput and jitter", tier: core, prereqs: [net.basics.what-is-network]}
+      - {id: net.basics.packet-switching, title: "Packet switching vs circuit switching", tier: good, prereqs: [net.basics.what-is-network]}
+
+  - id: net.models
+    title: Layered models
+    concepts:
+      - {id: net.models.why-layers, title: "Why networks are built in layers", tier: core, prereqs: [net.basics.what-is-network]}
+      - {id: net.models.osi, title: "The OSI model (7 layers)", tier: core, prereqs: [net.models.why-layers]}
+      - {id: net.models.tcp-ip, title: "The TCP/IP model", tier: core, prereqs: [net.models.osi]}
+      - {id: net.models.encapsulation, title: "Encapsulation: frames, packets, segments", tier: important, prereqs: [net.models.tcp-ip]}
+      - {id: net.models.devices-by-layer, title: "Hubs, switches, routers: which layer each works at", tier: important, prereqs: [net.models.osi]}
+
+  - id: net.ip
+    title: Addressing and routing
+    concepts:
+      - {id: net.ip.mac-vs-ip, title: "MAC address vs IP address", tier: core, prereqs: [net.models.devices-by-layer]}
+      - {id: net.ip.ipv4, title: "IPv4 addresses", tier: core, prereqs: [net.ip.mac-vs-ip, cs.data.binary-hex]}
+      - {id: net.ip.subnetting-cidr, title: "Subnets and CIDR notation", tier: important, prereqs: [net.ip.ipv4], tools: [aws], aliases: [subnet mask, /24]}
+      - {id: net.ip.public-private-nat, title: "Public vs private IPs and NAT", tier: core, prereqs: [net.ip.ipv4]}
+      - {id: net.ip.ipv6, title: "IPv6 and why it exists", tier: important, prereqs: [net.ip.public-private-nat]}
+      - {id: net.ip.dhcp, title: "DHCP", tier: important, prereqs: [net.ip.ipv4]}
+      - {id: net.ip.arp, title: "ARP", tier: good, prereqs: [net.ip.mac-vs-ip]}
+      - {id: net.ip.routing, title: "Routing basics: gateways and routing tables", tier: important, prereqs: [net.ip.subnetting-cidr], aliases: [default gateway, BGP]}
+      - {id: net.ip.icmp-tools, title: "ICMP, ping and traceroute", tier: good, prereqs: [net.ip.routing]}
+
+  - id: net.transport
+    title: Transport layer
+    concepts:
+      - {id: net.transport.ports, title: "Ports and well-known port numbers", tier: core, prereqs: [net.ip.ipv4], aliases: ["80", "443", "22"]}
+      - {id: net.transport.tcp, title: "TCP: reliable, ordered byte streams", tier: core, prereqs: [net.transport.ports]}
+      - {id: net.transport.three-way-handshake, title: "TCP three-way handshake and connection teardown", tier: core, prereqs: [net.transport.tcp], aliases: [SYN ACK]}
+      - {id: net.transport.udp, title: "UDP: fast, connectionless datagrams", tier: core, prereqs: [net.transport.ports]}
+      - {id: net.transport.tcp-vs-udp, title: "TCP vs UDP and when to use each", tier: core, prereqs: [net.transport.tcp, net.transport.udp]}
+      - {id: net.transport.flow-congestion, title: "Flow control and congestion control", tier: good, prereqs: [net.transport.tcp], aliases: [sliding window, slow start]}
+      - {id: net.transport.sockets, title: "Sockets", tier: important, prereqs: [net.transport.tcp, os.storage.file-descriptors]}
+
+  - id: net.app
+    title: Application layer
+    concepts:
+      - {id: net.app.dns, title: "DNS: turning names into IP addresses", tier: core, prereqs: [net.ip.ipv4, net.transport.udp], tools: [cloudflare]}
+      - {id: net.app.dns-records, title: "DNS records: A, AAAA, CNAME, MX, TXT, NS", tier: important, prereqs: [net.app.dns]}
+      - {id: net.app.dns-caching-ttl, title: "DNS caching and TTL", tier: important, prereqs: [net.app.dns]}
+      - {id: net.app.http, title: "HTTP: requests and responses", tier: core, prereqs: [net.transport.tcp], tools: [curl, chrome-devtools]}
+      - {id: net.app.http-methods, title: "HTTP methods: GET, POST, PUT, PATCH, DELETE", tier: core, prereqs: [net.app.http], tools: [postman]}
+      - {id: net.app.status-codes, title: "HTTP status codes (2xx, 3xx, 4xx, 5xx)", tier: core, prereqs: [net.app.http], aliases: ["404", "500", "301"]}
+      - {id: net.app.headers-cookies, title: "HTTP headers and cookies", tier: important, prereqs: [net.app.http]}
+      - {id: net.app.http-statelessness, title: "Why HTTP is stateless", tier: important, prereqs: [net.app.headers-cookies]}
+      - {id: net.app.http-versions, title: "HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)", tier: important, prereqs: [net.app.http, net.transport.tcp-vs-udp]}
+      - {id: net.app.https-tls, title: "HTTPS and the TLS handshake", tier: core, prereqs: [net.app.http, net.security.symmetric-asymmetric], tools: [lets-encrypt, openssl]}
+      - {id: net.app.websockets, title: "WebSockets and real-time communication", tier: important, prereqs: [net.app.http], aliases: [long polling, server-sent events]}
+      - {id: net.app.email-protocols, title: "Email protocols: SMTP, IMAP, POP3", tier: good, prereqs: [net.transport.tcp]}
+      - {id: net.app.ssh-ftp, title: "SSH, FTP and SFTP", tier: good, prereqs: [net.transport.tcp], tools: [openssh]}
+
+  - id: net.security
+    title: Network security essentials
+    concepts:
+      - {id: net.security.symmetric-asymmetric, title: "Symmetric vs asymmetric encryption", tier: core, aliases: [public key, private key, AES, RSA]}
+      - {id: net.security.hashing-vs-encryption, title: "Hashing vs encryption vs encoding", tier: core, prereqs: [net.security.symmetric-asymmetric], aliases: [SHA-256, base64]}
+      - {id: net.security.certificates, title: "Digital certificates and certificate authorities", tier: important, prereqs: [net.security.symmetric-asymmetric], tools: [lets-encrypt], aliases: [CA, PKI]}
+      - {id: net.security.firewalls, title: "Firewalls and security groups", tier: important, prereqs: [net.transport.ports], tools: [aws]}
+      - {id: net.security.vpn, title: "VPNs", tier: good, prereqs: [net.security.symmetric-asymmetric]}
+      - {id: net.security.common-attacks, title: "Common attacks: DDoS, man-in-the-middle, spoofing", tier: important, prereqs: [net.app.https-tls], tools: [cloudflare]}
+
+  - id: net.infra
+    title: Network infrastructure
+    concepts:
+      - {id: net.infra.proxy-vs-reverse-proxy, title: "Forward proxy vs reverse proxy", tier: core, prereqs: [net.app.http], tools: [nginx]}
+      - {id: net.infra.load-balancer, title: "Load balancers: L4 vs L7", tier: core, prereqs: [net.infra.proxy-vs-reverse-proxy, net.models.osi], tools: [nginx, haproxy, aws-elb]}
+      - {id: net.infra.cdn, title: "Content delivery networks", tier: important, prereqs: [net.app.dns, net.basics.bandwidth-latency], tools: [cloudflare]}
+
+  - id: net.journey
+    title: Putting it together
+    concepts:
+      - {id: net.journey.url-to-page, title: "What happens when you type a URL and press Enter", tier: core, prereqs: [net.app.dns, net.transport.three-way-handshake, net.app.https-tls, net.app.http]}

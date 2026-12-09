@@ -1,0 +1,46 @@
+domain:
+  id: apti
+  title: Aptitude & Reasoning
+  feed: tab
+  order: 10
+  summary: Quantitative, logical and verbal aptitude as tested in online assessments. Secondary domain with its own tab; optional low mix into the main feed. Cards teach the method and shortcuts, then check with MCQs.
+
+topics:
+  - id: apti.quant
+    title: Quantitative aptitude
+    concepts:
+      - {id: apti.quant.number-system, title: "Number system: divisibility, HCF and LCM", tier: core, aliases: [GCD]}
+      - {id: apti.quant.percentages, title: "Percentages", tier: core}
+      - {id: apti.quant.ratio-proportion, title: "Ratio and proportion", tier: core}
+      - {id: apti.quant.averages-mixtures, title: "Averages, mixtures and alligation", tier: important, prereqs: [apti.quant.ratio-proportion]}
+      - {id: apti.quant.profit-loss, title: "Profit, loss and discount", tier: core, prereqs: [apti.quant.percentages]}
+      - {id: apti.quant.interest, title: "Simple and compound interest", tier: important, prereqs: [apti.quant.percentages]}
+      - {id: apti.quant.time-work, title: "Time and work; pipes and cisterns", tier: core, prereqs: [apti.quant.ratio-proportion]}
+      - {id: apti.quant.time-speed-distance, title: "Time, speed and distance; trains, boats", tier: core, prereqs: [apti.quant.ratio-proportion]}
+      - {id: apti.quant.permutations-combinations, title: "Permutations and combinations", tier: important}
+      - {id: apti.quant.probability, title: "Probability", tier: important, prereqs: [apti.quant.permutations-combinations]}
+      - {id: apti.quant.ages-progressions, title: "Ages, arithmetic and geometric progressions", tier: good}
+
+  - id: apti.logical
+    title: Logical reasoning
+    concepts:
+      - {id: apti.logical.series, title: "Number and letter series", tier: core}
+      - {id: apti.logical.coding-decoding, title: "Coding-decoding", tier: important}
+      - {id: apti.logical.blood-relations, title: "Blood relations", tier: important}
+      - {id: apti.logical.direction-sense, title: "Direction sense", tier: important}
+      - {id: apti.logical.syllogisms, title: "Syllogisms", tier: important, prereqs: [cs.logic.sets-relations]}
+      - {id: apti.logical.seating-arrangement, title: "Seating and ordering arrangements", tier: core}
+      - {id: apti.logical.puzzles, title: "Grid puzzles and logical deduction", tier: important, prereqs: [apti.logical.seating-arrangement]}
+      - {id: apti.logical.clocks-calendars, title: "Clocks and calendars", tier: good}
+
+  - id: apti.verbal
+    title: Verbal ability
+    concepts:
+      - {id: apti.verbal.sentence-correction, title: "Sentence correction and common grammar errors", tier: important}
+      - {id: apti.verbal.vocabulary, title: "Vocabulary: synonyms, antonyms, word usage", tier: good}
+      - {id: apti.verbal.para-jumbles, title: "Para jumbles", tier: good}
+
+  - id: apti.di
+    title: Data interpretation
+    concepts:
+      - {id: apti.di.tables-charts, title: "Reading tables, bar, line and pie charts", tier: important, prereqs: [apti.quant.percentages, apti.quant.ratio-proportion]}

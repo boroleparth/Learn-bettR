@@ -1,0 +1,108 @@
+domain:
+  id: web
+  title: Web Development
+  feed: main
+  order: 7
+  summary: How modern web apps are built end to end — browser, frontend frameworks, backend services, APIs, auth and web security. Frontend and backend are weighted equally.
+
+topics:
+  - id: web.foundations
+    title: How web apps are put together
+    concepts:
+      - {id: web.foundations.client-server, title: "Client-server model", tier: core, prereqs: [net.app.http]}
+      - {id: web.foundations.frontend-vs-backend, title: "Frontend vs backend vs full stack", tier: core, prereqs: [web.foundations.client-server]}
+      - {id: web.foundations.static-vs-dynamic, title: "Static vs dynamic websites", tier: important, prereqs: [web.foundations.client-server]}
+      - {id: web.foundations.json-serialization, title: "JSON and serialisation", tier: core, prereqs: [web.foundations.client-server], tools: [javascript], aliases: [serialization, XML]}
+
+  - id: web.frontend
+    title: Browser and frontend fundamentals
+    concepts:
+      - {id: web.frontend.html-semantics, title: "HTML structure and semantic tags", tier: core, prereqs: [web.foundations.frontend-vs-backend], roles: [frontend]}
+      - {id: web.frontend.css-box-model, title: "CSS box model and specificity", tier: core, prereqs: [web.frontend.html-semantics], roles: [frontend], aliases: [margin padding border, cascade]}
+      - {id: web.frontend.css-layout, title: "Layout with Flexbox and Grid", tier: core, prereqs: [web.frontend.css-box-model], roles: [frontend]}
+      - {id: web.frontend.responsive-design, title: "Responsive design and media queries", tier: core, prereqs: [web.frontend.css-layout], roles: [frontend], aliases: [mobile first]}
+      - {id: web.frontend.dom, title: "The DOM", tier: core, prereqs: [web.frontend.html-semantics], roles: [frontend], tools: [chrome-devtools]}
+      - {id: web.frontend.events, title: "DOM events, bubbling and delegation", tier: important, prereqs: [web.frontend.dom], roles: [frontend]}
+      - {id: web.frontend.js-scope-closures, title: "JavaScript scope, hoisting and closures", tier: core, prereqs: [cs.langs.static-vs-dynamic-typing], roles: [frontend], tools: [javascript], aliases: [let const var]}
+      - {id: web.frontend.js-this-prototypes, title: "JavaScript 'this' and prototypes", tier: important, prereqs: [web.frontend.js-scope-closures, oop.pillars.inheritance], roles: [frontend], tools: [javascript]}
+      - {id: web.frontend.event-loop, title: "The JavaScript event loop", tier: core, prereqs: [web.frontend.js-scope-closures, os.threads.async-io], roles: [frontend, backend], tools: [javascript, nodejs, v8], aliases: [call stack, task queue, microtask]}
+      - {id: web.frontend.promises-async-await, title: "Callbacks, promises and async/await", tier: core, prereqs: [web.frontend.event-loop], roles: [frontend, backend], tools: [javascript]}
+      - {id: web.frontend.fetch-ajax, title: "Calling APIs from the browser (fetch)", tier: core, prereqs: [web.frontend.promises-async-await, net.app.http-methods], roles: [frontend]}
+      - {id: web.frontend.browser-rendering, title: "How browsers render: critical rendering path, reflow, repaint", tier: important, prereqs: [web.frontend.dom, web.frontend.css-box-model], roles: [frontend]}
+      - {id: web.frontend.browser-storage, title: "Browser storage: cookies, localStorage, sessionStorage, IndexedDB", tier: important, prereqs: [net.app.headers-cookies], roles: [frontend]}
+      - {id: web.frontend.accessibility, title: "Web accessibility (a11y) basics", tier: important, prereqs: [web.frontend.html-semantics], roles: [frontend], tools: [lighthouse], aliases: [ARIA, a11y]}
+
+  - id: web.frameworks
+    title: Frontend frameworks
+    concepts:
+      - {id: web.frameworks.why-frameworks, title: "Why frontend frameworks exist", tier: core, prereqs: [web.frontend.dom], roles: [frontend], tools: [react, angular, vue]}
+      - {id: web.frameworks.spa-vs-mpa, title: "Single-page vs multi-page applications", tier: core, prereqs: [web.frameworks.why-frameworks], roles: [frontend]}
+      - {id: web.frameworks.components, title: "Components and props", tier: core, prereqs: [web.frameworks.why-frameworks], roles: [frontend], tools: [react, vue, angular]}
+      - {id: web.frameworks.state, title: "State and one-way data flow", tier: core, prereqs: [web.frameworks.components], roles: [frontend], tools: [react]}
+      - {id: web.frameworks.virtual-dom, title: "Virtual DOM and reconciliation", tier: important, prereqs: [web.frameworks.state, web.frontend.browser-rendering], roles: [frontend], tools: [react]}
+      - {id: web.frameworks.react-hooks, title: "React hooks: useState, useEffect and friends", tier: important, prereqs: [web.frameworks.state], roles: [frontend], tools: [react]}
+      - {id: web.frameworks.state-management, title: "Global state management", tier: important, prereqs: [web.frameworks.state], roles: [frontend], tools: [redux, react], aliases: [context, store]}
+      - {id: web.frameworks.rendering-strategies, title: "CSR vs SSR vs SSG", tier: core, prereqs: [web.frameworks.spa-vs-mpa], roles: [frontend], tools: [nextjs, vercel], aliases: [server-side rendering, static site generation, hydration]}
+      - {id: web.frameworks.typescript, title: "TypeScript and why teams use it", tier: important, prereqs: [cs.langs.static-vs-dynamic-typing], roles: [frontend, backend], tools: [typescript]}
+      - {id: web.frameworks.bundlers, title: "Bundlers and build tools", tier: good, prereqs: [web.frameworks.why-frameworks], roles: [frontend], tools: [vite, webpack, npm]}
+
+  - id: web.backend
+    title: Backend fundamentals
+    concepts:
+      - {id: web.backend.what-backend-does, title: "What a backend does", tier: core, prereqs: [web.foundations.frontend-vs-backend], roles: [backend]}
+      - {id: web.backend.runtimes-frameworks, title: "Backend runtimes and frameworks", tier: important, prereqs: [web.backend.what-backend-does], roles: [backend], tools: [nodejs, express, spring, django, fastapi]}
+      - {id: web.backend.web-vs-app-server, title: "Web server vs application server", tier: important, prereqs: [web.backend.what-backend-does, net.infra.proxy-vs-reverse-proxy], roles: [backend], tools: [nginx]}
+      - {id: web.backend.routing-controllers, title: "Routing and controllers", tier: core, prereqs: [web.backend.what-backend-does, net.app.http-methods], roles: [backend], tools: [express, spring]}
+      - {id: web.backend.middleware, title: "Middleware", tier: important, prereqs: [web.backend.routing-controllers], roles: [backend], tools: [express]}
+      - {id: web.backend.layered-backend, title: "Controller, service and repository layers", tier: important, prereqs: [web.backend.routing-controllers, oop.patterns.architectural.layered], roles: [backend], tools: [spring]}
+      - {id: web.backend.validation-errors, title: "Input validation and error responses", tier: important, prereqs: [web.backend.routing-controllers, net.app.status-codes], roles: [backend]}
+      - {id: web.backend.config-env, title: "Configuration and environment variables (12-factor)", tier: important, prereqs: [web.backend.what-backend-does], roles: [backend], aliases: [twelve factor, .env]}
+      - {id: web.backend.background-jobs, title: "Background jobs and cron", tier: good, prereqs: [web.backend.what-backend-does], roles: [backend]}
+
+  - id: web.apis
+    title: APIs
+    concepts:
+      - {id: web.apis.what-is-api, title: "What an API is", tier: core, prereqs: [web.foundations.client-server]}
+      - {id: web.apis.rest, title: "REST principles", tier: core, prereqs: [web.apis.what-is-api, net.app.http-methods], tools: [postman]}
+      - {id: web.apis.rest-design, title: "Designing REST endpoints: resources, nouns, status codes", tier: important, prereqs: [web.apis.rest, net.app.status-codes]}
+      - {id: web.apis.idempotency-safety, title: "Safe and idempotent methods", tier: important, prereqs: [web.apis.rest]}
+      - {id: web.apis.pagination-filtering, title: "Pagination, filtering and sorting", tier: important, prereqs: [web.apis.rest-design], aliases: [cursor pagination, offset]}
+      - {id: web.apis.versioning, title: "API versioning", tier: good, prereqs: [web.apis.rest-design]}
+      - {id: web.apis.graphql, title: "GraphQL and how it differs from REST", tier: important, prereqs: [web.apis.rest], tools: [graphql]}
+      - {id: web.apis.grpc, title: "gRPC and protocol buffers", tier: good, prereqs: [web.apis.rest, net.app.http-versions], tools: [grpc]}
+      - {id: web.apis.webhooks, title: "Webhooks", tier: important, prereqs: [web.apis.rest], tools: [github]}
+      - {id: web.apis.api-docs, title: "API documentation with OpenAPI/Swagger", tier: good, prereqs: [web.apis.rest-design], aliases: [swagger]}
+
+  - id: web.auth
+    title: Authentication and authorisation
+    concepts:
+      - {id: web.auth.authn-vs-authz, title: "Authentication vs authorisation", tier: core}
+      - {id: web.auth.password-storage, title: "Storing passwords: hashing and salting", tier: core, prereqs: [net.security.hashing-vs-encryption], aliases: [bcrypt, salt]}
+      - {id: web.auth.sessions-vs-tokens, title: "Session-based vs token-based auth", tier: core, prereqs: [web.auth.authn-vs-authz, net.app.http-statelessness]}
+      - {id: web.auth.jwt, title: "JWT: structure and trade-offs", tier: core, prereqs: [web.auth.sessions-vs-tokens], aliases: [json web token, bearer token]}
+      - {id: web.auth.oauth2, title: "OAuth 2.0", tier: important, prereqs: [web.auth.jwt], tools: [auth0], aliases: [login with google]}
+      - {id: web.auth.oidc-sso, title: "OpenID Connect and single sign-on", tier: good, prereqs: [web.auth.oauth2], aliases: [SSO, OIDC]}
+      - {id: web.auth.rbac, title: "Role-based access control", tier: important, prereqs: [web.auth.authn-vs-authz], tools: [aws-iam], aliases: [RBAC, permissions]}
+      - {id: web.auth.api-keys, title: "API keys", tier: important, prereqs: [web.auth.authn-vs-authz]}
+      - {id: web.auth.mfa, title: "Multi-factor authentication", tier: good, prereqs: [web.auth.authn-vs-authz], aliases: [2FA, OTP]}
+
+  - id: web.security
+    title: Web security
+    concepts:
+      - {id: web.security.owasp-top-10, title: "The OWASP Top 10", tier: important, prereqs: [web.auth.authn-vs-authz]}
+      - {id: web.security.same-origin-cors, title: "Same-origin policy and CORS", tier: core, prereqs: [web.frontend.fetch-ajax], aliases: [cross-origin]}
+      - {id: web.security.xss, title: "Cross-site scripting (XSS)", tier: core, prereqs: [web.frontend.dom]}
+      - {id: web.security.csrf, title: "Cross-site request forgery (CSRF)", tier: important, prereqs: [web.auth.sessions-vs-tokens]}
+      - {id: web.security.sql-injection, title: "SQL injection in web apps", tier: core, prereqs: [dbms.apps.sql-injection-prepared]}
+      - {id: web.security.secure-cookies, title: "Secure cookie flags: HttpOnly, Secure, SameSite", tier: important, prereqs: [web.security.xss, web.security.csrf]}
+      - {id: web.security.secrets-management, title: "Managing secrets (never in code)", tier: important, prereqs: [web.backend.config-env], tools: [github, aws]}
+      - {id: web.security.input-sanitization, title: "Validate input, escape output", tier: important, prereqs: [web.security.xss, web.security.sql-injection]}
+
+  - id: web.performance
+    title: Web performance
+    concepts:
+      - {id: web.performance.http-caching, title: "HTTP caching: Cache-Control, ETag", tier: important, prereqs: [net.app.headers-cookies]}
+      - {id: web.performance.compression-minification, title: "Compression and minification", tier: good, prereqs: [web.frameworks.bundlers], aliases: [gzip, brotli]}
+      - {id: web.performance.lazy-loading-code-splitting, title: "Lazy loading and code splitting", tier: good, prereqs: [web.frameworks.bundlers], roles: [frontend]}
+      - {id: web.performance.core-web-vitals, title: "Core Web Vitals", tier: good, prereqs: [web.frontend.browser-rendering], roles: [frontend], tools: [lighthouse], aliases: [LCP, CLS, INP]}
+      - {id: web.performance.pwa, title: "Progressive web apps and service workers", tier: good, prereqs: [web.performance.http-caching], roles: [frontend]}

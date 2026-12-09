@@ -1,0 +1,105 @@
+domain:
+  id: os
+  title: Operating Systems
+  feed: main
+  order: 4
+  summary: What the OS does for every program — processes, threads, concurrency, memory and files — and how containers build on it.
+
+topics:
+  - id: os.basics
+    title: OS basics
+    concepts:
+      - {id: os.basics.what-is-os, title: "What an operating system does", tier: core, prereqs: [cs.computer.memory-hierarchy], tools: [linux, windows, macos, android]}
+      - {id: os.basics.kernel-user-mode, title: "Kernel mode vs user mode", tier: core, prereqs: [os.basics.what-is-os], aliases: [kernel space, user space, privilege rings]}
+      - {id: os.basics.system-calls, title: "System calls", tier: core, prereqs: [os.basics.kernel-user-mode], tools: [linux], aliases: [syscall]}
+      - {id: os.basics.interrupts, title: "Interrupts", tier: important, prereqs: [os.basics.kernel-user-mode]}
+      - {id: os.basics.kernel-types, title: "Monolithic vs microkernel", tier: good, prereqs: [os.basics.kernel-user-mode]}
+      - {id: os.basics.boot-process, title: "What happens when a computer boots", tier: good, prereqs: [os.basics.what-is-os], aliases: [BIOS, UEFI, bootloader]}
+
+  - id: os.process
+    title: Processes
+    concepts:
+      - {id: os.process.process, title: "Program vs process", tier: core, prereqs: [os.basics.what-is-os]}
+      - {id: os.process.memory-layout, title: "Process memory layout: code, data, heap, stack", tier: core, prereqs: [os.process.process, cs.langs.stack-vs-heap]}
+      - {id: os.process.states, title: "Process states and transitions", tier: core, prereqs: [os.process.process], aliases: [ready running blocked]}
+      - {id: os.process.pcb, title: "Process control block (PCB)", tier: good, prereqs: [os.process.states]}
+      - {id: os.process.context-switch, title: "Context switching and its cost", tier: core, prereqs: [os.process.pcb]}
+      - {id: os.process.creation, title: "Creating processes: fork and exec", tier: important, prereqs: [os.process.process, os.basics.system-calls], tools: [linux]}
+      - {id: os.process.zombie-orphan, title: "Zombie and orphan processes", tier: good, prereqs: [os.process.creation]}
+      - {id: os.process.ipc, title: "Inter-process communication: pipes, shared memory, sockets, message queues", tier: important, prereqs: [os.process.process], aliases: [IPC]}
+
+  - id: os.threads
+    title: Threads and concurrency
+    concepts:
+      - {id: os.threads.thread, title: "What a thread is", tier: core, prereqs: [os.process.memory-layout]}
+      - {id: os.threads.process-vs-thread, title: "Process vs thread", tier: core, prereqs: [os.threads.thread]}
+      - {id: os.threads.concurrency-vs-parallelism, title: "Concurrency vs parallelism", tier: core, prereqs: [os.threads.thread, cs.computer.cpu-basics]}
+      - {id: os.threads.user-vs-kernel-threads, title: "User threads vs kernel threads", tier: good, prereqs: [os.threads.thread, os.basics.kernel-user-mode], aliases: [green threads, virtual threads]}
+      - {id: os.threads.thread-pools, title: "Thread pools", tier: important, prereqs: [os.threads.thread], tools: [java, nodejs]}
+      - {id: os.threads.async-io, title: "Blocking vs non-blocking I/O and event loops", tier: important, prereqs: [os.threads.concurrency-vs-parallelism], tools: [nodejs, nginx], aliases: [async, epoll]}
+      - {id: os.threads.gil, title: "Python's GIL and why it matters", tier: good, prereqs: [os.threads.concurrency-vs-parallelism], tools: [python], aliases: [global interpreter lock]}
+
+  - id: os.scheduling
+    title: CPU scheduling
+    concepts:
+      - {id: os.scheduling.basics, title: "Why scheduling exists; preemptive vs non-preemptive", tier: core, prereqs: [os.process.states]}
+      - {id: os.scheduling.metrics, title: "Scheduling metrics: turnaround, waiting, response time", tier: important, prereqs: [os.scheduling.basics]}
+      - {id: os.scheduling.fcfs-sjf, title: "FCFS and SJF (and the convoy effect)", tier: important, prereqs: [os.scheduling.metrics]}
+      - {id: os.scheduling.round-robin, title: "Round robin and time quantum", tier: important, prereqs: [os.scheduling.metrics]}
+      - {id: os.scheduling.priority, title: "Priority scheduling, starvation and ageing", tier: important, prereqs: [os.scheduling.metrics]}
+      - {id: os.scheduling.multilevel-queue, title: "Multilevel feedback queues", tier: good, prereqs: [os.scheduling.round-robin, os.scheduling.priority]}
+
+  - id: os.sync
+    title: Synchronisation
+    concepts:
+      - {id: os.sync.race-condition, title: "Race conditions", tier: core, prereqs: [os.threads.concurrency-vs-parallelism]}
+      - {id: os.sync.critical-section, title: "Critical section problem", tier: core, prereqs: [os.sync.race-condition]}
+      - {id: os.sync.atomic-operations, title: "Atomic operations and compare-and-swap", tier: important, prereqs: [os.sync.critical-section], aliases: [CAS, atomic]}
+      - {id: os.sync.mutex, title: "Mutex (lock)", tier: core, prereqs: [os.sync.critical-section], aliases: [lock, mutual exclusion]}
+      - {id: os.sync.spinlock, title: "Spinlock vs sleeping lock", tier: good, prereqs: [os.sync.mutex]}
+      - {id: os.sync.semaphore, title: "Semaphore (binary and counting)", tier: core, prereqs: [os.sync.mutex], aliases: [counting lock]}
+      - {id: os.sync.mutex-vs-semaphore, title: "Mutex vs semaphore", tier: core, prereqs: [os.sync.semaphore]}
+      - {id: os.sync.monitors-condvars, title: "Monitors and condition variables", tier: important, prereqs: [os.sync.mutex], tools: [java], aliases: [synchronized, wait notify]}
+      - {id: os.sync.producer-consumer, title: "Producer-consumer problem", tier: important, prereqs: [os.sync.semaphore], aliases: [bounded buffer]}
+      - {id: os.sync.readers-writers, title: "Readers-writers problem and read-write locks", tier: good, prereqs: [os.sync.semaphore]}
+      - {id: os.sync.dining-philosophers, title: "Dining philosophers problem", tier: good, prereqs: [os.sync.semaphore]}
+
+  - id: os.deadlock
+    title: Deadlocks
+    concepts:
+      - {id: os.deadlock.deadlock, title: "What a deadlock is", tier: core, prereqs: [os.sync.mutex]}
+      - {id: os.deadlock.coffman-conditions, title: "The four necessary conditions", tier: core, prereqs: [os.deadlock.deadlock], aliases: [coffman conditions]}
+      - {id: os.deadlock.handling, title: "Prevention, avoidance, detection and recovery", tier: important, prereqs: [os.deadlock.coffman-conditions]}
+      - {id: os.deadlock.bankers-algorithm, title: "Banker's algorithm", tier: good, prereqs: [os.deadlock.handling]}
+      - {id: os.deadlock.livelock-starvation, title: "Livelock and starvation", tier: important, prereqs: [os.deadlock.deadlock]}
+
+  - id: os.memory
+    title: Memory management
+    concepts:
+      - {id: os.memory.address-spaces, title: "Logical vs physical addresses", tier: core, prereqs: [os.process.memory-layout]}
+      - {id: os.memory.contiguous-allocation, title: "Contiguous allocation: first, best and worst fit", tier: good, prereqs: [os.memory.address-spaces]}
+      - {id: os.memory.fragmentation, title: "Internal vs external fragmentation", tier: important, prereqs: [os.memory.contiguous-allocation]}
+      - {id: os.memory.paging, title: "Paging", tier: core, prereqs: [os.memory.address-spaces]}
+      - {id: os.memory.page-table-tlb, title: "Page tables and the TLB", tier: important, prereqs: [os.memory.paging, cs.computer.cpu-cache-locality]}
+      - {id: os.memory.segmentation, title: "Segmentation", tier: good, prereqs: [os.memory.address-spaces]}
+      - {id: os.memory.virtual-memory, title: "Virtual memory", tier: core, prereqs: [os.memory.paging]}
+      - {id: os.memory.page-faults, title: "Page faults and demand paging", tier: important, prereqs: [os.memory.virtual-memory]}
+      - {id: os.memory.page-replacement, title: "Page replacement: FIFO, LRU, optimal", tier: important, prereqs: [os.memory.page-faults], aliases: [LRU]}
+      - {id: os.memory.thrashing, title: "Thrashing", tier: important, prereqs: [os.memory.page-replacement]}
+      - {id: os.memory.oom-swap, title: "Swap and the OOM killer", tier: good, prereqs: [os.memory.virtual-memory], tools: [linux, kubernetes]}
+
+  - id: os.storage
+    title: Files and storage
+    concepts:
+      - {id: os.storage.file-system-basics, title: "File systems: files, directories, metadata", tier: important, prereqs: [os.basics.what-is-os], tools: [linux]}
+      - {id: os.storage.inodes-links, title: "Inodes, hard links and symbolic links", tier: good, prereqs: [os.storage.file-system-basics], tools: [linux]}
+      - {id: os.storage.file-descriptors, title: "File descriptors and 'everything is a file'", tier: important, prereqs: [os.storage.file-system-basics, os.basics.system-calls], tools: [linux]}
+      - {id: os.storage.buffering-fsync, title: "Page cache, buffering and fsync", tier: good, prereqs: [os.storage.file-system-basics, os.memory.virtual-memory]}
+      - {id: os.storage.raid, title: "RAID levels", tier: good, prereqs: [cs.computer.storage-devices]}
+
+  - id: os.virtualization
+    title: Virtualisation and containers
+    concepts:
+      - {id: os.virtualization.virtual-machines, title: "Virtual machines and hypervisors", tier: important, prereqs: [os.basics.kernel-user-mode], tools: [aws-ec2]}
+      - {id: os.virtualization.namespaces-cgroups, title: "Linux namespaces and cgroups", tier: important, prereqs: [os.process.process], tools: [linux, docker]}
+      - {id: os.virtualization.containers-vs-vms, title: "Containers vs virtual machines", tier: core, prereqs: [os.virtualization.virtual-machines, os.virtualization.namespaces-cgroups], tools: [docker, kubernetes]}

@@ -1,0 +1,105 @@
+domain:
+  id: eng
+  title: Engineering Tools & Practices
+  feed: main
+  order: 8
+  summary: The tools and habits of a working engineering team — Git, Linux, containers, CI/CD, testing, cloud and observability.
+
+topics:
+  - id: eng.git
+    title: Git and version control
+    concepts:
+      - {id: eng.git.why-version-control, title: "Why version control", tier: core, tools: [git]}
+      - {id: eng.git.commits-snapshots, title: "Commits, snapshots and the staging area", tier: core, prereqs: [eng.git.why-version-control], tools: [git], aliases: [git add, git commit]}
+      - {id: eng.git.branches, title: "Branches and HEAD", tier: core, prereqs: [eng.git.commits-snapshots], tools: [git]}
+      - {id: eng.git.remotes, title: "Remotes: clone, fetch, pull, push", tier: core, prereqs: [eng.git.branches], tools: [git, github]}
+      - {id: eng.git.merge-vs-rebase, title: "Merge vs rebase", tier: core, prereqs: [eng.git.branches], tools: [git]}
+      - {id: eng.git.merge-conflicts, title: "Merge conflicts", tier: core, prereqs: [eng.git.merge-vs-rebase], tools: [git]}
+      - {id: eng.git.pull-requests, title: "Pull requests and code review", tier: core, prereqs: [eng.git.remotes], tools: [github]}
+      - {id: eng.git.undoing, title: "Undoing changes: revert, reset, restore", tier: important, prereqs: [eng.git.commits-snapshots], tools: [git]}
+      - {id: eng.git.workflows, title: "Branching workflows: feature branches, trunk-based, GitFlow", tier: important, prereqs: [eng.git.pull-requests]}
+      - {id: eng.git.gitignore-tags, title: ".gitignore and tags", tier: good, prereqs: [eng.git.commits-snapshots], tools: [git]}
+
+  - id: eng.linux
+    title: Linux and the command line
+    concepts:
+      - {id: eng.linux.why-linux, title: "Why servers run Linux", tier: core, prereqs: [os.basics.what-is-os], tools: [linux]}
+      - {id: eng.linux.filesystem-layout, title: "Linux filesystem layout (/etc, /var, /home, /usr)", tier: important, prereqs: [eng.linux.why-linux], tools: [linux]}
+      - {id: eng.linux.shell-basics, title: "The shell and essential commands", tier: core, prereqs: [eng.linux.why-linux], tools: [bash], aliases: [terminal, ls cd grep]}
+      - {id: eng.linux.permissions, title: "Users, groups and file permissions", tier: core, prereqs: [eng.linux.filesystem-layout], tools: [linux], aliases: [chmod, chown, sudo, "755"]}
+      - {id: eng.linux.pipes-redirection, title: "Pipes and redirection", tier: important, prereqs: [eng.linux.shell-basics], tools: [bash], aliases: [stdin stdout stderr]}
+      - {id: eng.linux.processes-signals, title: "Managing processes and signals", tier: important, prereqs: [eng.linux.shell-basics, os.process.process], tools: [linux], aliases: [ps, top, kill, SIGTERM]}
+      - {id: eng.linux.env-vars, title: "Environment variables and PATH", tier: important, prereqs: [eng.linux.shell-basics], tools: [bash]}
+      - {id: eng.linux.package-managers, title: "Package managers", tier: important, prereqs: [eng.linux.shell-basics], tools: [apt, npm, pip]}
+      - {id: eng.linux.ssh, title: "SSH and key-based login", tier: core, prereqs: [eng.linux.shell-basics, net.security.symmetric-asymmetric], tools: [openssh]}
+      - {id: eng.linux.services-logs, title: "Services and logs (systemd, journalctl)", tier: good, prereqs: [eng.linux.processes-signals], tools: [linux]}
+
+  - id: eng.containers
+    title: Containers and orchestration
+    concepts:
+      - {id: eng.containers.why-containers, title: "Why containers ('works on my machine')", tier: core, prereqs: [os.virtualization.containers-vs-vms], tools: [docker]}
+      - {id: eng.containers.images-vs-containers, title: "Images vs containers", tier: core, prereqs: [eng.containers.why-containers], tools: [docker]}
+      - {id: eng.containers.dockerfile-layers, title: "Dockerfiles and image layers", tier: important, prereqs: [eng.containers.images-vs-containers], tools: [docker]}
+      - {id: eng.containers.volumes-networking, title: "Volumes, ports and container networking", tier: important, prereqs: [eng.containers.images-vs-containers], tools: [docker]}
+      - {id: eng.containers.compose, title: "Docker Compose for multi-container apps", tier: important, prereqs: [eng.containers.volumes-networking], tools: [docker]}
+      - {id: eng.containers.registries, title: "Container registries", tier: good, prereqs: [eng.containers.images-vs-containers], tools: [docker, github]}
+      - {id: eng.containers.kubernetes-why, title: "Why orchestration: what Kubernetes does", tier: important, prereqs: [eng.containers.compose], tools: [kubernetes], aliases: [k8s]}
+      - {id: eng.containers.kubernetes-objects, title: "Kubernetes objects: pods, deployments, services", tier: good, prereqs: [eng.containers.kubernetes-why], tools: [kubernetes]}
+
+  - id: eng.cicd
+    title: CI/CD and deployment
+    concepts:
+      - {id: eng.cicd.ci-vs-cd, title: "Continuous integration vs continuous delivery/deployment", tier: core, prereqs: [eng.git.pull-requests]}
+      - {id: eng.cicd.pipelines, title: "Build pipelines: build, test, deploy stages", tier: core, prereqs: [eng.cicd.ci-vs-cd], tools: [github-actions, jenkins]}
+      - {id: eng.cicd.environments, title: "Dev, staging and production environments", tier: important, prereqs: [eng.cicd.ci-vs-cd]}
+      - {id: eng.cicd.deployment-strategies, title: "Deployment strategies: rolling, blue-green, canary", tier: important, prereqs: [eng.cicd.environments], tools: [kubernetes]}
+      - {id: eng.cicd.feature-flags, title: "Feature flags", tier: good, prereqs: [eng.cicd.deployment-strategies]}
+      - {id: eng.cicd.infrastructure-as-code, title: "Infrastructure as code", tier: good, prereqs: [eng.cicd.pipelines], tools: [terraform]}
+
+  - id: eng.testing
+    title: Testing
+    concepts:
+      - {id: eng.testing.why-test, title: "Why we write automated tests", tier: core}
+      - {id: eng.testing.test-pyramid, title: "The test pyramid", tier: core, prereqs: [eng.testing.why-test]}
+      - {id: eng.testing.unit-tests, title: "Unit tests", tier: core, prereqs: [eng.testing.test-pyramid], tools: [junit, pytest, jest]}
+      - {id: eng.testing.integration-tests, title: "Integration tests", tier: important, prereqs: [eng.testing.unit-tests]}
+      - {id: eng.testing.e2e-tests, title: "End-to-end tests", tier: important, prereqs: [eng.testing.integration-tests], tools: [playwright, selenium]}
+      - {id: eng.testing.mocks-stubs, title: "Mocks, stubs and fakes", tier: important, prereqs: [eng.testing.unit-tests, oop.relations.dependency-injection]}
+      - {id: eng.testing.tdd, title: "Test-driven development", tier: good, prereqs: [eng.testing.unit-tests], aliases: [TDD, red green refactor]}
+      - {id: eng.testing.coverage, title: "Code coverage and its limits", tier: good, prereqs: [eng.testing.unit-tests]}
+      - {id: eng.testing.regression-flaky, title: "Regression tests and flaky tests", tier: good, prereqs: [eng.testing.integration-tests]}
+
+  - id: eng.cloud
+    title: Cloud basics
+    concepts:
+      - {id: eng.cloud.what-is-cloud, title: "What cloud computing is", tier: core, tools: [aws, gcp, azure]}
+      - {id: eng.cloud.service-models, title: "IaaS vs PaaS vs SaaS", tier: core, prereqs: [eng.cloud.what-is-cloud], tools: [aws-ec2, vercel]}
+      - {id: eng.cloud.regions-azs, title: "Regions and availability zones", tier: important, prereqs: [eng.cloud.what-is-cloud], tools: [aws]}
+      - {id: eng.cloud.compute, title: "Compute options: VMs, containers, serverless", tier: core, prereqs: [eng.cloud.service-models, os.virtualization.containers-vs-vms], tools: [aws-ec2, aws-lambda]}
+      - {id: eng.cloud.serverless, title: "Serverless functions and cold starts", tier: important, prereqs: [eng.cloud.compute], tools: [aws-lambda, vercel]}
+      - {id: eng.cloud.storage-types, title: "Object vs block vs file storage", tier: important, prereqs: [eng.cloud.what-is-cloud], tools: [aws-s3]}
+      - {id: eng.cloud.managed-databases, title: "Managed databases", tier: good, prereqs: [eng.cloud.service-models, dbms.basics.what-is-dbms], tools: [aws-rds, dynamodb]}
+      - {id: eng.cloud.iam, title: "Identity and access management, least privilege", tier: important, prereqs: [web.auth.rbac], tools: [aws-iam]}
+      - {id: eng.cloud.vpc, title: "Virtual private clouds and subnets", tier: good, prereqs: [net.ip.subnetting-cidr, net.security.firewalls], tools: [aws]}
+      - {id: eng.cloud.cost-basics, title: "Cloud cost basics (pay per use, egress)", tier: good, prereqs: [eng.cloud.what-is-cloud]}
+
+  - id: eng.observability
+    title: Observability
+    concepts:
+      - {id: eng.observability.three-pillars, title: "Logs, metrics and traces", tier: important, tools: [opentelemetry]}
+      - {id: eng.observability.logging, title: "Structured logging and log levels", tier: important, prereqs: [eng.observability.three-pillars], tools: [elk]}
+      - {id: eng.observability.metrics-dashboards, title: "Metrics and dashboards", tier: important, prereqs: [eng.observability.three-pillars], tools: [prometheus, grafana]}
+      - {id: eng.observability.tracing, title: "Distributed tracing", tier: good, prereqs: [eng.observability.three-pillars], tools: [opentelemetry]}
+      - {id: eng.observability.alerting, title: "Alerting and on-call", tier: good, prereqs: [eng.observability.metrics-dashboards]}
+      - {id: eng.observability.error-tracking, title: "Error tracking", tier: good, prereqs: [eng.observability.logging], tools: [sentry]}
+
+  - id: eng.process
+    title: How teams work
+    concepts:
+      - {id: eng.process.sdlc, title: "Software development life cycle", tier: important, aliases: [SDLC, waterfall]}
+      - {id: eng.process.agile-scrum, title: "Agile and Scrum: sprints, standups, retros", tier: important, prereqs: [eng.process.sdlc], tools: [jira]}
+      - {id: eng.process.code-review, title: "Good code review practice", tier: important, prereqs: [eng.git.pull-requests]}
+      - {id: eng.process.semver, title: "Semantic versioning", tier: important, tools: [semver, npm], aliases: [major minor patch]}
+      - {id: eng.process.dependencies, title: "Dependencies, lockfiles and supply-chain risk", tier: good, prereqs: [eng.linux.package-managers, eng.process.semver], tools: [npm, pip]}
+      - {id: eng.process.technical-debt, title: "Technical debt and refactoring", tier: good}
+      - {id: eng.process.documentation, title: "Documentation: READMEs, ADRs, runbooks", tier: good}

@@ -1,0 +1,41 @@
+domain:
+  id: interview
+  title: Interview Prep
+  feed: tab
+  order: 11
+  summary: How hiring works and how to perform in each round. Lives in its own tab and never appears in the main learning feed. Technical knowledge itself is taught in the other domains; this domain is about presenting it.
+
+topics:
+  - id: interview.process
+    title: The hiring process
+    concepts:
+      - {id: interview.process.pipeline, title: "A typical fresher hiring pipeline", tier: core}
+      - {id: interview.process.resume, title: "Writing a resume that passes screening (ATS)", tier: core, prereqs: [interview.process.pipeline], aliases: [CV, ATS]}
+      - {id: interview.process.online-assessment, title: "Online assessments: what to expect", tier: important, prereqs: [interview.process.pipeline]}
+      - {id: interview.process.round-types, title: "Round types: technical, system design, managerial, HR", tier: core, prereqs: [interview.process.pipeline]}
+
+  - id: interview.technical
+    title: Technical rounds
+    concepts:
+      - {id: interview.technical.think-aloud, title: "Thinking out loud and clarifying the problem", tier: core}
+      - {id: interview.technical.coding-round-strategy, title: "Coding round strategy: brute force, optimise, test", tier: core, prereqs: [interview.technical.think-aloud, dsa.patterns.pattern-recognition]}
+      - {id: interview.technical.project-deep-dive, title: "Explaining your projects in depth", tier: core}
+      - {id: interview.technical.fundamentals-rapid-fire, title: "Handling rapid-fire CS fundamentals questions", tier: important}
+      - {id: interview.technical.design-round, title: "Handling a system design round as a fresher", tier: important, prereqs: [sd.cases.approach]}
+      - {id: interview.technical.when-stuck, title: "What to do when you are stuck", tier: important, prereqs: [interview.technical.think-aloud]}
+
+  - id: interview.behavioral
+    title: Behavioural and HR
+    concepts:
+      - {id: interview.behavioral.star-method, title: "The STAR method", tier: core}
+      - {id: interview.behavioral.tell-me-about-yourself, title: "Tell me about yourself", tier: core, prereqs: [interview.behavioral.star-method]}
+      - {id: interview.behavioral.strengths-weaknesses, title: "Strengths and weaknesses", tier: core, prereqs: [interview.behavioral.star-method]}
+      - {id: interview.behavioral.teamwork-conflict, title: "Teamwork, conflict and failure stories", tier: important, prereqs: [interview.behavioral.star-method]}
+      - {id: interview.behavioral.why-this-company, title: "Why this company / role", tier: core}
+      - {id: interview.behavioral.questions-to-ask, title: "Questions to ask the interviewer", tier: important}
+
+  - id: interview.offer
+    title: Offers
+    concepts:
+      - {id: interview.offer.understanding-offers, title: "Understanding an offer: CTC, base, bonus, equity", tier: good}
+      - {id: interview.offer.negotiation, title: "Negotiating politely", tier: good, prereqs: [interview.offer.understanding-offers]}

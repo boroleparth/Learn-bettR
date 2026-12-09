@@ -1,0 +1,102 @@
+domain:
+  id: dbms
+  title: Databases
+  feed: main
+  order: 5
+  summary: How data is modelled, queried, kept consistent and made fast — relational databases first, then NoSQL.
+
+topics:
+  - id: dbms.basics
+    title: Database basics
+    concepts:
+      - {id: dbms.basics.what-is-dbms, title: "What a DBMS is and why not just files", tier: core, tools: [postgresql, mysql, sqlite]}
+      - {id: dbms.basics.schema-instance, title: "Schema vs instance; data independence", tier: good, prereqs: [dbms.basics.what-is-dbms]}
+      - {id: dbms.basics.oltp-olap, title: "OLTP vs OLAP", tier: important, prereqs: [dbms.basics.what-is-dbms], aliases: [data warehouse, analytics]}
+
+  - id: dbms.relational
+    title: The relational model
+    concepts:
+      - {id: dbms.relational.tables-rows-columns, title: "Relations: tables, rows, columns", tier: core, prereqs: [dbms.basics.what-is-dbms]}
+      - {id: dbms.relational.keys, title: "Keys: super, candidate, primary", tier: core, prereqs: [dbms.relational.tables-rows-columns]}
+      - {id: dbms.relational.foreign-keys, title: "Foreign keys and referential integrity", tier: core, prereqs: [dbms.relational.keys]}
+      - {id: dbms.relational.constraints, title: "Constraints: NOT NULL, UNIQUE, CHECK, DEFAULT", tier: important, prereqs: [dbms.relational.keys]}
+      - {id: dbms.relational.surrogate-natural-keys, title: "Surrogate vs natural keys (IDs, UUIDs)", tier: important, prereqs: [dbms.relational.keys], aliases: [uuid, auto increment]}
+      - {id: dbms.relational.er-model, title: "ER modelling and cardinality (1:1, 1:N, M:N)", tier: important, prereqs: [dbms.relational.foreign-keys], aliases: [entity relationship, junction table]}
+
+  - id: dbms.sql
+    title: SQL
+    concepts:
+      - {id: dbms.sql.categories, title: "SQL command types: DDL, DML, DCL, TCL", tier: core, prereqs: [dbms.relational.tables-rows-columns]}
+      - {id: dbms.sql.select-basics, title: "SELECT, WHERE, ORDER BY, LIMIT", tier: core, prereqs: [dbms.sql.categories], tools: [postgresql, mysql]}
+      - {id: dbms.sql.null-semantics, title: "NULL and three-valued logic", tier: important, prereqs: [dbms.sql.select-basics]}
+      - {id: dbms.sql.aggregates-group-by, title: "Aggregates and GROUP BY", tier: core, prereqs: [dbms.sql.select-basics]}
+      - {id: dbms.sql.where-vs-having, title: "WHERE vs HAVING", tier: core, prereqs: [dbms.sql.aggregates-group-by]}
+      - {id: dbms.sql.joins, title: "Joins: inner, left, right, full, cross, self", tier: core, prereqs: [dbms.sql.select-basics, dbms.relational.foreign-keys]}
+      - {id: dbms.sql.subqueries-ctes, title: "Subqueries and CTEs", tier: important, prereqs: [dbms.sql.joins], aliases: [WITH clause, common table expression]}
+      - {id: dbms.sql.set-operations, title: "UNION, INTERSECT, EXCEPT", tier: good, prereqs: [dbms.sql.select-basics]}
+      - {id: dbms.sql.window-functions, title: "Window functions (ROW_NUMBER, RANK, running totals)", tier: important, prereqs: [dbms.sql.aggregates-group-by]}
+      - {id: dbms.sql.query-execution-order, title: "Logical order of SQL execution", tier: important, prereqs: [dbms.sql.where-vs-having, dbms.sql.joins]}
+      - {id: dbms.sql.views, title: "Views and materialised views", tier: important, prereqs: [dbms.sql.subqueries-ctes]}
+      - {id: dbms.sql.procedures-triggers, title: "Stored procedures and triggers", tier: good, prereqs: [dbms.sql.categories]}
+      - {id: dbms.sql.delete-truncate-drop, title: "DELETE vs TRUNCATE vs DROP", tier: important, prereqs: [dbms.sql.categories]}
+
+  - id: dbms.normalization
+    title: Normalisation
+    concepts:
+      - {id: dbms.normalization.anomalies, title: "Insert, update and delete anomalies", tier: core, prereqs: [dbms.relational.keys]}
+      - {id: dbms.normalization.functional-dependency, title: "Functional dependencies", tier: important, prereqs: [dbms.normalization.anomalies]}
+      - {id: dbms.normalization.1nf-2nf-3nf, title: "1NF, 2NF and 3NF", tier: core, prereqs: [dbms.normalization.functional-dependency]}
+      - {id: dbms.normalization.bcnf, title: "BCNF", tier: important, prereqs: [dbms.normalization.1nf-2nf-3nf]}
+      - {id: dbms.normalization.denormalization, title: "Denormalisation and when to do it", tier: important, prereqs: [dbms.normalization.1nf-2nf-3nf]}
+
+  - id: dbms.transactions
+    title: Transactions and concurrency
+    concepts:
+      - {id: dbms.transactions.transaction, title: "What a transaction is (commit and rollback)", tier: core, prereqs: [dbms.sql.categories]}
+      - {id: dbms.transactions.acid, title: "ACID properties", tier: core, prereqs: [dbms.transactions.transaction]}
+      - {id: dbms.transactions.read-phenomena, title: "Dirty reads, non-repeatable reads, phantoms, lost updates", tier: important, prereqs: [dbms.transactions.acid, os.sync.race-condition]}
+      - {id: dbms.transactions.isolation-levels, title: "Isolation levels", tier: important, prereqs: [dbms.transactions.read-phenomena], tools: [postgresql, mysql], aliases: [read committed, repeatable read, serializable]}
+      - {id: dbms.transactions.locking, title: "Locking: shared vs exclusive, row vs table", tier: important, prereqs: [dbms.transactions.acid, os.sync.mutex]}
+      - {id: dbms.transactions.optimistic-pessimistic, title: "Optimistic vs pessimistic concurrency control", tier: important, prereqs: [dbms.transactions.locking], aliases: [version column, SELECT FOR UPDATE]}
+      - {id: dbms.transactions.two-phase-locking, title: "Two-phase locking", tier: good, prereqs: [dbms.transactions.locking]}
+      - {id: dbms.transactions.mvcc, title: "MVCC (multi-version concurrency control)", tier: good, prereqs: [dbms.transactions.isolation-levels], tools: [postgresql, mysql]}
+      - {id: dbms.transactions.db-deadlocks, title: "Deadlocks in databases", tier: good, prereqs: [dbms.transactions.locking, os.deadlock.deadlock]}
+      - {id: dbms.transactions.wal-recovery, title: "Write-ahead logging and crash recovery", tier: good, prereqs: [dbms.transactions.acid], tools: [postgresql], aliases: [WAL]}
+
+  - id: dbms.indexing
+    title: Indexing and performance
+    concepts:
+      - {id: dbms.indexing.why-indexes, title: "Why indexes exist (full table scan vs index lookup)", tier: core, prereqs: [dbms.sql.select-basics]}
+      - {id: dbms.indexing.b-tree-index, title: "B-tree indexes", tier: core, prereqs: [dbms.indexing.why-indexes, dsa.trees.b-trees], tools: [postgresql, mysql]}
+      - {id: dbms.indexing.hash-index, title: "Hash indexes", tier: important, prereqs: [dbms.indexing.why-indexes, dsa.hashing.hash-table]}
+      - {id: dbms.indexing.clustered-vs-nonclustered, title: "Clustered vs non-clustered indexes", tier: core, prereqs: [dbms.indexing.b-tree-index], tools: [mysql]}
+      - {id: dbms.indexing.composite-covering, title: "Composite and covering indexes", tier: important, prereqs: [dbms.indexing.b-tree-index]}
+      - {id: dbms.indexing.index-costs, title: "The cost of indexes (writes, storage)", tier: important, prereqs: [dbms.indexing.b-tree-index]}
+      - {id: dbms.indexing.explain-plans, title: "Reading query plans with EXPLAIN", tier: important, prereqs: [dbms.indexing.composite-covering], tools: [postgresql, mysql]}
+      - {id: dbms.indexing.full-text-search, title: "Full-text search and inverted indexes", tier: good, prereqs: [dbms.indexing.why-indexes], tools: [elasticsearch, postgresql]}
+
+  - id: dbms.apps
+    title: Databases in applications
+    concepts:
+      - {id: dbms.apps.orm, title: "ORMs: what they do and what they hide", tier: important, prereqs: [dbms.sql.joins, oop.basics.class-object], tools: [hibernate, prisma, sqlalchemy, django]}
+      - {id: dbms.apps.n-plus-one, title: "The N+1 query problem", tier: important, prereqs: [dbms.apps.orm]}
+      - {id: dbms.apps.connection-pooling, title: "Connection pooling", tier: important, prereqs: [dbms.basics.what-is-dbms, os.sync.semaphore], tools: [postgresql, spring]}
+      - {id: dbms.apps.migrations, title: "Schema migrations", tier: important, prereqs: [dbms.sql.categories], tools: [prisma, django]}
+      - {id: dbms.apps.sql-injection-prepared, title: "Prepared statements and SQL injection", tier: core, prereqs: [dbms.sql.select-basics]}
+
+  - id: dbms.scaling
+    title: Scaling databases
+    concepts:
+      - {id: dbms.scaling.replication, title: "Replication: primary-replica and read replicas", tier: important, prereqs: [dbms.transactions.wal-recovery], tools: [postgresql, mysql, aws-rds]}
+      - {id: dbms.scaling.partitioning-sharding, title: "Partitioning vs sharding", tier: important, prereqs: [dbms.scaling.replication]}
+
+  - id: dbms.nosql
+    title: NoSQL
+    concepts:
+      - {id: dbms.nosql.overview, title: "What NoSQL is and why it appeared", tier: core, prereqs: [dbms.relational.tables-rows-columns]}
+      - {id: dbms.nosql.key-value, title: "Key-value stores", tier: important, prereqs: [dbms.nosql.overview, dsa.hashing.hash-table], tools: [redis, dynamodb]}
+      - {id: dbms.nosql.document, title: "Document databases", tier: important, prereqs: [dbms.nosql.overview], tools: [mongodb]}
+      - {id: dbms.nosql.wide-column, title: "Wide-column stores", tier: good, prereqs: [dbms.nosql.overview], tools: [cassandra]}
+      - {id: dbms.nosql.graph, title: "Graph databases", tier: good, prereqs: [dbms.nosql.overview, dsa.graphs.graph-basics], tools: [neo4j]}
+      - {id: dbms.nosql.sql-vs-nosql, title: "SQL vs NoSQL: how to choose", tier: core, prereqs: [dbms.nosql.key-value, dbms.nosql.document, dbms.transactions.acid]}
+      - {id: dbms.nosql.base, title: "BASE and eventual consistency", tier: important, prereqs: [dbms.nosql.sql-vs-nosql]}

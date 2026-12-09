@@ -1,0 +1,135 @@
+domain:
+  id: dsa
+  title: Data Structures & Algorithms
+  feed: main
+  order: 3
+  summary: Conceptual DSA — what each structure and technique is, why it exists, its costs, and when to reach for it. No code to trace.
+
+topics:
+  - id: dsa.complexity
+    title: Measuring efficiency
+    concepts:
+      - {id: dsa.complexity.big-o, title: "Big-O notation", tier: core, prereqs: [cs.logic.logarithms], aliases: [time complexity, asymptotic]}
+      - {id: dsa.complexity.common-classes, title: "Common complexities: O(1), O(log n), O(n), O(n log n), O(n^2), O(2^n)", tier: core, prereqs: [dsa.complexity.big-o]}
+      - {id: dsa.complexity.time-vs-space, title: "Time vs space complexity and the trade-off", tier: core, prereqs: [dsa.complexity.big-o]}
+      - {id: dsa.complexity.best-average-worst, title: "Best, average and worst case", tier: core, prereqs: [dsa.complexity.big-o], aliases: [big omega, big theta]}
+      - {id: dsa.complexity.amortized, title: "Amortised analysis", tier: important, prereqs: [dsa.complexity.best-average-worst]}
+
+  - id: dsa.arrays
+    title: Arrays and strings
+    concepts:
+      - {id: dsa.arrays.array-basics, title: "Arrays: contiguous memory and O(1) indexing", tier: core, prereqs: [dsa.complexity.common-classes, cs.computer.cpu-cache-locality]}
+      - {id: dsa.arrays.dynamic-array, title: "Dynamic arrays and resizing", tier: core, prereqs: [dsa.arrays.array-basics, dsa.complexity.amortized], tools: [java, python, cpp, javascript], aliases: [ArrayList, vector, list]}
+      - {id: dsa.arrays.strings, title: "Strings and string immutability", tier: core, prereqs: [dsa.arrays.array-basics, cs.langs.mutability], tools: [java, python]}
+      - {id: dsa.arrays.two-pointers, title: "Two-pointer technique", tier: core, prereqs: [dsa.arrays.array-basics]}
+      - {id: dsa.arrays.sliding-window, title: "Sliding window technique", tier: core, prereqs: [dsa.arrays.two-pointers]}
+      - {id: dsa.arrays.prefix-sum, title: "Prefix sums", tier: important, prereqs: [dsa.arrays.array-basics]}
+      - {id: dsa.arrays.matrix, title: "2D arrays and matrix traversal", tier: important, prereqs: [dsa.arrays.array-basics]}
+
+  - id: dsa.hashing
+    title: Hashing
+    concepts:
+      - {id: dsa.hashing.hash-function, title: "Hash functions", tier: core, prereqs: [dsa.arrays.array-basics]}
+      - {id: dsa.hashing.hash-table, title: "Hash tables and O(1) lookup", tier: core, prereqs: [dsa.hashing.hash-function], tools: [python, java, javascript, redis], aliases: [hash map, dictionary, dict, HashMap]}
+      - {id: dsa.hashing.collisions, title: "Collisions: chaining vs open addressing", tier: core, prereqs: [dsa.hashing.hash-table]}
+      - {id: dsa.hashing.load-factor, title: "Load factor and rehashing", tier: important, prereqs: [dsa.hashing.collisions, dsa.complexity.amortized]}
+      - {id: dsa.hashing.set-vs-map, title: "Hash set vs hash map", tier: core, prereqs: [dsa.hashing.hash-table], aliases: [HashSet]}
+      - {id: dsa.hashing.frequency-counting, title: "Counting and lookup patterns with hashing", tier: important, prereqs: [dsa.hashing.set-vs-map]}
+
+  - id: dsa.linked
+    title: Linked lists
+    concepts:
+      - {id: dsa.linked.singly-linked, title: "Singly linked list", tier: core, prereqs: [dsa.arrays.array-basics]}
+      - {id: dsa.linked.doubly-linked, title: "Doubly and circular linked lists", tier: important, prereqs: [dsa.linked.singly-linked]}
+      - {id: dsa.linked.array-vs-linked-list, title: "Array vs linked list", tier: core, prereqs: [dsa.linked.singly-linked]}
+      - {id: dsa.linked.fast-slow-pointers, title: "Fast and slow pointers (cycle detection)", tier: important, prereqs: [dsa.linked.singly-linked, dsa.arrays.two-pointers], aliases: [floyd, tortoise and hare]}
+
+  - id: dsa.stack-queue
+    title: Stacks and queues
+    concepts:
+      - {id: dsa.stack-queue.stack, title: "Stack (LIFO)", tier: core, prereqs: [dsa.arrays.array-basics], aliases: [push pop]}
+      - {id: dsa.stack-queue.queue, title: "Queue (FIFO)", tier: core, prereqs: [dsa.arrays.array-basics], aliases: [enqueue dequeue]}
+      - {id: dsa.stack-queue.deque, title: "Deque and circular buffer", tier: important, prereqs: [dsa.stack-queue.queue], aliases: [double-ended queue, ring buffer]}
+      - {id: dsa.stack-queue.stack-uses, title: "Where stacks show up: undo, call stack, bracket matching", tier: core, prereqs: [dsa.stack-queue.stack, cs.langs.stack-vs-heap]}
+      - {id: dsa.stack-queue.monotonic-stack, title: "Monotonic stack", tier: good, prereqs: [dsa.stack-queue.stack]}
+
+  - id: dsa.recursion
+    title: Recursion and problem-solving styles
+    concepts:
+      - {id: dsa.recursion.recursion-basics, title: "Recursion: base case and recursive case", tier: core, prereqs: [dsa.stack-queue.stack-uses]}
+      - {id: dsa.recursion.recursion-cost, title: "Recursion depth, stack overflow and tail calls", tier: important, prereqs: [dsa.recursion.recursion-basics]}
+      - {id: dsa.recursion.divide-and-conquer, title: "Divide and conquer", tier: core, prereqs: [dsa.recursion.recursion-basics]}
+      - {id: dsa.recursion.backtracking, title: "Backtracking", tier: important, prereqs: [dsa.recursion.recursion-basics], aliases: [permutations, subsets, n-queens]}
+
+  - id: dsa.searching
+    title: Searching
+    concepts:
+      - {id: dsa.searching.linear-search, title: "Linear search", tier: core, prereqs: [dsa.arrays.array-basics]}
+      - {id: dsa.searching.binary-search, title: "Binary search", tier: core, prereqs: [dsa.searching.linear-search, cs.logic.logarithms]}
+      - {id: dsa.searching.binary-search-on-answer, title: "Binary search on the answer space", tier: important, prereqs: [dsa.searching.binary-search]}
+
+  - id: dsa.sorting
+    title: Sorting
+    concepts:
+      - {id: dsa.sorting.why-sort, title: "Why sorting matters", tier: core, prereqs: [dsa.searching.binary-search]}
+      - {id: dsa.sorting.simple-sorts, title: "Bubble, selection and insertion sort", tier: important, prereqs: [dsa.sorting.why-sort]}
+      - {id: dsa.sorting.merge-sort, title: "Merge sort", tier: core, prereqs: [dsa.sorting.why-sort, dsa.recursion.divide-and-conquer]}
+      - {id: dsa.sorting.quick-sort, title: "Quick sort", tier: core, prereqs: [dsa.sorting.why-sort, dsa.recursion.divide-and-conquer]}
+      - {id: dsa.sorting.stability-in-place, title: "Stable vs unstable, in-place vs not", tier: important, prereqs: [dsa.sorting.merge-sort, dsa.sorting.quick-sort]}
+      - {id: dsa.sorting.non-comparison, title: "Counting and radix sort", tier: good, prereqs: [dsa.sorting.why-sort]}
+      - {id: dsa.sorting.builtin-sorts, title: "What built-in sorts use (Timsort, introsort)", tier: good, prereqs: [dsa.sorting.stability-in-place], tools: [python, java, cpp]}
+
+  - id: dsa.trees
+    title: Trees
+    concepts:
+      - {id: dsa.trees.terminology, title: "Tree terminology: root, leaf, height, depth", tier: core, prereqs: [dsa.linked.singly-linked]}
+      - {id: dsa.trees.binary-tree, title: "Binary trees", tier: core, prereqs: [dsa.trees.terminology]}
+      - {id: dsa.trees.dfs-traversals, title: "Depth-first traversals: pre-, in-, post-order", tier: core, prereqs: [dsa.trees.binary-tree, dsa.recursion.recursion-basics]}
+      - {id: dsa.trees.level-order, title: "Level-order (breadth-first) traversal", tier: core, prereqs: [dsa.trees.binary-tree, dsa.stack-queue.queue]}
+      - {id: dsa.trees.bst, title: "Binary search tree", tier: core, prereqs: [dsa.trees.binary-tree, dsa.searching.binary-search]}
+      - {id: dsa.trees.balanced-trees, title: "Balanced trees (AVL, red-black) and why balance matters", tier: important, prereqs: [dsa.trees.bst], tools: [java, cpp], aliases: [TreeMap]}
+      - {id: dsa.trees.b-trees, title: "B-trees and B+ trees", tier: important, prereqs: [dsa.trees.balanced-trees], tools: [postgresql, mysql]}
+      - {id: dsa.trees.trie, title: "Trie (prefix tree)", tier: important, prereqs: [dsa.trees.terminology], aliases: [autocomplete]}
+      - {id: dsa.trees.segment-fenwick, title: "Segment tree and Fenwick tree", tier: good, prereqs: [dsa.trees.binary-tree, dsa.arrays.prefix-sum]}
+
+  - id: dsa.heaps
+    title: Heaps and priority queues
+    concepts:
+      - {id: dsa.heaps.heap, title: "Binary heap (min-heap and max-heap)", tier: core, prereqs: [dsa.trees.binary-tree]}
+      - {id: dsa.heaps.priority-queue, title: "Priority queue", tier: core, prereqs: [dsa.heaps.heap], tools: [python, java]}
+      - {id: dsa.heaps.top-k, title: "Top-K and k-way merge patterns", tier: important, prereqs: [dsa.heaps.priority-queue]}
+      - {id: dsa.heaps.heap-sort, title: "Heap sort", tier: good, prereqs: [dsa.heaps.heap, dsa.sorting.why-sort]}
+
+  - id: dsa.graphs
+    title: Graphs
+    concepts:
+      - {id: dsa.graphs.graph-basics, title: "Graphs: vertices, edges, directed, weighted", tier: core, prereqs: [dsa.trees.terminology]}
+      - {id: dsa.graphs.representation, title: "Adjacency list vs adjacency matrix", tier: core, prereqs: [dsa.graphs.graph-basics]}
+      - {id: dsa.graphs.bfs, title: "Breadth-first search", tier: core, prereqs: [dsa.graphs.representation, dsa.stack-queue.queue]}
+      - {id: dsa.graphs.dfs, title: "Depth-first search", tier: core, prereqs: [dsa.graphs.representation, dsa.recursion.recursion-basics]}
+      - {id: dsa.graphs.cycle-detection, title: "Cycle detection", tier: important, prereqs: [dsa.graphs.dfs]}
+      - {id: dsa.graphs.topological-sort, title: "Topological sort", tier: important, prereqs: [dsa.graphs.dfs], tools: [npm], aliases: [dependency order, DAG]}
+      - {id: dsa.graphs.shortest-path, title: "Shortest paths: BFS, Dijkstra, Bellman-Ford", tier: important, prereqs: [dsa.graphs.bfs, dsa.heaps.priority-queue], aliases: [dijkstra]}
+      - {id: dsa.graphs.union-find, title: "Union-Find (disjoint set)", tier: important, prereqs: [dsa.graphs.graph-basics], aliases: [DSU]}
+      - {id: dsa.graphs.mst, title: "Minimum spanning tree (Kruskal, Prim)", tier: good, prereqs: [dsa.graphs.union-find, dsa.heaps.priority-queue]}
+
+  - id: dsa.greedy
+    title: Greedy algorithms
+    concepts:
+      - {id: dsa.greedy.greedy-idea, title: "The greedy idea and when it fails", tier: important, prereqs: [dsa.sorting.why-sort]}
+      - {id: dsa.greedy.intervals, title: "Interval problems (merge, schedule, overlap)", tier: important, prereqs: [dsa.greedy.greedy-idea]}
+
+  - id: dsa.dp
+    title: Dynamic programming
+    concepts:
+      - {id: dsa.dp.dp-idea, title: "Dynamic programming: overlapping subproblems and optimal substructure", tier: core, prereqs: [dsa.recursion.recursion-basics]}
+      - {id: dsa.dp.memo-vs-tabulation, title: "Memoisation (top-down) vs tabulation (bottom-up)", tier: core, prereqs: [dsa.dp.dp-idea, dsa.hashing.hash-table]}
+      - {id: dsa.dp.classic-1d, title: "Classic 1D DP: Fibonacci, climbing stairs, house robber", tier: important, prereqs: [dsa.dp.memo-vs-tabulation]}
+      - {id: dsa.dp.classic-2d, title: "Classic 2D DP: knapsack, LCS, edit distance, grid paths", tier: important, prereqs: [dsa.dp.classic-1d]}
+      - {id: dsa.dp.dp-vs-greedy, title: "DP vs greedy vs divide and conquer", tier: important, prereqs: [dsa.dp.dp-idea, dsa.greedy.greedy-idea, dsa.recursion.divide-and-conquer]}
+
+  - id: dsa.patterns
+    title: Choosing the right approach
+    concepts:
+      - {id: dsa.patterns.pattern-recognition, title: "Recognising problem patterns from constraints", tier: important, prereqs: [dsa.dp.dp-vs-greedy, dsa.graphs.bfs, dsa.arrays.sliding-window]}
+      - {id: dsa.patterns.data-structure-choice, title: "Choosing a data structure for the job", tier: core, prereqs: [dsa.hashing.hash-table, dsa.heaps.priority-queue, dsa.trees.bst]}

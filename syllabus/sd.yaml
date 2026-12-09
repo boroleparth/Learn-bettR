@@ -1,0 +1,89 @@
+domain:
+  id: sd
+  title: System Design
+  feed: main
+  order: 9
+  summary: How large systems stay fast and reliable — scaling, caching, data distribution, async messaging and the classic designs. Introductory depth for freshers; best learned after OS, DBMS and Networks basics.
+
+topics:
+  - id: sd.basics
+    title: Foundations
+    concepts:
+      - {id: sd.basics.what-is-system-design, title: "What system design is", tier: core, prereqs: [web.foundations.client-server]}
+      - {id: sd.basics.requirements, title: "Functional vs non-functional requirements", tier: core, prereqs: [sd.basics.what-is-system-design]}
+      - {id: sd.basics.latency-throughput, title: "Latency vs throughput; percentiles (p50, p99)", tier: core, prereqs: [net.basics.bandwidth-latency]}
+      - {id: sd.basics.availability, title: "Availability and the 'nines'; SLA, SLO, SLI", tier: important, prereqs: [sd.basics.requirements]}
+      - {id: sd.basics.latency-numbers, title: "Latency numbers every engineer should know", tier: good, prereqs: [cs.computer.memory-hierarchy, sd.basics.latency-throughput]}
+      - {id: sd.basics.estimation, title: "Back-of-the-envelope estimation", tier: good, prereqs: [sd.basics.latency-numbers], aliases: [capacity planning, QPS]}
+
+  - id: sd.scaling
+    title: Scaling
+    concepts:
+      - {id: sd.scaling.vertical-vs-horizontal, title: "Vertical vs horizontal scaling", tier: core, prereqs: [sd.basics.what-is-system-design]}
+      - {id: sd.scaling.stateless-services, title: "Stateless services", tier: core, prereqs: [sd.scaling.vertical-vs-horizontal, net.app.http-statelessness]}
+      - {id: sd.scaling.load-balancing, title: "Load balancing in a design", tier: core, prereqs: [sd.scaling.stateless-services, net.infra.load-balancer], tools: [nginx, aws-elb]}
+      - {id: sd.scaling.lb-algorithms, title: "Load-balancing algorithms: round robin, least connections, hashing", tier: important, prereqs: [sd.scaling.load-balancing]}
+      - {id: sd.scaling.sticky-sessions, title: "Sticky sessions vs shared session stores", tier: good, prereqs: [sd.scaling.load-balancing, web.auth.sessions-vs-tokens], tools: [redis]}
+      - {id: sd.scaling.autoscaling, title: "Autoscaling", tier: important, prereqs: [sd.scaling.vertical-vs-horizontal], tools: [aws, kubernetes]}
+
+  - id: sd.caching
+    title: Caching
+    concepts:
+      - {id: sd.caching.why-cache, title: "Why caching works and where caches live", tier: core, prereqs: [sd.basics.latency-throughput, cs.computer.cpu-cache-locality]}
+      - {id: sd.caching.strategies, title: "Cache-aside, read-through, write-through, write-back", tier: important, prereqs: [sd.caching.why-cache]}
+      - {id: sd.caching.eviction, title: "Eviction policies: LRU, LFU, TTL", tier: important, prereqs: [sd.caching.why-cache, os.memory.page-replacement]}
+      - {id: sd.caching.invalidation, title: "Cache invalidation and stale data", tier: important, prereqs: [sd.caching.strategies]}
+      - {id: sd.caching.distributed-cache, title: "Distributed caches", tier: important, prereqs: [sd.caching.strategies], tools: [redis, memcached]}
+      - {id: sd.caching.cache-problems, title: "Cache stampede, penetration and hot keys", tier: good, prereqs: [sd.caching.distributed-cache], aliases: [thundering herd]}
+      - {id: sd.caching.cdn-in-design, title: "CDNs for static and edge content", tier: important, prereqs: [net.infra.cdn, sd.caching.why-cache], tools: [cloudflare, aws-s3]}
+
+  - id: sd.data
+    title: Data at scale
+    concepts:
+      - {id: sd.data.choosing-storage, title: "Choosing a database for a design", tier: important, prereqs: [dbms.nosql.sql-vs-nosql]}
+      - {id: sd.data.replication, title: "Replication: leader-follower and multi-leader", tier: important, prereqs: [dbms.scaling.replication]}
+      - {id: sd.data.sharding, title: "Sharding strategies and hot spots", tier: important, prereqs: [dbms.scaling.partitioning-sharding]}
+      - {id: sd.data.consistent-hashing, title: "Consistent hashing", tier: important, prereqs: [sd.data.sharding, dsa.hashing.hash-function], tools: [cassandra, dynamodb]}
+      - {id: sd.data.cap-theorem, title: "CAP theorem", tier: core, prereqs: [sd.data.replication]}
+      - {id: sd.data.consistency-models, title: "Strong vs eventual consistency", tier: important, prereqs: [sd.data.cap-theorem, dbms.nosql.base]}
+      - {id: sd.data.object-storage, title: "Blob/object storage for files and media", tier: important, prereqs: [eng.cloud.storage-types], tools: [aws-s3]}
+      - {id: sd.data.search-index, title: "Search as a separate system", tier: good, prereqs: [dbms.indexing.full-text-search], tools: [elasticsearch]}
+
+  - id: sd.async
+    title: Asynchronous processing
+    concepts:
+      - {id: sd.async.sync-vs-async, title: "Synchronous vs asynchronous communication", tier: core, prereqs: [sd.basics.what-is-system-design]}
+      - {id: sd.async.message-queues, title: "Message queues", tier: core, prereqs: [sd.async.sync-vs-async, dsa.stack-queue.queue], tools: [rabbitmq, aws-sqs]}
+      - {id: sd.async.pub-sub, title: "Publish/subscribe", tier: important, prereqs: [sd.async.message-queues, oop.patterns.behavioral.observer]}
+      - {id: sd.async.kafka-logs, title: "Event streaming with Kafka (topics, partitions, consumer groups)", tier: important, prereqs: [sd.async.pub-sub], tools: [kafka]}
+      - {id: sd.async.delivery-guarantees, title: "At-most-once, at-least-once, exactly-once", tier: important, prereqs: [sd.async.message-queues]}
+      - {id: sd.async.idempotent-consumers, title: "Idempotent consumers and retries", tier: important, prereqs: [sd.async.delivery-guarantees, web.apis.idempotency-safety]}
+      - {id: sd.async.event-driven, title: "Event-driven architecture", tier: good, prereqs: [sd.async.pub-sub]}
+
+  - id: sd.architecture
+    title: Service architecture
+    concepts:
+      - {id: sd.architecture.monolith-vs-microservices, title: "Monolith vs microservices", tier: core, prereqs: [sd.scaling.stateless-services]}
+      - {id: sd.architecture.api-gateway, title: "API gateway", tier: important, prereqs: [sd.architecture.monolith-vs-microservices, net.infra.proxy-vs-reverse-proxy]}
+      - {id: sd.architecture.service-discovery, title: "Service discovery", tier: good, prereqs: [sd.architecture.monolith-vs-microservices], tools: [kubernetes]}
+      - {id: sd.architecture.rate-limiting, title: "Rate limiting: token bucket, leaky bucket, sliding window", tier: important, prereqs: [sd.architecture.api-gateway], tools: [nginx, redis]}
+      - {id: sd.architecture.circuit-breaker, title: "Timeouts, retries with backoff and circuit breakers", tier: good, prereqs: [sd.architecture.monolith-vs-microservices]}
+
+  - id: sd.reliability
+    title: Reliability
+    concepts:
+      - {id: sd.reliability.spof, title: "Single points of failure", tier: important, prereqs: [sd.basics.availability]}
+      - {id: sd.reliability.redundancy-failover, title: "Redundancy and failover", tier: important, prereqs: [sd.reliability.spof, sd.data.replication]}
+      - {id: sd.reliability.health-checks, title: "Health checks and graceful degradation", tier: good, prereqs: [sd.reliability.redundancy-failover, sd.scaling.load-balancing]}
+      - {id: sd.reliability.backups-dr, title: "Backups and disaster recovery (RPO, RTO)", tier: good, prereqs: [sd.reliability.redundancy-failover]}
+
+  - id: sd.cases
+    title: Classic designs
+    concepts:
+      - {id: sd.cases.approach, title: "How to approach a design problem step by step", tier: core, prereqs: [sd.basics.requirements, sd.basics.estimation]}
+      - {id: sd.cases.url-shortener, title: "Design a URL shortener", tier: important, prereqs: [sd.cases.approach, sd.caching.strategies, dsa.hashing.hash-function]}
+      - {id: sd.cases.rate-limiter, title: "Design a rate limiter", tier: good, prereqs: [sd.architecture.rate-limiting]}
+      - {id: sd.cases.chat-system, title: "Design a chat system", tier: good, prereqs: [sd.cases.approach, net.app.websockets, sd.async.message-queues]}
+      - {id: sd.cases.news-feed, title: "Design a news feed", tier: good, prereqs: [sd.cases.approach, sd.caching.distributed-cache, sd.async.pub-sub]}
+      - {id: sd.cases.notification-system, title: "Design a notification system", tier: good, prereqs: [sd.cases.approach, sd.async.message-queues]}
+      - {id: sd.cases.file-storage, title: "Design a file storage service", tier: good, prereqs: [sd.cases.approach, sd.data.object-storage, sd.caching.cdn-in-design]}

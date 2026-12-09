@@ -1,0 +1,116 @@
+# Registry of real-world tools referenced by concepts (the `tools:` field).
+# One spelling per tool, so "show me everything about PostgreSQL" works across domains.
+# category: os | language | runtime | database | cache | messaging | web-server | cloud |
+#           devops | vcs | frontend | backend | testing | observability | networking | security | utility
+
+tools:
+  # Operating systems
+  - {id: linux, name: "Linux", category: os}
+  - {id: windows, name: "Windows", category: os}
+  - {id: macos, name: "macOS", category: os}
+  - {id: android, name: "Android", category: os}
+
+  # Languages and runtimes
+  - {id: c, name: "C", category: language}
+  - {id: cpp, name: "C++", category: language}
+  - {id: java, name: "Java", category: language}
+  - {id: jvm, name: "JVM", category: runtime}
+  - {id: python, name: "Python", category: language}
+  - {id: javascript, name: "JavaScript", category: language}
+  - {id: typescript, name: "TypeScript", category: language}
+  - {id: go, name: "Go", category: language}
+  - {id: rust, name: "Rust", category: language}
+  - {id: nodejs, name: "Node.js", category: runtime}
+  - {id: v8, name: "V8", category: runtime}
+
+  # Databases and caches
+  - {id: postgresql, name: "PostgreSQL", category: database}
+  - {id: mysql, name: "MySQL", category: database}
+  - {id: sqlite, name: "SQLite", category: database}
+  - {id: mongodb, name: "MongoDB", category: database}
+  - {id: cassandra, name: "Apache Cassandra", category: database}
+  - {id: dynamodb, name: "Amazon DynamoDB", category: database}
+  - {id: neo4j, name: "Neo4j", category: database}
+  - {id: elasticsearch, name: "Elasticsearch", category: database}
+  - {id: redis, name: "Redis", category: cache}
+  - {id: memcached, name: "Memcached", category: cache}
+
+  # Messaging
+  - {id: kafka, name: "Apache Kafka", category: messaging}
+  - {id: rabbitmq, name: "RabbitMQ", category: messaging}
+  - {id: aws-sqs, name: "Amazon SQS", category: messaging}
+
+  # Web servers, proxies, networking
+  - {id: nginx, name: "Nginx", category: web-server}
+  - {id: haproxy, name: "HAProxy", category: web-server}
+  - {id: cloudflare, name: "Cloudflare", category: networking}
+  - {id: curl, name: "curl", category: networking}
+  - {id: wireshark, name: "Wireshark", category: networking}
+  - {id: openssl, name: "OpenSSL", category: security}
+  - {id: lets-encrypt, name: "Let's Encrypt", category: security}
+  - {id: openssh, name: "OpenSSH", category: security}
+  - {id: grpc, name: "gRPC", category: networking}
+
+  # Cloud
+  - {id: aws, name: "Amazon Web Services", category: cloud}
+  - {id: aws-ec2, name: "Amazon EC2", category: cloud}
+  - {id: aws-s3, name: "Amazon S3", category: cloud}
+  - {id: aws-lambda, name: "AWS Lambda", category: cloud}
+  - {id: aws-elb, name: "AWS Elastic Load Balancing", category: cloud}
+  - {id: aws-iam, name: "AWS IAM", category: cloud}
+  - {id: aws-rds, name: "Amazon RDS", category: cloud}
+  - {id: gcp, name: "Google Cloud", category: cloud}
+  - {id: azure, name: "Microsoft Azure", category: cloud}
+  - {id: vercel, name: "Vercel", category: cloud}
+
+  # DevOps and version control
+  - {id: git, name: "Git", category: vcs}
+  - {id: github, name: "GitHub", category: vcs}
+  - {id: github-actions, name: "GitHub Actions", category: devops}
+  - {id: jenkins, name: "Jenkins", category: devops}
+  - {id: docker, name: "Docker", category: devops}
+  - {id: kubernetes, name: "Kubernetes", category: devops}
+  - {id: terraform, name: "Terraform", category: devops}
+  - {id: bash, name: "Bash", category: utility}
+  - {id: npm, name: "npm", category: utility}
+  - {id: pip, name: "pip", category: utility}
+  - {id: apt, name: "apt", category: utility}
+  - {id: jira, name: "Jira", category: utility}
+  - {id: semver, name: "Semantic Versioning", category: utility}
+
+  # Frontend
+  - {id: react, name: "React", category: frontend}
+  - {id: nextjs, name: "Next.js", category: frontend}
+  - {id: angular, name: "Angular", category: frontend}
+  - {id: vue, name: "Vue", category: frontend}
+  - {id: redux, name: "Redux", category: frontend}
+  - {id: vite, name: "Vite", category: frontend}
+  - {id: webpack, name: "webpack", category: frontend}
+  - {id: chrome-devtools, name: "Chrome DevTools", category: frontend}
+  - {id: lighthouse, name: "Lighthouse", category: frontend}
+
+  # Backend frameworks and ORMs
+  - {id: express, name: "Express", category: backend}
+  - {id: spring, name: "Spring / Spring Boot", category: backend}
+  - {id: django, name: "Django", category: backend}
+  - {id: fastapi, name: "FastAPI", category: backend}
+  - {id: hibernate, name: "Hibernate", category: backend}
+  - {id: prisma, name: "Prisma", category: backend}
+  - {id: sqlalchemy, name: "SQLAlchemy", category: backend}
+  - {id: postman, name: "Postman", category: backend}
+  - {id: graphql, name: "GraphQL", category: backend}
+  - {id: auth0, name: "Auth0", category: security}
+
+  # Testing
+  - {id: junit, name: "JUnit", category: testing}
+  - {id: pytest, name: "pytest", category: testing}
+  - {id: jest, name: "Jest", category: testing}
+  - {id: playwright, name: "Playwright", category: testing}
+  - {id: selenium, name: "Selenium", category: testing}
+
+  # Observability
+  - {id: prometheus, name: "Prometheus", category: observability}
+  - {id: grafana, name: "Grafana", category: observability}
+  - {id: opentelemetry, name: "OpenTelemetry", category: observability}
+  - {id: sentry, name: "Sentry", category: observability}
+  - {id: elk, name: "ELK stack (Elasticsearch, Logstash, Kibana)", category: observability}

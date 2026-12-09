@@ -1,0 +1,93 @@
+domain:
+  id: oop
+  title: Object-Oriented Programming
+  feed: main
+  order: 2
+  summary: How real codebases are structured — classes, the four pillars, SOLID and design patterns.
+
+topics:
+  - id: oop.basics
+    title: Classes and objects
+    concepts:
+      - {id: oop.basics.class-object, title: "Class vs object", tier: core, prereqs: [cs.langs.paradigms], tools: [java, python, typescript]}
+      - {id: oop.basics.state-behaviour, title: "State (fields) and behaviour (methods)", tier: core, prereqs: [oop.basics.class-object]}
+      - {id: oop.basics.constructors, title: "Constructors and object lifecycle", tier: important, prereqs: [oop.basics.class-object]}
+      - {id: oop.basics.static-vs-instance, title: "Static vs instance members", tier: important, prereqs: [oop.basics.state-behaviour]}
+      - {id: oop.basics.access-modifiers, title: "Access modifiers: public, private, protected", tier: core, prereqs: [oop.basics.state-behaviour]}
+      - {id: oop.basics.this-self, title: "this / self: the current object", tier: important, prereqs: [oop.basics.state-behaviour], tools: [java, python, javascript]}
+
+  - id: oop.pillars
+    title: The four pillars
+    concepts:
+      - {id: oop.pillars.encapsulation, title: "Encapsulation", tier: core, prereqs: [oop.basics.access-modifiers]}
+      - {id: oop.pillars.abstraction, title: "Abstraction", tier: core, prereqs: [oop.pillars.encapsulation]}
+      - {id: oop.pillars.inheritance, title: "Inheritance", tier: core, prereqs: [oop.basics.class-object], aliases: [subclass, extends]}
+      - {id: oop.pillars.polymorphism, title: "Polymorphism", tier: core, prereqs: [oop.pillars.inheritance]}
+      - {id: oop.pillars.overloading-vs-overriding, title: "Overloading vs overriding (compile-time vs runtime polymorphism)", tier: core, prereqs: [oop.pillars.polymorphism], aliases: [method overloading, method overriding, dynamic dispatch]}
+      - {id: oop.pillars.interface-vs-abstract-class, title: "Interface vs abstract class", tier: core, prereqs: [oop.pillars.abstraction, oop.pillars.inheritance], tools: [java, typescript]}
+      - {id: oop.pillars.multiple-inheritance, title: "Multiple inheritance and the diamond problem", tier: important, prereqs: [oop.pillars.inheritance], tools: [cpp, java, python]}
+
+  - id: oop.relations
+    title: Relationships between classes
+    concepts:
+      - {id: oop.relations.association-aggregation-composition, title: "Association, aggregation and composition", tier: important, prereqs: [oop.pillars.inheritance], aliases: [has-a, is-a]}
+      - {id: oop.relations.composition-over-inheritance, title: "Composition over inheritance", tier: core, prereqs: [oop.relations.association-aggregation-composition]}
+      - {id: oop.relations.coupling-cohesion, title: "Coupling and cohesion", tier: important}
+      - {id: oop.relations.dependency-injection, title: "Dependency injection", tier: important, prereqs: [oop.relations.coupling-cohesion], tools: [spring, angular], aliases: [DI, inversion of control, IoC]}
+
+  - id: oop.solid
+    title: SOLID principles
+    concepts:
+      - {id: oop.solid.overview, title: "What SOLID is and why it matters", tier: core, prereqs: [oop.pillars.polymorphism]}
+      - {id: oop.solid.srp, title: "Single Responsibility Principle", tier: core, prereqs: [oop.solid.overview, oop.relations.coupling-cohesion]}
+      - {id: oop.solid.ocp, title: "Open/Closed Principle", tier: important, prereqs: [oop.solid.overview]}
+      - {id: oop.solid.lsp, title: "Liskov Substitution Principle", tier: important, prereqs: [oop.solid.overview, oop.pillars.inheritance]}
+      - {id: oop.solid.isp, title: "Interface Segregation Principle", tier: important, prereqs: [oop.pillars.interface-vs-abstract-class]}
+      - {id: oop.solid.dip, title: "Dependency Inversion Principle", tier: important, prereqs: [oop.relations.dependency-injection]}
+
+  - id: oop.principles
+    title: Everyday design principles
+    concepts:
+      - {id: oop.principles.dry-kiss-yagni, title: "DRY, KISS and YAGNI", tier: important}
+      - {id: oop.principles.law-of-demeter, title: "Law of Demeter", tier: good, prereqs: [oop.relations.coupling-cohesion]}
+      - {id: oop.principles.immutability, title: "Immutable objects", tier: important, prereqs: [cs.langs.mutability, oop.pillars.encapsulation]}
+
+  - id: oop.patterns
+    title: Design patterns
+    subtopics:
+      - id: oop.patterns.intro
+        title: What design patterns are
+        concepts:
+          - {id: oop.patterns.intro.what-are-patterns, title: "Design patterns and the GoF categories", tier: important, prereqs: [oop.solid.overview], aliases: [gang of four]}
+      - id: oop.patterns.creational
+        title: Creational patterns
+        concepts:
+          - {id: oop.patterns.creational.singleton, title: "Singleton", tier: core, prereqs: [oop.patterns.intro.what-are-patterns, oop.basics.static-vs-instance], tools: [spring]}
+          - {id: oop.patterns.creational.factory, title: "Factory and factory method", tier: important, prereqs: [oop.patterns.intro.what-are-patterns]}
+          - {id: oop.patterns.creational.builder, title: "Builder", tier: important, prereqs: [oop.patterns.intro.what-are-patterns]}
+      - id: oop.patterns.structural
+        title: Structural patterns
+        concepts:
+          - {id: oop.patterns.structural.adapter, title: "Adapter", tier: important, prereqs: [oop.patterns.intro.what-are-patterns]}
+          - {id: oop.patterns.structural.decorator, title: "Decorator", tier: important, prereqs: [oop.relations.composition-over-inheritance], tools: [python, typescript]}
+          - {id: oop.patterns.structural.facade, title: "Facade", tier: good, prereqs: [oop.patterns.intro.what-are-patterns]}
+          - {id: oop.patterns.structural.proxy, title: "Proxy", tier: good, prereqs: [oop.patterns.intro.what-are-patterns]}
+      - id: oop.patterns.behavioral
+        title: Behavioural patterns
+        concepts:
+          - {id: oop.patterns.behavioral.observer, title: "Observer (publish/subscribe in code)", tier: core, prereqs: [oop.patterns.intro.what-are-patterns], tools: [javascript, react], aliases: [event listener]}
+          - {id: oop.patterns.behavioral.strategy, title: "Strategy", tier: important, prereqs: [oop.pillars.polymorphism]}
+          - {id: oop.patterns.behavioral.iterator, title: "Iterator", tier: good, prereqs: [oop.patterns.intro.what-are-patterns], tools: [python, java]}
+          - {id: oop.patterns.behavioral.command, title: "Command", tier: good, prereqs: [oop.patterns.intro.what-are-patterns]}
+      - id: oop.patterns.architectural
+        title: Architectural patterns
+        concepts:
+          - {id: oop.patterns.architectural.mvc, title: "Model-View-Controller (MVC)", tier: important, prereqs: [oop.relations.coupling-cohesion], tools: [spring, django]}
+          - {id: oop.patterns.architectural.layered, title: "Layered architecture (controller, service, repository)", tier: important, prereqs: [oop.patterns.architectural.mvc], tools: [spring]}
+
+  - id: oop.practice
+    title: OOP in practice
+    concepts:
+      - {id: oop.practice.exceptions, title: "Exceptions and error handling", tier: important, aliases: [try catch, checked exceptions], tools: [java, python]}
+      - {id: oop.practice.generics, title: "Generics", tier: important, prereqs: [oop.pillars.polymorphism], tools: [java, typescript], aliases: [templates, type parameters]}
+      - {id: oop.practice.equality-hashcode, title: "Object equality vs identity (equals and hashCode)", tier: important, prereqs: [oop.basics.class-object], tools: [java, python]}
