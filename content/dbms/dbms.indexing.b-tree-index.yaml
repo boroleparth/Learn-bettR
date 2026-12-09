@@ -1,0 +1,120 @@
+concept: dbms.indexing.b-tree-index
+version: 1
+status: draft
+drafted_by: human
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — Chapter 11: Indexes (11.2 Index Types)"
+  - "MySQL 8.0 Reference Manual — 17.6.2.1 Clustered and Secondary Indexes; 10.3.9 B-Tree and Hash Index Comparison"
+  - "Use The Index, Luke (use-the-index-luke.com) — Anatomy of an Index"
+retired: []
+
+cards:
+  - id: dbms.indexing.b-tree-index#01
+    slot: explainer
+    type: explainer
+    title: The index at the back of the book
+    body: >
+      To find "deadlock" in a textbook you don't read every page: you check
+      the sorted index at the back, which points to the right pages. A
+      **B-tree index** does the same for a table. It keeps a column's values
+      **sorted in a shallow, balanced tree**, each pointing to its rows, so
+      the database jumps straight to matches instead of scanning everything.
+
+  - id: dbms.indexing.b-tree-index#02
+    slot: what
+    type: flashcard
+    front: What is a B-tree index?
+    back: >
+      A **balanced tree of sorted keys** stored alongside a table, where each
+      key points to its rows. Because it stays balanced, every lookup takes
+      the same small number of steps, about **O(log n)**.
+    see: [dsa.trees.b-trees]
+
+  - id: dbms.indexing.b-tree-index#03
+    slot: why
+    type: flashcard
+    front: Why do databases use B-trees instead of binary search trees for indexes?
+    back: >
+      Each B-tree node holds **hundreds of keys** and fills one disk page, so
+      the tree is very **shallow**: millions of rows need only about 3 to 4
+      levels. Fewer levels means fewer slow page reads per lookup.
+
+  - id: dbms.indexing.b-tree-index#04
+    slot: how
+    type: flashcard
+    front: In a B+tree, which most databases use, where do row pointers live, and why are the leaves linked?
+    back: >
+      Pointers to rows live only in the **leaf nodes**, and the leaves are
+      **linked in sorted order**. A range query (`BETWEEN`, `ORDER BY`) finds
+      the start once and then walks along the leaves.
+
+  - id: dbms.indexing.b-tree-index#05
+    slot: how
+    type: flashcard
+    front: Which kinds of conditions can a B-tree index speed up?
+    back: >
+      - Equality: `=`, `IN`
+      - Ranges: `<`, `>`, `BETWEEN`
+      - Prefix matches: `LIKE 'abc%'`
+      - Sorting with `ORDER BY` on the indexed column
+
+  - id: dbms.indexing.b-tree-index#06
+    slot: in-the-wild
+    type: flashcard
+    front: What index type do PostgreSQL and MySQL (InnoDB) create by default?
+    back: >
+      A **B-tree**. In PostgreSQL a plain `CREATE INDEX` builds a B-tree
+      unless you ask for another type. In MySQL InnoDB, both the primary key
+      and secondary indexes are B+trees.
+    tools: [postgresql, mysql]
+
+  - id: dbms.indexing.b-tree-index#07
+    slot: in-the-wild
+    type: flashcard
+    front: In MySQL InnoDB, what is stored in the leaves of the primary key index?
+    back: >
+      **The rows themselves.** InnoDB stores the table as a B+tree ordered by
+      primary key (a *clustered index*). Secondary indexes store the primary
+      key value and use it to find the row.
+    tools: [mysql]
+    see: [dbms.indexing.clustered-vs-nonclustered]
+
+  - id: dbms.indexing.b-tree-index#08
+    slot: compare
+    type: compare
+    front: Looking up a row with vs without an index on the column?
+    columns: [Without index, With B-tree index]
+    rows:
+      - [Find one row, "Full table scan, O(n)", "Tree search, O(log n)"]
+      - [Inserts and updates, "Faster", "Slower: index must update too"]
+      - [Storage, "Table only", "Table plus the index"]
+    takeaway: >
+      Indexes trade slower writes and extra storage for much faster reads on
+      the indexed columns.
+    see: [dbms.indexing.index-costs]
+
+  - id: dbms.indexing.b-tree-index#09
+    slot: gotcha
+    type: truefalse
+    statement: Adding an index on every column is a safe way to make a table fast.
+    answer: false
+    explain: >
+      Every index slows down `INSERT`, `UPDATE` and `DELETE` and takes
+      storage, and many would never be used. Index the columns you actually
+      filter, join or sort on.
+
+  - id: dbms.indexing.b-tree-index#10
+    slot: check
+    type: mcq
+    question: A users table has a B-tree index on email. Which query can NOT use it to jump straight to matches?
+    options:
+      - "WHERE email = 'a@example.com'"
+      - "WHERE email LIKE 'a%'"
+      - "WHERE email LIKE '%@example.com'"
+      - "ORDER BY email LIMIT 10"
+    answer: 2
+    explain: >
+      A B-tree is sorted from the **first character**. A leading wildcard
+      (`'%@example.com'`) gives no starting point, so the whole index or
+      table must be scanned. A prefix like `'a%'` still works.

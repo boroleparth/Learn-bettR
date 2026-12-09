@@ -1,0 +1,121 @@
+concept: net.app.dns
+version: 1
+status: draft
+drafted_by: human
+reviewed_by: []
+sources:
+  - "RFC 1034 — Domain Names: Concepts and Facilities"
+  - "RFC 1035 — Domain Names: Implementation and Specification (UDP/TCP port 53)"
+  - "RFC 8484 — DNS Queries over HTTPS (DoH)"
+  - "Cloudflare Learning Center — What is DNS?"
+retired: []
+
+cards:
+  - id: net.app.dns#01
+    slot: explainer
+    type: explainer
+    title: The internet's phonebook
+    body: >
+      Computers reach each other by **IP address**, like `203.0.113.10`,
+      but people remember names like `example.com`. The **Domain Name
+      System (DNS)** is the worldwide, distributed phonebook that turns names
+      into addresses. It's queried constantly and cached heavily so lookups
+      stay fast.
+
+  - id: net.app.dns#02
+    slot: what
+    type: flashcard
+    front: What does DNS do?
+    back: >
+      It **translates domain names into IP addresses**. It also stores other
+      records about a domain, such as which servers receive its email. It is
+      hierarchical, distributed and heavily cached.
+
+  - id: net.app.dns#03
+    slot: why
+    type: flashcard
+    front: Why use domain names and DNS instead of just IP addresses?
+    back: >
+      IP addresses are hard to remember and **change**: servers move, scale
+      out and sit behind load balancers or CDNs. A name stays stable while
+      DNS points it at whatever the current addresses are.
+
+  - id: net.app.dns#04
+    slot: how
+    type: flashcard
+    front: When a resolver has nothing cached for www.example.com, whom does it ask, in order?
+    back: >
+      1. A **root server**, which refers it to the `.com` servers
+      2. The **TLD server** for `.com`, which refers it to example.com's
+         name servers
+      3. The domain's **authoritative name server**, which returns the record
+
+  - id: net.app.dns#05
+    slot: how
+    type: flashcard
+    front: Why doesn't a DNS change take effect for everyone instantly?
+    back: >
+      Answers are **cached** by browsers, operating systems and resolvers for
+      the record's **TTL** (time to live). Until each cached copy expires,
+      some users keep getting the old answer.
+    see: [net.app.dns-caching-ttl]
+
+  - id: net.app.dns#06
+    slot: in-the-wild
+    type: flashcard
+    front: Which transport and port does DNS normally use?
+    back: >
+      **UDP port 53** for most queries, because they are small and fast.
+      **TCP port 53** is used for large responses and zone transfers. Modern
+      browsers can also use **DNS over HTTPS** on port 443 for privacy.
+    see: [net.transport.tcp-vs-udp]
+
+  - id: net.app.dns#07
+    slot: in-the-wild
+    type: flashcard
+    front: Name two widely used public DNS resolvers and one managed authoritative DNS service.
+    back: >
+      - Public resolvers: Cloudflare **1.1.1.1** and Google **8.8.8.8**
+      - Managed authoritative DNS: **AWS Route 53** (Cloudflare DNS is
+        another)
+    tools: [cloudflare, aws]
+
+  - id: net.app.dns#08
+    slot: compare
+    type: compare
+    front: Recursive resolver vs authoritative name server?
+    columns: [Recursive resolver, Authoritative server]
+    rows:
+      - [Job, "Finds answers for clients", "Holds the real records"]
+      - ["Caches answers?", "Yes, until TTL expires", "No need: it is the source"]
+      - [Examples, "ISP resolver, 1.1.1.1, 8.8.8.8", "Route 53, Cloudflare DNS"]
+    takeaway: >
+      Your device asks a recursive resolver, which does the legwork. The
+      authoritative server for the domain gives the final answer.
+    tools: [cloudflare, aws]
+
+  - id: net.app.dns#09
+    slot: gotcha
+    type: truefalse
+    statement: DNS translates a full URL like https://example.com/login into an IP address.
+    answer: false
+    explain: >
+      DNS only resolves the **hostname** (`example.com`). The scheme
+      (`https`) and path (`/login`) are handled later by the browser and
+      HTTP, after the connection is made.
+    see: [net.journey.url-to-page]
+
+  - id: net.app.dns#10
+    slot: check
+    type: mcq
+    question: You move your site to a new server IP. For the next hour, some users still reach the old server. What is the most likely reason?
+    options:
+      - Their browsers cached the old TLS certificate
+      - Their resolvers cached the old DNS answer until its TTL expires
+      - The new server's TCP handshake is failing
+      - The old IP is still saved in their browser's localStorage
+    answer: 1
+    explain: >
+      Cached DNS answers live until their **TTL** runs out, so some users
+      still resolve the old IP. Lowering the TTL before a migration shortens
+      this window.

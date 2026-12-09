@@ -185,42 +185,14 @@ Slots can repeat or be skipped when a concept needs it; the pack shape is a guid
 
 A card may contain a very short syntax fact (e.g. a one-line SQL clause) only where the syntax *is* the concept. Never code to read or trace.
 
-### 4.3 Card file format (draft)
+### 4.3 Card file format
 
-Cards live as plain files in the repo under `content/<domain>/...`, one file per concept, so they are versioned, reviewable and independent of any AI service.
+The full card contract (pack file layout, slots, card types and fields, word limits, writing rules, ID/version rules and the review checklist) is in **[`CARD-TEMPLATE.md`](CARD-TEMPLATE.md)**.
 
-```yaml
-concept: dbms.indexing.b-tree-index
-cards:
-  - id: dbms.indexing.b-tree-index#01
-    slot: explainer
-    type: explainer
-    body: >
-      An index is a separate, sorted structure that lets the database find rows
-      without scanning the whole table — like the index at the back of a book.
-  - id: dbms.indexing.b-tree-index#05
-    slot: in-the-wild
-    type: flashcard
-    front: Which index type do PostgreSQL and MySQL (InnoDB) create by default?
-    back: A B-tree (B+tree) index — good for equality and range lookups.
-    tools: [postgresql, mysql]
-  - id: dbms.indexing.b-tree-index#08
-    slot: check
-    type: mcq
-    question: An index on (country, city) helps which query most?
-    options:
-      - WHERE city = 'Pune'
-      - WHERE country = 'IN' AND city = 'Pune'
-      - WHERE city LIKE '%ne'
-    answer: 1
-    explain: A composite index is used left-to-right; filtering on its leading column is what makes it usable.
-meta:
-  status: draft        # draft → reviewed → live
-  drafted_by: <model id>
-  reviewed_by: <model id / owner>
-```
-
-Only `live` cards reach the feed.
+In short: one YAML pack file per concept at `content/<domain>/<concept-id>.yaml`, cards numbered `<concept-id>#NN`, status `draft → reviewed → live`. Only `live` packs reach the feed. Three hand-written example packs set the quality bar:
+- [`content/os/os.sync.semaphore.yaml`](../content/os/os.sync.semaphore.yaml)
+- [`content/dbms/dbms.indexing.b-tree-index.yaml`](../content/dbms/dbms.indexing.b-tree-index.yaml)
+- [`content/net/net.app.dns.yaml`](../content/net/net.app.dns.yaml)
 
 ---
 
