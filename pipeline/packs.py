@@ -189,8 +189,9 @@ def validate_pack(pack: dict, syl: Syllabus, expect_concept: str | None = None) 
         if "```" in json.dumps(c):
             e.append(f"{i}: code blocks are not allowed")
 
-    if sorted(numbers) != list(range(1, len(numbers) + 1)) and pack.get("status") != "live":
-        e.append("card numbers must run #01, #02, ... in file order with no gaps or repeats")
+    if numbers != list(range(1, len(numbers) + 1)) and pack.get("status") != "live":
+        e.append("card numbers must run #01, #02, ... in file order with no gaps or repeats "
+                 "(renumber the cards and their teach: links)")
     elif len(set(numbers)) != len(numbers):
         e.append("card numbers must be unique")
     if set(numbers) & set(pack.get("retired") or []):
@@ -203,6 +204,9 @@ def validate_pack(pack: dict, syl: Syllabus, expect_concept: str | None = None) 
         e.append(f"learn phase has {learn_words} words but recall has {recall_words}: teach more than you test")
     if not any(c.get("tools") for c in cards if isinstance(c, dict)):
         e.append("no card is tagged with real tools (tools: [...])")
+    for c in cards:
+        if isinstance(c, dict) and len(c.get("tools") or []) > 5:
+            e.append(f"{c.get('id')}: tag at most 5 tools, only ones the card actually names")
     return e
 
 

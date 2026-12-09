@@ -75,6 +75,12 @@ class PackTests(unittest.TestCase):
         self.assertIn("'body' has 130 words", errors)
         self.assertIn("learn cards must all come before recall cards", errors)
 
+    def test_numbers_must_follow_file_order(self):
+        p = copy.deepcopy(self.pack)
+        p["cards"][2], p["cards"][3] = p["cards"][3], p["cards"][2]
+        errors = "\n".join(packs.validate_pack(p, self.syl, "os.sync.semaphore"))
+        self.assertIn("in file order", errors)
+
     def test_wrong_concept_and_bad_mcq(self):
         p = copy.deepcopy(self.pack)
         mcq = next(c for c in p["cards"] if c["type"] == "mcq")

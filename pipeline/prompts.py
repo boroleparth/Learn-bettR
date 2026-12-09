@@ -36,8 +36,11 @@ How to answer:
   pages, RFCs; never invented URLs), retired: [].
 - Number cards #01, #02, ... in file order. All learn cards first, then all recall cards.
 - Every recall card's `teach:` names the learn card that teaches its answer.
-- `tools:` may only use ids from the allowed list you are given; `see:` only ids from the
-  related-concepts list you are given.
+- `tools:` may only use ids from the allowed list you are given, and only for tools the card
+  actually names (at most 5 per card); `see:` only ids from the related-concepts list you are given.
+- YAML safety: write every prose field (body, back, deeper, explain, takeaway, intro) as a folded
+  block scalar (`>`), and put any single-line value that contains `: `, `#`, or starts with `*`,
+  `-`, `[`, `{{`, `"` or `'` in double quotes (steps' text and state, MCQ options, table cells).
 - Be correct above all. If you are not sure a fact is true for current versions of a tool,
   leave it out or say which version or default you mean.
 - Teach only this concept. Prerequisites are assumed known (mention them, don't re-teach them);
