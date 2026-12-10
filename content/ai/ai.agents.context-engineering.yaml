@@ -1,0 +1,162 @@
+concept: ai.agents.context-engineering
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Effective context engineering for AI agents, 2025"
+  - "Liu et al. — Lost in the Middle: How Language Models Use Long Contexts, TACL 2024"
+  - "AGENTS.md (agents.md) — open format for agent instructions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.context-engineering#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The agent can only know what it sees
+    body: >
+      An agent works on a big task for an hour. Early on it's sharp. Later it
+      starts forgetting instructions, repeating work and making careless
+      mistakes. Nothing about the model changed: its **context** filled up
+      with logs, file dumps and old attempts.
+
+
+      For agents, deciding **what goes into the context window**, and what
+      stays out, matters as much as the prompt itself. This is called
+      **context engineering**.
+
+  - id: ai.agents.context-engineering#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Curating a limited space
+    body: >
+      At every step, the model sees only its **context**: instructions, tool
+      definitions, conversation history, retrieved documents and tool
+      results. It's **finite**, and quality tends to **drop as it fills**
+      with noise. This is sometimes called **context rot**.
+
+
+      Techniques:
+
+      - **Just-in-time retrieval**: give tools to search and read, rather than
+        loading everything up front.
+
+      - **Trim tool output**: return the relevant part, not 5,000 log lines.
+
+      - **Compaction**: summarise old history and continue from the summary.
+
+      - **External notes**: write progress to a file to read back later.
+
+      - **Project instruction files**, such as CLAUDE.md or AGENTS.md, give
+        standing guidance.
+
+  - id: ai.agents.context-engineering#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Keeping a long task on track
+    intro: >
+      A coding agent must update 40 files to use a new logging library.
+    steps:
+      - text: "Bad start: paste all 40 files into the context. It's huge, slow and the model loses track."
+        state: "context flooded ✗"
+      - text: "Better: give it search and read tools. It opens files one at a time when needed."
+        state: "just-in-time"
+      - text: "It keeps a progress list in a notes file: \"done: 1–15, next: 16\"."
+        state: "external notes"
+      - text: "When the history grows long, it's compacted into a summary, and the notes keep it on track."
+        state: "compacted, still on task ✓"
+    takeaway: >
+      Load only what's needed now, keep the rest findable, and record progress
+      outside the context.
+
+  - id: ai.agents.context-engineering#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **CLAUDE.md** files give Claude Code project conventions, commands and
+        rules at the start of each session; **AGENTS.md** is a shared format
+        many coding agents read.
+
+      - **Coding agents** search code with tools instead of loading whole
+        repositories.
+
+      - **Automatic compaction** summarises long sessions as the context
+        fills.
+
+      - **Subagents** do noisy work in their own context and return a short
+        summary.
+    tools: [claude-code]
+
+  - id: ai.agents.context-engineering#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - The model knows **only what's in its context**.
+
+      - Context is finite; quality **drops as it fills** with noise.
+
+      - Retrieve **just in time**, trim tool output, **compact**, keep notes.
+
+      - Instruction files like CLAUDE.md or AGENTS.md give standing guidance.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.context-engineering#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is context engineering?
+    back: >
+      Deciding **what information goes into the model's context** at each
+      step, and what is left out, summarised or fetched later.
+    deeper: >
+      It covers instructions, tools, history, retrieved documents and tool
+      results. For long-running agents it matters as much as the prompt.
+    teach: ai.agents.context-engineering#02
+
+  - id: ai.agents.context-engineering#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why not just load everything into a huge context window?
+    back: >
+      Context is finite, every token costs time and money, and models tend to
+      **perform worse** when relevant details are buried in noise.
+    deeper: >
+      Fetching what's needed when it's needed keeps the context focused, so
+      the model stays accurate over long tasks.
+    teach: ai.agents.context-engineering#03
+
+  - id: ai.agents.context-engineering#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Returning full, untrimmed tool output always helps the agent.
+    answer: false
+    explain: >
+      Huge outputs flood the context and bury what matters. Return the
+      relevant part, with a way to fetch more.
+    teach: ai.agents.context-engineering#02
+
+  - id: ai.agents.context-engineering#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is compaction in a long agent session?
+    options:
+      - "Deleting the project files"
+      - "Summarising older history so the agent can continue with a smaller context"
+      - "Compressing images"
+      - "Lowering the temperature"
+    answer: 1
+    explain: >
+      Compaction replaces long history with a summary, freeing space while
+      keeping key facts.
+    teach: ai.agents.context-engineering#02

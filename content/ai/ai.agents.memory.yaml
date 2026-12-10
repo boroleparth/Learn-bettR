@@ -1,0 +1,156 @@
+concept: ai.agents.memory
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Packer et al. — MemGPT: Towards LLMs as Operating Systems, 2023"
+  - "Anthropic documentation — Memory tool"
+  - "OpenAI — Memory and new controls for ChatGPT, 2024"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.memory#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why does it forget me every time?
+    body: >
+      Every morning you tell your AI assistant the same things: your project
+      uses PostgreSQL, you prefer short answers, the deploy script lives in
+      scripts/. By the next day, it has forgotten all of it.
+
+
+      LLMs remember nothing between calls. **Memory** is something you
+      **build around** the model, and it's what turns a clever tool into an
+      assistant that improves the longer you work with it.
+
+  - id: ai.agents.memory#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Short-term and long-term memory
+    body: >
+      - **Short-term memory** is simply the **context window**: the current
+        conversation and task. It disappears when the session ends or gets
+        trimmed.
+
+      - **Long-term memory** is stored **outside** the model, in files, a
+        database or a vector store, and loaded into context when relevant.
+
+        - The agent, or the app, **writes** useful facts, such as user
+          preferences or lessons learned.
+
+        - Later it **reads** them back by loading an index or searching.
+
+
+      Risks: memories can be **stale, wrong or private**, so users should be
+      able to view, correct and delete them.
+    see: [ai.agents.context-engineering]
+
+  - id: ai.agents.memory#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Remembering a preference
+    intro: >
+      A coding assistant with a memory tool that saves short notes.
+    steps:
+      - text: "Monday: you say \"always use pnpm, not npm, in this repo.\" The agent saves that as a note."
+        state: "note saved"
+      - text: "The session ends. The context window, short-term memory, is gone."
+        state: "context cleared"
+      - text: "Tuesday: a new session starts and loads the saved notes into its context."
+        state: "notes loaded"
+      - text: "Asked to add a package, it uses pnpm without being told."
+        state: "remembered ✓"
+    takeaway: >
+      Long-term memory means writing facts outside the model and loading them
+      back into context later.
+
+  - id: ai.agents.memory#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ChatGPT and Claude** offer memory features that users can view and
+        manage.
+
+      - **Coding agents** keep project notes in files, such as CLAUDE.md.
+
+      - **Vector databases** store memories so the relevant ones can be found
+        by meaning.
+
+      - **Privacy rules** apply: memories may hold personal data, so they need
+        retention and deletion controls.
+    tools: [claude-code, pgvector]
+
+  - id: ai.agents.memory#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - The model itself remembers **nothing** between calls.
+
+      - **Short-term**: the context window.
+
+      - **Long-term**: stored outside, then loaded back when relevant.
+
+      - Let users see, fix and delete memories.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.memory#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between an agent's short-term and long-term memory?
+    back: >
+      **Short-term** is what's in the current context window. **Long-term**
+      is stored outside the model and loaded back into context when relevant.
+    deeper: >
+      Long-term memory might be files, database rows or vector-searchable
+      notes, written during one session and read in a later one.
+    teach: ai.agents.memory#02
+
+  - id: ai.agents.memory#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must memory be built around an LLM rather than inside it?
+    back: >
+      Using a model **doesn't change its weights**, so it can't learn from a
+      conversation. Facts must be saved externally and supplied again.
+    deeper: >
+      That's also why memory is controllable: you can inspect, edit or delete
+      what was saved.
+    teach: ai.agents.memory#02
+
+  - id: ai.agents.memory#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Once something is saved to an agent's memory, it stays correct forever.
+    answer: false
+    explain: >
+      Facts change. Stale or wrong memories mislead the agent, so they need
+      reviewing, updating and deleting.
+    teach: ai.agents.memory#02
+
+  - id: ai.agents.memory#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A new agent session uses a preference you stated yesterday. How did it know?
+    options:
+      - "The model was retrained overnight"
+      - "A saved note was loaded into its context"
+      - "The context window lasts for days"
+      - "It guessed"
+    answer: 1
+    explain: >
+      Long-term memory is stored outside and loaded back into the new
+      session's context.
+    teach: ai.agents.memory#03

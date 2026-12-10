@@ -1,0 +1,181 @@
+concept: ai.agents.what-is-agent
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024"
+  - "Russell & Norvig — Artificial Intelligence: A Modern Approach, 4th ed., ch. 2 (Intelligent agents)"
+  - "Yao et al. — ReAct: Synergizing Reasoning and Acting in Language Models, ICLR 2023"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.what-is-agent#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: From answering to doing
+    body: >
+      Ask a chatbot "why is my build failing?" and it explains possible
+      causes. You still do all the work: open files, run commands, try fixes.
+
+
+      Ask an **AI agent** the same thing and it **does the work**: reads the
+      error log, opens the relevant files, edits the code, re-runs the build
+      and reports back when it passes.
+
+
+      That shift, from a model that **talks** to one that **acts**, is what
+      "agentic AI" means. Underneath, it's simpler than the hype suggests.
+
+  - id: ai.agents.what-is-agent#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A model, tools and a loop
+    body: >
+      An **AI agent** is an LLM that works towards a **goal** by deciding its
+      own next steps, using **tools**, in a **loop**:
+
+      - **Model**: the brain that reads the situation and decides what to do.
+
+      - **Tools**: actions it can request, like searching, reading files,
+        running code or calling APIs.
+
+      - **Loop**: after each action, the result goes back to the model, which
+        decides the next step, until the goal is met.
+
+
+      A chatbot replies **once**. An agent takes **many steps**, adapting to
+      what it finds. That's the whole idea; everything else in agentic AI
+      builds on it.
+
+  - id: ai.agents.what-is-agent#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: "\"Book a meeting with Priya next week\""
+    intro: >
+      An assistant agent has three tools: read calendar, find contact, send
+      invite.
+    steps:
+      - text: "The model decides it first needs Priya's email: it calls find contact. Result: priya@company.com."
+        state: "step 1: find contact"
+      - text: "Next it checks both calendars for next week. Result: Tuesday 3 pm and Thursday 11 am are free."
+        state: "step 2: read calendars"
+      - text: "It picks Tuesday 3 pm and calls send invite with the details."
+        state: "step 3: send invite"
+      - text: "The invite succeeds, so the goal is met. It tells you what it booked."
+        state: "done ✓"
+    takeaway: >
+      Nobody scripted those three steps. The model chose each one based on
+      the previous result: that's what makes it an agent.
+
+  - id: ai.agents.what-is-agent#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Chatbot, assistant with tools, agent
+    body: >
+      It helps to see autonomy as a scale:
+
+      - **Chatbot**: answers from what it knows. No actions.
+
+      - **Assistant with a tool**: makes one tool call, such as looking up an
+        order, then answers.
+
+      - **Agent**: plans and chains **many** tool calls on its own, recovering
+        from surprises, until the task is done.
+
+
+      More autonomy means more useful work done unattended, and also more
+      ways to go wrong. Good engineers give a system **only as much autonomy
+      as the task needs**.
+
+  - id: ai.agents.what-is-agent#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Agents you'll meet
+    body: >
+      - **Coding agents** like Claude Code and GitHub Copilot's coding agent
+        fix bugs and build features.
+
+      - **Research agents** search the web, read sources and write reports.
+
+      - **Customer support agents** look up accounts and process refunds.
+
+      - **Computer-use agents** operate a browser or desktop by clicking and
+        typing.
+
+      - Developers build their own with APIs like the Claude API.
+    tools: [claude-code, github-copilot, claude-api]
+
+  - id: ai.agents.what-is-agent#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Agent = **model + tools + loop**, working towards a goal.
+
+      - The model **chooses each step** from the last result.
+
+      - Chatbots reply once; agents take **many steps**.
+
+      - Give only as much autonomy as the task needs.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.what-is-agent#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an AI agent?
+    back: >
+      An LLM that pursues a **goal** by choosing its own steps, using **tools**
+      to take actions, in a **loop** that feeds each result back to it.
+    deeper: >
+      The loop is the key: the model sees what happened and decides what to do
+      next, until the task is complete.
+    teach: ai.agents.what-is-agent#02
+
+  - id: ai.agents.what-is-agent#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can an agent handle tasks a single chatbot reply can't?
+    back: >
+      It can **act, see the result and adapt**: gather information, try
+      something, notice it failed, and try again, across many steps.
+    deeper: >
+      Real tasks like debugging or booking need information you only get by
+      taking actions first.
+    teach: ai.agents.what-is-agent#03
+
+  - id: ai.agents.what-is-agent#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: To be an agent, a system needs a special kind of AI model different from chat models.
+    answer: false
+    explain: >
+      Agents usually use the same LLMs as chatbots. What makes them agents is
+      the tools and the loop around the model.
+    teach: ai.agents.what-is-agent#02
+
+  - id: ai.agents.what-is-agent#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which of these is an agent rather than a chatbot?
+    options:
+      - "A bot that answers questions about your product from its training"
+      - "A system that reads failing tests, edits code and re-runs them until they pass"
+      - "A model that translates one paragraph"
+      - "An autocomplete for emails"
+    answer: 1
+    explain: >
+      It chooses and takes multiple actions, observing each result, until the
+      goal is met.
+    teach: ai.agents.what-is-agent#04

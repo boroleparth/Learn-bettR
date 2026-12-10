@@ -1,0 +1,157 @@
+concept: ai.agents.agent-loop
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Yao et al. — ReAct: Synergizing Reasoning and Acting in Language Models, ICLR 2023"
+  - "Anthropic — Building effective agents, 2024"
+  - "Anthropic documentation — Claude Agent SDK overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.agent-loop#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The engine inside every agent
+    body: >
+      Coding agents, research agents and support agents look very different
+      on the surface. Underneath, almost all of them run the same short loop:
+      ask the model what to do, do it, show the model what happened, repeat.
+
+
+      Understanding this loop is the single most useful idea in agentic AI.
+      It explains how agents recover from mistakes, why they sometimes spin
+      in circles, and why their costs add up.
+
+  - id: ai.agents.agent-loop#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Reason, act, observe, repeat
+    body: >
+      The **agent loop**:
+
+      1. **Reason**: the model reads the goal and everything so far, and
+         decides the next step.
+
+      2. **Act**: it requests a tool call.
+
+      3. **Observe**: your code runs the tool and adds the **result** to the
+         conversation.
+
+      4. **Repeat** until the model answers **without** a tool call, meaning
+         it thinks it's done, or a **limit** is hit.
+
+
+      This pattern is often called **ReAct**, for reasoning plus acting. Each
+      pass is a full model call over a growing history, so steps add
+      **time and cost**.
+
+  - id: ai.agents.agent-loop#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing a failing test
+    intro: >
+      Goal: "Make the test suite pass." Tools: run command, read file, edit
+      file.
+    steps:
+      - text: "Reason: first see what fails. Act: run the tests. Observe: test_discount fails, expected 90 got 100."
+        state: "loop 1: run tests"
+      - text: "Reason: inspect the discount code. Act: read pricing.py. Observe: the discount is never applied."
+        state: "loop 2: read file"
+      - text: "Reason: apply the discount. Act: edit pricing.py. Observe: the edit is saved."
+        state: "loop 3: edit"
+      - text: "Act: re-run tests. Observe: all pass. The model replies with a summary and no tool call, so the loop ends."
+        state: "loop 4: pass → stop ✓"
+    takeaway: >
+      Each observation steers the next decision. That feedback is what lets
+      agents find and fix problems they couldn't predict.
+
+  - id: ai.agents.agent-loop#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: The loop on the job
+    body: >
+      - **A basic agent loop** is a few dozen lines of code around an LLM API.
+
+      - **SDKs** such as the Claude Agent SDK and OpenAI Agents SDK provide the
+        loop, tools and limits ready-made.
+
+      - **Max step limits** and **timeouts** stop runaway loops.
+
+      - **Coding agents** like Claude Code show each loop step in the terminal
+        as it happens.
+    tools: [claude-api, claude-code]
+
+  - id: ai.agents.agent-loop#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Loop: **reason → act (tool call) → observe (result) → repeat**.
+
+      - Ends when the model replies **without a tool call**, or a **limit**
+        hits.
+
+      - Observations let the agent **adapt** to surprises.
+
+      - Every pass costs a model call: steps add time and money.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.agent-loop#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the steps of the agent loop?
+    back: >
+      **Reason** about the next step, **act** with a tool call, **observe** the
+      result, and **repeat** until the task is done.
+    deeper: >
+      The loop usually ends when the model answers without requesting a tool,
+      or when a step or time limit is reached.
+    teach: ai.agents.agent-loop#02
+
+  - id: ai.agents.agent-loop#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do agents need a maximum step limit?
+    back: >
+      Without one, a confused agent can **loop forever**, repeating failing
+      actions and running up cost.
+    deeper: >
+      Limits on steps, time and spend are basic safety rails for any agent
+      loop.
+    teach: ai.agents.agent-loop#02
+
+  - id: ai.agents.agent-loop#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An agent plans every step at the start and then runs them without looking at results.
+    answer: false
+    explain: >
+      Agents decide each step after **observing** the previous result. That's
+      how they adapt and recover from errors.
+    teach: ai.agents.agent-loop#03
+
+  - id: ai.agents.agent-loop#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a typical agent loop, what signals that the agent thinks it's finished?
+    options:
+      - "It calls a tool"
+      - "It replies without requesting any tool call"
+      - "The temperature drops"
+      - "The context window empties"
+    answer: 1
+    explain: >
+      A reply with no tool call is a final answer, so the loop stops.
+    teach: ai.agents.agent-loop#02

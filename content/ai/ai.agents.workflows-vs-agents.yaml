@@ -1,0 +1,157 @@
+concept: ai.agents.workflows-vs-agents
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024 (workflows: prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer)"
+  - "LangGraph documentation — Workflows and agents"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.workflows-vs-agents#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Not everything needs an agent
+    body: >
+      A team builds a fully autonomous agent to turn support emails into
+      tickets. It works, mostly, but it's slow, expensive and occasionally
+      does something odd. A simpler design, three fixed LLM steps wired
+      together in code, turns out faster, cheaper and more reliable.
+
+
+      One of the most important decisions in agentic AI is **how much
+      freedom** to give the model. Often the best answer is less than you
+      think.
+
+  - id: ai.agents.workflows-vs-agents#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Code decides vs the model decides
+    body: >
+      - **Workflow**: **your code** fixes the sequence of steps, and LLMs
+        handle individual steps. Predictable, testable, cheaper.
+
+      - **Agent**: **the model** decides which steps to take and when to stop.
+        Flexible, but less predictable and costlier.
+
+
+      Common workflow patterns:
+
+      - **Chaining**: step 1's output feeds step 2.
+
+      - **Routing**: classify the input, then send it to a specialised path.
+
+      - **Parallelisation**: run independent parts at once.
+
+      - **Evaluator–optimiser**: one call drafts, another critiques, repeat.
+
+
+      Rule: **start with the simplest design**; use an agent only when the
+      steps **can't be known in advance**.
+
+  - id: ai.agents.workflows-vs-agents#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing for two tasks
+    intro: >
+      Two features for a support team.
+    steps:
+      - text: "Task A: every email gets summarised, categorised and turned into a ticket. Same steps every time."
+        state: "steps known"
+      - text: "Use a workflow: summarise → classify → create ticket, wired in code."
+        state: "A → workflow"
+      - text: "Task B: \"investigate why this customer was double-charged.\" The steps depend on what each lookup reveals."
+        state: "steps unknown"
+      - text: "Use an agent with tools for payments, orders and logs, plus a step limit."
+        state: "B → agent ✓"
+    takeaway: >
+      If you can draw the flowchart in advance, build a workflow. If the path
+      depends on what you discover, consider an agent.
+
+  - id: ai.agents.workflows-vs-agents#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Most production AI features** are workflows, often with one or two
+        LLM steps.
+
+      - **LangGraph** lets teams draw explicit graphs of steps, mixing fixed
+        flows with agent-like loops.
+
+      - **Routing** sends simple questions to small, cheap models and hard
+        ones to bigger models.
+
+      - **Agents** shine in open-ended work: coding, research,
+        troubleshooting.
+    tools: [langgraph]
+
+  - id: ai.agents.workflows-vs-agents#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Workflow**: code fixes the steps. **Agent**: the model picks them.
+
+      - Patterns: chaining, routing, parallel, evaluator–optimiser.
+
+      - Start simple; workflows are cheaper and more predictable.
+
+      - Use agents when the path **can't be known ahead**.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.workflows-vs-agents#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between an LLM workflow and an agent?
+    back: >
+      In a **workflow**, your code fixes the sequence of steps. In an
+      **agent**, the model decides which steps to take and when it's done.
+    deeper: >
+      Workflows are predictable and cheaper; agents are flexible for tasks
+      whose steps depend on what's discovered along the way.
+    teach: ai.agents.workflows-vs-agents#02
+
+  - id: ai.agents.workflows-vs-agents#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why start with a workflow rather than an agent?
+    back: >
+      Workflows are **faster, cheaper, easier to test** and fail in more
+      predictable ways. Many tasks don't need the model choosing steps.
+    deeper: >
+      Add autonomy only when evidence shows the fixed design can't handle the
+      variety of real inputs.
+    teach: ai.agents.workflows-vs-agents#02
+
+  - id: ai.agents.workflows-vs-agents#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: More autonomy always makes an AI system better.
+    answer: false
+    explain: >
+      Autonomy adds cost, latency and unpredictability. Use the least
+      autonomy that handles the task well.
+    teach: ai.agents.workflows-vs-agents#01
+
+  - id: ai.agents.workflows-vs-agents#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Every invoice must be extracted, checked against a purchase order, then filed. What fits best?
+    options: ["A fully autonomous agent", "A fixed workflow of LLM and code steps", "A multi-agent team", "No automation"]
+    answer: 1
+    explain: >
+      The steps are known and the same every time, so a workflow is simpler
+      and more reliable.
+    teach: ai.agents.workflows-vs-agents#03
