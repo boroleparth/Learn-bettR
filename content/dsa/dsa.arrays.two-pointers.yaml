@@ -1,0 +1,160 @@
+concept: dsa.arrays.two-pointers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Skiena — The Algorithm Design Manual, 3rd ed., §4 (sorting and searching applications)"
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §2.3.1 (merging)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.arrays.two-pointers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Checking every pair is too slow
+    body: >
+      A sorted list of prices, and a customer's gift card for an exact amount:
+      is there a pair of items that adds up to it? The obvious way checks
+      every pair: for a million prices, about half a trillion checks.
+
+
+      A simple trick answers it in a **single pass**: one pointer at each end,
+      moving inward. The same idea merges sorted lists, removes duplicates
+      and checks palindromes, and it's one of the most common patterns in
+      coding interviews.
+
+  - id: dsa.arrays.two-pointers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two indexes that rule things out
+    body: >
+      The **two-pointer technique** keeps two positions in the data and moves
+      them according to a rule, so each step **permanently rules out**
+      possibilities.
+
+
+      Two common shapes:
+
+      - **From both ends inward**: pair sums in sorted data, palindrome
+        checks, the "container with most water" problem.
+
+      - **Same direction, different speeds**: removing duplicates in place,
+        merging two sorted lists.
+
+
+      It usually needs **sorted** or otherwise ordered data, which is what
+      makes a move safe. The payoff: O(n) instead of O(n²), with no extra
+      memory.
+
+  - id: dsa.arrays.two-pointers#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Finding a pair that sums to 10
+    intro: >
+      Sorted list 1, 3, 4, 6, 8. Target sum 10. Left starts at 1, right at 8.
+    steps:
+      - text: "1 + 8 = 9, too small. Only a bigger left value can help, so move left forward."
+        state: "1 + 8 = 9 · move left"
+      - text: "3 + 8 = 11, too big. Only a smaller right value can help, so move right back."
+        state: "3 + 8 = 11 · move right"
+      - text: "3 + 6 = 9, too small again. Move left forward."
+        state: "3 + 6 = 9 · move left"
+      - text: "4 + 6 = 10. Found the pair."
+        state: "4 + 6 = 10 ✓"
+    takeaway: >
+      Because the list is sorted, each move safely discards one value, so at
+      most n steps are needed instead of checking every pair.
+
+  - id: dsa.arrays.two-pointers#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Two pointers in real work
+    body: >
+      - **Merging sorted data**: combining two sorted files, result sets or
+        log streams walks one pointer through each.
+
+      - **Merge sort's** merge step is exactly this.
+
+      - **Deduplicating sorted data** in place: a slow pointer marks where to
+        write, a fast one scans ahead.
+
+      - **Interviews**: pair sum in a sorted array, three-sum, palindromes and
+        "container with most water" are all two-pointer problems.
+    see: [dsa.sorting.merge-sort]
+
+  - id: dsa.arrays.two-pointers#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Two positions move by a rule; each move **rules out** options.
+
+      - Shapes: **both ends inward**, or **same direction at different
+        speeds**.
+
+      - Usually needs **sorted** data.
+
+      - Turns O(n²) pair checks into **O(n)**, with O(1) extra memory.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.arrays.two-pointers#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the two-pointer technique?
+    back: >
+      Keeping two positions in an array and moving them by a rule, such as
+      from both ends inward, so each step rules out possibilities and the
+      whole search takes **one pass**.
+    deeper: >
+      It replaces nested loops over pairs. Pair sums, palindrome checks,
+      merging sorted lists and in-place deduplication all use it.
+    teach: dsa.arrays.two-pointers#02
+
+  - id: dsa.arrays.two-pointers#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does the pair-sum two-pointer trick need the array to be sorted?
+    back: >
+      Sorting is what makes each move safe: if the sum is too small, only
+      moving left forward can increase it, so the old left value can be
+      discarded.
+    deeper: >
+      On unsorted data, moving a pointer could skip the answer. You'd either
+      sort first, O(n log n), or use a hash set, O(n) time and space.
+    teach: dsa.arrays.two-pointers#03
+
+  - id: dsa.arrays.two-pointers#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The inward two-pointer pair-sum method works on any unsorted array.
+    answer: false
+    explain: >
+      Without sorted order, moving a pointer can skip the correct pair. Sort
+      first, or use a hash set for unsorted data.
+    teach: dsa.arrays.two-pointers#03
+
+  - id: dsa.arrays.two-pointers#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Sorted list 2, 5, 7, 11, 15, target 18. The pointers are at 2 and 15 (sum 17). What happens next?
+    options:
+      - "Move the right pointer back to 11"
+      - "Move the left pointer forward to 5"
+      - "Stop; no pair exists"
+      - "Move both pointers"
+    answer: 1
+    explain: >
+      17 is too small, so the sum must grow: move left to 5. Then 5 + 15 = 20
+      is too big, so move right, and 5 + 11 … until 7 + 11 = 18.
+    teach: dsa.arrays.two-pointers#03

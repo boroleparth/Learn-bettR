@@ -1,0 +1,159 @@
+concept: dsa.arrays.dynamic-array
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §16.4 (Dynamic tables)"
+  - "Java SE API docs — java.util.ArrayList"
+  - "Python documentation — Time complexity of list operations (wiki.python.org/moin/TimeComplexity); collections.deque"
+  - "C++ reference — std::vector"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.arrays.dynamic-array#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The list you use every day
+    body: >
+      Java's ArrayList, Python's list, JavaScript arrays and C++ vectors are
+      the most used data structures in everyday code. They feel like magic
+      arrays that grow forever.
+
+
+      Underneath, they're ordinary fixed-size arrays with some bookkeeping.
+      Knowing that explains why adding at the end is fast, why removing from
+      the front of a big list can quietly make a job take minutes, and when to
+      reach for a different structure.
+
+  - id: dsa.arrays.dynamic-array#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: An array with spare room
+    body: >
+      A **dynamic array** keeps a normal array plus two numbers: its
+      **size** (items in use) and its **capacity** (room available).
+
+      - **Read or write by index**: O(1), just like an array.
+
+      - **Append at the end**: O(1) amortised. When full, it allocates a
+        bigger array, typically 1.5–2× larger, and copies everything over.
+
+      - **Insert or remove at the front or middle**: O(n), because every
+        later item shifts.
+
+      - **Search for a value**: O(n), unless it's sorted.
+    see: [dsa.complexity.amortized]
+
+  - id: dsa.arrays.dynamic-array#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Removing from the front
+    intro: >
+      A list holds A, B, C, D, E. A job removes the first item each time it
+      processes one.
+    steps:
+      - text: "Remove A. Every remaining item shifts one place left to fill the gap."
+        state: "B C D E · 4 shifts"
+      - text: "Remove B. The remaining three shift left."
+        state: "C D E · 3 shifts"
+      - text: "For n items, the shifts add up to about n²/2."
+        state: "total work O(n²)"
+      - text: "Switch to a double-ended queue, which removes from the front in O(1)."
+        state: "total work O(n)"
+    takeaway: >
+      Dynamic arrays are great at the end and poor at the front. Treating
+      one as a queue can turn a linear job quadratic.
+
+  - id: dsa.arrays.dynamic-array#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Dynamic arrays in real languages
+    body: >
+      - **Java**: ArrayList. Calling remove at index 0 in a loop is a classic
+        hidden O(n²); use ArrayDeque for queues.
+
+      - **Python**: list. pop from the end is O(1), but pop(0) is O(n); use
+        collections.deque for queues.
+
+      - **JavaScript**: arrays. push and pop are fast; shift and unshift move
+        every element.
+
+      - **C++**: vector, with reserve to pre-size.
+    tools: [java, python, javascript, cpp]
+    see: [dsa.stack-queue.deque]
+
+  - id: dsa.arrays.dynamic-array#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A dynamic array = array + **size** + **capacity**.
+
+      - Index access **O(1)**; append **O(1) amortised**.
+
+      - Insert or remove at the **front or middle: O(n)**.
+
+      - Use a **deque** when you add or remove at the front.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.arrays.dynamic-array#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a dynamic array, and how does it grow?
+    back: >
+      An array with extra room, tracking size and capacity. When full, it
+      allocates a **larger array**, typically 1.5–2× bigger, and copies the
+      items across.
+    deeper: >
+      Because capacity grows by a multiple, copies become rarer as the list
+      grows, which keeps appends O(1) amortised. Java's ArrayList, Python's
+      list and C++'s vector all work this way.
+    teach: dsa.arrays.dynamic-array#02
+
+  - id: dsa.arrays.dynamic-array#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is removing the first item of a dynamic array slow?
+    back: >
+      Every remaining item must **shift one place left**, which is O(n). Doing
+      it repeatedly makes the whole job O(n²).
+    deeper: >
+      The array's items must stay side by side from index 0. A deque, or a
+      ring buffer, removes from the front without moving anything.
+    teach: dsa.arrays.dynamic-array#03
+
+  - id: dsa.arrays.dynamic-array#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In Python, list.pop(0) takes constant time, just like list.pop().
+    answer: false
+    explain: >
+      pop() removes from the end in O(1), but pop(0) shifts every other item:
+      O(n). Use collections.deque for front removal.
+    teach: dsa.arrays.dynamic-array#04
+
+  - id: dsa.arrays.dynamic-array#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Java job takes tasks from the front of an ArrayList one by one and gets very slow as the list grows. What's the best fix?
+    options:
+      - "Use a bigger ArrayList"
+      - "Use an ArrayDeque and poll from the front"
+      - "Sort the list first"
+      - "Use a HashMap of tasks"
+    answer: 1
+    explain: >
+      ArrayDeque removes from the front in O(1). Removing index 0 of an
+      ArrayList shifts every task each time.
+    teach: dsa.arrays.dynamic-array#04

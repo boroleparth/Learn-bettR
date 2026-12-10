@@ -1,0 +1,173 @@
+concept: dsa.arrays.sliding-window
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Skiena — The Algorithm Design Manual, 3rd ed., ch. 3–4"
+  - "RFC 9293 — Transmission Control Protocol (sliding window flow control)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.arrays.sliding-window#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Recomputing every window is wasteful
+    body: >
+      A dashboard shows the best 7-day stretch of sales in the last year. The
+      obvious way adds up 7 days for every possible starting day: 7 additions
+      × 365 starts. Stretch the window to 90 days, or the data to millions of
+      points, and it crawls.
+
+
+      Notice that neighbouring windows share almost everything: moving one
+      day forward adds one day and drops one day. The **sliding window**
+      technique uses exactly that to answer in a single pass. It's a staple
+      of interviews and of real-time metrics.
+
+  - id: dsa.arrays.sliding-window#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Add the newcomer, drop the leaver
+    body: >
+      A **sliding window** is a range of **consecutive** items, tracked by a
+      left and a right edge. As it moves, you **update a running summary**,
+      such as a sum or a count of characters, by adding the item entering and
+      removing the item leaving, in O(1).
+
+
+      Two kinds:
+
+      - **Fixed size**: both edges move together, such as "best 7-day sum".
+
+      - **Variable size**: grow the right edge, and **shrink the left** while
+        a rule is broken, such as "longest stretch without repeated
+        characters".
+
+
+      Either way, each item enters and leaves once: **O(n)** instead of
+      O(n × window).
+
+  - id: dsa.arrays.sliding-window#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Best 3-day sales
+    intro: >
+      Daily sales are 2, 1, 5, 1, 3, 2. Find the best total over any 3
+      consecutive days.
+    steps:
+      - text: "Sum the first window: 2 + 1 + 5 = 8."
+        state: "window 2,1,5 · sum 8 · best 8"
+      - text: "Slide: add the next day (1), drop the first (2). 8 + 1 − 2 = 7."
+        state: "window 1,5,1 · sum 7 · best 8"
+      - text: "Slide: add 3, drop 1. 7 + 3 − 1 = 9. New best."
+        state: "window 5,1,3 · sum 9 · best 9"
+      - text: "Slide: add 2, drop 5. 9 + 2 − 5 = 6."
+        state: "window 1,3,2 · sum 6 · best 9"
+    takeaway: >
+      Each slide costs one addition and one subtraction, however wide the
+      window is.
+
+  - id: dsa.arrays.sliding-window#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Sliding windows in real systems
+    body: >
+      - **Rate limiters** count requests in the last minute with a sliding
+        window, so limits don't reset abruptly on the minute.
+
+      - **Monitoring dashboards** show moving averages, such as error rate
+        over the last 5 minutes.
+
+      - **TCP** uses a sliding window to control how much unacknowledged data
+        can be in flight.
+
+      - **Interviews**: longest substring without repeating characters,
+        smallest subarray with a given sum, maximum in each window.
+    see: [sd.architecture.rate-limiting]
+
+  - id: dsa.arrays.sliding-window#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A window over **consecutive** items with a **running summary**.
+
+      - Slide by **adding the newcomer and dropping the leaver**.
+
+      - **Fixed** windows move both edges; **variable** ones shrink while a
+        rule is broken.
+
+      - **O(n)** instead of recomputing every window.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.arrays.sliding-window#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the sliding window technique?
+    back: >
+      Tracking a range of **consecutive** items with a running summary,
+      updated as the window moves by adding the entering item and removing
+      the leaving one.
+    deeper: >
+      Because each item enters and leaves the window once, problems that look
+      like they need every window recomputed become a single O(n) pass.
+    teach: dsa.arrays.sliding-window#02
+
+  - id: dsa.arrays.sliding-window#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a sliding window faster than summing every window from scratch?
+    back: >
+      Neighbouring windows share almost all their items, so each step only
+      **adds one item and removes one**, O(1), instead of re-adding the whole
+      window.
+    deeper: >
+      Recomputing costs O(n × k) for windows of size k. Sliding costs O(n)
+      total, no matter how wide the window is.
+    teach: dsa.arrays.sliding-window#03
+
+  - id: dsa.arrays.sliding-window#08
+    phase: recall
+    slot: how
+    type: flashcard
+    front: In a variable-size window, when do you move the left edge?
+    back: >
+      Whenever the window **breaks the rule**, such as containing a repeated
+      character or exceeding a sum, shrink from the left until it's valid
+      again.
+    deeper: >
+      The right edge always moves forward to take in new items; the left edge
+      only moves forward to restore validity. Both move at most n times, so
+      it's still O(n).
+    teach: dsa.arrays.sliding-window#02
+
+  - id: dsa.arrays.sliding-window#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Sliding windows work for any subset of items, even ones that aren't next to each other.
+    answer: false
+    explain: >
+      Windows cover **consecutive** items: a contiguous range of an array or
+      string. Non-contiguous subsets need other techniques.
+    teach: dsa.arrays.sliding-window#02
+
+  - id: dsa.arrays.sliding-window#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A 3-day window sums to 9 over days 5, 1, 3. The next day is 2. What is the new window sum?
+    options: ["11", "6", "9", "14"]
+    answer: 1
+    explain: >
+      Add the newcomer (2) and drop the leaver (5): 9 + 2 − 5 = 6.
+    teach: dsa.arrays.sliding-window#03

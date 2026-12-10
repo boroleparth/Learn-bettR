@@ -1,0 +1,56 @@
+concept: dsa.arrays.array-basics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §10.1"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.1 (Arrays)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.arrays.array-basics#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Side by side in memory
+    body: >
+      An **array** stores elements of the same size **side by side** in one
+      block of memory. To find element i, the computer calculates its address
+      directly: start + i × element size. That's why **reading or writing by
+      index is O(1)**, however long the array is.
+
+
+      The catch is the middle: **inserting or deleting** there means shifting
+      every later element over by one, which is **O(n)**.
+
+
+      Plain arrays in Java and C have a **fixed size** set when they're
+      created. Growable lists, covered next, are built on top of them.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.arrays.array-basics#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Why is reading an array element by index O(1)?
+    back: >
+      Elements sit side by side, so the address of element i is computed
+      directly as start + i × element size, with no searching.
+    deeper: >
+      The same layout makes inserting in the middle expensive: every element
+      after the insertion point must shift by one, which is O(n).
+    teach: dsa.arrays.array-basics#01
+
+  - id: dsa.arrays.array-basics#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does it cost to insert a value at the start of an array with n elements?
+    options: ["O(1)", "O(log n)", "O(n)", "O(n²)"]
+    answer: 2
+    explain: >
+      Every existing element must shift one place to make room. Writing at
+      the end, if there's space, is O(1).
+    teach: dsa.arrays.array-basics#01

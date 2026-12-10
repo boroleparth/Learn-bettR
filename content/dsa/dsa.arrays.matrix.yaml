@@ -1,0 +1,67 @@
+concept: dsa.arrays.matrix
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Skiena — The Algorithm Design Manual, 3rd ed., §7 (graphs from grids)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.1 (Two-dimensional arrays)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.arrays.matrix#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Grids of rows and columns
+    body: >
+      A **2D array**, or matrix, is a grid addressed by **row and column**. It
+      models spreadsheets, game boards, images and maps.
+
+
+      Patterns that come up constantly:
+
+      - **Walk row by row**, the way the grid is usually stored.
+
+      - **Visit neighbours**: up, down, left and right, sometimes diagonals
+        too.
+
+      - **Check the edges** before stepping, so you never go outside the grid.
+
+
+      Many grid problems, such as counting islands on a map or finding the
+      shortest path in a maze, are really **graph** problems where each cell
+      is a node.
+    see: [dsa.graphs.bfs]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.arrays.matrix#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do you need to check before moving to a neighbouring cell in a grid?
+    back: >
+      That the new row and column are **inside the grid**: at least 0 and
+      less than the number of rows or columns.
+    deeper: >
+      Forgetting edge checks is the most common bug in grid problems. Many
+      solutions loop over a fixed list of four directions and skip any
+      neighbour that falls outside.
+    teach: dsa.arrays.matrix#01
+
+  - id: dsa.arrays.matrix#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need to count separate islands of land on a grid map. What is this problem really?
+    options:
+      - "A sorting problem"
+      - "A graph search problem, visiting connected cells"
+      - "A string problem"
+      - "A hashing problem"
+    answer: 1
+    explain: >
+      Each land cell is a node connected to its land neighbours; each BFS or
+      DFS from an unvisited land cell finds one island.
+    teach: dsa.arrays.matrix#01

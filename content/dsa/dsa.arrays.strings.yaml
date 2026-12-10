@@ -1,0 +1,58 @@
+concept: dsa.arrays.strings
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Java SE API docs — java.lang.String (immutable) and java.lang.StringBuilder"
+  - "Python documentation — str.join; Programming FAQ (most efficient way to concatenate many strings)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.arrays.strings#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Strings are immutable arrays of characters
+    body: >
+      A **string** is a sequence of characters, stored much like an array. In
+      Java, Python and JavaScript strings are **immutable**: every "change"
+      makes a new string.
+
+
+      That has a classic performance trap. Building a long string by adding
+      pieces in a loop copies the whole string each time, which adds up to
+      **O(n²)** for n pieces.
+
+
+      The fix is to collect the pieces and join them once: **StringBuilder**
+      in Java, **"".join(...)** in Python, or an array joined at the end in
+      JavaScript. That's O(n).
+    tools: [java, python]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.arrays.strings#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Why is adding to a string inside a long loop slow in Java or Python?
+    back: >
+      Strings are **immutable**, so each addition copies the whole string so
+      far, making the loop **O(n²)** overall.
+    deeper: >
+      Use a StringBuilder in Java or collect pieces in a list and join them in
+      Python. Both build the result in one pass.
+    teach: dsa.arrays.strings#01
+
+  - id: dsa.arrays.strings#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Java report builds a 50,000-line string inside a loop. What should it use?
+    options: ["String concatenation with +", "StringBuilder", "A HashMap", "A recursive method"]
+    answer: 1
+    explain: >
+      StringBuilder appends into a growable buffer without copying everything
+      each time, so the loop stays linear.
+    teach: dsa.arrays.strings#01

@@ -1,0 +1,152 @@
+concept: dsa.arrays.prefix-sum
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., exercises on prefix computations"
+  - "PostgreSQL documentation — Window functions (running sums with SUM() OVER)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.arrays.prefix-sum#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Thousands of range totals
+    body: >
+      An analytics page lets users drag a date range over a year of daily
+      sales and see the total instantly. Every drag is a new question: "what
+      were sales between day 30 and day 200?" Adding up every day in the range
+      each time is slow when the questions pour in.
+
+
+      With one pass of preparation, every such question can be answered with
+      **a single subtraction**. That preparation is a **prefix sum**.
+
+  - id: dsa.arrays.prefix-sum#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Running totals answer range questions
+    body: >
+      A **prefix sum** array stores, at position i, the total of all items
+      **before** position i, starting from 0. Building it takes one pass,
+      **O(n)**.
+
+
+      Then the sum of any range from position i to j is just:
+      prefix at (j + 1) **minus** prefix at i. That's **O(1)** per question.
+
+
+      It works for anything you can "undo" by subtraction: sums and counts.
+      There's a 2D version for grids. Combined with a hash map, it also finds
+      subarrays that add up to a target. The catch: if values change, the
+      totals after them must be rebuilt.
+
+  - id: dsa.arrays.prefix-sum#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building and using prefix sums
+    intro: >
+      Values 3, 1, 4, 1, 5. What is the sum of positions 1 to 3 (counting
+      from 0)?
+    steps:
+      - text: "Start the prefix array with 0, the total before anything."
+        state: "prefix: 0"
+      - text: "Add each value to a running total and record it."
+        state: "prefix: 0, 3, 4, 8, 9, 14"
+      - text: "Positions 1 to 3 hold the values 1, 4 and 1."
+        state: "question: positions 1–3"
+      - text: "Take the prefix at position 4 (9) minus the prefix at position 1 (3)."
+        state: "9 − 3 = 6 · one subtraction"
+    takeaway: >
+      Pay O(n) once to build running totals, and every range question becomes
+      one subtraction.
+
+  - id: dsa.arrays.prefix-sum#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Prefix sums on the job
+    body: >
+      - **SQL running totals**: a window function such as a SUM over rows
+        ordered by date, in PostgreSQL and other databases, computes a prefix
+        sum.
+
+      - **Analytics and finance dashboards** precompute cumulative totals so
+        range queries are instant.
+
+      - **Image processing** uses 2D versions, called summed-area tables, to
+        sum any rectangle quickly.
+
+      - **Interviews**: range sum queries and "count subarrays that sum to k".
+    tools: [postgresql]
+    see: [dbms.sql.window-functions]
+
+  - id: dsa.arrays.prefix-sum#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Prefix sum: running totals, built in **one O(n) pass**.
+
+      - Range sum i to j = prefix(j + 1) − prefix(i): **O(1)**.
+
+      - Works for sums and counts; there's a **2D version** for grids.
+
+      - Changing a value means **rebuilding** the totals after it.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.arrays.prefix-sum#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a prefix sum array?
+    back: >
+      An array where each position holds the **total of all items before it**,
+      so any range sum is one subtraction of two entries.
+    deeper: >
+      Building it is a single pass. After that, each range question is O(1),
+      which matters when there are many questions over the same data.
+    teach: dsa.arrays.prefix-sum#02
+
+  - id: dsa.arrays.prefix-sum#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: When are prefix sums worth building?
+    back: >
+      When you'll answer **many range-sum questions** over data that **rarely
+      changes**: build once in O(n), then each question is O(1).
+    deeper: >
+      For a single question, just add the range. For data that changes
+      constantly, every update would force a rebuild, so other structures fit
+      better.
+    teach: dsa.arrays.prefix-sum#01
+
+  - id: dsa.arrays.prefix-sum#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With a prefix sum array, changing one value is also O(1).
+    answer: false
+    explain: >
+      Every running total **after** that position changes too, so an update is
+      O(n). Prefix sums suit data that rarely changes.
+    teach: dsa.arrays.prefix-sum#02
+
+  - id: dsa.arrays.prefix-sum#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Prefix sums are 0, 2, 7, 8, 12, 15. What is the sum of positions 2 to 4?
+    options: ["8", "13", "10", "15"]
+    answer: 0
+    explain: >
+      Prefix at 5 minus prefix at 2: 15 − 7 = 8. The values at positions 2 to
+      4 are 1, 4 and 3.
+    teach: dsa.arrays.prefix-sum#03
