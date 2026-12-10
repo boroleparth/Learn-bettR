@@ -1,0 +1,200 @@
+concept: web.auth.oauth2
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 6749 — The OAuth 2.0 Authorization Framework"
+  - "RFC 7636 — Proof Key for Code Exchange (PKCE)"
+  - "OAuth 2.0 Security Best Current Practice (RFC 9700)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.auth.oauth2#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Don't give away your password
+    body: >
+      A photo-printing site wants to read your Google Photos. The old way:
+      type your Google password into the printing site. Now it can read your
+      email, change your password, anything.
+
+
+      **OAuth 2.0** fixes this. You log in **at Google**, approve a limited
+      request ("read photos only"), and the site gets an **access token**
+      with just that permission. Your password never leaves Google, and you
+      can revoke access any time.
+    tools: [auth0]
+
+  - id: web.auth.oauth2#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four roles
+    body: >
+      - **Resource owner**: you, the user who owns the data.
+
+      - **Client**: the app that wants access, such as the printing site.
+
+      - **Authorization server**: issues tokens after you log in and consent,
+        such as Google's login service.
+
+      - **Resource server**: the API holding the data, such as the Photos
+        API.
+
+
+      The client asks for **scopes**, named permissions like "photos.read".
+      The token it receives is limited to the scopes you approved.
+    tools: [auth0]
+
+  - id: web.auth.oauth2#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Grant types
+    body: >
+      OAuth defines several ways to get a token, called **grants** or flows:
+
+
+      - **Authorization code + PKCE**: the standard for web, mobile and
+        single-page apps acting for a user.
+
+      - **Client credentials**: a backend service acting **as itself**, with
+        no user involved.
+
+      - **Refresh token**: swap a long-lived refresh token for a new access
+        token.
+
+
+      The old **implicit** and **password** grants are deprecated: they
+      expose tokens or passwords to the client.
+    tools: [auth0]
+
+  - id: web.auth.oauth2#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Authorization code flow with PKCE
+    intro: >
+      You click "Connect Google Photos" on a printing site.
+    steps:
+      - text: "The site makes a random secret, hashes it, and redirects you to Google with the hash and scopes."
+        state: "code challenge sent"
+      - text: "You log in at Google and approve the photos.read scope."
+        state: "consent given"
+      - text: "Google redirects back to the site with a one-time authorization code."
+        state: "code in redirect URL"
+      - text: "The site's backend sends the code plus the original secret to Google's token endpoint."
+        state: "secret matches hash ✓"
+      - text: "Google returns an access token (and refresh token); the site calls the Photos API."
+        state: "photos read ✓"
+    takeaway: >
+      The code is useless alone; PKCE proves the same app that started the
+      flow is finishing it.
+    tools: [auth0]
+
+  - id: web.auth.oauth2#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **"Sign in with Google/GitHub"** buttons run the authorization code
+        flow (with OpenID Connect on top).
+
+      - **GitHub Apps, Slack apps and Stripe Connect** use OAuth scopes to
+        limit third-party access.
+
+      - **Microservices** use client credentials to call each other.
+
+      - **Auth0, Okta and Cognito** act as authorization servers so teams
+        don't build their own.
+    tools: [auth0, github, aws]
+    see: [web.auth.oidc-sso]
+
+  - id: web.auth.oauth2#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Authorization code vs client credentials
+    columns: [Auth code + PKCE, Client credentials]
+    rows:
+      - [User involved, "Yes", "No"]
+      - [Acts as, The user, The service itself]
+      - [Typical client, Web or mobile app, Backend job]
+      - [Gets refresh token, Usually, "No"]
+    takeaway: >
+      Pick by whether a human is granting access or a service is acting alone.
+
+  - id: web.auth.oauth2#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - OAuth 2.0 is **delegated authorization**, not login.
+
+      - Roles: owner, client, authorization server, resource server.
+
+      - **Scopes** limit what a token can do.
+
+      - Use **authorization code + PKCE** for user apps, **client
+        credentials** for services.
+
+  # ───────────── RECALL ─────────────
+  - id: web.auth.oauth2#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What problem does OAuth 2.0 solve?
+    back: >
+      It lets an app access a user's data at another service with **limited,
+      revocable permission**, without ever seeing the user's password.
+    deeper: >
+      The user logs in at the provider and approves scopes. The app gets an
+      access token limited to those scopes. OAuth is about authorization;
+      OpenID Connect adds login on top.
+    teach: web.auth.oauth2#01
+
+  - id: web.auth.oauth2#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does the authorization code flow use PKCE?
+    back: >
+      So a **stolen authorization code** can't be exchanged: only the app
+      holding the original random secret can redeem it.
+    deeper: >
+      The app sends a hash of the secret at the start and the secret itself at
+      the token step. It's required for mobile and single-page apps, which
+      can't keep a client secret, and recommended for all.
+    teach: web.auth.oauth2#04
+
+  - id: web.auth.oauth2#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An OAuth access token on its own tells the app who the user is.
+    answer: false
+    explain: >
+      OAuth grants access, not identity. OpenID Connect adds an ID token that
+      says who logged in.
+    teach: web.auth.oauth2#07
+
+  - id: web.auth.oauth2#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A nightly backend job needs to call another internal API with no user present. Which grant fits?
+    options:
+      - "Authorization code with PKCE"
+      - "Implicit grant"
+      - "Client credentials"
+      - "Password grant"
+    answer: 2
+    explain: >
+      Client credentials lets a service authenticate as itself without a
+      user.
+    teach: web.auth.oauth2#03

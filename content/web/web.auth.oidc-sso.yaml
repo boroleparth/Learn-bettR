@@ -1,0 +1,191 @@
+concept: web.auth.oidc-sso
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OpenID Connect Core 1.0 specification"
+  - "Okta Developer — What is SSO?"
+  - "OASIS — SAML 2.0 Technical Overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.auth.oidc-sso#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One login, every work app
+    body: >
+      On your first day at a company, you log in once in the morning, then
+      open email, Slack, Jira and the HR portal without typing another
+      password. Leave the company, and IT disables one account to lock you
+      out of all of them.
+
+
+      That's **single sign-on (SSO)**. Behind the consumer version, "Sign in
+      with Google", the usual protocol is **OpenID Connect**.
+    tools: [auth0, jira]
+    see: [web.auth.oauth2]
+
+  - id: web.auth.oidc-sso#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: OpenID Connect adds identity
+    body: >
+      OAuth 2.0 grants **access**; it doesn't say who the user is. **OpenID
+      Connect (OIDC)** is a thin layer on top that adds **login**:
+
+
+      - The app asks for the **openid** scope during the normal OAuth flow.
+
+      - Alongside the access token, it receives an **ID token**: a JWT with
+        the user's ID, email, name, issuer and audience.
+
+      - A **userinfo** endpoint returns more profile data.
+
+
+      The app verifies the ID token and creates its own session for the user.
+    tools: [auth0]
+
+  - id: web.auth.oidc-sso#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Single sign-on
+    body: >
+      In SSO, many apps trust one **identity provider (IdP)**, such as Okta,
+      Microsoft Entra ID or Google Workspace.
+
+
+      - You log in **once** at the IdP, which keeps its own session.
+
+      - Each app redirects to the IdP; since you're already logged in, the IdP
+        sends you straight back with proof of identity.
+
+      - Companies use OIDC or the older XML-based **SAML** for this.
+
+
+      Benefits: fewer passwords, central **MFA**, and one-click offboarding.
+    tools: [auth0, azure, gcp]
+
+  - id: web.auth.oidc-sso#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Opening a second SSO app
+    intro: >
+      You logged into Slack via Okta this morning. Now you open Jira for the first time today.
+    steps:
+      - text: "Jira sees no session and redirects you to Okta."
+        state: "at IdP"
+      - text: "Okta finds its own session cookie from this morning; no password needed."
+        state: "already logged in ✓"
+      - text: "Okta redirects back to Jira with an authorization code."
+        state: "code returned"
+      - text: "Jira exchanges the code, verifies the ID token and starts a Jira session."
+        state: "logged into Jira ✓"
+    takeaway: >
+      The IdP's session does the work; each app still gets its own verified
+      ID token.
+    tools: [jira, auth0]
+
+  - id: web.auth.oidc-sso#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **"Sign in with Google/Apple/Microsoft"** buttons are OIDC.
+
+      - **Enterprise SaaS** sells SSO (SAML or OIDC) as a business-tier
+        feature.
+
+      - **Kubernetes, AWS and GitHub Actions** accept OIDC tokens so CI jobs
+        get cloud access without stored keys.
+
+      - **Auth0, Okta, Keycloak and Cognito** handle the protocol for you.
+    tools: [auth0, kubernetes, aws, github-actions]
+
+  - id: web.auth.oidc-sso#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: OAuth 2.0 vs OIDC vs SAML
+    columns: [OAuth 2.0, OIDC, SAML]
+    rows:
+      - [Purpose, Authorization, Login on OAuth, Enterprise login]
+      - [Token, Access token, ID token (JWT), XML assertion]
+      - [Typical use, API access, Consumer and modern SSO, Older corporate SSO]
+    takeaway: >
+      OAuth for access, OIDC for modern login, SAML for legacy enterprise SSO.
+
+  - id: web.auth.oidc-sso#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **OIDC = OAuth 2.0 + identity** via an ID token.
+
+      - The **ID token** is a JWT the app must verify.
+
+      - **SSO**: many apps trust one IdP; log in once.
+
+      - SSO enables **central MFA** and quick offboarding.
+
+  # ───────────── RECALL ─────────────
+  - id: web.auth.oidc-sso#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does OpenID Connect add to OAuth 2.0?
+    back: >
+      **Authentication**: an **ID token** (a JWT) that says who the user is,
+      plus a userinfo endpoint.
+    deeper: >
+      The app requests the openid scope. The ID token carries subject, issuer,
+      audience and expiry, and must be verified like any JWT before the app
+      trusts it.
+    teach: web.auth.oidc-sso#02
+
+  - id: web.auth.oidc-sso#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do companies want SSO?
+    back: >
+      Users log in **once**, security policies like **MFA** are enforced in
+      one place, and disabling one account **removes access everywhere**.
+    deeper: >
+      Fewer passwords also means fewer reused or phished passwords, and IT
+      gets one audit log of who logged into what.
+    teach: web.auth.oidc-sso#03
+
+  - id: web.auth.oidc-sso#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With SSO, logging out of one app always logs you out of every app.
+    answer: false
+    explain: >
+      Each app keeps its own session. Global logout needs extra support, and
+      many setups don't do it.
+    teach: web.auth.oidc-sso#04
+
+  - id: web.auth.oidc-sso#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: An app needs the logged-in user's verified email from Google. Which token should it read?
+    options:
+      - "The access token"
+      - "The refresh token"
+      - "The ID token"
+      - "The authorization code"
+    answer: 2
+    explain: >
+      The OIDC ID token carries identity claims such as email, signed by the
+      provider.
+    teach: web.auth.oidc-sso#02

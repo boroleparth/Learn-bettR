@@ -1,0 +1,193 @@
+concept: web.auth.jwt
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 7519 — JSON Web Token (JWT)"
+  - "OWASP — JSON Web Token Cheat Sheet"
+  - "jwt.io — Introduction to JSON Web Tokens"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.auth.jwt#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A pass anyone can read
+    body: >
+      A JWT looks like gibberish: three long chunks separated by dots. Paste
+      one into a decoder and it opens instantly, showing your user ID, your
+      role and an expiry time, in plain text.
+
+
+      That surprises people. A JWT is **signed, not encrypted**. Anyone can
+      read it; only the server can **create a valid one**. Knowing that one
+      fact prevents most JWT mistakes.
+    tools: [auth0]
+    see: [web.auth.sessions-vs-tokens]
+
+  - id: web.auth.jwt#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three parts, joined by dots
+    body: >
+      - **Header**: the token type and signing algorithm, such as HS256 or
+        RS256.
+
+      - **Payload**: the **claims**, such as the subject (user ID), issuer,
+        audience, issued-at and **expiry** (exp), plus custom ones like role.
+
+      - **Signature**: computed over header and payload with a secret or
+        private key.
+
+
+      Header and payload are **Base64URL-encoded** JSON, not encrypted. If
+      anyone changes a single character, the signature no longer matches and
+      the server rejects the token.
+    tools: [auth0]
+
+  - id: web.auth.jwt#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Symmetric vs asymmetric signing
+    body: >
+      - **HS256** uses one **shared secret** to sign and verify. Simple, but
+        every service that verifies tokens can also forge them.
+
+      - **RS256** or **ES256** sign with a **private key** and verify with a
+        **public key**. Many services can verify; only the issuer can sign.
+
+
+      Identity providers publish their public keys at a **JWKS** URL so APIs
+      can fetch them and verify tokens without sharing any secret.
+    tools: [auth0, openssl]
+
+  - id: web.auth.jwt#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An API checks a JWT
+    intro: >
+      A request arrives with "Authorization: Bearer" followed by a JWT. The API must decide whether to trust it.
+    steps:
+      - text: "Split on dots and decode the header; confirm the algorithm is the expected one."
+        state: "alg: RS256 ✓"
+      - text: "Verify the signature with the issuer's public key."
+        state: "signature valid ✓"
+      - text: "Check exp, issuer and audience claims against expected values."
+        state: "not expired, right audience ✓"
+      - text: "Read the subject and role claims and hand them to the handler."
+        state: "user 42, role editor"
+    takeaway: >
+      Verify signature and claims before trusting any field. Decoding alone
+      proves nothing.
+    tools: [auth0]
+
+  - id: web.auth.jwt#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Identity providers** such as Auth0, Okta, Cognito and Supabase issue
+        JWT access tokens and ID tokens.
+
+      - **API gateways** verify JWTs before requests reach services.
+
+      - **Libraries** do the checks: never hand-roll signature verification.
+
+      - **Classic bugs**: accepting the "none" algorithm, skipping expiry
+        checks, putting secrets in the payload, and storing tokens in
+        localStorage where XSS can steal them.
+    tools: [auth0, aws]
+    see: [web.security.xss]
+
+  - id: web.auth.jwt#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: JWT vs opaque token
+    columns: [JWT, Opaque token]
+    rows:
+      - [Contents, Readable claims, Random string]
+      - [Verify by, Signature check, Server lookup]
+      - [Revoke instantly, Hard, Easy]
+      - [Size, Hundreds of bytes, Short]
+    takeaway: >
+      JWTs carry their own data; opaque tokens need the issuer to look them up.
+
+  - id: web.auth.jwt#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - JWT = **header.payload.signature**.
+
+      - **Signed, not encrypted**: never put secrets in it.
+
+      - Always verify **signature, algorithm, exp, issuer, audience**.
+
+      - **RS256** lets many services verify with a public key.
+
+      - Keep them **short-lived**; revocation is hard.
+
+  # ───────────── RECALL ─────────────
+  - id: web.auth.jwt#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three parts of a JWT?
+    back: >
+      A **header** (algorithm), a **payload** of claims, and a **signature**,
+      each Base64URL-encoded and joined by dots.
+    deeper: >
+      Common claims are sub (subject), iss (issuer), aud (audience), iat
+      (issued at) and exp (expiry). The signature covers header and payload,
+      so any tampering is detected.
+    teach: web.auth.jwt#02
+
+  - id: web.auth.jwt#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might an API prefer RS256 over HS256 for JWTs?
+    back: >
+      With RS256, services verify using a **public key** and **cannot forge**
+      tokens; only the issuer holds the private key.
+    deeper: >
+      With HS256 every verifier holds the shared secret, so a leak from any
+      one service lets an attacker mint valid tokens. Public keys are usually
+      fetched from a JWKS endpoint.
+    teach: web.auth.jwt#03
+
+  - id: web.auth.jwt#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Storing a user's password hash inside a JWT payload is safe because JWTs are encrypted.
+    answer: false
+    explain: >
+      Standard JWTs are only signed. Anyone holding the token can decode and
+      read the payload.
+    teach: web.auth.jwt#01
+
+  - id: web.auth.jwt#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: An API decodes a JWT and trusts its role claim without other checks. What is the main risk?
+    options:
+      - "Tokens become too large"
+      - "Forged or expired tokens are accepted"
+      - "Decoding is too slow"
+      - "The user is logged out"
+    answer: 1
+    explain: >
+      Without verifying the signature and expiry, anyone can craft a token
+      claiming any role.
+    teach: web.auth.jwt#04

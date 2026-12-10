@@ -1,0 +1,195 @@
+concept: web.auth.sessions-vs-tokens
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OWASP — Session Management Cheat Sheet"
+  - "OWASP — JSON Web Token Cheat Sheet"
+  - "RFC 6750 — OAuth 2.0 Bearer Token Usage"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.auth.sessions-vs-tokens#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Staying logged in on a forgetful protocol
+    body: >
+      HTTP is **stateless**: every request arrives as if from a stranger. Yet
+      after logging in once, you stay logged in across hundreds of requests.
+
+
+      Something must travel with each request to say "it's me again". There
+      are two main designs: the server **remembers** you and gives you a
+      ticket number (**sessions**), or the server gives you a **signed pass**
+      that proves who you are by itself (**tokens**). Each has real
+      trade-offs.
+    tools: [redis]
+    see: [net.app.http-statelessness]
+
+  - id: web.auth.sessions-vs-tokens#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Session-based auth
+    body: >
+      - After login, the server creates a **session record** (user ID, expiry)
+        in memory, a database or **Redis**, and sends a random **session ID**
+        in a cookie.
+
+      - On each request, the browser sends the cookie; the server **looks up**
+        the session.
+
+      - Logout or "sign out everywhere" just **deletes the record**: instant
+        revocation.
+
+
+      Costs: a lookup per request and shared session storage when you run
+      many servers. Cookies need CSRF protection.
+    tools: [redis]
+
+  - id: web.auth.sessions-vs-tokens#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Token-based auth
+    body: >
+      - After login, the server issues a **signed token**, often a **JWT**,
+        containing the user ID, roles and expiry.
+
+      - The client sends it on each request, usually in an Authorization
+        header as a **Bearer** token.
+
+      - The server **verifies the signature**; no lookup needed, so any
+        server (or another service) can check it.
+
+
+      Costs: **revocation is hard**: a stolen token works until it expires.
+      So access tokens are kept **short-lived** (minutes), paired with a
+      longer-lived **refresh token** that can be revoked.
+    tools: [auth0]
+
+  - id: web.auth.sessions-vs-tokens#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A stolen laptop
+    intro: >
+      A user's laptop is stolen while they're logged in. They click "Sign out everywhere" from their phone.
+    steps:
+      - text: "Session app: the server deletes all the user's session records in Redis."
+        state: "sessions: revoked instantly"
+      - text: "The thief's next request carries a session ID that no longer exists: 401."
+        state: "session app: locked out ✓"
+      - text: "Token app: the refresh token is revoked, but the stolen access token is still valid."
+        state: "token: valid for ≤ 15 min"
+      - text: "When it expires, refreshing fails; the thief is locked out."
+        state: "token app: locked out later"
+    takeaway: >
+      Sessions revoke instantly; stateless tokens trade that for no lookups.
+      Short expiry limits the window.
+    tools: [redis]
+
+  - id: web.auth.sessions-vs-tokens#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Classic web apps** (Django, Rails, Spring MVC) default to sessions.
+
+      - **Mobile apps and APIs** often use tokens, issued by providers like
+        Auth0, Cognito or Supabase.
+
+      - **Both can use cookies**: a token can be stored in an HttpOnly cookie
+        too; the difference is where state lives, not the transport.
+
+      - **Many teams mix**: a session for the website, tokens for
+        service-to-service calls.
+    tools: [django, spring, auth0]
+
+  - id: web.auth.sessions-vs-tokens#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Sessions vs tokens
+    columns: [Sessions, Tokens (JWT)]
+    rows:
+      - [State lives, On the server, Inside the token]
+      - [Per-request check, Storage lookup, Signature check]
+      - [Revoke instantly, "Yes", "No, wait for expiry"]
+      - [Scaling many servers, Needs shared store, Easy]
+    takeaway: >
+      Sessions favour control; tokens favour scale and cross-service use.
+
+  - id: web.auth.sessions-vs-tokens#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Session**: random ID in a cookie, state on the server.
+
+      - **Token**: signed, self-contained, verified without lookup.
+
+      - Sessions **revoke instantly**; tokens live until **expiry**.
+
+      - Keep access tokens **short**, with revocable refresh tokens.
+
+  # ───────────── RECALL ─────────────
+  - id: web.auth.sessions-vs-tokens#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does session-based authentication work?
+    back: >
+      The server stores a **session record** and gives the browser a **random
+      session ID** in a cookie; each request's ID is looked up to find the
+      user.
+    deeper: >
+      Session data lives in memory, a database or Redis. Deleting the record
+      logs the user out immediately. With many servers, they need a shared
+      session store.
+    teach: web.auth.sessions-vs-tokens#02
+
+  - id: web.auth.sessions-vs-tokens#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are JWT access tokens usually short-lived?
+    back: >
+      They **can't easily be revoked**, so a stolen one works until it
+      expires. Short lifetimes limit the damage window.
+    deeper: >
+      A longer-lived refresh token, stored and revocable on the server, gets
+      new access tokens. Revoking it stops renewal.
+    teach: web.auth.sessions-vs-tokens#03
+
+  - id: web.auth.sessions-vs-tokens#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Token-based auth means you can't use cookies.
+    answer: false
+    explain: >
+      Tokens can be sent in HttpOnly cookies too. The difference is where the
+      state lives, not how it travels.
+    teach: web.auth.sessions-vs-tokens#05
+
+  - id: web.auth.sessions-vs-tokens#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A bank needs to log a user out of every device instantly. Which approach makes this simplest?
+    options:
+      - "Long-lived JWTs"
+      - "Server-side sessions"
+      - "API keys"
+      - "No authentication"
+    answer: 1
+    explain: >
+      Deleting session records revokes access immediately on the next
+      request.
+    teach: web.auth.sessions-vs-tokens#06

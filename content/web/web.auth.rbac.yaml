@@ -1,0 +1,194 @@
+concept: web.auth.rbac
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "NIST — Role Based Access Control (RBAC) project overview"
+  - "OWASP — Authorization Cheat Sheet"
+  - "AWS IAM User Guide — Policies and permissions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.auth.rbac#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Five hundred users, one new rule
+    body: >
+      A hospital app has 500 staff. Management decides nurses may now view lab
+      results. If permissions were attached to each person, someone would edit
+      300 nurse accounts by hand, and miss a few.
+
+
+      With **role-based access control**, there's one change: add "view lab
+      results" to the **Nurse** role. Every nurse gets it instantly, and every
+      new nurse gets it on day one.
+    tools: [aws-iam]
+    see: [web.auth.authn-vs-authz]
+
+  - id: web.auth.rbac#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Users, roles, permissions
+    body: >
+      RBAC adds a layer between people and what they can do:
+
+
+      - **Permissions** are actions on resources, such as "invoice:read" or
+        "user:delete".
+
+      - **Roles** bundle permissions: Viewer, Editor, Admin.
+
+      - **Users** are assigned one or more roles.
+
+
+      To check a request, the app asks: does **any of this user's roles**
+      grant the needed permission? Code checks **permissions**, not role names,
+      so roles can change without code changes.
+    tools: [aws-iam]
+
+  - id: web.auth.rbac#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Least privilege and its limits
+    body: >
+      - **Least privilege**: give each role only what it needs. A support
+        agent can read orders but not issue refunds over a limit.
+
+      - **Role explosion**: too many special cases ("Editor-but-only-Europe")
+        create hundreds of roles.
+
+      - **ABAC** (attribute-based) decides using attributes like department,
+        owner or time, handling rules such as "users edit **their own**
+        posts".
+
+
+      Most real apps combine RBAC with a few ownership checks.
+    tools: [aws-iam]
+
+  - id: web.auth.rbac#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Can Priya delete this invoice?
+    intro: >
+      Priya has roles Viewer and Billing. She sends DELETE for invoice 812.
+    steps:
+      - text: "Authentication middleware identifies Priya from her session."
+        state: "user: Priya"
+      - text: "Load her roles and expand them into permissions."
+        state: "invoice:read, invoice:create"
+      - text: "The delete route requires invoice:delete; neither role grants it."
+        state: "permission missing"
+      - text: "Return 403 Forbidden and log the denied attempt."
+        state: "403 ✗"
+    takeaway: >
+      Check permissions on the server for every request; hiding a button is
+      not authorization.
+    tools: [express]
+
+  - id: web.auth.rbac#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub** repos have Read, Triage, Write, Maintain and Admin roles.
+
+      - **Kubernetes** uses Roles and RoleBindings to control who can touch
+        which resources.
+
+      - **AWS IAM** attaches policies to roles that users or services assume.
+
+      - **Postgres** has roles with GRANT and REVOKE on tables.
+
+      - **Broken access control** tops the OWASP Top 10: missing server-side
+        checks are the classic bug.
+    tools: [github, kubernetes, aws-iam, postgresql]
+    see: [web.security.owasp-top-10]
+
+  - id: web.auth.rbac#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: RBAC vs ABAC
+    columns: [RBAC, ABAC]
+    rows:
+      - [Decides by, User's roles, Attributes and rules]
+      - [Example rule, Editors can publish, Owners edit own posts]
+      - [Simplicity, Easy to audit, More complex]
+      - [Flexibility, Coarse, Fine-grained]
+    takeaway: >
+      Start with roles; add attribute rules where ownership or context matters.
+
+  - id: web.auth.rbac#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Users → roles → permissions**.
+
+      - Code checks **permissions**, not role names.
+
+      - Follow **least privilege**.
+
+      - Always enforce on the **server**; return **403** when denied.
+
+  # ───────────── RECALL ─────────────
+  - id: web.auth.rbac#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is role-based access control?
+    back: >
+      Permissions are grouped into **roles**, and users are assigned roles;
+      access is allowed if any of the user's roles grants the permission.
+    deeper: >
+      Changing a role updates everyone who has it. Common roles are Viewer,
+      Editor and Admin. GitHub, Kubernetes, AWS IAM and databases all use
+      variations of RBAC.
+    teach: web.auth.rbac#02
+
+  - id: web.auth.rbac#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should code check permissions rather than role names?
+    back: >
+      So roles can be **added or reshaped** without changing code; the code
+      only cares whether the action is allowed.
+    deeper: >
+      A check like "is admin" breaks when a new "Billing admin" role appears.
+      A check for "invoice:delete" works for any role that grants it.
+    teach: web.auth.rbac#02
+
+  - id: web.auth.rbac#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Hiding the Delete button from non-admins is enough to stop them deleting records.
+    answer: false
+    explain: >
+      Anyone can send the request directly. The server must check permissions
+      on every request.
+    teach: web.auth.rbac#04
+
+  - id: web.auth.rbac#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: '"Users may edit only posts they wrote." What does plain RBAC struggle with here?'
+    options:
+      - "It has no roles for editors"
+      - "It can't express ownership of a specific post"
+      - "It needs encryption"
+      - "It can't return 403"
+    answer: 1
+    explain: >
+      Roles are coarse. Ownership needs an attribute check, the ABAC style.
+    teach: web.auth.rbac#03

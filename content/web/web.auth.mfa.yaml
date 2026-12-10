@@ -1,0 +1,189 @@
+concept: web.auth.mfa
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "NIST SP 800-63B — Digital Identity Guidelines: Authentication"
+  - "RFC 6238 — TOTP: Time-Based One-Time Password Algorithm"
+  - "FIDO Alliance — Passkeys overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.auth.mfa#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The password leaked; the account didn't
+    body: >
+      A site you used years ago gets breached, and your reused password ends
+      up on a list. Attackers try it on your email. The password works, but
+      they hit a prompt: "Enter the 6-digit code from your app." They don't
+      have your phone, so they stop.
+
+
+      That's **multi-factor authentication**: proving who you are with more
+      than one **kind** of evidence, so one stolen secret isn't enough.
+    tools: [auth0]
+    see: [web.auth.password-storage]
+
+  - id: web.auth.mfa#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three kinds of factor
+    body: >
+      - **Something you know**: a password or PIN.
+
+      - **Something you have**: a phone, an authenticator app, a security key.
+
+      - **Something you are**: a fingerprint or face.
+
+
+      MFA requires factors from **different** kinds. Two passwords is not MFA,
+      because both can be stolen the same way. **2FA** is MFA with exactly two
+      factors.
+    tools: [auth0]
+
+  - id: web.auth.mfa#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Second factors, weakest to strongest
+    body: >
+      - **SMS codes**: better than nothing, but vulnerable to **SIM swapping**
+        and interception.
+
+      - **TOTP apps** (Google Authenticator, Authy): a shared secret plus the
+        current time yields a code that changes every 30 seconds.
+
+      - **Push approvals**: convenient, but users can be spammed into tapping
+        Approve.
+
+      - **Security keys and passkeys** (FIDO2/WebAuthn): **phishing-resistant**,
+        because the device signs a challenge only for the real website.
+    tools: [auth0]
+
+  - id: web.auth.mfa#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How a TOTP code works
+    intro: >
+      You enable app-based 2FA by scanning a QR code, then log in later.
+    steps:
+      - text: "The QR code holds a random shared secret; your app and the server both store it."
+        state: "secret shared once"
+      - text: "At login, the app combines the secret with the current 30-second time window."
+        state: "code 482 913"
+      - text: "The server does the same calculation and compares, allowing slight clock drift."
+        state: "codes match ✓"
+      - text: "The server marks the code used so it can't be replayed."
+        state: "login complete"
+    takeaway: >
+      No network link to your phone is needed; shared secret plus time does
+      the work.
+    tools: [auth0]
+
+  - id: web.auth.mfa#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub** requires 2FA for all code contributors.
+
+      - **AWS** recommends MFA on the root account and console users.
+
+      - **Passkeys** from Apple, Google and Microsoft replace passwords with
+        device-bound keys.
+
+      - **Recovery codes** are issued in case the phone is lost; account
+        recovery is often the weakest link.
+
+      - **Auth0, Okta and Cognito** offer MFA as a setting.
+    tools: [github, aws, auth0]
+
+  - id: web.auth.mfa#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: SMS vs TOTP vs security key
+    columns: [SMS code, TOTP app, Security key]
+    rows:
+      - [Phishing-resistant, "No", "No", "Yes"]
+      - [SIM-swap risk, "Yes", "No", "No"]
+      - [Works offline, "No", "Yes", "Yes"]
+      - [Cost to user, None, None, Buy a key]
+    takeaway: >
+      Any second factor beats none; security keys and passkeys stop phishing.
+
+  - id: web.auth.mfa#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - MFA = factors of **different kinds**: know, have, are.
+
+      - Blocks attacks using **stolen passwords**.
+
+      - **SMS < TOTP < security keys/passkeys**.
+
+      - Protect **account recovery** as carefully as login.
+
+  # ───────────── RECALL ─────────────
+  - id: web.auth.mfa#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What makes authentication "multi-factor"?
+    back: >
+      Requiring evidence from **two or more different kinds**: something you
+      know, something you have, something you are.
+    deeper: >
+      A password plus a security question is still one kind (knowledge), so
+      it isn't true MFA. A password plus a phone code is.
+    teach: web.auth.mfa#02
+
+  - id: web.auth.mfa#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are security keys and passkeys called phishing-resistant?
+    back: >
+      They sign a challenge **bound to the real website's domain**, so a fake
+      site can't get a usable response.
+    deeper: >
+      A user can be tricked into typing an SMS or TOTP code into a phishing
+      page, which relays it live. WebAuthn devices refuse to sign for the
+      wrong domain.
+    teach: web.auth.mfa#03
+
+  - id: web.auth.mfa#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: SMS codes are as secure as a hardware security key.
+    answer: false
+    explain: >
+      SMS can be stolen by SIM swapping or phished. Security keys are
+      phishing-resistant.
+    teach: web.auth.mfa#06
+
+  - id: web.auth.mfa#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which pair is true two-factor authentication?
+    options:
+      - "Password and PIN"
+      - "Password and security question"
+      - "Password and TOTP code from your phone"
+      - "Two different passwords"
+    answer: 2
+    explain: >
+      The TOTP code proves possession of your phone, a different factor from
+      a password.
+    teach: web.auth.mfa#02

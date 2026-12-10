@@ -1,0 +1,196 @@
+concept: web.auth.api-keys
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OWASP — REST Security Cheat Sheet"
+  - "Stripe Docs — API keys"
+  - "Google Cloud — Best practices for managing API keys"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.auth.api-keys#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A key pushed to GitHub
+    body: >
+      A developer commits a cloud API key to a public repo by mistake. Within
+      minutes, bots scanning GitHub find it and start spinning up servers to
+      mine crypto. The bill arrives the next morning.
+
+
+      **API keys** are the simplest way for programs to prove who they are,
+      and that simplicity is exactly why they leak. Using them well means
+      knowing what they're for and how to limit the damage.
+    tools: [github, aws]
+    see: [web.security.secrets-management]
+
+  - id: web.auth.api-keys#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What an API key is
+    body: >
+      An **API key** is a long random string issued to a **project or
+      program**, not a person. The client sends it with each request, usually
+      in a header.
+
+
+      - It **identifies the caller** for billing, quotas and rate limits.
+
+      - It often **authenticates** server-to-server calls.
+
+      - It doesn't say which human is acting, and it **doesn't expire** by
+        default.
+
+
+      Anyone who holds the key can act as its owner.
+    tools: [openai-api, claude-api]
+
+  - id: web.auth.api-keys#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Handling keys safely
+    body: >
+      - **Store hashes** on the server, like passwords; show the key once at
+        creation.
+
+      - **Prefixes** like "sk_live_" make keys easy to spot in leaks and logs.
+
+      - **Scope** each key to the minimum actions and resources.
+
+      - **Rotate** keys and support several active keys so you can switch
+        without downtime.
+
+      - **Never ship** secret keys in browser or mobile code: anyone can
+        extract them.
+
+
+      Publishable keys (meant for browsers) are designed to be public and
+      limited.
+    tools: [github]
+
+  - id: web.auth.api-keys#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Rotating a leaked key
+    intro: >
+      GitHub secret scanning alerts you that a payment API key was pushed in a commit.
+    steps:
+      - text: "Create a new key in the provider dashboard."
+        state: "two keys active"
+      - text: "Update the secret in your deployment's secret store and redeploy."
+        state: "apps use new key"
+      - text: "Revoke the leaked key."
+        state: "old key dead ✓"
+      - text: "Check the provider's logs for calls made with the old key."
+        state: "misuse reviewed"
+    takeaway: >
+      Deleting the commit isn't enough; once pushed, assume the key is stolen
+      and rotate it.
+    tools: [github, github-actions]
+
+  - id: web.auth.api-keys#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Stripe, OpenAI, Anthropic and Twilio** issue API keys with
+        recognisable prefixes.
+
+      - **GitHub secret scanning** detects partner key formats and alerts the
+        provider, which may auto-revoke them.
+
+      - **API gateways** check keys and enforce per-key **rate limits**.
+
+      - **Google Maps** browser keys are restricted by allowed websites.
+    tools: [openai-api, claude-api, github, aws]
+
+  - id: web.auth.api-keys#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: API key vs OAuth access token
+    columns: [API key, OAuth access token]
+    rows:
+      - [Represents, A project or app, A user's grant]
+      - [Lifetime, Until revoked, Minutes to hours]
+      - [Scope, Often broad, Limited by scopes]
+      - [Best for, Server-to-server calls, Acting for users]
+    takeaway: >
+      API keys identify apps; OAuth tokens carry a user's limited consent.
+
+  - id: web.auth.api-keys#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - API keys identify a **program**, not a person.
+
+      - Whoever holds the key **is** the owner.
+
+      - **Hash, scope, rotate**; never commit or ship secret keys.
+
+      - Leaked once = **rotate**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.auth.api-keys#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an API key used for?
+    back: >
+      To **identify and authenticate a calling program**, so the API can
+      apply billing, quotas and rate limits.
+    deeper: >
+      It's a long random string sent with each request, usually in a header.
+      It identifies a project, not a human, and lasts until revoked.
+    teach: web.auth.api-keys#02
+
+  - id: web.auth.api-keys#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why shouldn't a secret API key be put in a mobile app or web page?
+    back: >
+      Anyone can **extract** it from the app bundle or browser and make calls
+      as you.
+    deeper: >
+      Route such calls through your own backend, which holds the key. Only
+      keys designed to be public, like publishable or origin-restricted keys,
+      belong in client code.
+    teach: web.auth.api-keys#03
+
+  - id: web.auth.api-keys#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If you accidentally push an API key, deleting the commit makes it safe again.
+    answer: false
+    explain: >
+      Bots scrape public repos within minutes, and history persists. Revoke
+      and rotate the key.
+    teach: web.auth.api-keys#04
+
+  - id: web.auth.api-keys#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: How should a server store the API keys it issues to customers?
+    options:
+      - "In plain text for fast lookup"
+      - "Hashed, showing the key only once"
+      - "Base64-encoded"
+      - "Inside a JWT"
+    answer: 1
+    explain: >
+      Like passwords, hashed keys are useless to an attacker who steals the
+      database.
+    teach: web.auth.api-keys#03

@@ -1,0 +1,182 @@
+concept: web.auth.authn-vs-authz
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OWASP — Authentication Cheat Sheet; Authorization Cheat Sheet"
+  - "OWASP Top 10 (2021) — A01 Broken Access Control"
+  - "NIST SP 800-63-3 — Digital Identity Guidelines"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.auth.authn-vs-authz#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who are you? What may you do?
+    body: >
+      At an airport, the passport desk checks **who you are**. The gate checks
+      **whether your ticket lets you board this plane**. Passing the first
+      doesn't get you onto any plane you like.
+
+
+      Web apps ask the same two questions. **Authentication** (authn) checks
+      identity; **authorisation** (authz) checks permission. Mixing them up
+      causes one of the most common real-world security bugs: logged-in users
+      reading other people's data.
+    tools: [auth0]
+
+  - id: web.auth.authn-vs-authz#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Authentication
+    body: >
+      **Authentication** proves **who** a user (or service) is, using
+      **factors**:
+
+      - something you **know**: a password or PIN;
+
+      - something you **have**: a phone, a security key;
+
+      - something you **are**: a fingerprint or face.
+
+
+      After login, the server issues a **session** or **token** so later
+      requests don't re-send the password.
+
+
+      Failure means **401 Unauthorized**: "we don't know who you are".
+    tools: [auth0]
+
+  - id: web.auth.authn-vs-authz#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Authorisation
+    body: >
+      **Authorisation** decides **what** an authenticated identity may do:
+
+      - can this user **edit** this document?
+
+      - can this account **view** order 1042?
+
+      - can this service **write** to that bucket?
+
+
+      It's checked on **every request**, on the server, for the specific
+      resource, often using **roles** (admin, editor) or ownership rules.
+
+
+      Failure means **403 Forbidden**: "we know who you are; you can't do
+      this".
+    tools: [aws-iam]
+
+  - id: web.auth.authn-vs-authz#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Viewing someone else's order
+    intro: >
+      User Asha (id 12) is logged in and opens GET /orders/1042, which belongs to user 57.
+    steps:
+      - text: "Authentication: her session cookie is valid; the server knows she's user 12."
+        state: "authn: ✓ user 12"
+      - text: "A buggy endpoint loads order 1042 and returns it without checking the owner."
+        state: "data leak!"
+      - text: "The fix: check order.userId equals the current user, or that she's an admin."
+        state: "authz check added"
+      - text: "Now the request gets 403 Forbidden."
+        state: "authz: ✗ blocked ✓"
+    takeaway: >
+      Being logged in isn't permission. Every resource access needs its own
+      authorisation check.
+    tools: [auth0]
+
+  - id: web.auth.authn-vs-authz#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Broken access control** is number one in the OWASP Top 10 (2021).
+        The bug above is called **IDOR**: insecure direct object reference.
+
+      - **Identity providers** like Auth0, Okta, Cognito and Supabase Auth
+        handle authentication; authorisation is still your app's job.
+
+      - **Spring Security**, Django permissions and policy engines like OPA
+        help structure authz.
+
+      - **Hiding a button isn't authorisation**; the API must check.
+    tools: [auth0, spring, django]
+
+  - id: web.auth.authn-vs-authz#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Authentication** = who you are; failure → **401**.
+
+      - **Authorisation** = what you may do; failure → **403**.
+
+      - Check authz on **every request** for the **specific resource**.
+
+      - Logged in ≠ allowed; hidden buttons aren't security.
+
+  # ───────────── RECALL ─────────────
+  - id: web.auth.authn-vs-authz#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between authentication and authorisation?
+    back: >
+      **Authentication** verifies **who** you are. **Authorisation** decides
+      **what** you're allowed to do.
+    deeper: >
+      Authentication comes first (login, tokens). Authorisation happens on
+      every request for each resource, often with roles or ownership rules.
+      Failures map to 401 and 403 respectively.
+    teach: web.auth.authn-vs-authz#03
+
+  - id: web.auth.authn-vs-authz#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why isn't hiding the Delete button enough to stop users deleting others' posts?
+    back: >
+      Anyone can call the **API directly**. Only a **server-side
+      authorisation check** on each request actually prevents it.
+    deeper: >
+      UI hiding is for convenience. Broken access control, such as IDOR, is
+      the top OWASP risk because servers skip these checks.
+    teach: web.auth.authn-vs-authz#05
+
+  - id: web.auth.authn-vs-authz#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If a user is logged in, they may access any order ID they request.
+    answer: false
+    explain: >
+      Authentication only proves identity. Each order access must check
+      ownership or role.
+    teach: web.auth.authn-vs-authz#04
+
+  - id: web.auth.authn-vs-authz#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A logged-in user without admin rights calls DELETE /users/9. Which status fits?
+    options:
+      - "401 Unauthorized"
+      - "403 Forbidden"
+      - "404 Not Found always"
+      - "200 OK"
+    answer: 1
+    explain: >
+      They're authenticated but lack permission, which is 403.
+    teach: web.auth.authn-vs-authz#03
