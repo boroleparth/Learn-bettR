@@ -1,0 +1,157 @@
+concept: ai.apps.vector-databases
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Malkov & Yashunin — Efficient and robust approximate nearest neighbor search using HNSW graphs, IEEE TPAMI, 2018"
+  - "pgvector documentation (github.com/pgvector/pgvector)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.apps.vector-databases#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Finding the nearest of ten million
+    body: >
+      You've turned 10 million support articles into embeddings. Each user
+      query must find the handful of closest vectors, in milliseconds.
+      Comparing the query with all 10 million, every time, is far too slow.
+
+
+      **Vector databases** solve this. They store embeddings and find nearest
+      neighbours fast, which is the backbone of semantic search and RAG.
+      Increasingly, ordinary databases like PostgreSQL can do it too.
+    tools: [pgvector, postgresql]
+
+  - id: ai.apps.vector-databases#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Fast nearest-neighbour search
+    body: >
+      A **vector database** stores vectors alongside the original text and
+      **metadata**, and answers "which stored vectors are closest to this
+      one?"
+
+      - **Exact search** compares with everything: accurate but slow at
+        scale.
+
+      - **Approximate nearest neighbour** (ANN) indexes, such as **HNSW**,
+        jump through a graph of neighbours to find **very nearly** the best
+        matches far faster.
+
+      - **Metadata filters** narrow results, such as "only this customer's
+        documents".
+
+
+      Options: **pgvector** inside PostgreSQL, or dedicated systems like
+      Pinecone, Qdrant, Weaviate and Chroma.
+    see: [ai.llm.embeddings]
+
+  - id: ai.apps.vector-databases#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A product search with pgvector
+    intro: >
+      An e-commerce site adds "search by description" to its PostgreSQL
+      product catalogue.
+    steps:
+      - text: "Enable pgvector and add an embedding column to the products table."
+        state: "vector column"
+      - text: "Embed each product description and store it next to price and category."
+        state: "1M products embedded"
+      - text: "Create an HNSW index on the embedding column so searches skip most rows."
+        state: "ANN index"
+      - text: "Query: closest embeddings to \"warm waterproof jacket\", filtered to in-stock items under ₹5,000."
+        state: "semantic + filters ✓"
+    takeaway: >
+      Vectors can live next to your normal data, so semantic search and
+      regular filters work in one query.
+
+  - id: ai.apps.vector-databases#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **pgvector** adds vectors to PostgreSQL, so teams often skip a new
+        database.
+
+      - **Managed vector databases** like Pinecone suit very large or
+        high-traffic workloads.
+
+      - **Elasticsearch and OpenSearch** support vector search alongside
+        keyword search.
+
+      - **Re-embedding** everything is needed when you switch embedding
+        models.
+    tools: [pgvector, postgresql, elasticsearch]
+
+  - id: ai.apps.vector-databases#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Vector databases store **embeddings** and find **nearest** ones.
+
+      - **ANN indexes** like HNSW trade a little accuracy for big speed.
+
+      - **Metadata filters** combine with similarity.
+
+      - pgvector, or dedicated stores like Pinecone and Qdrant.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.apps.vector-databases#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a vector database do?
+    back: >
+      It stores **embeddings** with their data and metadata, and quickly finds
+      the vectors **closest** to a query vector.
+    deeper: >
+      It uses approximate nearest-neighbour indexes, such as HNSW, to search
+      millions of vectors in milliseconds.
+    teach: ai.apps.vector-databases#02
+
+  - id: ai.apps.vector-databases#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use approximate rather than exact nearest-neighbour search?
+    back: >
+      Exact search compares the query with **every vector**, which is too slow
+      at millions. Approximate search is far faster and almost always finds
+      the same top results.
+    deeper: >
+      It's a classic speed-versus-accuracy trade-off, usually tunable through
+      index settings.
+    teach: ai.apps.vector-databases#02
+
+  - id: ai.apps.vector-databases#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding vector search always requires a separate, dedicated vector database.
+    answer: false
+    explain: >
+      Extensions like pgvector add vector search to PostgreSQL, often enough
+      for many apps.
+    teach: ai.apps.vector-databases#04
+
+  - id: ai.apps.vector-databases#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A support bot must only search the current customer's documents. Which feature handles that?
+    options: ["A higher temperature", "Metadata filtering", "A larger embedding", "Prompt caching"]
+    answer: 1
+    explain: >
+      Filtering on metadata, such as customer ID, restricts which vectors can
+      be returned.
+    teach: ai.apps.vector-databases#02

@@ -1,0 +1,167 @@
+concept: ai.apps.rag-vs-fine-tuning
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OpenAI documentation — Model optimization: prompting, RAG and fine-tuning"
+  - "Hu et al. — LoRA: Low-Rank Adaptation of Large Language Models, ICLR 2022"
+  - "Anthropic documentation — Prompt engineering overview (when to prompt-engineer)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.apps.rag-vs-fine-tuning#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"Let's fine-tune it on our data\""
+    body: >
+      A team wants their AI assistant to know the company's products. Someone
+      suggests fine-tuning a model on all their documents. Weeks later it
+      still gets prices wrong, can't cite sources, and needs retraining every
+      time a price changes.
+
+
+      Prompting, RAG and fine-tuning solve **different** problems. Picking
+      the right one first saves weeks, and it's a frequent interview and
+      design-review question.
+
+  - id: ai.apps.rag-vs-fine-tuning#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three tools, three jobs
+    body: >
+      - **Prompting**: better instructions and examples. Fast, cheap, easy to
+        change. **Always try first.**
+
+      - **RAG**: supply **knowledge** at question time. Best for facts that
+        are **private, large or changing**, and when you need **citations**.
+
+      - **Fine-tuning**: further train a model on example inputs and outputs.
+        Best for teaching **behaviour**: a consistent style, format or a
+        narrow specialised task, or making a small model do what a big one
+        did. **Poor** at adding reliable facts.
+
+
+      They combine: a fine-tuned model can still use RAG.
+
+  - id: ai.apps.rag-vs-fine-tuning#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Matching needs to tools
+    intro: >
+      Four requests for a company's AI assistant.
+    steps:
+      - text: "\"Answers are too long and too formal.\" Adjust the instructions."
+        state: "→ prompting"
+      - text: "\"It must answer from our 5,000 policy pages, which change weekly.\""
+        state: "→ RAG"
+      - text: "\"It must always write in our exact legal-report format, across thousands of cases.\""
+        state: "→ fine-tuning"
+      - text: "\"A cheap small model should classify tickets as well as the large one.\""
+        state: "→ fine-tune small model ✓"
+    takeaway: >
+      Knowledge problems → RAG. Behaviour and format problems → prompting
+      first, fine-tuning if needed.
+
+  - id: ai.apps.rag-vs-fine-tuning#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Provider fine-tuning** services train custom versions of hosted
+        models from example files.
+
+      - **LoRA** fine-tunes open-weight models cheaply by training a small
+        add-on instead of every weight.
+
+      - **Most production apps** use prompting plus RAG; fine-tuning is the
+        exception.
+
+      - **Evals** decide whether fine-tuning actually beat better prompting.
+    tools: [hugging-face, openai-api]
+
+  - id: ai.apps.rag-vs-fine-tuning#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Prompting vs RAG vs fine-tuning
+    columns: [Prompting, RAG, Fine-tuning]
+    rows:
+      - [Best for, Instructions and tone, Fresh or private facts, Style and narrow tasks]
+      - [Effort, Minutes, Days, Days to weeks]
+      - [Update facts, Edit prompt, Re-index docs, Retrain]
+      - [Citations, "No", "Yes", "No"]
+    takeaway: >
+      Start with prompting, add RAG for knowledge, and fine-tune only for
+      behaviour you can't prompt.
+
+  - id: ai.apps.rag-vs-fine-tuning#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Prompting** first: cheapest and fastest.
+
+      - **RAG** for knowledge: private, large, changing, citable.
+
+      - **Fine-tuning** for behaviour: style, format, narrow tasks.
+
+      - Fine-tuning is a poor way to add facts.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.apps.rag-vs-fine-tuning#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is fine-tuning best used for?
+    back: >
+      Teaching **behaviour**: a consistent style or format, a narrow
+      specialised task, or getting a smaller model to perform like a bigger
+      one.
+    deeper: >
+      It trains on example inputs and outputs. It's a poor way to add
+      changing facts, which RAG handles better.
+    teach: ai.apps.rag-vs-fine-tuning#02
+
+  - id: ai.apps.rag-vs-fine-tuning#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is RAG usually better than fine-tuning for company knowledge?
+    back: >
+      Facts change, and RAG updates by **re-indexing documents**, gives
+      **citations**, and respects access rules. Fine-tuning needs retraining
+      and still misremembers.
+    deeper: >
+      Fine-tuned facts blur into the weights, so the model can't say where an
+      answer came from.
+    teach: ai.apps.rag-vs-fine-tuning#05
+
+  - id: ai.apps.rag-vs-fine-tuning#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Fine-tuning should be the first thing you try when an AI feature underperforms.
+    answer: false
+    explain: >
+      Better prompting is faster and cheaper, and often enough. Fine-tune
+      only when evals show prompting falls short.
+    teach: ai.apps.rag-vs-fine-tuning#02
+
+  - id: ai.apps.rag-vs-fine-tuning#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An assistant must answer from a product catalogue whose prices change daily. What fits best?
+    options: ["Fine-tuning", "RAG", "A higher temperature", "A longer system prompt with yesterday's prices"]
+    answer: 1
+    explain: >
+      RAG retrieves current prices at question time; fine-tuning would need
+      daily retraining.
+    teach: ai.apps.rag-vs-fine-tuning#03

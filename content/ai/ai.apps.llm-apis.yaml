@@ -1,0 +1,157 @@
+concept: ai.apps.llm-apis
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic documentation — Messages API, streaming, rate limits, prompt caching, Message Batches"
+  - "OpenAI documentation — API reference, rate limits, Batch API"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.apps.llm-apis#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The demo worked, then the bill came
+    body: >
+      An AI feature shines in a demo. In production, users complain it's
+      slow, some requests fail with "429 Too Many Requests", and the monthly
+      bill is ten times the estimate.
+
+
+      Calling an LLM API is easy; calling it well in production means
+      understanding three things: **cost**, **latency** and **rate limits**.
+      These decide whether your feature is usable and affordable.
+    tools: [claude-api, openai-api]
+
+  - id: ai.apps.llm-apis#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Cost, latency and limits
+    body: >
+      You send a list of **messages**, a system prompt plus user and
+      assistant turns, and get a reply.
+
+      - **Cost**: priced per million **input** and **output** tokens. Bigger
+        models cost much more; output usually costs more than input.
+
+      - **Latency**: the reply is generated token by token. **Streaming**
+        shows text as it's produced, so users see progress quickly. Longer
+        outputs and bigger models are slower.
+
+      - **Rate limits**: caps on requests and tokens per minute. Exceeding
+        them returns **429**; retry with **exponential backoff**.
+
+
+      Keep **API keys on your server**, never in browser or app code.
+
+  - id: ai.apps.llm-apis#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Making a feature fast and affordable
+    intro: >
+      A "summarise this ticket" feature is slow and costly at 100,000 calls a
+      day.
+    steps:
+      - text: "Try a smaller, faster model. Test results: quality holds for this simple task."
+        state: "smaller model"
+      - text: "The long system prompt repeats on every call: enable prompt caching for that prefix."
+        state: "cache the prefix"
+      - text: "Cap output length and ask for three bullets, cutting output tokens."
+        state: "shorter output"
+      - text: "Nightly reports don't need instant answers: send them through a cheaper batch API."
+        state: "batch offline work ✓"
+    takeaway: >
+      Pick the smallest model that's good enough, reuse repeated prompts, keep
+      outputs short, and batch what can wait.
+
+  - id: ai.apps.llm-apis#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Official SDKs** for the Claude and OpenAI APIs handle retries and
+        streaming.
+
+      - **Batch APIs** process large offline jobs at a discount.
+
+      - **Usage dashboards** and budget alerts catch runaway costs.
+
+      - **Fallbacks** to another model keep features up during outages.
+
+      - **API gateways** add per-user limits so one user can't drain your
+        quota.
+    tools: [claude-api, openai-api]
+
+  - id: ai.apps.llm-apis#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Pay per **input and output token**; model size drives price.
+
+      - **Stream** replies to cut perceived latency.
+
+      - **429** = rate limited: back off and retry.
+
+      - Smallest good-enough model, caching, batching; keys server-side.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.apps.llm-apis#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How are LLM API calls usually priced?
+    back: >
+      Per **token**: input tokens you send and output tokens generated, with
+      different rates, and higher prices for bigger models.
+    deeper: >
+      So long prompts, long chat histories and long answers all add cost.
+      Prompt caching and batching can reduce it.
+    teach: ai.apps.llm-apis#02
+
+  - id: ai.apps.llm-apis#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why stream LLM responses in a chat interface?
+    back: >
+      Text appears **as it's generated**, so users see a response within a
+      second instead of waiting for the whole answer.
+    deeper: >
+      Total time is the same, but perceived latency drops sharply, which
+      matters a lot for user experience.
+    teach: ai.apps.llm-apis#02
+
+  - id: ai.apps.llm-apis#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: It's fine to call an LLM API directly from your web frontend with your API key.
+    answer: false
+    explain: >
+      Anyone could copy the key from the browser and run up your bill. Call
+      the API from your server.
+    teach: ai.apps.llm-apis#02
+
+  - id: ai.apps.llm-apis#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your app gets 429 errors from an LLM API at peak times. What should it do?
+    options:
+      - "Retry immediately in a tight loop"
+      - "Retry with exponential backoff"
+      - "Switch to a bigger model"
+      - "Increase the temperature"
+    answer: 1
+    explain: >
+      429 means you hit a rate limit. Waiting longer between retries lets
+      the limit reset without making things worse.
+    teach: ai.apps.llm-apis#02

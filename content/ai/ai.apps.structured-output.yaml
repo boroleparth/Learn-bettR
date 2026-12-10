@@ -1,0 +1,151 @@
+concept: ai.apps.structured-output
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic documentation — Tool use; Structured outputs"
+  - "OpenAI documentation — Structured Outputs; Function calling"
+  - "JSON Schema specification (json-schema.org)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.apps.structured-output#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your code can't read a paragraph
+    body: >
+      You ask an LLM to pull the total and due date out of an invoice. It
+      replies, "Sure! The total appears to be $420, due on March 3rd."
+      Friendly, but your code needs two clean fields, not a sentence it has
+      to guess its way through.
+
+
+      **Structured output** makes the model reply in a fixed format like
+      JSON. Its close cousin, **function calling**, lets the model ask your
+      code to run something. Together they turn an LLM from a chatbot into a
+      software component.
+    tools: [claude-api, openai-api]
+
+  - id: ai.apps.structured-output#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Schemas and function calls
+    body: >
+      - **Structured output**: you provide a **schema**, usually JSON Schema,
+        listing fields and types. The model replies with JSON matching it.
+        Many APIs can **guarantee** valid output by constraining generation.
+
+      - **Function calling**, or tool calling: you describe functions with a
+        name, purpose and parameter schema. The model can reply "call
+        get_weather with city Pune" as structured data. **Your code** runs the
+        function and sends back the result.
+
+
+      The model **never executes anything itself**. Still **validate** its
+      output: correct format doesn't mean correct values.
+
+  - id: ai.apps.structured-output#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Extracting invoice fields
+    intro: >
+      Your app needs total, currency and due date from uploaded invoices.
+    steps:
+      - text: "Define a schema: total as a number, currency as a 3-letter code, due date as a date."
+        state: "schema defined"
+      - text: "Send the invoice text with the schema, using the API's structured output option."
+        state: "request + schema"
+      - text: "The model returns JSON matching the schema, ready to parse."
+        state: "valid JSON"
+      - text: "Your code still checks the values, such as a positive total, before saving."
+        state: "validated → saved ✓"
+    takeaway: >
+      The schema guarantees the shape; your validation checks the meaning.
+
+  - id: ai.apps.structured-output#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Data extraction** from emails, receipts, CVs and contracts.
+
+      - **Classification** into fixed categories, like ticket routing.
+
+      - **Libraries** such as Pydantic in Python and Zod in TypeScript define
+        schemas and validate results.
+
+      - **Function calling** is how chat assistants check orders, search
+        docs or book meetings, and the foundation of agents.
+    tools: [claude-api, openai-api, python]
+    see: [ai.agents.tool-use]
+
+  - id: ai.apps.structured-output#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Structured output**: reply as JSON matching a **schema**.
+
+      - **Function calling**: the model requests a function with arguments.
+
+      - **Your code runs** the function, never the model.
+
+      - Validate values even when the format is guaranteed.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.apps.structured-output#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is function calling in an LLM API?
+    back: >
+      The model replies with a **structured request** to call one of the
+      functions you described, with arguments. **Your code** runs it and
+      returns the result.
+    deeper: >
+      It's how LLMs fetch live data or take actions, and it's the basic
+      building block of AI agents.
+    teach: ai.apps.structured-output#02
+
+  - id: ai.apps.structured-output#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why ask an LLM for JSON with a schema instead of free text?
+    back: >
+      Code can **reliably parse** fields from JSON. Free text needs fragile
+      parsing and breaks when the wording changes.
+    deeper: >
+      Many APIs can enforce the schema during generation, so the output
+      always parses.
+    teach: ai.apps.structured-output#01
+
+  - id: ai.apps.structured-output#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If the output matches the schema, the extracted values must be correct.
+    answer: false
+    explain: >
+      The schema guarantees shape, not truth. A well-formed JSON total can
+      still be wrong, so validate and spot-check.
+    teach: ai.apps.structured-output#03
+
+  - id: ai.apps.structured-output#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: When the model "calls" a get_weather function, who actually runs it?
+    options: ["The model provider", "Your application code", "The user's browser", "No one; the model imagines the result"]
+    answer: 1
+    explain: >
+      The model only requests the call. Your code runs it and sends the
+      result back.
+    teach: ai.apps.structured-output#02

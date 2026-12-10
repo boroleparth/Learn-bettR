@@ -1,0 +1,156 @@
+concept: ai.apps.evaluating
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic documentation — Define success criteria and create strong empirical evaluations"
+  - "Zheng et al. — Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena, NeurIPS 2023"
+  - "OpenAI documentation — Evaluation best practices"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.apps.evaluating#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"It seemed better when I tried it\""
+    body: >
+      A developer tweaks a prompt, tries three questions, and ships because
+      it "seemed better". A week later, support tickets show it broke a type
+      of question nobody re-checked.
+
+
+      LLM output varies and has no single right answer, so ordinary unit
+      tests aren't enough. **Evals**, repeatable tests with scored results,
+      are how teams know whether a change actually improved an AI feature.
+      They're becoming a core skill for engineers working with AI.
+
+  - id: ai.apps.evaluating#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Building an eval
+    body: >
+      - **Eval set**: real, varied examples, including hard and edge cases,
+        each with what a good answer must contain.
+
+      - **Graders**, from cheapest to richest:
+
+        - **Code checks**: valid JSON, right category, contains a citation.
+
+        - **LLM-as-judge**: another model scores answers against a clear
+          **rubric**. Check that it agrees with people.
+
+        - **Human review** for subtle quality.
+
+      - **Run on every change** to prompt, model or retrieval, and compare
+        scores, like regression tests.
+
+      - **Production signals**: thumbs up or down, escalations, edits.
+
+  - id: ai.apps.evaluating#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Testing a prompt change safely
+    intro: >
+      A support bot has 200 saved test questions with rubrics.
+    steps:
+      - text: "Run the current prompt on all 200. Grading gives 82% passing."
+        state: "baseline 82%"
+      - text: "Run the new prompt: 88% overall. Looks better."
+        state: "new 88%"
+      - text: "Break results down by category: refund questions dropped from 90% to 70%."
+        state: "regression found ✗"
+      - text: "Fix the prompt for refunds, re-run: 89% overall with no category worse. Ship it."
+        state: "89%, no regressions ✓"
+    takeaway: >
+      A fixed eval set turns "seems better" into numbers, and catches
+      regressions hidden inside an overall improvement.
+
+  - id: ai.apps.evaluating#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Eval tools** such as promptfoo, LangSmith and Braintrust store test
+        sets, run graders and compare versions.
+
+      - **CI pipelines** run evals when prompts change, like test suites.
+
+      - **Model upgrades** are checked against evals before switching.
+
+      - **A/B tests** compare versions on live traffic.
+
+      - **Precision and recall** apply to classifiers and safety filters.
+
+  - id: ai.apps.evaluating#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Evals: a **fixed set of real examples** plus **graders**.
+
+      - Graders: **code checks**, **LLM-as-judge** with rubrics, **humans**.
+
+      - Run on every change; break scores down by category.
+
+      - Add production feedback over time.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.apps.evaluating#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an eval for an LLM feature?
+    back: >
+      A **repeatable test**: a fixed set of realistic inputs, graded
+      automatically or by people, that scores how well the feature performs.
+    deeper: >
+      Running it on every prompt, model or retrieval change shows whether
+      quality really improved and catches regressions.
+    teach: ai.apps.evaluating#02
+
+  - id: ai.apps.evaluating#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why aren't ordinary unit tests enough for LLM features?
+    back: >
+      Outputs **vary** and good answers can be worded many ways, so exact
+      matching fails. Evals grade **quality** across many examples instead.
+    deeper: >
+      Code checks still help for format, but meaning needs rubrics graded by
+      an LLM judge or people.
+    teach: ai.apps.evaluating#01
+
+  - id: ai.apps.evaluating#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If the overall eval score goes up, no part of the feature got worse.
+    answer: false
+    explain: >
+      One category can drop while others rise. Break results down to catch
+      hidden regressions.
+    teach: ai.apps.evaluating#03
+
+  - id: ai.apps.evaluating#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What should you check before trusting an LLM-as-judge grader?
+    options:
+      - "That it uses a high temperature"
+      - "That its scores agree with human judgments on sample cases"
+      - "That it is the same model being tested"
+      - "That it writes long explanations"
+    answer: 1
+    explain: >
+      A judge is only useful if it grades like people would, so validate it
+      against human ratings.
+    teach: ai.apps.evaluating#02

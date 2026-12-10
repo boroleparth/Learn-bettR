@@ -1,0 +1,164 @@
+concept: ai.apps.rag
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Lewis et al. — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks, NeurIPS 2020"
+  - "Anthropic — Introducing Contextual Retrieval, 2024"
+  - "LangChain documentation — Retrieval"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.apps.rag#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: An LLM that knows your company
+    body: >
+      An employee asks the company chatbot, "How many days of parental leave
+      do we get?" The model has never seen your HR policy; it was trained on
+      public text and has a cutoff date. Left alone, it might invent a
+      plausible number.
+
+
+      **Retrieval-augmented generation** (RAG) fixes this by **looking up**
+      the relevant policy first and handing it to the model with the
+      question. It's the most common pattern behind "chat with your docs"
+      products.
+    tools: [langchain]
+
+  - id: ai.apps.rag#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Retrieve, then generate
+    body: >
+      **RAG** adds a search step before the LLM answers.
+
+
+      **Ahead of time** (indexing):
+
+      - split documents into **chunks**, such as a few paragraphs each;
+
+      - **embed** each chunk and store it in a vector database.
+
+
+      **At question time**:
+
+      - embed the question and **retrieve** the most relevant chunks;
+
+      - put those chunks in the prompt: "Answer using only these sources,
+        and cite them";
+
+      - the LLM **generates** a grounded answer.
+
+
+      The model's knowledge stays the same; it's simply **given the facts**
+      it needs, fresh and private.
+    see: [ai.apps.vector-databases]
+
+  - id: ai.apps.rag#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Answering the leave question
+    intro: >
+      The HR handbook was chunked, embedded and stored last night.
+    steps:
+      - text: "The question \"How many days of parental leave?\" is embedded."
+        state: "query vector"
+      - text: "Vector search returns the three closest chunks, including the parental leave policy section."
+        state: "3 chunks retrieved"
+      - text: "The prompt holds the chunks plus: \"Answer only from these sources; say if the answer isn't there.\""
+        state: "grounded prompt"
+      - text: "The model answers \"26 weeks\" and cites the handbook section, so the employee can check it."
+        state: "answer + citation ✓"
+    takeaway: >
+      Retrieval supplies the facts; the model turns them into a clear,
+      checkable answer.
+
+  - id: ai.apps.rag#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: RAG on the job
+    body: >
+      - **Internal knowledge assistants** over wikis, policies and tickets.
+
+      - **Customer support bots** grounded in help-centre articles.
+
+      - **Frameworks** like LangChain and LlamaIndex provide building blocks.
+
+      - **Common failures**: poor chunking, the right chunk not retrieved,
+        stale indexes, and returning documents a user isn't allowed to see.
+
+      - **Hybrid search** and **re-ranking** improve retrieval quality.
+    tools: [langchain, pgvector]
+
+  - id: ai.apps.rag#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - RAG = **retrieve** relevant chunks, then **generate** an answer.
+
+      - Index: chunk → embed → store.
+
+      - Query: embed → search → put chunks in the prompt → answer with
+        citations.
+
+      - Most failures are **retrieval** failures.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.apps.rag#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is retrieval-augmented generation (RAG)?
+    back: >
+      A pattern where the app first **retrieves** relevant documents, then
+      gives them to the LLM in the prompt so it **answers from those
+      sources**.
+    deeper: >
+      It gives models fresh and private knowledge without retraining, and
+      makes answers citable and checkable.
+    teach: ai.apps.rag#02
+
+  - id: ai.apps.rag#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does RAG reduce hallucinations?
+    back: >
+      The model is given the **actual facts** and told to answer only from
+      them, rather than guessing from training memory.
+    deeper: >
+      Citations let users verify claims. It still fails if retrieval misses
+      the right document, so retrieval quality is critical.
+    teach: ai.apps.rag#03
+
+  - id: ai.apps.rag#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: RAG permanently teaches the model your company's documents.
+    answer: false
+    explain: >
+      The weights never change. Documents are looked up and placed in the
+      prompt fresh for each question.
+    teach: ai.apps.rag#02
+
+  - id: ai.apps.rag#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A RAG bot gives a wrong answer, and the right document wasn't among the retrieved chunks. Where should you look first?
+    options: ["The model's temperature", "The retrieval step: chunking, embeddings, search", "The font size", "The API key"]
+    answer: 1
+    explain: >
+      If the right chunk never reached the prompt, the model couldn't use
+      it. Improve retrieval before tuning the prompt.
+    teach: ai.apps.rag#04
