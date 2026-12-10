@@ -1,0 +1,177 @@
+concept: web.apis.pagination-filtering
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Stripe API docs — Pagination (cursor-based, starting_after)"
+  - "GitHub REST API docs — Using pagination (Link header)"
+  - "Use The Index, Luke — Paging Through Results (keyset pagination)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.pagination-filtering#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two million orders in one response
+    body: >
+      An admin page calls GET /orders. The table has two million rows. The
+      server tries to load them all, runs out of memory, and the request times
+      out after 30 seconds.
+
+
+      Real APIs never return unbounded lists. They return **one page at a
+      time** and let clients **filter** and **sort** on the server. How you
+      paginate also matters: the obvious way gets slow and buggy on big,
+      busy tables.
+    tools: [postgresql]
+
+  - id: web.apis.pagination-filtering#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Filtering and sorting
+    body: >
+      Use **query parameters** on the collection URL:
+
+      - **Filter**: /orders?status=shipped&created_after=2026-12-01.
+
+      - **Sort**: /orders?sort=-created_at (a minus sign often means
+        descending).
+
+      - **Limit**: /orders?limit=50, with a sensible default and a **maximum**
+        so nobody asks for a million.
+
+
+      Only allow filters and sorts on **indexed** columns, or each request
+      becomes a full table scan.
+    tools: [postgresql]
+    see: [dbms.indexing.why-indexes]
+
+  - id: web.apis.pagination-filtering#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Offset vs cursor pagination
+    body: >
+      - **Offset** pagination: ?page=3&limit=50 becomes "skip 100, take 50".
+        Easy, allows jumping to page 40. But the database still **reads and
+        discards** all skipped rows, so deep pages are slow; and if rows are
+        added meanwhile, items **shift**, causing duplicates or gaps.
+
+      - **Cursor** (keyset) pagination: the response includes a **cursor**,
+        usually an encoding of the last item's sort key. The next request asks
+        for items **after** that key, which an index finds directly. Fast at
+        any depth and stable under inserts, but no jumping to page 40.
+    tools: [postgresql]
+
+  - id: web.apis.pagination-filtering#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Scrolling a live feed
+    intro: >
+      A feed of posts sorted newest first gets new posts every second.
+    steps:
+      - text: "Offset: page 1 shows posts 1–20. Five new posts arrive."
+        state: "everything shifts down 5"
+      - text: "Page 2 (skip 20) now repeats 5 posts the user already saw."
+        state: "offset: duplicates"
+      - text: "Cursor: page 1 returns a cursor for the last post's timestamp and ID."
+        state: "cursor saved"
+      - text: "Page 2 asks for posts older than that cursor: no repeats, fast index lookup."
+        state: "cursor: stable ✓"
+    takeaway: >
+      Use cursors for infinite scroll and big or busy tables; offset is fine
+      for small, stable admin lists.
+    tools: [postgresql]
+
+  - id: web.apis.pagination-filtering#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Stripe** uses cursor parameters such as starting_after; **GitHub**
+        returns next-page URLs in a Link header.
+
+      - **Response shape**: include the data, a next cursor (or null at the
+        end) and sometimes a has_more flag.
+
+      - **Total counts** on huge tables are expensive; many APIs skip them.
+
+      - **Cursor ties**: sort by a unique tiebreaker too, such as created_at
+        plus id.
+
+      - **GraphQL** standardises cursors in the Relay connection spec.
+    tools: [github, graphql]
+
+  - id: web.apis.pagination-filtering#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Never return unbounded lists: **limit with a max**.
+
+      - Filter and sort via **query params** on indexed columns.
+
+      - **Offset**: simple, slow when deep, shifts on inserts.
+
+      - **Cursor**: fast and stable; no page jumping.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.pagination-filtering#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is cursor-based pagination?
+    back: >
+      Each page returns a **cursor marking the last item**; the next request
+      asks for items **after** that point instead of skipping a count.
+    deeper: >
+      The cursor usually encodes the sort key and a unique ID. An index finds
+      the position directly, so it stays fast deep into the list and doesn't
+      repeat items when new rows arrive.
+    teach: web.apis.pagination-filtering#03
+
+  - id: web.apis.pagination-filtering#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do deep offset pages get slow on large tables?
+    back: >
+      The database must **read and throw away every skipped row** before
+      returning the page, so page 10,000 reads hundreds of thousands of rows.
+    deeper: >
+      Keyset or cursor pagination seeks straight to the right position with
+      an index instead.
+    teach: web.apis.pagination-filtering#03
+
+  - id: web.apis.pagination-filtering#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Offset pagination never shows duplicates, even when new rows are inserted.
+    answer: false
+    explain: >
+      New rows shift positions, so items slide onto the next page and get
+      shown twice, or skipped.
+    teach: web.apis.pagination-filtering#04
+
+  - id: web.apis.pagination-filtering#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An admin table needs "jump to page 37" on a few thousand rows. Which pagination is simplest?
+    options:
+      - "Cursor"
+      - "Offset"
+      - "No pagination"
+      - "Random sampling"
+    answer: 1
+    explain: >
+      Offset supports page jumps and is fine on small, stable data sets.
+    teach: web.apis.pagination-filtering#04

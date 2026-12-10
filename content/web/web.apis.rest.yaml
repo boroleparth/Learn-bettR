@@ -1,0 +1,185 @@
+concept: web.apis.rest
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Roy Fielding — Architectural Styles and the Design of Network-based Software Architectures (PhD dissertation, 2000), ch. 5"
+  - "RFC 9110 — HTTP Semantics (methods and status codes)"
+  - "Martin Fowler — Richardson Maturity Model (martinfowler.com, 2010)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.rest#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The style behind most web APIs
+    body: >
+      Almost every company API you'll touch, GitHub, Stripe, your own
+      backend, looks similar: URLs that name things, like /users/42; HTTP
+      methods that say what to do; JSON in and out; status codes for the
+      result.
+
+
+      That shared style is **REST**, described by Roy Fielding in his PhD
+      thesis in 2000. Knowing its principles lets you read any REST API
+      quickly, and design your own the way other developers expect.
+    tools: [postman, github]
+
+  - id: web.apis.rest#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Resources and methods
+    body: >
+      **REST** (Representational State Transfer) organises an API around
+      **resources**: things like users, orders, products.
+
+      - Each resource has a **URL**: /orders is the collection, /orders/7 is
+        one order.
+
+      - Standard **HTTP methods** act on them: **GET** read, **POST** create,
+        **PUT** replace, **PATCH** update part, **DELETE** remove.
+
+      - The server returns a **representation** of the resource, usually
+        JSON.
+
+      - **Status codes** report the outcome: 200, 201, 404, 400 and so on.
+    tools: [postman]
+    see: [net.app.http-methods]
+
+  - id: web.apis.rest#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The key constraints
+    body: >
+      Fielding's REST has a few core constraints:
+
+      - **Client-server**: UI and data storage are separated.
+
+      - **Stateless**: each request carries **everything needed** to handle
+        it (including auth). The server keeps no per-client session between
+        requests, so any server can handle any request.
+
+      - **Cacheable**: responses say whether they can be cached.
+
+      - **Uniform interface**: the same methods and conventions everywhere.
+
+      - **Layered system**: proxies, CDNs and load balancers can sit in
+        between invisibly.
+
+
+      Many "REST" APIs follow these loosely; that's normal in practice.
+    tools: [postman]
+
+  - id: web.apis.rest#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Managing a task with REST
+    intro: >
+      A to-do app's API manages tasks under /tasks.
+    steps:
+      - text: "POST /tasks with title \"Pay rent\" returns 201 and task id 31."
+        state: "created: /tasks/31"
+      - text: "GET /tasks/31 returns the task as JSON with status 200."
+        state: "read"
+      - text: "PATCH /tasks/31 with done true returns the updated task."
+        state: "updated: done"
+      - text: "DELETE /tasks/31 returns 204 No Content; a later GET gives 404."
+        state: "deleted ✓"
+    takeaway: >
+      Nouns in the URL, verbs in the method, outcomes in the status code.
+      Any REST client knows how to use it.
+    tools: [postman]
+
+  - id: web.apis.rest#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **REST is the default** for public and internal web APIs.
+
+      - **Postman** collections and **OpenAPI** specs document REST APIs.
+
+      - **Statelessness** is why REST scales: load balancers can send any
+        request to any server.
+
+      - **HATEOAS** (links in responses to next actions) is part of strict
+        REST but rarely used in practice.
+
+      - Interview question: "What makes an API RESTful?"
+    tools: [postman]
+
+  - id: web.apis.rest#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - REST = **resources** at URLs, acted on with **HTTP methods**.
+
+      - JSON **representations**; outcomes via **status codes**.
+
+      - **Stateless**: each request is self-contained.
+
+      - Also cacheable, layered, uniform interface.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.rest#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What makes an API RESTful?
+    back: >
+      It exposes **resources at URLs**, uses **standard HTTP methods** on them,
+      returns representations like JSON, and keeps requests **stateless**.
+    deeper: >
+      Fielding's other constraints include cacheability, a uniform interface,
+      client-server separation and a layered system. Most real APIs follow
+      them loosely.
+    teach: web.apis.rest#02
+
+  - id: web.apis.rest#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does statelessness help REST APIs scale?
+    back: >
+      Each request carries everything needed, so **any server can handle any
+      request** and you can add servers behind a load balancer freely.
+    deeper: >
+      Without it, a client would be tied to the server holding its session,
+      complicating scaling and failover.
+    teach: web.apis.rest#03
+
+  - id: web.apis.rest#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In REST, URLs should contain verbs like /createOrder.
+    answer: false
+    explain: >
+      URLs name resources (nouns) like /orders; the HTTP method supplies the
+      verb, such as POST.
+    teach: web.apis.rest#02
+
+  - id: web.apis.rest#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which request creates a new order in a REST API?
+    options:
+      - "GET /orders/new"
+      - "POST /orders"
+      - "DELETE /orders"
+      - "GET /createOrder"
+    answer: 1
+    explain: >
+      POST to the collection creates a new resource; the server assigns its
+      ID.
+    teach: web.apis.rest#04

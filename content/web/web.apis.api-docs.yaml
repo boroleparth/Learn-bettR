@@ -1,0 +1,164 @@
+concept: web.apis.api-docs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OpenAPI Specification v3.1 (spec.openapis.org)"
+  - "Swagger docs — Swagger UI; Swagger Codegen"
+  - "FastAPI docs — Interactive API docs; springdoc-openapi documentation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.api-docs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Docs that can't go stale
+    body: >
+      The front-end team asks: "What does POST /orders expect, and what does
+      it return on error?" The answer is in a wiki page last edited eight
+      months ago, which is wrong.
+
+
+      **OpenAPI** describes an API in a machine-readable file. From that one
+      file you get interactive docs, client code, mock servers and contract
+      tests, and many frameworks generate the file straight from your code,
+      so docs stay in sync.
+    tools: [postman]
+
+  - id: web.apis.api-docs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: OpenAPI and Swagger
+    body: >
+      **OpenAPI** is a standard format (YAML or JSON) describing a REST API:
+
+      - **paths** and methods;
+
+      - **parameters** and **request bodies**;
+
+      - **responses** for each status code;
+
+      - reusable **schemas** for data shapes;
+
+      - **security** schemes, like API keys or OAuth.
+
+
+      **Swagger** was the original name; the spec was renamed OpenAPI in 2016,
+      and "Swagger" now refers to tools like **Swagger UI**, which renders the
+      spec as an interactive page where you can try requests.
+    tools: [postman]
+
+  - id: web.apis.api-docs#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From code to docs to client
+    intro: >
+      A FastAPI service exposes an orders API.
+    steps:
+      - text: "Pydantic models and route signatures describe inputs and outputs in code."
+        state: "types in code"
+      - text: "FastAPI generates openapi.json automatically."
+        state: "spec: always current"
+      - text: "Swagger UI at /docs lets the front-end team try POST /orders in the browser."
+        state: "interactive docs"
+      - text: "A generator creates a typed TypeScript client from the spec."
+        state: "client in sync ✓"
+    takeaway: >
+      One source of truth: change the code, and the docs and client follow.
+    tools: [fastapi, typescript]
+
+  - id: web.apis.api-docs#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Code-first**: FastAPI, springdoc for Spring Boot and NestJS
+        generate specs from code.
+
+      - **Design-first**: write the spec, review it, then build; good for
+        public APIs.
+
+      - **Postman** imports OpenAPI files into collections; Redoc renders
+        clean reference docs.
+
+      - **Contract testing and linting** check the API matches its spec in CI.
+
+      - **AI agents** increasingly use OpenAPI specs to learn how to call APIs.
+
+      - Good docs also need guides and examples, not just the reference.
+    tools: [fastapi, spring, postman]
+
+  - id: web.apis.api-docs#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **OpenAPI** = machine-readable REST API description.
+
+      - **Swagger UI** renders it as interactive docs.
+
+      - Generate it **from code** to keep it current.
+
+      - Use it for **clients, mocks and contract tests**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.api-docs#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the OpenAPI Specification?
+    back: >
+      A standard, **machine-readable format** (YAML or JSON) that describes a
+      REST API's paths, parameters, request bodies, responses, schemas and
+      security.
+    deeper: >
+      It used to be called Swagger. Tools turn it into interactive docs
+      (Swagger UI, Redoc), client libraries, mock servers and tests.
+    teach: web.apis.api-docs#02
+
+  - id: web.apis.api-docs#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why generate the OpenAPI spec from code?
+    back: >
+      The docs **can't drift** from the real API: every code change updates
+      the spec automatically.
+    deeper: >
+      Hand-written wikis go stale. Generated specs also feed typed clients and
+      contract tests.
+    teach: web.apis.api-docs#03
+
+  - id: web.apis.api-docs#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Swagger and OpenAPI are two competing, unrelated API formats.
+    answer: false
+    explain: >
+      The Swagger spec was renamed OpenAPI in 2016; Swagger now names tools
+      built around it.
+    teach: web.apis.api-docs#02
+
+  - id: web.apis.api-docs#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which tool turns an OpenAPI file into an interactive page where you can try requests?
+    options:
+      - "Swagger UI"
+      - "Webpack"
+      - "Nginx"
+      - "Jest"
+    answer: 0
+    explain: >
+      Swagger UI (or Redoc for read-only docs) renders the spec in the
+      browser.
+    teach: web.apis.api-docs#02

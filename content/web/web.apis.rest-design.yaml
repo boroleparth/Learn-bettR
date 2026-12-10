@@ -1,0 +1,182 @@
+concept: web.apis.rest-design
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Microsoft — Web API design best practices (Azure Architecture Center)"
+  - "Google — API Design Guide (cloud.google.com/apis/design)"
+  - "RFC 9110 — HTTP Semantics: status codes"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.rest-design#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: An API nobody can guess
+    body: >
+      One API has /getUserOrders, /order_create, /DeleteOrder?id=5, and returns
+      200 OK with "error": true inside the body when things fail. Every
+      endpoint must be learned separately, and monitoring thinks every
+      failure was a success.
+
+
+      Good REST design follows **conventions**, so developers can guess an
+      endpoint correctly before reading the docs. It's a frequent design
+      exercise in interviews: "Design the API for a library system."
+    tools: [postman]
+
+  - id: web.apis.rest-design#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Naming resources
+    body: >
+      - Use **plural nouns**: /books, /members, /loans.
+
+      - Identify one item by ID: /books/17.
+
+      - **Nest** only for clear ownership, one level deep: /members/9/loans.
+
+      - Use **lowercase** and hyphens: /book-reviews.
+
+      - **No verbs** in paths; the method is the verb. For actions that don't
+        fit CRUD, model them as resources: POST /loans to borrow, or a
+        sub-resource like POST /orders/7/cancellation.
+
+      - Filters, sorting and paging go in the **query string**:
+        /books?author=tolkien&sort=-year.
+    tools: [postman]
+
+  - id: web.apis.rest-design#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Status codes that mean something
+    body: >
+      - **200 OK**: success with a body. **201 Created**: new resource, with a
+        Location header. **204 No Content**: success, no body.
+
+      - **400** bad input; **401** not authenticated; **403** authenticated
+        but not allowed; **404** not found; **409** conflict (like a
+        duplicate); **422** valid JSON but failed validation; **429** too many
+        requests.
+
+      - **500** server bug; **503** temporarily unavailable.
+
+
+      Never return 200 for an error: clients, caches and monitoring all rely
+      on the status.
+    tools: [postman]
+    see: [net.app.status-codes]
+
+  - id: web.apis.rest-design#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Designing a library API
+    intro: >
+      Members borrow and return books. You sketch the endpoints.
+    steps:
+      - text: "GET /books?available=true lists books that can be borrowed."
+        state: "browse: collection + filter"
+      - text: "POST /loans with bookId 17 and memberId 9 borrows; returns 201."
+        state: "borrow = create a loan"
+      - text: "Borrowing an already-loaned book returns 409 Conflict."
+        state: "clear error"
+      - text: "PATCH /loans/88 with a returnedAt date returns it; GET /members/9/loans shows history."
+        state: "consistent design ✓"
+    takeaway: >
+      "Borrow" became creating a loan resource. Thinking in resources keeps
+      even actions RESTful.
+    tools: [postman]
+
+  - id: web.apis.rest-design#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Consistency** beats perfection: same naming, casing, error format
+        and pagination everywhere.
+
+      - **Field naming**: pick camelCase or snake_case and stick to it.
+
+      - **Style guides** from Google, Microsoft and Zalando are widely copied.
+
+      - **Linters** like Spectral check OpenAPI specs against rules.
+
+      - **Return the created resource** (or its URL) after POST so clients
+        don't need a second call.
+    tools: [postman]
+
+  - id: web.apis.rest-design#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Plural nouns**, IDs in paths, shallow nesting.
+
+      - **No verbs** in URLs; model actions as resources.
+
+      - Filters and sorting in the **query string**.
+
+      - **Meaningful status codes**; never 200 for errors.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.rest-design#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between 401 and 403?
+    back: >
+      **401 Unauthorized**: you're **not authenticated** (no or bad
+      credentials). **403 Forbidden**: you're authenticated but **not
+      allowed**.
+    deeper: >
+      401 means "log in first"; 403 means "logging in again won't help, you
+      lack permission". The confusing name 401 Unauthorized really means
+      unauthenticated.
+    teach: web.apis.rest-design#03
+
+  - id: web.apis.rest-design#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should an API never return 200 OK with an error inside the body?
+    back: >
+      Clients, caches, proxies and monitoring all **use the status code**; a
+      200 hides the failure from all of them.
+    deeper: >
+      Error dashboards stay green, caches may store the error, and client
+      code must parse every body to find failures.
+    teach: web.apis.rest-design#03
+
+  - id: web.apis.rest-design#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A good REST path for cancelling an order is POST /cancelOrder?id=7.
+    answer: false
+    explain: >
+      Paths shouldn't hold verbs. Model it as a resource, like POST
+      /orders/7/cancellation, or a status update with PATCH.
+    teach: web.apis.rest-design#02
+
+  - id: web.apis.rest-design#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A sign-up request uses an email that's already registered. Which status fits best?
+    options:
+      - "200 OK"
+      - "404 Not Found"
+      - "409 Conflict"
+      - "500 Internal Server Error"
+    answer: 2
+    explain: >
+      The request conflicts with the current state of the resource.
+    teach: web.apis.rest-design#03

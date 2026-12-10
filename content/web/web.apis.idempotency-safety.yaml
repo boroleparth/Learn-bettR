@@ -1,0 +1,183 @@
+concept: web.apis.idempotency-safety
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9110 — HTTP Semantics, 9.2.1 Safe Methods; 9.2.2 Idempotent Methods"
+  - "Stripe API docs — Idempotent requests"
+  - "IETF draft — The Idempotency-Key HTTP Header Field"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.idempotency-safety#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Did my payment go through?
+    body: >
+      You tap Pay. The spinner hangs; the network drops. Did the payment
+      happen? The app retries. If the first request **did** succeed, you've
+      now been charged twice.
+
+
+      Networks fail all the time, so clients retry. Whether a retry is
+      harmless depends on two properties of each request: **safe** and
+      **idempotent**. They decide what clients, proxies and browsers may
+      retry, and how payment APIs avoid double charges.
+    tools: [postman]
+
+  - id: web.apis.idempotency-safety#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Safe vs idempotent
+    body: >
+      - **Safe**: the request **doesn't change** anything on the server; it
+        only reads. **GET, HEAD, OPTIONS**.
+
+      - **Idempotent**: doing it **once or many times** leaves the server in
+        the **same state**. All safe methods, plus **PUT** and **DELETE**.
+
+      - **POST** is **neither**: each one can create something new. **PATCH**
+        is not guaranteed idempotent either.
+
+
+      Example: PUT the price to 100, twice: price is 100. DELETE order 7,
+      twice: still deleted (the second may return 404, but the state is the
+      same). POST an order, twice: two orders.
+    tools: [postman]
+    see: [net.app.http-methods]
+
+  - id: web.apis.idempotency-safety#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Making POST safe to retry
+    body: >
+      For operations like payments, APIs add an **idempotency key**:
+
+      - the client generates a unique ID (a UUID) per **logical operation**
+        and sends it in a header such as Idempotency-Key;
+
+      - the server stores the key with the result of the first attempt;
+
+      - a retry with the same key gets the **stored result**, and the work
+        isn't done again.
+
+
+      Keys usually expire after a while, for example 24 hours. The same idea
+      protects background jobs and message consumers from duplicates.
+    tools: [postman]
+
+  - id: web.apis.idempotency-safety#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A retry that doesn't double-charge
+    intro: >
+      An app charges ₹500 through a payment API, sending Idempotency-Key a1b2.
+    steps:
+      - text: "The server charges the card and stores key a1b2 with charge ch_9."
+        state: "charged once"
+      - text: "The response is lost to a network drop; the app times out."
+        state: "client unsure"
+      - text: "The app retries with the same key, a1b2."
+        state: "retry"
+      - text: "The server finds a1b2 and returns ch_9 again without charging."
+        state: "still one charge ✓"
+    takeaway: >
+      Same key = same operation. The retry got the answer, not a second
+      charge.
+    tools: [postman]
+
+  - id: web.apis.idempotency-safety#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Stripe** and many payment APIs accept an Idempotency-Key header on
+        POST requests.
+
+      - **Browsers** warn before resubmitting a POST form on refresh, because
+        POST isn't idempotent.
+
+      - **Never change data on GET**: crawlers and link previews call GETs
+        freely.
+
+      - **Retry policies** in HTTP clients and service meshes often retry only
+        idempotent methods by default.
+
+      - Interview favourite: "Is PUT idempotent? Is POST?"
+    tools: [postman]
+
+  - id: web.apis.idempotency-safety#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Safe** = read-only: GET, HEAD, OPTIONS.
+
+      - **Idempotent** = same result if repeated: safe ones + PUT, DELETE.
+
+      - **POST** (and usually PATCH) aren't.
+
+      - **Idempotency keys** make POST retries safe.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.idempotency-safety#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does idempotent mean for an HTTP method?
+    back: >
+      Sending the same request **once or many times** leaves the server in
+      the **same state**.
+    deeper: >
+      GET, HEAD, OPTIONS, PUT and DELETE are idempotent; POST isn't. The
+      response can differ (a second DELETE may return 404) but the server's
+      state doesn't change further.
+    teach: web.apis.idempotency-safety#02
+
+  - id: web.apis.idempotency-safety#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do payment APIs use idempotency keys?
+    back: >
+      So a client can **safely retry** a payment after a timeout without
+      **charging twice**: repeats with the same key return the first result.
+    deeper: >
+      The client sends a unique key per logical operation; the server stores
+      it with the outcome and replays that outcome for duplicates.
+    teach: web.apis.idempotency-safety#03
+
+  - id: web.apis.idempotency-safety#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: DELETE isn't idempotent because the second call returns 404 instead of 204.
+    answer: false
+    explain: >
+      Idempotency is about server state, not the response. After one or many
+      deletes, the resource is gone either way.
+    teach: web.apis.idempotency-safety#02
+
+  - id: web.apis.idempotency-safety#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which method is safe as well as idempotent?
+    options:
+      - "POST"
+      - "PUT"
+      - "GET"
+      - "DELETE"
+    answer: 2
+    explain: >
+      GET only reads. PUT and DELETE are idempotent but change data, so
+      they're not safe.
+    teach: web.apis.idempotency-safety#02

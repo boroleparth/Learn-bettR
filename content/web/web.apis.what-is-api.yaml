@@ -1,0 +1,165 @@
+concept: web.apis.what-is-api
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Introduction to web APIs"
+  - "Postman — What is an API? (postman.com)"
+  - "Stripe API reference (example of a public web API)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.what-is-api#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The restaurant menu for software
+    body: >
+      At a restaurant you don't walk into the kitchen. You read the **menu**,
+      order from it, and the kitchen sends food back. You don't know or care
+      how it's cooked.
+
+
+      An **API** (Application Programming Interface) is a menu for software:
+      a defined list of requests one program can make to another, and what it
+      gets back. Weather apps, "Pay with UPI" buttons, "Log in with Google"
+      and your own app's frontend all work through APIs.
+    tools: [postman]
+
+  - id: web.apis.what-is-api#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What an API defines
+    body: >
+      An **API** is a **contract** between a provider and its users. It
+      specifies:
+
+      - **operations** you can call, like "get weather for a city";
+
+      - **inputs** each needs and their format;
+
+      - **outputs** and possible **errors**;
+
+      - **rules**: authentication, rate limits, versions.
+
+
+      Users depend only on the contract, not the implementation, so the
+      provider can rewrite its internals freely.
+
+
+      "API" also covers library and OS interfaces, but in web work it usually
+      means a **web API** reached over HTTP, mostly returning JSON.
+    tools: [postman]
+
+  - id: web.apis.what-is-api#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A weather app calls an API
+    intro: >
+      A weather app shows Pune's temperature using a weather provider's API.
+    steps:
+      - text: "The app sends GET to the provider's current-weather endpoint, with city Pune and an API key."
+        state: "request sent"
+      - text: "The provider checks the key and the rate limit."
+        state: "authorised"
+      - text: "It returns JSON with temperature 24 and condition clear."
+        state: "data received"
+      - text: "The app shows 24° and a sun icon."
+        state: "UI updated ✓"
+    takeaway: >
+      The app never touched the provider's sensors or database. It used only
+      the published contract.
+    tools: [postman]
+
+  - id: web.apis.what-is-api#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Internal APIs**: your frontend and mobile apps call your backend.
+
+      - **Public APIs**: Stripe and Razorpay for payments, Twilio for SMS,
+        Google Maps, GitHub, OpenAI and Claude for AI.
+
+      - **Styles**: REST is most common; GraphQL, gRPC and webhooks also
+        appear.
+
+      - **Tools**: Postman and curl to try requests; OpenAPI documents to
+        describe them.
+
+      - **API-first**: many teams design the API contract before writing
+        code.
+    tools: [postman, github, curl, claude-api, openai-api]
+
+  - id: web.apis.what-is-api#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An API is a **contract** for how programs talk.
+
+      - It defines **operations, inputs, outputs, errors, rules**.
+
+      - Users depend on the **contract**, not the internals.
+
+      - Web APIs: usually **HTTP + JSON**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.what-is-api#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an API?
+    back: >
+      A **defined contract** for how one program can request things from
+      another: the operations, inputs, outputs, errors and rules.
+    deeper: >
+      Web APIs are reached over HTTP and usually return JSON. Because callers
+      depend only on the contract, the provider can change its internals
+      without breaking them.
+    teach: web.apis.what-is-api#02
+
+  - id: web.apis.what-is-api#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a stable API contract matter?
+    back: >
+      Clients can rely on it while the provider **changes internals freely**,
+      so both sides evolve independently.
+    deeper: >
+      Breaking the contract, like renaming a field, breaks every client. That
+      is why APIs are versioned.
+    teach: web.apis.what-is-api#02
+
+  - id: web.apis.what-is-api#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An API is only something a company offers publicly on the internet.
+    answer: false
+    explain: >
+      Your own frontend calling your own backend uses an internal API too,
+      and libraries and operating systems have APIs.
+    teach: web.apis.what-is-api#04
+
+  - id: web.apis.what-is-api#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: An app uses Razorpay to take payments without knowing how Razorpay works inside. This is an example of what?
+    options:
+      - "A database"
+      - "A third-party API"
+      - "A frontend framework"
+      - "A web server"
+    answer: 1
+    explain: >
+      The app depends only on Razorpay's published API contract.
+    teach: web.apis.what-is-api#04

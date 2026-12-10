@@ -1,0 +1,198 @@
+concept: web.apis.graphql
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "GraphQL specification (spec.graphql.org); graphql.org — Learn"
+  - "GitHub GraphQL API docs — Rate limits and node limits"
+  - "Apollo docs — Introduction to GraphQL; DataLoader README"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.graphql#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Three calls for one screen
+    body: >
+      A profile screen needs a user's name, their last 3 posts, and each
+      post's comment count. With REST, that might be GET /users/9, then GET
+      /users/9/posts, then a call per post, and each response sends far more
+      fields than the screen shows.
+
+
+      **GraphQL**, released by Facebook in 2015, lets the client send **one
+      query describing exactly the data it wants**, and get back exactly that
+      shape. It's popular where many different screens need different slices
+      of the same data.
+    tools: [graphql]
+
+  - id: web.apis.graphql#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Schema, queries, mutations
+    body: >
+      - A **schema** defines **types** and their fields (User has name and
+        posts; Post has title and comments) using a typed schema language.
+
+      - A **query** asks for fields, nested as deep as needed. The response
+        JSON mirrors the query's shape.
+
+      - A **mutation** changes data, like createPost.
+
+      - A **subscription** streams updates.
+
+      - **Resolvers** are server functions that fetch each field's data.
+
+
+      Usually there's **one endpoint**, /graphql, and requests are POSTs
+      carrying the query.
+    tools: [graphql]
+
+  - id: web.apis.graphql#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One query for the profile screen
+    intro: >
+      The app asks for user 9's name and their 3 latest posts with comment counts.
+    steps:
+      - text: "The client POSTs one query to /graphql naming exactly those fields."
+        state: "1 request"
+      - text: "The server validates it against the schema."
+        state: "fields exist ✓"
+      - text: "Resolvers fetch the user, the 3 posts and the counts, batching the lookups."
+        state: "data gathered"
+      - text: "The response JSON has exactly that shape: no extra fields."
+        state: "no over-fetching ✓"
+    takeaway: >
+      The client decided the shape; one round trip replaced several REST
+      calls.
+    tools: [graphql]
+
+  - id: web.apis.graphql#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The costs
+    body: >
+      - **HTTP caching is harder**: one POST endpoint means CDNs can't cache by
+        URL; clients like Apollo cache by object instead.
+
+      - **N+1 queries**: a resolver per post can cause one database query per
+        post; **DataLoader** batches them.
+
+      - **Expensive queries**: clients can ask for deeply nested data, so
+        servers limit depth and complexity.
+
+      - **Errors** often come back with status 200 and an errors array.
+
+      - More moving parts than a simple REST API.
+    tools: [graphql]
+    see: [dbms.apps.n-plus-one]
+
+  - id: web.apis.graphql#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub** offers a public GraphQL API next to its REST API; Shopify
+        uses GraphQL heavily.
+
+      - **Apollo** (client and server) and **Relay** are common libraries.
+
+      - **Federation** combines many services' schemas into one graph at
+        large companies.
+
+      - **Typed clients**: tools generate TypeScript types from the schema.
+
+      - REST remains more common overall; GraphQL shines for complex,
+        client-driven UIs.
+    tools: [github, graphql, typescript]
+
+  - id: web.apis.graphql#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: REST vs GraphQL
+    columns: [REST, GraphQL]
+    rows:
+      - [Endpoints, Many (one per resource), Usually one]
+      - [Response shape, Fixed by server, Chosen by client]
+      - [HTTP caching, Easy, Harder]
+      - [Over/under-fetching, Common, Avoided]
+    takeaway: >
+      GraphQL trades simple caching and operations for flexible, precise
+      data fetching.
+
+  - id: web.apis.graphql#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - GraphQL: **client asks for exact fields** in one query.
+
+      - Typed **schema**; **queries**, **mutations**, subscriptions.
+
+      - Usually **one endpoint**; resolvers fetch fields.
+
+      - Watch **N+1**, query cost limits and caching.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.graphql#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is GraphQL?
+    back: >
+      A query language and API style where the **client specifies exactly
+      which fields it needs** from a typed schema, usually via one endpoint.
+    deeper: >
+      Queries read, mutations write, subscriptions stream. Resolvers on the
+      server fetch each field. Facebook released it in 2015.
+    teach: web.apis.graphql#02
+
+  - id: web.apis.graphql#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might a team choose GraphQL over REST?
+    back: >
+      To avoid **over-fetching and multiple round trips**: each screen gets
+      exactly the data it needs in one request.
+    deeper: >
+      It suits apps with many different views of connected data, and typed
+      schemas give good tooling. The costs are harder caching and query cost
+      control.
+    teach: web.apis.graphql#03
+
+  - id: web.apis.graphql#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: GraphQL automatically prevents N+1 database queries.
+    answer: false
+    explain: >
+      Naive resolvers can cause N+1 queries. Batching tools like DataLoader
+      are needed.
+    teach: web.apis.graphql#04
+
+  - id: web.apis.graphql#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In GraphQL, what operation type creates or changes data?
+    options:
+      - "Query"
+      - "Mutation"
+      - "Schema"
+      - "Resolver"
+    answer: 1
+    explain: >
+      Mutations write; queries read; resolvers implement fields on the server.
+    teach: web.apis.graphql#02

@@ -1,0 +1,186 @@
+concept: web.apis.versioning
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Stripe Engineering blog — APIs as infrastructure: future-proofing Stripe with versioning (2017)"
+  - "Microsoft — Web API design best practices: versioning a RESTful web API"
+  - "RFC 8594 — The Sunset HTTP Header Field"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.versioning#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: You can't update everyone's app
+    body: >
+      You rename a field in your API from `name` to `full_name`. Your web
+      app updates instantly. But 30% of users haven't updated the Android app
+      from last year, and a partner company's integration calls your API too.
+      They all break overnight.
+
+
+      Once others depend on an API, you can't change it freely. **API
+      versioning** lets old clients keep working while new ones get the
+      improved design.
+    tools: [postman]
+
+  - id: web.apis.versioning#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Breaking vs non-breaking
+    body: >
+      **Non-breaking** (safe to ship without a new version):
+
+      - adding a new endpoint;
+
+      - adding an **optional** request field;
+
+      - adding a new field to responses (clients should ignore unknown
+        fields).
+
+
+      **Breaking** (needs a new version):
+
+      - removing or renaming a field or endpoint;
+
+      - changing a field's type or meaning;
+
+      - making an optional field required;
+
+      - changing error codes or auth.
+    tools: [postman]
+    see: [eng.process.semver]
+
+  - id: web.apis.versioning#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Ways to version
+    body: >
+      - **URL path**: /v1/orders, /v2/orders. Most common; obvious and easy
+        to route and cache.
+
+      - **Header**: a custom header or the Accept media type picks the
+        version. Cleaner URLs, less visible.
+
+      - **Query parameter**: ?version=2. Simple but easy to forget.
+
+      - **Date-based**: Stripe pins each account to a dated API version and
+        upgrades it on request, translating old responses internally.
+
+
+      Whatever you pick, **deprecate** old versions with notice, sunset
+      dates and migration guides.
+    tools: [postman]
+
+  - id: web.apis.versioning#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Renaming a field safely
+    intro: >
+      You want name to become full_name in the orders API.
+    steps:
+      - text: "First, add full_name alongside name in v1 responses: non-breaking."
+        state: "v1: both fields"
+      - text: "Launch /v2/orders with only full_name; new apps use v2."
+        state: "v1 + v2 live"
+      - text: "Mark v1 deprecated, with a Sunset header and an email to partners."
+        state: "v1: sunset in 12 months"
+      - text: "Logs show v1 traffic near zero by the date; v1 is switched off."
+        state: "migration done ✓"
+    takeaway: >
+      Add first, migrate clients, then remove: nobody breaks unannounced.
+    tools: [postman]
+
+  - id: web.apis.versioning#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Mobile apps** make versioning essential: old app versions live on
+        for years.
+
+      - **Track usage per version** in logs and metrics before turning
+        anything off.
+
+      - **GraphQL** usually avoids versions by adding fields and deprecating
+        old ones in the schema.
+
+      - **Contract tests** catch accidental breaking changes in CI.
+
+      - Keep versions few: each one is code to maintain.
+    tools: [graphql]
+
+  - id: web.apis.versioning#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Breaking** = remove, rename, retype, newly required.
+
+      - **Adding** optional fields or endpoints is usually safe.
+
+      - Version by **URL path** (most common), header or date.
+
+      - **Deprecate with notice** and measure usage before removal.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.versioning#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Which API changes count as breaking?
+    back: >
+      **Removing or renaming** fields or endpoints, **changing types or
+      meaning**, and making optional inputs **required**.
+    deeper: >
+      Adding new endpoints, optional request fields or extra response fields
+      is normally safe, as long as clients ignore unknown fields.
+    teach: web.apis.versioning#02
+
+  - id: web.apis.versioning#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do APIs with mobile clients need versioning?
+    back: >
+      Users **don't all update their apps**, so old versions keep calling the
+      API for months or years and must keep working.
+    deeper: >
+      Unlike a web frontend, you can't force every phone to update. Versions
+      let old clients keep their contract while new ones move on.
+    teach: web.apis.versioning#01
+
+  - id: web.apis.versioning#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding a new optional field to an API response is a breaking change.
+    answer: false
+    explain: >
+      Well-behaved clients ignore fields they don't know, so additions are
+      normally safe.
+    teach: web.apis.versioning#02
+
+  - id: web.apis.versioning#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the most common way public REST APIs show their version?
+    options:
+      - "In the URL path, like /v2/"
+      - "In the request body"
+      - "In a cookie"
+      - "In the domain's IP address"
+    answer: 0
+    explain: >
+      Path versioning is visible, easy to route and simple to cache.
+    teach: web.apis.versioning#03

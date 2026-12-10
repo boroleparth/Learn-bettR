@@ -1,0 +1,182 @@
+concept: web.apis.webhooks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "GitHub Docs — About webhooks; Validating webhook deliveries"
+  - "Stripe docs — Receive Stripe events in your webhook endpoint (signatures, retries)"
+  - "Standard Webhooks specification (standardwebhooks.com)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.webhooks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"Are we there yet?\""
+    body: >
+      Your app needs to know when a customer's payment succeeds. You could ask
+      the payment provider every 5 seconds: "Paid yet? Paid yet?" That's
+      **polling**: wasteful, slow to notice, and it burns your rate limit.
+
+
+      Better: give the provider a URL, and **it calls you** the moment
+      something happens. That's a **webhook**, sometimes called a "reverse
+      API". Payments, GitHub pushes, form submissions and chat bots all work
+      this way.
+    tools: [github]
+
+  - id: web.apis.webhooks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How webhooks work
+    body: >
+      - You **register** an HTTPS endpoint with the provider, choosing which
+        **events** you want, such as payment.succeeded or push.
+
+      - When an event happens, the provider sends an **HTTP POST** to your URL
+        with a JSON payload describing it.
+
+      - Your endpoint replies **2xx quickly** to acknowledge.
+
+      - If you don't (error or timeout), the provider **retries** later,
+        often for hours or days.
+
+
+      So the same event can arrive **more than once**, and sometimes **out of
+      order**.
+    tools: [github]
+
+  - id: web.apis.webhooks#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Receiving them safely
+    body: >
+      Your webhook URL is public, so anyone could POST fake events to it.
+
+      - **Verify the signature**: providers sign each payload with a shared
+        secret (an HMAC) in a header; recompute and compare before trusting
+        it. Check the timestamp to block replays.
+
+      - **Be idempotent**: record each event ID and skip ones already
+        processed.
+
+      - **Respond fast**: store the event and process it in a **background
+        job**; slow handlers cause timeouts and duplicate retries.
+
+      - **Don't trust order**: re-fetch the latest state from the API if
+        order matters.
+    tools: [github]
+
+  - id: web.apis.webhooks#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A payment confirmed by webhook
+    intro: >
+      Your shop registered /webhooks/payments with a payment provider.
+    steps:
+      - text: "A customer pays. The provider POSTs payment.succeeded with event ID evt_55 and a signature."
+        state: "event received"
+      - text: "Your endpoint verifies the signature with the shared secret."
+        state: "genuine ✓"
+      - text: "evt_55 is new, so you save it, queue fulfilment, and return 200."
+        state: "order marked paid"
+      - text: "A network glitch causes a retry of evt_55. You see it's done and return 200."
+        state: "no double fulfilment ✓"
+    takeaway: >
+      Verify, deduplicate, acknowledge fast, process in the background.
+    tools: [github]
+
+  - id: web.apis.webhooks#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub** webhooks trigger CI systems and bots on pushes and pull
+        requests.
+
+      - **Stripe and Razorpay** rely on webhooks for payment results; never
+        trust only the browser redirect.
+
+      - **Local testing**: tools like the Stripe CLI or ngrok forward webhooks
+        to your laptop.
+
+      - **Slack and Discord** incoming webhooks let you post messages.
+
+      - **Standard Webhooks** is an effort to standardise signatures and
+        headers.
+    tools: [github, github-actions]
+
+  - id: web.apis.webhooks#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Webhook = provider **POSTs to your URL** when an event happens.
+
+      - Better than **polling**; may arrive **twice or out of order**.
+
+      - **Verify signatures**, dedupe by event ID.
+
+      - **Return 2xx fast**; process in a background job.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.webhooks#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a webhook?
+    back: >
+      An HTTP **callback**: when an event happens, a provider sends a **POST
+      request to a URL you registered**, carrying the event data.
+    deeper: >
+      It replaces polling. Providers retry when your endpoint fails, so the
+      same event can arrive more than once.
+    teach: web.apis.webhooks#02
+
+  - id: web.apis.webhooks#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must a webhook endpoint verify the request signature?
+    back: >
+      The URL is public, so **anyone could send fake events**. The signature
+      proves the payload came from the provider and wasn't altered.
+    deeper: >
+      Providers sign payloads with a shared secret (HMAC). Recompute it and
+      compare, and check the timestamp to block replayed requests.
+    teach: web.apis.webhooks#03
+
+  - id: web.apis.webhooks#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Each webhook event is delivered exactly once.
+    answer: false
+    explain: >
+      Retries can deliver an event several times. Store event IDs and skip
+      duplicates.
+    teach: web.apis.webhooks#02
+
+  - id: web.apis.webhooks#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your webhook handler takes 40 seconds, and the provider keeps retrying. What's the fix?
+    options:
+      - "Ask the provider for longer timeouts"
+      - "Acknowledge with 2xx quickly and process in a background job"
+      - "Return 500 so it stops"
+      - "Switch to polling"
+    answer: 1
+    explain: >
+      Quick acknowledgement stops the timeouts and retries; the slow work
+      runs separately.
+    teach: web.apis.webhooks#03

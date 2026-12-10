@@ -1,0 +1,176 @@
+concept: web.apis.third-party-apis
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS Architecture Blog — Exponential Backoff and Jitter (Marc Brooker, 2015)"
+  - "Stripe API docs — Errors; Rate limits; Idempotent requests"
+  - "Michael Nygard — Release It!, 2nd ed., ch. 5 Stability Patterns (timeouts, circuit breaker)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.third-party-apis#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your uptime depends on theirs
+    body: >
+      Your checkout calls a payment API, an SMS API for OTPs, and a maps API
+      for delivery times. One day the SMS provider slows to 30-second
+      responses. Your checkout threads all wait, pile up, and the whole site
+      goes down, even though **your** code is fine.
+
+
+      Integrating **third-party APIs** is everyday backend work, and doing it
+      well means planning for keys, limits, errors and slowness from day one.
+    tools: [postman]
+
+  - id: web.apis.third-party-apis#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Keys, SDKs and limits
+    body: >
+      - **API keys and secrets** identify your account. Keep them on the
+        **server**, in env vars or a secret manager, never in frontend code or
+        Git. Use test-mode keys outside production.
+
+      - **SDKs**: official libraries (Stripe's, AWS's) handle auth, retries and
+        types; prefer them over hand-written HTTP when good ones exist.
+
+      - **Rate limits**: providers cap requests per second or minute.
+        Exceeding them returns **429 Too Many Requests**, often with a
+        **Retry-After** header saying when to try again.
+    tools: [aws]
+
+  - id: web.apis.third-party-apis#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Timeouts, retries, circuit breakers
+    body: >
+      - **Always set a timeout**: many HTTP clients wait forever by default.
+
+      - **Retry only what's safe**: timeouts, 429 and 5xx errors; never blind
+        retries of non-idempotent calls without an idempotency key. Don't
+        retry 4xx validation errors.
+
+      - **Exponential backoff with jitter**: wait 1 s, 2 s, 4 s and so on,
+        plus randomness, so clients don't retry in sync and swamp the
+        provider.
+
+      - **Circuit breaker**: after many failures, stop calling for a while and
+        fail fast or use a fallback.
+    tools: [postman]
+    see: [web.apis.idempotency-safety]
+
+  - id: web.apis.third-party-apis#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An SMS provider having a bad day
+    intro: >
+      Login OTPs are sent through an SMS API with a 3-second timeout and a circuit breaker.
+    steps:
+      - text: "Requests start timing out at 3 s instead of hanging for 30."
+        state: "threads freed quickly"
+      - text: "Each failure retries twice with backoff and jitter: about 1 s, then 2 s."
+        state: "some succeed on retry"
+      - text: "After 50% failures in a minute, the circuit breaker opens."
+        state: "calls skipped, fail fast"
+      - text: "The app falls back to a second SMS provider; the breaker retests every 30 s."
+        state: "logins keep working ✓"
+    takeaway: >
+      Timeouts, limited retries and a breaker turned a provider outage into a
+      minor blip.
+    tools: [postman]
+
+  - id: web.apis.third-party-apis#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Libraries**: resilience4j (Java), tenacity (Python), axios-retry and
+        p-retry (Node.js).
+
+      - **Wrap the provider** behind your own small interface, so switching
+        providers or mocking in tests is easy.
+
+      - **Monitor** call latency, error rates and quota usage per provider.
+
+      - **Read the docs** for limits, error formats and sandbox modes; try
+        calls in **Postman** first.
+
+      - **Webhooks** often complement API calls for async results.
+    tools: [java, python, nodejs, postman]
+
+  - id: web.apis.third-party-apis#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Keys stay **server-side**; prefer official **SDKs**.
+
+      - Respect **rate limits**; honour **429** and Retry-After.
+
+      - Always **time out**; retry safe errors with **backoff + jitter**.
+
+      - Use **circuit breakers** and fallbacks for flaky providers.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.third-party-apis#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is exponential backoff with jitter?
+    back: >
+      Retrying with **growing waits** (1 s, 2 s, 4 s...) plus **random
+      variation**, so many clients don't retry at the same moment.
+    deeper: >
+      Without jitter, clients that failed together retry together and create
+      new spikes. AWS's analysis showed jitter greatly reduces this
+      contention.
+    teach: web.apis.third-party-apis#03
+
+  - id: web.apis.third-party-apis#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must every call to an external API have a timeout?
+    back: >
+      Without one, a slow provider makes your requests **wait indefinitely**,
+      tying up threads until your own service falls over.
+    deeper: >
+      Many HTTP clients have no timeout by default. A short timeout plus
+      retries or a fallback keeps your service healthy.
+    teach: web.apis.third-party-apis#04
+
+  - id: web.apis.third-party-apis#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A 400 Bad Request from an API should be retried with backoff.
+    answer: false
+    explain: >
+      The request itself is wrong; retrying won't help. Retry timeouts, 429s
+      and 5xx errors.
+    teach: web.apis.third-party-apis#03
+
+  - id: web.apis.third-party-apis#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An API returns 429 with Retry-After of 20. What should your client do?
+    options:
+      - "Retry immediately in a loop"
+      - "Wait about 20 seconds before retrying"
+      - "Give up permanently"
+      - "Switch to another API key to bypass it"
+    answer: 1
+    explain: >
+      429 means you hit the rate limit; Retry-After says how long to wait.
+    teach: web.apis.third-party-apis#02

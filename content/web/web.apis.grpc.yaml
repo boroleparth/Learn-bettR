@@ -1,0 +1,186 @@
+concept: web.apis.grpc
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "gRPC docs — Introduction; Core concepts (RPC types, deadlines)"
+  - "Protocol Buffers docs — Overview; Language guide (proto3)"
+  - "grpc-web and Connect documentation (browser support)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.apis.grpc#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Services talking thousands of times a second
+    body: >
+      Inside a large company, services call each other constantly: checkout
+      calls pricing, pricing calls inventory, thousands of times per second.
+      Sending verbose JSON text over HTTP/1.1 for each call wastes CPU and
+      bandwidth, and nothing guarantees both sides agree on the fields.
+
+
+      **gRPC**, open-sourced by Google in 2015, makes a remote call feel like
+      calling a local function, with a **strict contract**, compact
+      **binary** messages and **HTTP/2** underneath.
+    tools: [grpc]
+
+  - id: web.apis.grpc#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Protocol buffers and stubs
+    body: >
+      - You define services and messages in a **.proto** file using
+        **Protocol Buffers** (protobuf): a service PriceService with a method
+        GetPrice that takes a PriceRequest and returns a PriceReply; each
+        field has a type and a **field number**.
+
+      - A code generator creates **client stubs** and **server interfaces** in
+        many languages (Java, Go, Python, Node.js).
+
+      - The client calls the stub like a normal function; gRPC serialises the
+        message to **compact binary** and sends it over **HTTP/2**.
+
+
+      Field numbers, not names, go on the wire, so fields can be renamed
+      safely; never reuse a number.
+    tools: [grpc, java, go, python]
+
+  - id: web.apis.grpc#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Streaming and deadlines
+    body: >
+      gRPC supports four call types:
+
+      - **unary**: one request, one response;
+
+      - **server streaming**: one request, a stream of responses;
+
+      - **client streaming**: a stream in, one response;
+
+      - **bidirectional streaming**: both sides stream at once.
+
+
+      HTTP/2 **multiplexes** many calls over one connection.
+
+
+      **Deadlines**: every call should set a time limit; it propagates to
+      downstream calls, so a slow chain fails fast instead of hanging.
+    tools: [grpc]
+    see: [net.app.http-versions]
+
+  - id: web.apis.grpc#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Checkout calls pricing
+    intro: >
+      A Go checkout service calls a Java pricing service over gRPC.
+    steps:
+      - text: "Both teams share price.proto; each generates code in its own language."
+        state: "contract shared"
+      - text: "Checkout calls the GetPrice stub with item 17 and a 200 ms deadline."
+        state: "feels like a local call"
+      - text: "The request is ~20 bytes of protobuf over an existing HTTP/2 connection."
+        state: "small, fast"
+      - text: "Pricing replies with 449.00; checkout gets a typed object back."
+        state: "typed result ✓"
+    takeaway: >
+      Different languages, one contract, compact messages and enforced
+      timeouts.
+    tools: [grpc, go, java]
+
+  - id: web.apis.grpc#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Microservices** at Google, Netflix and many others use gRPC
+        internally.
+
+      - **Browsers** can't use raw gRPC directly; grpc-web or Connect add a
+        bridge, so public APIs usually stay REST or GraphQL.
+
+      - **Kubernetes** and etcd use gRPC; so do many cloud SDKs.
+
+      - **Debugging** binary traffic needs tools like grpcurl or Postman's
+        gRPC support.
+
+      - **Schema evolution**: add new field numbers; don't change existing
+        ones.
+    tools: [grpc, kubernetes, postman]
+
+  - id: web.apis.grpc#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - gRPC = **remote calls** with generated stubs.
+
+      - **Protocol Buffers**: typed schema, compact binary.
+
+      - Runs on **HTTP/2**: multiplexing and streaming.
+
+      - Great **service-to-service**; awkward in browsers.
+
+  # ───────────── RECALL ─────────────
+  - id: web.apis.grpc#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are Protocol Buffers?
+    back: >
+      Google's **schema language and compact binary format** for structured
+      messages, used by gRPC to define and serialise requests and responses.
+    deeper: >
+      Fields have types and numbers; numbers identify fields on the wire, so
+      names can change safely. Code generators create classes in many
+      languages from the .proto file.
+    teach: web.apis.grpc#02
+
+  - id: web.apis.grpc#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is gRPC popular for communication between internal services?
+    back: >
+      **Strict typed contracts**, compact **binary** messages, **HTTP/2**
+      multiplexing and streaming, and generated clients in many languages.
+    deeper: >
+      It's faster and safer than ad hoc JSON over HTTP for high-volume
+      service calls. Deadlines also help stop slow chains.
+    teach: web.apis.grpc#04
+
+  - id: web.apis.grpc#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A browser app can call any gRPC service directly with fetch.
+    answer: false
+    explain: >
+      Browsers can't speak raw gRPC; a bridge like grpc-web or Connect is
+      needed.
+    teach: web.apis.grpc#05
+
+  - id: web.apis.grpc#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A service must push live price updates to a client over one long call. Which gRPC type fits?
+    options:
+      - "Unary"
+      - "Server streaming"
+      - "Client streaming"
+      - "None; use email"
+    answer: 1
+    explain: >
+      One request, then a stream of responses from the server.
+    teach: web.apis.grpc#03
