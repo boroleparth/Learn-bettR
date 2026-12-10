@@ -1,0 +1,195 @@
+concept: os.process.creation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Linux man pages — fork(2), execve(2), wait(2)"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 5 (Process API)"
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §3.3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.process.creation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Cloning yourself to run ls
+    body: >
+      When you type ls in a shell, Unix does something that sounds absurd: the
+      shell **clones itself**, and then the clone **replaces itself** with the
+      ls program.
+
+
+      Two steps, **fork** then **exec**, instead of one "start program" call.
+      This odd design has lasted 50 years because the gap between the two
+      steps is incredibly useful: it's where the shell sets up pipes,
+      redirections and environment for the new program.
+    tools: [linux, bash]
+
+  - id: os.process.creation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: fork, exec, wait
+    body: >
+      - **fork** creates a near-identical **copy** of the calling process.
+        It returns **twice**: the child's PID in the parent, and 0 in the
+        child.
+
+      - **exec** replaces the current process's code and memory with a **new
+        program**; the PID and open files stay.
+
+      - **wait** lets the parent pause until a child exits and collect its
+        **exit status**.
+
+
+      Every process on Linux descends from the first one, **init** (now
+      usually systemd), PID 1.
+    tools: [linux, c]
+
+  - id: os.process.creation#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Copy-on-write makes fork cheap
+    body: >
+      Copying gigabytes of memory on every fork would be slow. Instead, the
+      kernel uses **copy-on-write (COW)**:
+
+
+      - After fork, parent and child **share the same physical pages**,
+        marked read-only.
+
+      - Only when one of them **writes** to a page does the kernel copy that
+        page.
+
+
+      If the child calls exec right away, almost nothing is ever copied.
+      Redis uses fork plus COW to snapshot its data to disk while still
+      serving requests.
+    tools: [linux, redis]
+    see: [os.memory.virtual-memory]
+
+  - id: os.process.creation#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How the shell runs "ls > out.txt"
+    intro: >
+      You type ls > out.txt in bash.
+    steps:
+      - text: "bash calls fork; there are now two bash processes."
+        state: "parent + child"
+      - text: "In the child, bash opens out.txt and makes it the standard output."
+        state: "child's stdout → file"
+      - text: "The child calls exec for ls; its code is replaced, but stdout stays redirected."
+        state: "child is now ls"
+      - text: "The parent waits; ls writes to out.txt and exits; bash shows a new prompt."
+        state: "exit status 0 ✓"
+    takeaway: >
+      The fork–exec gap lets the parent customise the child before the new
+      program starts.
+    tools: [bash, linux]
+
+  - id: os.process.creation#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Shells** fork and exec for every command you type.
+
+      - **Python's subprocess** and **Node's child_process** wrap these calls.
+
+      - **Redis and PostgreSQL** fork worker or snapshot processes.
+
+      - **Windows** has no fork; CreateProcess starts a new program in one
+        step.
+
+      - **Fork bombs** (processes forking endlessly) are stopped with process
+        limits.
+    tools: [python, nodejs, redis, postgresql, windows]
+
+  - id: os.process.creation#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: fork vs exec
+    columns: [fork, exec]
+    rows:
+      - ["Creates new process?", "Yes", "No"]
+      - [Program afterwards, Same as parent, New program]
+      - [PID, New PID for child, Unchanged]
+      - [Returns, Twice, Only on failure]
+    takeaway: >
+      fork makes a new process; exec changes what a process runs.
+
+  - id: os.process.creation#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **fork**: copy the process; returns twice.
+
+      - **exec**: replace the program, keep PID and open files.
+
+      - **wait**: parent collects the child's exit status.
+
+      - **Copy-on-write** makes fork cheap.
+
+  # ───────────── RECALL ─────────────
+  - id: os.process.creation#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does fork return?
+    back: >
+      It returns **twice**: the **child's PID** in the parent and **0** in the
+      child (or -1 in the parent on failure).
+    deeper: >
+      That's how the code tells which copy it's running in. Both copies
+      continue from the same point right after the fork call.
+    teach: os.process.creation#02
+
+  - id: os.process.creation#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is fork fast even for a process using gigabytes of memory?
+    back: >
+      **Copy-on-write**: parent and child share pages until one writes, so
+      only modified pages are ever copied.
+    deeper: >
+      The kernel marks shared pages read-only. A write triggers a fault, and
+      the kernel copies just that page for the writer.
+    teach: os.process.creation#03
+
+  - id: os.process.creation#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A successful exec call returns to the code that called it.
+    answer: false
+    explain: >
+      exec replaces the program, so the old code is gone. It returns only if
+      it fails.
+    teach: os.process.creation#06
+
+  - id: os.process.creation#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: How does a shell redirect a command's output to a file?
+    options:
+      - "It edits the program's source code"
+      - "After fork, the child points stdout at the file, then calls exec"
+      - "It runs the program in kernel mode"
+      - "The file system copies output later"
+    answer: 1
+    explain: >
+      Open files survive exec, so the new program inherits the redirected
+      output.
+    teach: os.process.creation#04

@@ -1,0 +1,191 @@
+concept: os.process.zombie-orphan
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Linux man pages — wait(2), prctl(2) PR_SET_CHILD_SUBREAPER"
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §3.3.2"
+  - "Docker Docs — docker run --init"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.process.zombie-orphan#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Dead processes that won't go away
+    body: >
+      A server's process list fills up with entries marked **defunct** or Z.
+      They use no CPU and almost no memory, and kill does nothing to them.
+      Eventually the system can't create new processes at all.
+
+
+      These are **zombies**: processes that have finished but whose parent
+      never collected their exit status. Their cousin, the **orphan**, is the
+      opposite: alive, but its parent is gone.
+    tools: [linux]
+    see: [os.process.creation]
+
+  - id: os.process.zombie-orphan#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Zombies
+    body: >
+      When a process exits, the kernel frees its memory but keeps a tiny
+      entry: its **PID and exit status**, so the parent can learn how it
+      ended.
+
+
+      - The parent collects it by calling **wait**, which **reaps** the
+        zombie.
+
+      - Until then, the child is a **zombie**: dead, but still in the process
+        table.
+
+      - You can't kill a zombie; it's already dead. You fix the **parent**.
+
+
+      A few zombies are harmless. Thousands can exhaust PIDs.
+    tools: [linux]
+
+  - id: os.process.zombie-orphan#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Orphans
+    body: >
+      If a parent dies **before** its child, the child becomes an **orphan**.
+
+
+      - The kernel **re-parents** it to PID 1 (init or systemd), or a
+        designated "subreaper".
+
+      - PID 1 waits on it when it exits, so orphans don't become lasting
+        zombies.
+
+
+      Daemons are often created on purpose this way: fork, let the parent
+      exit, and the child keeps running in the background owned by init.
+    tools: [linux]
+
+  - id: os.process.zombie-orphan#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The container zombie problem
+    intro: >
+      A Docker container runs a Node app directly as PID 1. The app spawns shell commands that spawn their own children.
+    steps:
+      - text: "A shell command exits, leaving its child as an orphan."
+        state: "orphan → PID 1"
+      - text: "The orphan finishes; it waits for PID 1 to reap it."
+        state: "zombie"
+      - text: "The Node app never calls wait for processes it didn't create."
+        state: "zombies pile up ✗"
+      - text: "Run with an init process like tini (docker run --init) as PID 1."
+        state: "zombies reaped ✓"
+    takeaway: >
+      Whatever runs as PID 1 must reap orphans, which most apps don't do.
+    tools: [docker, nodejs]
+
+  - id: os.process.zombie-orphan#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ps** shows zombies with state Z and "defunct" in the command.
+
+      - **Find the parent** with the PPID column; fixing or restarting it
+        clears its zombies.
+
+      - **Docker's --init** and **tini** add a tiny reaping PID 1.
+
+      - **Kubernetes** pods can share a process namespace so the pause
+        container reaps zombies.
+    tools: [linux, docker, kubernetes]
+
+  - id: os.process.zombie-orphan#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Zombie vs orphan
+    columns: [Zombie, Orphan]
+    rows:
+      - [Child is, Dead, Alive]
+      - [Parent is, Alive but not waiting, Dead]
+      - [Kernel response, Keeps exit status, Re-parents to PID 1]
+      - [Fix, Parent calls wait, Usually none needed]
+    takeaway: >
+      Zombies are a parent bug; orphans are normal and adopted by init.
+
+  - id: os.process.zombie-orphan#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Zombie**: exited, not yet reaped by its parent's **wait**.
+
+      - **Orphan**: parent died; adopted by **PID 1**.
+
+      - You can't kill a zombie; **fix or kill the parent**.
+
+      - In containers, use an **init** process as PID 1.
+
+  # ───────────── RECALL ─────────────
+  - id: os.process.zombie-orphan#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a zombie process?
+    back: >
+      A process that has **exited** but whose **parent hasn't called wait**,
+      so its PID and exit status remain in the process table.
+    deeper: >
+      It uses no CPU or memory beyond that entry. Many zombies can exhaust the
+      PID space and stop new processes from starting.
+    teach: os.process.zombie-orphan#02
+
+  - id: os.process.zombie-orphan#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does the kernel keep a zombie entry at all?
+    back: >
+      So the **parent can still read the child's exit status** (success,
+      error code or signal) whenever it calls wait.
+    deeper: >
+      Without it, a parent that checks late would never learn how its child
+      ended. The entry is removed as soon as the parent reaps it.
+    teach: os.process.zombie-orphan#02
+
+  - id: os.process.zombie-orphan#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Sending kill -9 to a zombie process removes it.
+    answer: false
+    explain: >
+      It's already dead. Only the parent's wait, or the parent's death and
+      re-parenting, clears it.
+    teach: os.process.zombie-orphan#02
+
+  - id: os.process.zombie-orphan#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A parent process crashes while its child keeps running. What happens to the child?
+    options:
+      - "It becomes a zombie immediately"
+      - "It's killed by the kernel"
+      - "It's re-parented to PID 1"
+      - "It freezes until restarted"
+    answer: 2
+    explain: >
+      It becomes an orphan, adopted by init or a subreaper, which reaps it
+      later.
+    teach: os.process.zombie-orphan#03

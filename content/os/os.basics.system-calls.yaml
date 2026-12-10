@@ -1,0 +1,196 @@
+concept: os.basics.system-calls
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Linux man pages — syscalls(2), strace(1)"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 6"
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §2.3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.basics.system-calls#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Hello world makes a phone call
+    body: >
+      A one-line Python script prints "hello". It feels like Python wrote to
+      the screen. It didn't, and it can't: user programs have no right to
+      touch the terminal directly.
+
+
+      Instead, deep inside Python's print, a single instruction asks the
+      kernel: "please **write** these 6 bytes to file descriptor 1". That
+      request is a **system call**, and every useful thing a program does,
+      from reading files to sending packets, goes through one.
+    tools: [python, linux]
+    see: [os.basics.kernel-user-mode]
+
+  - id: os.basics.system-calls#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a system call is
+    body: >
+      A **system call** is the official interface for a user program to
+      request a kernel service. Linux has around 350 of them.
+
+
+      - **Files**: open, read, write, close.
+
+      - **Processes**: fork, exec, exit, wait.
+
+      - **Memory**: mmap, brk.
+
+      - **Network**: socket, connect, send, recv.
+
+
+      Programs rarely call them directly. Libraries like the **C standard
+      library** wrap them in friendly functions, and language runtimes build
+      on those.
+    tools: [linux, c]
+
+  - id: os.basics.system-calls#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why they're expensive
+    body: >
+      A system call is much slower than a normal function call:
+
+
+      - The CPU **switches to kernel mode** and back.
+
+      - The kernel **checks arguments** and permissions.
+
+      - CPU caches and pipelines are disturbed.
+
+
+      Typical cost: hundreds of nanoseconds or more, versus a few nanoseconds
+      for a function call. That's why I/O libraries **buffer**: one write of
+      64 KB beats 64,000 writes of one byte.
+    tools: [linux]
+    see: [os.storage.buffering-fsync]
+
+  - id: os.basics.system-calls#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Following one write call
+    intro: >
+      A program asks the C library to write "hi" to standard output.
+    steps:
+      - text: "The library puts the syscall number for write and its arguments in CPU registers."
+        state: "user mode"
+      - text: "It runs the syscall instruction; the CPU traps into the kernel."
+        state: "kernel mode"
+      - text: "The kernel looks up the handler, checks the file descriptor and copies the bytes."
+        state: "terminal gets 'hi'"
+      - text: "The kernel puts the result (2 bytes written) in a register and returns."
+        state: "back in user mode ✓"
+    takeaway: >
+      A system call is a controlled, numbered request across the user–kernel
+      boundary.
+    tools: [linux, c]
+
+  - id: os.basics.system-calls#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **strace** (Linux) lists every system call a program makes: great for
+        "why is this hanging?" or "which config file is it reading?".
+
+      - **"Too many open files"** errors come from limits on file descriptors
+        returned by open and socket.
+
+      - **Container security** (seccomp) blocks dangerous system calls.
+
+      - **io_uring** lets Linux programs batch I/O to cut syscall overhead.
+    tools: [linux, docker]
+
+  - id: os.basics.system-calls#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Function call vs system call
+    columns: [Function call, System call]
+    rows:
+      - [Runs in, User mode, Kernel mode]
+      - [Cost, A few nanoseconds, Hundreds of nanoseconds+]
+      - [Can access hardware, "No", Via the kernel]
+      - [Example, Sorting a list, Reading a file]
+    takeaway: >
+      Crossing into the kernel is powerful but costly; batch where you can.
+
+  - id: os.basics.system-calls#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - System calls are **how programs ask the kernel** for services.
+
+      - Wrapped by libraries such as the **C standard library**.
+
+      - Each one **switches modes**: far costlier than a function call.
+
+      - **Buffering** reduces syscall count; **strace** shows them.
+
+  # ───────────── RECALL ─────────────
+  - id: os.basics.system-calls#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a system call?
+    back: >
+      The interface a user program uses to **request a service from the
+      kernel**, such as reading a file or creating a process.
+    deeper: >
+      It works by placing a call number and arguments in registers and
+      running a special trap instruction that switches into kernel mode.
+    teach: os.basics.system-calls#02
+
+  - id: os.basics.system-calls#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do I/O libraries buffer writes?
+    back: >
+      Each system call is **expensive** because of the mode switch, so
+      batching many small writes into one large write is much faster.
+    deeper: >
+      Buffered streams collect bytes in user memory and flush them in one
+      call when full, on newline, or when closed.
+    teach: os.basics.system-calls#03
+
+  - id: os.basics.system-calls#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Python's print function writes to the terminal without involving the kernel.
+    answer: false
+    explain: >
+      It ends in a write system call; user programs can't reach the terminal
+      directly.
+    teach: os.basics.system-calls#01
+
+  - id: os.basics.system-calls#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A service hangs on startup. Which tool shows which system call it's stuck in?
+    options:
+      - "strace"
+      - "gzip"
+      - "ping"
+      - "git"
+    answer: 0
+    explain: >
+      strace prints each system call with its arguments and results as it
+      happens.
+    teach: os.basics.system-calls#05

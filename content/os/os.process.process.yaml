@@ -1,0 +1,195 @@
+concept: os.process.process
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 3"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 4 (The Process)"
+  - "Linux man pages — ps(1), proc(5)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.process.process#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One recipe, three cooks
+    body: >
+      Open three terminal windows and run the same Python script in each.
+      There's one file on disk, but three independent runs, each with its own
+      variables, its own progress and its own ID. Kill one and the others
+      carry on.
+
+
+      The file is a **program**: a recipe. Each run is a **process**: a cook
+      actually following the recipe, with their own ingredients and place in
+      the steps.
+    tools: [linux, python]
+
+  - id: os.process.process#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a process has
+    body: >
+      A **process** is a program in execution. The OS gives each one:
+
+
+      - a private **address space**: code, data, heap and stack;
+
+      - **CPU state**: the program counter and registers;
+
+      - **OS resources**: open files, sockets, current directory;
+
+      - an identity: a **process ID (PID)**, a parent, an owner user.
+
+
+      The kernel keeps all this in a **process control block (PCB)**. On
+      Linux you can peek at it under /proc followed by the PID.
+    tools: [linux]
+    see: [os.process.memory-layout]
+
+  - id: os.process.process#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Isolation
+    body: >
+      Processes are **isolated** by default:
+
+
+      - One process **can't read or write** another's memory.
+
+      - A crash kills **only that process**.
+
+      - Sharing data needs explicit **IPC**: pipes, sockets, shared memory.
+
+
+      This is why Chrome runs each tab in its own process: a crashing or
+      compromised tab can't take down or spy on the others. The cost is more
+      memory and slower communication than threads.
+    tools: [chrome-devtools]
+    see: [os.process.ipc, os.threads.process-vs-thread]
+
+  - id: os.process.process#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From file to running process
+    intro: >
+      You type "python3 app.py" in a shell.
+    steps:
+      - text: "The shell asks the kernel to create a new process."
+        state: "PID 4211 created"
+      - text: "The kernel loads the python3 program into the new address space."
+        state: "code + data loaded"
+      - text: "It sets up a stack, opens standard input, output and error."
+        state: "ready to run"
+      - text: "The scheduler gives it CPU time; Python starts reading app.py."
+        state: "running ✓"
+    takeaway: >
+      Starting a program means building a fresh, isolated container of state
+      around it.
+    tools: [linux, bash]
+
+  - id: os.process.process#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ps, top and htop** list processes with PID, CPU and memory.
+
+      - **Task Manager** (Windows) and **Activity Monitor** (macOS) do the
+        same.
+
+      - **Web servers** like Gunicorn and PHP-FPM run several worker
+        processes for isolation and to use all cores.
+
+      - **Containers** are processes with extra isolation from namespaces and
+        cgroups.
+    tools: [linux, windows, macos, docker]
+    see: [os.virtualization.namespaces-cgroups]
+
+  - id: os.process.process#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Program vs process
+    columns: [Program, Process]
+    rows:
+      - [What it is, File on disk, Running instance]
+      - [State, None, "Memory, registers, files"]
+      - [How many, One file, Many at once]
+      - [Lifetime, Until deleted, Until it exits]
+    takeaway: >
+      A program is passive; a process is the program in action.
+
+  - id: os.process.process#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Program** = code on disk; **process** = it running.
+
+      - Each process has its own **address space, registers, open files,
+        PID**.
+
+      - Kernel tracks it in a **PCB**.
+
+      - Processes are **isolated**; sharing needs IPC.
+
+  # ───────────── RECALL ─────────────
+  - id: os.process.process#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a process consist of?
+    back: >
+      A private **address space** (code, data, heap, stack), **CPU state**,
+      **OS resources** like open files, and an ID, all tracked in a **PCB**.
+    deeper: >
+      The process control block holds the PID, state, saved registers, memory
+      mappings, open file table and scheduling info.
+    teach: os.process.process#02
+
+  - id: os.process.process#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does Chrome run each tab in a separate process?
+    back: >
+      **Isolation**: a crashing or hacked tab can't crash or read the others,
+      because processes don't share memory.
+    deeper: >
+      The trade-off is higher memory use and slower communication between
+      tabs and the browser, which must use IPC.
+    teach: os.process.process#03
+
+  - id: os.process.process#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Running the same program twice creates one process with two threads.
+    answer: false
+    explain: >
+      Each run is a separate process with its own PID and memory.
+    teach: os.process.process#01
+
+  - id: os.process.process#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which of these belongs to a process but NOT to the program file?
+    options:
+      - "The machine code"
+      - "The list of open files"
+      - "The file name"
+      - "The file size"
+    answer: 1
+    explain: >
+      Open files are runtime state the OS keeps for a running process.
+    teach: os.process.process#06

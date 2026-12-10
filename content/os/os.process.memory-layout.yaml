@@ -1,0 +1,196 @@
+concept: os.process.memory-layout
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §3.1"
+  - "Bryant, O'Hallaron — Computer Systems: A Programmer's Perspective, ch. 9"
+  - "Linux man pages — proc(5) /proc/[pid]/maps"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.process.memory-layout#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Stack overflow, the original
+    body: >
+      A recursive function forgets its base case. After about ten thousand
+      calls, the program dies with "stack overflow" or "maximum recursion
+      depth exceeded". Yet the same machine happily holds a 2 GB list in
+      memory.
+
+
+      Why does one run out so fast? Because a process's memory isn't one big
+      pool. It's split into **regions** with different jobs and very
+      different sizes.
+    tools: [python, java]
+    see: [cs.langs.stack-vs-heap]
+
+  - id: os.process.memory-layout#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four main regions
+    body: >
+      From low addresses to high, a typical process has:
+
+
+      - **Code (text)**: the machine instructions; read-only.
+
+      - **Data**: global and static variables, both initialised (data) and
+        zeroed (BSS).
+
+      - **Heap**: memory allocated at runtime by malloc or new; **grows
+        upward**.
+
+      - **Stack**: function call frames with locals and return addresses;
+        **grows downward**.
+
+
+      Shared libraries and memory-mapped files sit in the gap between heap
+      and stack.
+    tools: [c, linux]
+
+  - id: os.process.memory-layout#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Stack vs heap in practice
+    body: >
+      - The **stack** is small (often 1–8 MB per thread), fast, and managed
+        automatically: a frame appears on call and vanishes on return.
+
+      - The **heap** is large and flexible but must be managed: freed by hand
+        in C, or by a **garbage collector** in Java, Python and Go.
+
+      - **Stack overflow**: too-deep recursion or huge local arrays.
+
+      - **Heap problems**: memory leaks, fragmentation, use-after-free.
+
+
+      Each thread gets its **own stack**; all threads share one heap.
+    tools: [java, python, go, c]
+    see: [os.threads.thread]
+
+  - id: os.process.memory-layout#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Where each value lives
+    intro: >
+      A C program has a global counter, calls a function with a local int, and that function mallocs a buffer.
+    steps:
+      - text: "The global counter is placed in the data region at load time."
+        state: "data: counter"
+      - text: "Calling the function pushes a frame with the local int on the stack."
+        state: "stack: local int"
+      - text: "malloc reserves 1 KB on the heap; the local pointer on the stack points to it."
+        state: "heap: 1 KB buffer"
+      - text: "The function returns; its frame disappears, but the heap buffer stays."
+        state: "leak unless freed"
+    takeaway: >
+      Stack memory ends with the call; heap memory lives until freed or
+      collected.
+    tools: [c]
+
+  - id: os.process.memory-layout#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **JVM flags** set heap size (Xmx) and thread stack size (Xss)
+        separately.
+
+      - **Python** raises RecursionError at about 1,000 calls to protect the
+        C stack.
+
+      - **/proc/PID/maps** on Linux lists every region of a process.
+
+      - **Security**: address space layout randomisation (ASLR) shuffles
+        region positions to make exploits harder.
+    tools: [jvm, python, linux]
+
+  - id: os.process.memory-layout#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Stack vs heap
+    columns: [Stack, Heap]
+    rows:
+      - [Holds, Call frames and locals, Dynamically allocated objects]
+      - [Size, Small (MBs), Large (GBs)]
+      - [Freed, On function return, By you or GC]
+      - ["Per thread?", One each, Shared]
+    takeaway: >
+      Stack for short-lived call data; heap for anything that outlives a call.
+
+  - id: os.process.memory-layout#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Regions: **code, data, heap, stack**.
+
+      - Heap grows **up**, stack grows **down**.
+
+      - Stack: small, automatic, **per thread**.
+
+      - Heap: large, manual or **garbage collected**, shared.
+
+  # ───────────── RECALL ─────────────
+  - id: os.process.memory-layout#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the main regions of a process's memory?
+    back: >
+      **Code** (instructions), **data** (globals), **heap** (dynamic
+      allocations) and **stack** (call frames and locals).
+    deeper: >
+      Data splits into initialised data and zeroed BSS. Shared libraries and
+      memory-mapped files live between heap and stack.
+    teach: os.process.memory-layout#02
+
+  - id: os.process.memory-layout#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does deep recursion crash when the heap still has plenty of room?
+    back: >
+      Each call uses a **stack frame**, and the stack is **small and fixed**
+      per thread, so it overflows long before the heap fills.
+    deeper: >
+      Stacks are typically 1 to 8 MB. Converting recursion to a loop or an
+      explicit heap-based stack avoids the limit.
+    teach: os.process.memory-layout#03
+
+  - id: os.process.memory-layout#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: All threads in a process share the same stack.
+    answer: false
+    explain: >
+      Each thread has its own stack; they share the heap, code and data.
+    teach: os.process.memory-layout#03
+
+  - id: os.process.memory-layout#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where does an object created with "new" in Java live?
+    options:
+      - "Code region"
+      - "Stack"
+      - "Heap"
+      - "BSS"
+    answer: 2
+    explain: >
+      Objects go on the heap; the local variable holding the reference sits
+      on the stack.
+    teach: os.process.memory-layout#06

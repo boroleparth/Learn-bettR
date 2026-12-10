@@ -1,0 +1,197 @@
+concept: os.basics.kernel-user-mode
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §1.4 (Dual-mode operation)"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 6 (Limited Direct Execution)"
+  - "Intel 64 and IA-32 Architectures Software Developer's Manual — Protection rings"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.basics.kernel-user-mode#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why a buggy app can't crash the laptop
+    body: >
+      A program has a bug and writes to a random memory address. On old home
+      computers from the 1980s, that could freeze the whole machine. Today the
+      program just dies with "segmentation fault" and everything else keeps
+      running.
+
+
+      The difference is built into the CPU itself: two **privilege levels**.
+      Ordinary programs run in a restricted **user mode**; only the kernel
+      runs in all-powerful **kernel mode**.
+    tools: [linux]
+    see: [os.basics.what-is-os]
+
+  - id: os.basics.kernel-user-mode#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two modes
+    body: >
+      The CPU has a **mode bit** that says which level is running:
+
+
+      - **Kernel mode**: can run every instruction, touch all memory, talk to
+        devices, change page tables and turn off interrupts.
+
+      - **User mode**: can't run **privileged instructions** or touch memory
+        it doesn't own. Trying causes a **trap** into the kernel, which
+        usually kills the program.
+
+
+      x86 calls these **rings**: ring 0 for the kernel, ring 3 for apps.
+    tools: [linux]
+
+  - id: os.basics.kernel-user-mode#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Crossing the line
+    body: >
+      User programs enter kernel mode only through **controlled doors**:
+
+
+      - **System calls**: the program deliberately asks for a service.
+
+      - **Interrupts**: hardware like a timer or network card needs
+        attention.
+
+      - **Exceptions**: the program did something illegal, like divide by
+        zero or touch bad memory.
+
+
+      Each switches to kernel mode and jumps to a **fixed kernel handler**, so
+      a program can never choose where kernel code starts running. The kernel
+      switches back to user mode when done.
+    tools: [linux]
+    see: [os.basics.system-calls]
+
+  - id: os.basics.kernel-user-mode#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A program touches forbidden memory
+    intro: >
+      A C program follows a bad pointer to an address it doesn't own.
+    steps:
+      - text: "The CPU, in user mode, tries the memory access."
+        state: "user mode"
+      - text: "The memory unit finds no valid mapping and raises a fault."
+        state: "trap to kernel mode"
+      - text: "The kernel's fault handler sees an illegal access by this process."
+        state: "kernel decides"
+      - text: "It sends the process SIGSEGV; the process dies; other programs carry on."
+        state: "crash contained ✓"
+    takeaway: >
+      Hardware enforcement plus a kernel handler turns a wild bug into one
+      dead process.
+    tools: [linux, c]
+
+  - id: os.basics.kernel-user-mode#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Kernel bugs** are serious: a crash there is a whole-machine crash
+        (kernel panic, blue screen).
+
+      - **The 2024 CrowdStrike outage** came from a faulty kernel-mode driver,
+        crashing millions of Windows machines.
+
+      - **eBPF** lets safe, verified code run in the Linux kernel for
+        observability and networking.
+
+      - **Mode switches cost time**, so high-performance I/O tries to make
+        fewer system calls.
+    tools: [linux, windows]
+
+  - id: os.basics.kernel-user-mode#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Kernel mode vs user mode
+    columns: [Kernel mode, User mode]
+    rows:
+      - [Who runs here, OS kernel and drivers, Apps and libraries]
+      - [Privileged instructions, Allowed, Trap]
+      - [Memory access, All of it, Own memory only]
+      - [Crash impact, Whole machine, One process]
+    takeaway: >
+      Keep as little code as possible in kernel mode.
+
+  - id: os.basics.kernel-user-mode#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - CPU has **kernel mode** (full power) and **user mode** (restricted).
+
+      - Enter the kernel via **system calls, interrupts, exceptions**.
+
+      - Entry points are **fixed**, chosen by the kernel.
+
+      - User bugs kill a process; kernel bugs crash the machine.
+
+  # ───────────── RECALL ─────────────
+  - id: os.basics.kernel-user-mode#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between kernel mode and user mode?
+    back: >
+      **Kernel mode** can run any instruction and access all memory; **user
+      mode** is restricted to its own memory and non-privileged instructions.
+    deeper: >
+      The CPU tracks the current mode in hardware. On x86 these are ring 0
+      and ring 3. Privileged actions from user mode cause a trap to the
+      kernel.
+    teach: os.basics.kernel-user-mode#02
+
+  - id: os.basics.kernel-user-mode#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a mode switch jump only to fixed kernel addresses?
+    back: >
+      So a user program **can't choose** which kernel code runs; it could
+      otherwise skip security checks.
+    deeper: >
+      The kernel sets up a table of handlers at boot. System calls,
+      interrupts and exceptions all enter through those handlers.
+    teach: os.basics.kernel-user-mode#03
+
+  - id: os.basics.kernel-user-mode#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Running a program as the root user makes it run in kernel mode.
+    answer: false
+    explain: >
+      Root is a user-level permission. Root programs still run in user mode
+      and use system calls.
+    teach: os.basics.kernel-user-mode#02
+
+  - id: os.basics.kernel-user-mode#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which event does NOT switch the CPU into kernel mode?
+    options:
+      - "A system call"
+      - "A timer interrupt"
+      - "A divide-by-zero exception"
+      - "Calling a function in the same program"
+    answer: 3
+    explain: >
+      A normal function call stays in user mode; the other three trap into
+      the kernel.
+    teach: os.basics.kernel-user-mode#03

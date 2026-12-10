@@ -1,0 +1,178 @@
+concept: os.basics.what-is-os
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 1"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 2 (Introduction)"
+  - "Tanenbaum, Bos — Modern Operating Systems, 4th ed., ch. 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.basics.what-is-os#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Forty apps, one CPU, no fights
+    body: >
+      Your laptop is running a browser with 30 tabs, a music player, a chat
+      app and a code editor. There are maybe 8 CPU cores and 16 GB of memory.
+      Yet nothing overwrites anything else, the music never stutters, and a
+      crashed tab doesn't take the laptop down.
+
+
+      Something is refereeing all of this. That's the **operating system**:
+      the software that sits between programs and hardware, sharing it out
+      fairly and safely.
+    tools: [linux, windows, macos]
+
+  - id: os.basics.what-is-os#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two jobs
+    body: >
+      An OS does two big things:
+
+
+      - **Resource manager**: it decides who gets the CPU, how much memory,
+        which disk blocks and which network packets, and keeps programs
+        **isolated** from each other.
+
+      - **Abstraction provider**: it hides messy hardware behind clean ideas:
+        **processes** instead of raw CPU, **virtual memory** instead of RAM
+        chips, **files** instead of disk sectors, **sockets** instead of
+        network cards.
+
+
+      Programs ask for these services through **system calls**.
+    tools: [linux]
+    see: [os.basics.system-calls]
+
+  - id: os.basics.what-is-os#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Kernel and everything else
+    body: >
+      - The **kernel** is the core of the OS: it runs with full hardware
+        access and handles scheduling, memory, devices and security.
+
+      - Around it sit **system programs**: the shell, init system, drivers'
+        helper tools, file managers.
+
+      - **Device drivers** let the kernel talk to specific hardware.
+
+
+      "Linux" strictly means the kernel; Ubuntu or Android add their own
+      system software on top of it.
+    tools: [linux, android]
+    see: [os.basics.kernel-user-mode]
+
+  - id: os.basics.what-is-os#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: What happens when you open a file
+    intro: >
+      A text editor opens notes.txt and shows it on screen.
+    steps:
+      - text: "The editor asks the OS to open notes.txt via a system call."
+        state: "request to kernel"
+      - text: "The kernel checks permissions and finds the file's blocks on disk."
+        state: "access allowed"
+      - text: "The disk driver reads the blocks; the kernel copies data into the editor's memory."
+        state: "data in RAM"
+      - text: "The editor asks the OS to draw text; the graphics stack updates the screen."
+        state: "file visible ✓"
+    takeaway: >
+      The program never touches the disk or screen directly; the OS does it
+      on its behalf.
+    tools: [linux]
+
+  - id: os.basics.what-is-os#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Servers** overwhelmingly run Linux; most cloud VMs and containers
+        are Linux.
+
+      - **Phones** run Android (a Linux kernel) or iOS (Darwin, like macOS).
+
+      - **Performance issues** in production are often OS issues: CPU
+        contention, memory pressure, too many open files.
+
+      - **Interviews** love OS fundamentals: processes, threads, memory,
+        deadlocks.
+    tools: [linux, android, macos, aws-ec2]
+
+  - id: os.basics.what-is-os#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - The OS **manages resources** and **provides abstractions**.
+
+      - It **isolates** programs from each other.
+
+      - The **kernel** is its privileged core.
+
+      - Programs reach it through **system calls**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.basics.what-is-os#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the two main jobs of an operating system?
+    back: >
+      **Managing resources** (CPU, memory, disk, devices) among programs, and
+      **providing abstractions** like processes, files and virtual memory.
+    deeper: >
+      It also isolates programs so one can't read or corrupt another's
+      memory, and enforces security such as file permissions.
+    teach: os.basics.what-is-os#02
+
+  - id: os.basics.what-is-os#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why don't programs talk to hardware directly?
+    back: >
+      The OS must keep hardware **shared safely**: direct access would let any
+      program crash the machine or read others' data.
+    deeper: >
+      Abstractions also make programs portable: the same code reads a file
+      whether it's on an SSD, a hard drive or a network share.
+    teach: os.basics.what-is-os#04
+
+  - id: os.basics.what-is-os#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Ubuntu and Linux are two names for the same thing.
+    answer: false
+    explain: >
+      Linux is the kernel. Ubuntu is a distribution: the Linux kernel plus
+      system software and tools.
+    teach: os.basics.what-is-os#03
+
+  - id: os.basics.what-is-os#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is an abstraction the OS provides over a disk?
+    options:
+      - "Process"
+      - "File"
+      - "Socket"
+      - "Thread"
+    answer: 1
+    explain: >
+      Files hide disk sectors and blocks behind named, readable data.
+    teach: os.basics.what-is-os#02

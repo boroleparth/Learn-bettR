@@ -1,0 +1,192 @@
+concept: os.process.states
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §3.1.2"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 4"
+  - "Linux man pages — ps(1) PROCESS STATE CODES"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.process.states#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Hundreds of processes, eight cores
+    body: >
+      Run top on a laptop and you'll see 400 processes. With 8 cores, at most
+      8 can actually run at any instant. So what are the other 392 doing?
+
+
+      Almost all of them are **waiting**: for a key press, a network packet,
+      a disk read or a timer. The OS tracks every process's **state** so it
+      knows which ones are worth giving the CPU to right now.
+    tools: [linux]
+    see: [os.process.process]
+
+  - id: os.process.states#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The five classic states
+    body: >
+      - **New**: being created.
+
+      - **Ready**: could run, waiting for a CPU.
+
+      - **Running**: executing on a CPU right now.
+
+      - **Blocked (waiting)**: can't continue until an event happens, such as
+        I/O finishing.
+
+      - **Terminated**: finished; waiting for the parent to collect its exit
+        status.
+
+
+      The scheduler only ever picks from the **ready** queue.
+    tools: [linux]
+
+  - id: os.process.states#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The transitions
+    body: >
+      - **Ready → Running**: the scheduler dispatches it.
+
+      - **Running → Ready**: its time slice ends, or a higher-priority process
+        arrives (**preemption**).
+
+      - **Running → Blocked**: it asks for I/O or waits on a lock.
+
+      - **Blocked → Ready**: the I/O completes or the lock frees.
+
+      - **Running → Terminated**: it exits.
+
+
+      Note: Blocked never goes straight to Running; it must queue as ready
+      first.
+    tools: [linux]
+    see: [os.process.scheduling]
+
+  - id: os.process.states#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A web server handles one request
+    intro: >
+      A server process is idle, waiting for a connection.
+    steps:
+      - text: "It waits on accept for a new connection."
+        state: "blocked"
+      - text: "A request arrives; the network interrupt wakes it."
+        state: "ready"
+      - text: "The scheduler picks it; it parses the request."
+        state: "running"
+      - text: "It queries the database and waits for the reply."
+        state: "blocked"
+      - text: "The reply arrives; it's scheduled again and sends the response."
+        state: "ready → running"
+    takeaway: >
+      Most of a server's life is blocked on I/O, which frees the CPU for
+      others.
+    tools: [linux, postgresql]
+
+  - id: os.process.states#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ps and top** show state codes: R (running or ready), S (sleeping,
+        blocked), D (uninterruptible disk wait), Z (zombie), T (stopped).
+
+      - **Load average** on Linux counts processes in R and D states.
+
+      - **Lots of D-state processes** usually means slow storage or a stuck
+        network filesystem.
+
+      - **Ctrl+Z** moves a shell job to the stopped (T) state.
+    tools: [linux, bash]
+    see: [os.process.zombie-orphan]
+
+  - id: os.process.states#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Ready vs blocked
+    columns: [Ready, Blocked]
+    rows:
+      - [Waiting for, A CPU, "An event (I/O, lock)"]
+      - ["Can run now?", "Yes, if given CPU", "No"]
+      - [Leaves when, Scheduler picks it, Event happens]
+    takeaway: >
+      Ready processes compete for the CPU; blocked ones don't.
+
+  - id: os.process.states#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - States: **new, ready, running, blocked, terminated**.
+
+      - Scheduler picks only from **ready**.
+
+      - I/O → **blocked**; I/O done → **ready**.
+
+      - Time slice over → back to **ready** (preemption).
+
+  # ───────────── RECALL ─────────────
+  - id: os.process.states#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the main process states?
+    back: >
+      **New, ready, running, blocked (waiting)** and **terminated**.
+    deeper: >
+      Linux shows them as codes like R, S, D, T and Z in ps. Ready and running
+      both appear as R.
+    teach: os.process.states#02
+
+  - id: os.process.states#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a process go to "ready" and not "running" when its I/O completes?
+    back: >
+      Another process may hold the CPU; the woken process must **wait its
+      turn** in the ready queue for the scheduler to pick it.
+    deeper: >
+      Only the scheduler moves processes onto a CPU. A high-priority wakeup
+      may trigger preemption, but it still passes through ready.
+    teach: os.process.states#03
+
+  - id: os.process.states#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A process blocked on disk I/O is using CPU time while it waits.
+    answer: false
+    explain: >
+      Blocked processes don't run; the CPU goes to ready processes instead.
+    teach: os.process.states#04
+
+  - id: os.process.states#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A running process's time slice expires. Which state does it move to?
+    options:
+      - "Blocked"
+      - "Ready"
+      - "Terminated"
+      - "New"
+    answer: 1
+    explain: >
+      It can still run, so it rejoins the ready queue.
+    teach: os.process.states#03

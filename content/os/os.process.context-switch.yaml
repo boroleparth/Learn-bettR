@@ -1,0 +1,199 @@
+concept: os.process.context-switch
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §3.2.3"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 6"
+  - "Brendan Gregg — Systems Performance, 2nd ed., ch. 6 (CPUs)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.process.context-switch#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The bookmark and the desk
+    body: >
+      You're reading a textbook when a friend calls with an urgent question.
+      You put in a bookmark, clear the desk, pull out their notes, help them,
+      then put everything back and find your place again.
+
+
+      The swap itself is pure overhead: no reading or helping happens during
+      it. CPUs do this constantly, thousands of times a second. It's called a
+      **context switch**, and too many of them quietly eat performance.
+    tools: [linux]
+    see: [os.process.states]
+
+  - id: os.process.context-switch#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What gets saved and restored
+    body: >
+      A **context switch** moves the CPU from one process or thread to
+      another. The kernel:
+
+
+      - saves the current one's **registers, program counter and stack
+        pointer** into its PCB;
+
+      - picks the next ready one;
+
+      - loads that one's saved registers;
+
+      - for a different **process**, also switches the **address space**
+        (page tables).
+
+
+      Triggers: a timer interrupt ending a time slice, a blocking call, or a
+      higher-priority task waking.
+    tools: [linux]
+
+  - id: os.process.context-switch#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The hidden costs
+    body: >
+      The save and restore takes about a microsecond or a few. The bigger
+      cost comes after:
+
+
+      - **CPU caches** are full of the old task's data; the new one starts
+        with cache misses.
+
+      - Switching address spaces can flush the **TLB**, the cache of memory
+        translations.
+
+      - **Pipelines and branch predictors** are cold.
+
+
+      Thread switches within one process are cheaper: the address space stays
+      the same.
+    tools: [linux]
+    see: [os.memory.paging]
+
+  - id: os.process.context-switch#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A timer-driven switch
+    intro: >
+      Process A is crunching numbers; process B is ready and waiting.
+    steps:
+      - text: "The hardware timer fires; the CPU traps into the kernel."
+        state: "A interrupted"
+      - text: "The kernel saves A's registers and program counter to A's PCB."
+        state: "A → ready"
+      - text: "The scheduler chooses B and loads its page tables and registers."
+        state: "B restored"
+      - text: "The kernel returns to user mode, resuming B where it stopped."
+        state: "B running ✓"
+    takeaway: >
+      Neither process notices; each thinks it ran continuously.
+    tools: [linux]
+
+  - id: os.process.context-switch#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **vmstat** shows context switches per second in the "cs" column;
+        **pidstat -w** breaks them down per process.
+
+      - **Too many threads** (thousands contending for a few cores) can spend
+        more time switching than working.
+
+      - **Event loops** in Node.js and nginx handle many connections on few
+        threads, avoiding switches.
+
+      - **Pinning** latency-critical work to dedicated cores reduces switches.
+    tools: [linux, nodejs, nginx]
+    see: [os.threads.async-io]
+
+  - id: os.process.context-switch#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Process switch vs thread switch
+    columns: [Process switch, Thread switch (same process)]
+    rows:
+      - [Registers saved, "Yes", "Yes"]
+      - [Address space changed, "Yes", "No"]
+      - [TLB impact, Often flushed, Kept]
+      - [Relative cost, Higher, Lower]
+    takeaway: >
+      Threads switch cheaper because they share memory mappings.
+
+  - id: os.process.context-switch#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Context switch = **save one task's CPU state, load another's**.
+
+      - Triggered by **timer, blocking, or priority**.
+
+      - Real cost: **cold caches and TLB**, not just copying registers.
+
+      - Thread switches are **cheaper** than process switches.
+
+  # ───────────── RECALL ─────────────
+  - id: os.process.context-switch#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What happens during a context switch?
+    back: >
+      The kernel **saves** the running task's registers and program counter,
+      picks another task, and **restores** its saved state (and address space
+      if it's another process).
+    deeper: >
+      State is saved in the process or thread control block. The switch is
+      usually triggered by a timer interrupt, a blocking call or a wakeup.
+    teach: os.process.context-switch#02
+
+  - id: os.process.context-switch#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can too many threads make a program slower?
+    back: >
+      The CPU spends more time **context switching** and refilling **cold
+      caches** than doing useful work.
+    deeper: >
+      Thread pools sized near the core count (for CPU work) and event loops
+      (for I/O) keep switching overhead low.
+    teach: os.process.context-switch#03
+
+  - id: os.process.context-switch#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The main cost of a context switch is copying the registers.
+    answer: false
+    explain: >
+      Copying registers is quick. Cold caches and TLB misses afterwards cost
+      far more.
+    teach: os.process.context-switch#03
+
+  - id: os.process.context-switch#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Why is switching between two threads of one process cheaper than between two processes?
+    options:
+      - "Threads have no registers"
+      - "The address space doesn't change"
+      - "Threads never use the kernel"
+      - "Threads share a stack"
+    answer: 1
+    explain: >
+      Same page tables, so the TLB and memory mappings stay valid.
+    teach: os.process.context-switch#06

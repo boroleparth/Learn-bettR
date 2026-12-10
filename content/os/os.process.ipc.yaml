@@ -1,0 +1,195 @@
+concept: os.process.ipc
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §3.4–3.8"
+  - "Linux man pages — pipe(7), shm_overview(7), unix(7), mq_overview(7)"
+  - "Kerrisk — The Linux Programming Interface, ch. 43"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.process.ipc#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Isolated, but they still need to talk
+    body: >
+      Processes are walled off from each other on purpose. But real systems
+      are teams: a shell pipeline chains five programs, your browser's tab
+      processes talk to the main process, a web app talks to Postgres on the
+      same machine.
+
+
+      **Inter-process communication (IPC)** is the set of OS mechanisms that
+      let isolated processes exchange data in controlled ways.
+    tools: [linux, postgresql]
+    see: [os.process.process]
+
+  - id: os.process.ipc#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Message-passing styles
+    body: >
+      - **Pipes**: a one-way byte stream, usually between parent and child,
+        as in shell pipelines. **Named pipes** (FIFOs) have a file name so
+        unrelated processes can use them.
+
+      - **Sockets**: two-way streams. **Unix domain sockets** connect
+        processes on one machine; TCP sockets work across machines.
+
+      - **Message queues**: the kernel holds discrete messages until read.
+
+      - **Signals**: tiny notifications like "stop" or "reload", no data.
+
+
+      The kernel copies data between processes, which is safe but has a cost.
+    tools: [linux, bash]
+    see: [eng.linux.pipes-redirection]
+
+  - id: os.process.ipc#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Shared memory
+    body: >
+      **Shared memory** maps the **same physical pages** into two processes'
+      address spaces.
+
+
+      - It's the **fastest** IPC: no copying, no kernel call per message.
+
+      - But processes must **synchronise** themselves with locks or
+        semaphores, or they'll corrupt each other's data.
+
+
+      PostgreSQL uses a big shared memory area for its buffer cache, shared by
+      all backend processes.
+    tools: [postgresql, linux]
+    see: [os.sync.semaphore]
+
+  - id: os.process.ipc#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A shell pipeline
+    intro: >
+      You run: cat access.log | grep 500 | wc -l
+    steps:
+      - text: "The shell creates two pipes, then forks three children."
+        state: "3 processes, 2 pipes"
+      - text: "Each child's stdout or stdin is pointed at the right pipe end before exec."
+        state: "plumbing connected"
+      - text: "cat writes lines into pipe 1; grep reads them, writes matches to pipe 2."
+        state: "streaming"
+      - text: "wc reads pipe 2 and prints the count when the pipe closes."
+        state: "42 ✓"
+    takeaway: >
+      Pipes let small, isolated programs compose into one workflow.
+    tools: [bash, linux]
+
+  - id: os.process.ipc#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Docker CLI** talks to the Docker daemon over a Unix socket.
+
+      - **Databases** accept local connections over Unix sockets, faster than
+        TCP loopback.
+
+      - **Chrome** uses message passing between browser, renderer and GPU
+        processes.
+
+      - **Signals**: SIGTERM asks a process to shut down; SIGHUP often means
+        reload config.
+
+      - **Across machines**, IPC becomes networking: HTTP, gRPC, Kafka.
+    tools: [docker, postgresql, grpc, kafka]
+
+  - id: os.process.ipc#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: IPC mechanisms
+    columns: [Speed, "Needs own locking?"]
+    rows:
+      - [Pipe, Medium, "No"]
+      - [Unix socket, Medium, "No"]
+      - [Message queue, Medium, "No"]
+      - [Shared memory, Fastest, "Yes"]
+    takeaway: >
+      Message passing is simpler and safer; shared memory is faster but
+      riskier.
+
+  - id: os.process.ipc#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - IPC: **pipes, sockets, message queues, signals, shared memory**.
+
+      - Message passing: kernel copies data, **safer**.
+
+      - Shared memory: **fastest**, needs **synchronisation**.
+
+      - Unix sockets for local services; TCP across machines.
+
+  # ───────────── RECALL ─────────────
+  - id: os.process.ipc#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Name four inter-process communication mechanisms.
+    back: >
+      **Pipes, sockets, message queues** and **shared memory** (signals are a
+      fifth, for simple notifications).
+    deeper: >
+      Pipes are one-way byte streams; sockets are two-way and can cross
+      machines; message queues hold discrete messages; shared memory maps the
+      same pages into both processes.
+    teach: os.process.ipc#02
+
+  - id: os.process.ipc#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is shared memory the fastest IPC?
+    back: >
+      Data **isn't copied** through the kernel; both processes read and write
+      the **same physical memory** directly.
+    deeper: >
+      The trade-off is that the processes must coordinate with locks or
+      semaphores, which message passing handles for you.
+    teach: os.process.ipc#03
+
+  - id: os.process.ipc#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An ordinary pipe lets data flow both ways between two processes.
+    answer: false
+    explain: >
+      A pipe is one-way. Two-way communication needs two pipes or a socket.
+    teach: os.process.ipc#02
+
+  - id: os.process.ipc#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: How does the docker command talk to the Docker daemon on the same machine by default?
+    options:
+      - "Shared memory"
+      - "A Unix domain socket"
+      - "Signals"
+      - "A named pipe to the kernel"
+    answer: 1
+    explain: >
+      The CLI sends API requests over a Unix socket file the daemon listens
+      on.
+    teach: os.process.ipc#05

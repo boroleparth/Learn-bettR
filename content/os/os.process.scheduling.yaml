@@ -1,0 +1,191 @@
+concept: os.process.scheduling
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 5"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 7–9"
+  - "Linux kernel documentation — CFS and EEVDF scheduler"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.process.scheduling#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who gets the CPU next?
+    body: >
+      You're on a video call while a big code build runs in the background.
+      The build would happily use every core for minutes. Yet your video
+      stays smooth and your typing never lags.
+
+
+      The **CPU scheduler** makes that happen. Many times a second it decides
+      which ready task runs next and for how long, balancing **fairness**,
+      **responsiveness** and **throughput**, goals that often pull in
+      different directions.
+    tools: [linux]
+    see: [os.process.context-switch]
+
+  - id: os.process.scheduling#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Time slices and preemption
+    body: >
+      - Each task gets a **time slice** (quantum), a few milliseconds of CPU.
+
+      - When it's used up, a timer interrupt lets the OS **preempt** the task
+        and run another.
+
+      - Tasks that **block** on I/O give up the CPU early.
+
+
+      Short slices feel responsive but waste time switching; long slices are
+      efficient but laggy. Interactive tasks that block often get **priority
+      boosts** so they respond quickly.
+    tools: [linux]
+
+  - id: os.process.scheduling#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Classic algorithms
+    body: >
+      - **First-come, first-served**: simple, but one long job holds everyone
+        up (the **convoy effect**).
+
+      - **Shortest job first**: minimises average waiting, but needs to know
+        job lengths and can starve long jobs.
+
+      - **Round robin**: everyone gets a slice in turn; fair and responsive.
+
+      - **Priority scheduling**: higher priority runs first; risks
+        **starvation** of low priority, fixed by **ageing** (raising priority
+        over time).
+
+
+      Linux uses a fair scheduler that tracks each task's CPU share.
+    tools: [linux]
+    see: [os.deadlock.livelock-starvation]
+
+  - id: os.process.scheduling#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Round robin with three jobs
+    intro: >
+      Jobs A (needs 30 ms), B (10 ms) and C (20 ms) arrive together. Time slice: 10 ms.
+    steps:
+      - text: "A runs 10 ms, then B runs 10 ms and finishes."
+        state: "t=20, B done"
+      - text: "C runs 10 ms, then A runs 10 ms."
+        state: "t=40"
+      - text: "C runs its last 10 ms and finishes."
+        state: "t=50, C done"
+      - text: "A runs its final 10 ms."
+        state: "t=60, A done"
+    takeaway: >
+      Short jobs finish early instead of waiting behind long ones.
+    tools: [linux]
+
+  - id: os.process.scheduling#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **nice and renice** lower or raise a process's priority on Linux.
+
+      - **Kubernetes CPU requests and limits** become cgroup CPU shares and
+        quotas enforced by the scheduler.
+
+      - **CPU throttling** in containers (hitting the limit) shows up as
+        latency spikes.
+
+      - **Real-time scheduling** classes exist for audio and industrial
+        control where deadlines matter.
+    tools: [linux, kubernetes, docker]
+
+  - id: os.process.scheduling#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Scheduling algorithms
+    columns: [Strength, Weakness]
+    rows:
+      - [First-come first-served, Simple, Convoy effect]
+      - [Shortest job first, Lowest average wait, Starves long jobs]
+      - [Round robin, Fair and responsive, Switching overhead]
+      - [Priority, Important work first, Starvation without ageing]
+    takeaway: >
+      Real schedulers mix ideas: priorities, slices and fairness tracking.
+
+  - id: os.process.scheduling#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Scheduler picks the next **ready** task and its **time slice**.
+
+      - **Preemption** via timer interrupts keeps things responsive.
+
+      - FCFS, SJF, **round robin**, priority.
+
+      - Fix **starvation** with **ageing**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.process.scheduling#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is round-robin scheduling?
+    back: >
+      Each ready task runs for a fixed **time slice** in turn; if unfinished,
+      it goes to the back of the queue.
+    deeper: >
+      It's fair and gives good response times. Slice length matters: too
+      short wastes time on context switches, too long feels like
+      first-come, first-served.
+    teach: os.process.scheduling#03
+
+  - id: os.process.scheduling#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do schedulers boost tasks that block on I/O often?
+    back: >
+      They're usually **interactive** (typing, UI, network), so running them
+      quickly keeps the system **responsive**, and they use little CPU.
+    deeper: >
+      CPU-heavy batch jobs can wait a little longer without anyone noticing.
+      Multi-level feedback queues and fair schedulers both favour such tasks.
+    teach: os.process.scheduling#02
+
+  - id: os.process.scheduling#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Shortest job first is the best choice for a general-purpose OS.
+    answer: false
+    explain: >
+      Job lengths are unknown in advance, and long jobs can starve.
+    teach: os.process.scheduling#03
+
+  - id: os.process.scheduling#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Low-priority jobs never run because high-priority work keeps arriving. What's the standard fix?
+    options:
+      - "Shorter time slices"
+      - "Ageing: raise priority as jobs wait"
+      - "First-come, first-served"
+      - "More threads"
+    answer: 1
+    explain: >
+      Ageing gradually lifts waiting jobs until they get CPU time.
+    teach: os.process.scheduling#03
