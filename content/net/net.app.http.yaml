@@ -1,0 +1,159 @@
+concept: net.app.http
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9110 — HTTP Semantics"
+  - "RFC 9112 — HTTP/1.1"
+  - "MDN Web Docs — An overview of HTTP"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.http#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The language of the web
+    body: >
+      Your browser loading a page, your mobile app calling an API, one
+      microservice calling another, a webhook from a payment provider: nearly
+      all of it is **HTTP**.
+
+
+      Developers read HTTP every day in browser DevTools, API docs, logs and
+      curl output. Once you can read a raw request and response, most web
+      bugs become much easier to find.
+    tools: [chrome-devtools]
+
+  - id: net.app.http#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Request in, response out
+    body: >
+      **HTTP** is a **request–response** protocol. A client sends a request;
+      the server sends back one response.
+
+
+      A **request** has:
+
+      - a **method** and **path**, such as GET /users/42;
+
+      - **headers**: metadata like Host, Authorization, Content-Type;
+
+      - an optional **body**, such as JSON for a POST.
+
+
+      A **response** has:
+
+      - a **status code**, such as 200 OK or 404 Not Found;
+
+      - **headers**, such as Content-Type and Cache-Control;
+
+      - a **body**: the HTML, JSON or file.
+
+
+      It runs over TCP, or QUIC for HTTP/3, usually inside TLS as HTTPS.
+
+  - id: net.app.http#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Reading a real exchange
+    intro: >
+      An app fetches a user profile from an API.
+    steps:
+      - text: "Request line: GET /users/42. The method is GET and the path is /users/42."
+        state: "GET /users/42"
+      - text: "Headers: Host says which site, Authorization carries the token, Accept asks for JSON."
+        state: "Host · Authorization · Accept"
+      - text: "Response line: 200 OK, so the request succeeded."
+        state: "200 OK"
+      - text: "Headers say Content-Type is application/json; the body holds the user's data."
+        state: "JSON body ✓"
+    takeaway: >
+      Method, path, headers and body going out; status, headers and body
+      coming back. That's every HTTP exchange.
+
+  - id: net.app.http#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Seeing HTTP on the job
+    body: >
+      - **Chrome DevTools' Network tab** lists every request with its headers,
+        status, timing and body.
+
+      - **curl -v** prints the raw request and response from the terminal.
+
+      - **Postman** builds and saves API requests for testing.
+
+      - **API docs** describe each endpoint as a method, path, headers and
+        expected responses.
+    tools: [chrome-devtools, curl, postman]
+
+  - id: net.app.http#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - HTTP: client **request**, server **response**.
+
+      - Request: **method + path**, headers, optional body.
+
+      - Response: **status code**, headers, body.
+
+      - Inspect with DevTools, curl or Postman.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.http#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the parts of an HTTP request?
+    back: >
+      A **method** and **path**, such as GET /users/42, then **headers** with
+      metadata, then an optional **body**.
+    deeper: >
+      The response mirrors it: a status code, headers, and a body holding
+      the requested content or an error description.
+    teach: net.app.http#02
+
+  - id: net.app.http#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is the Content-Type header important?
+    back: >
+      It tells the receiver **how to interpret the body**, such as JSON, HTML
+      or an image. A wrong value makes the other side misread the data.
+    deeper: >
+      Sending JSON labelled as plain text is a common reason APIs reject
+      requests or browsers display data incorrectly.
+    teach: net.app.http#03
+
+  - id: net.app.http#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: One HTTP request can receive several separate responses.
+    answer: false
+    explain: >
+      HTTP pairs each request with one response. Streams and real-time
+      updates use other techniques, such as WebSockets.
+    teach: net.app.http#02
+
+  - id: net.app.http#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which tool shows every HTTP request a web page makes?
+    options: ["The Network tab in browser DevTools", "ping", "traceroute", "The DNS cache"]
+    answer: 0
+    explain: >
+      DevTools' Network tab lists each request with its method, status,
+      headers, body and timing.
+    teach: net.app.http#04

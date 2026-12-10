@@ -1,0 +1,159 @@
+concept: net.app.https-tls
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3"
+  - "RFC 6797 — HTTP Strict Transport Security (HSTS)"
+  - "Let's Encrypt — How it works"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.https-tls#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The padlock, explained
+    body: >
+      On café Wi-Fi, anyone on the network could read plain HTTP traffic:
+      passwords, cookies, messages. With HTTPS they see only scrambled bytes,
+      and they can't impersonate the site either.
+
+
+      HTTPS is simply **HTTP inside TLS**. Almost every site now uses it,
+      browsers warn on anything else, and "explain the TLS handshake" is a
+      favourite interview question.
+
+  - id: net.app.https-tls#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What TLS guarantees
+    body: >
+      **TLS** gives a connection three guarantees:
+
+      - **Confidentiality**: data is encrypted, so eavesdroppers can't read
+        it.
+
+      - **Integrity**: tampering is detected.
+
+      - **Authentication**: the **certificate** proves you reached the real
+        site.
+
+
+      The **handshake** uses asymmetric crypto to verify the server and agree
+      on a **session key**; then fast symmetric encryption protects the data.
+      **TLS 1.3** does this in **one round trip**, versus two for TLS 1.2.
+
+
+      HTTPS hides the content and path, but **not** which IP, and usually
+      which domain, you're visiting.
+    see: [net.crypto.certificates]
+
+  - id: net.app.https-tls#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A TLS 1.3 handshake
+    intro: >
+      After the TCP connection opens, the browser sets up TLS with
+      bank.example.
+    steps:
+      - text: "ClientHello: the browser lists supported ciphers and sends its key-exchange share."
+        state: "ClientHello + key share"
+      - text: "ServerHello: the server sends its share, its certificate, and a signature proving it owns the key."
+        state: "ServerHello + certificate"
+      - text: "Both sides combine the shares into the same session key. The browser checks the certificate chain."
+        state: "session key · cert ✓"
+      - text: "Both send Finished messages. The HTTP request now flows encrypted with that key."
+        state: "encrypted HTTP 🔒"
+    takeaway: >
+      One round trip verifies the server and agrees a key that was never sent
+      over the network.
+
+  - id: net.app.https-tls#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: HTTPS on the job
+    body: >
+      - **Let's Encrypt** made certificates free and automatic.
+
+      - **TLS termination**: load balancers and CDNs often decrypt traffic
+        at the edge, then forward it to app servers.
+
+      - **HSTS** headers tell browsers to always use HTTPS for your site.
+
+      - **openssl s_client** inspects a server's TLS setup and certificate.
+
+      - **Mixed content** warnings appear when an HTTPS page loads HTTP
+        resources.
+    tools: [lets-encrypt, openssl, nginx]
+
+  - id: net.app.https-tls#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - HTTPS = **HTTP inside TLS**.
+
+      - TLS: **confidentiality, integrity, authentication**.
+
+      - Handshake: verify the certificate, agree a **session key**.
+
+      - TLS 1.3: **one round trip**; then fast symmetric encryption.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.https-tls#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What three guarantees does TLS provide?
+    back: >
+      **Confidentiality** (encrypted data), **integrity** (tampering is
+      detected) and **authentication** (the certificate proves the server's
+      identity).
+    deeper: >
+      Without authentication, you could have a perfectly encrypted connection
+      to an attacker, which is why certificates are essential.
+    teach: net.app.https-tls#02
+
+  - id: net.app.https-tls#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why doesn't TLS encrypt all data with asymmetric keys?
+    back: >
+      Asymmetric crypto is **much slower**. TLS uses it only to verify the
+      server and agree a key, then encrypts data with fast **symmetric**
+      ciphers.
+    deeper: >
+      Typical choices are AES or ChaCha20. The session key is fresh per
+      connection and never sent over the network.
+    teach: net.app.https-tls#03
+
+  - id: net.app.https-tls#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With HTTPS, network observers can't tell which website you're visiting.
+    answer: false
+    explain: >
+      They can't see paths or content, but they see the server's IP, and
+      usually the domain name from the handshake.
+    teach: net.app.https-tls#02
+
+  - id: net.app.https-tls#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: How many round trips does a TLS 1.3 handshake add before data can be sent?
+    options: ["Zero", "One", "Two", "Four"]
+    answer: 1
+    explain: >
+      TLS 1.3 needs one round trip, TLS 1.2 needed two. Resumed connections
+      can even send data immediately.
+    teach: net.app.https-tls#02

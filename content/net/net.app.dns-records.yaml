@@ -1,0 +1,157 @@
+concept: net.app.dns-records
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 1035 — Domain Names: Implementation and Specification"
+  - "RFC 3596 — DNS Extensions to Support IPv6 (AAAA)"
+  - "RFC 7208 — Sender Policy Framework (SPF); RFC 6376 — DKIM Signatures"
+  - "Cloudflare documentation — CNAME flattening"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.dns-records#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Setting up a domain for real
+    body: >
+      You buy a domain for your app. The hosting platform says "add an A
+      record". Your email provider says "add MX records". Google asks you to
+      "add a TXT record to verify ownership". Your docs site needs a CNAME.
+
+
+      Each is a different **DNS record type**, doing a different job. Getting
+      them right is a routine task for developers, and getting them wrong
+      means a dead site or email landing in spam.
+    tools: [cloudflare]
+
+  - id: net.app.dns-records#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The record types you'll use
+    body: >
+      - **A**: name → **IPv4** address.
+
+      - **AAAA**: name → **IPv6** address.
+
+      - **CNAME**: name → **another name**, an alias. The lookup continues at
+        the target.
+
+      - **MX**: which mail servers receive **email** for the domain, with
+        priorities.
+
+      - **TXT**: free text, used for **verification** and email security
+        rules such as SPF and DKIM.
+
+      - **NS**: which name servers are **authoritative** for the domain.
+
+
+      A **CNAME can't sit at the root** of a domain, like example.com itself;
+      providers offer workarounds such as Cloudflare's CNAME flattening.
+
+  - id: net.app.dns-records#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Wiring up a new product domain
+    intro: >
+      You launch example.com: website on a cloud server, docs on a hosted
+      platform, email with a provider.
+    steps:
+      - text: "Point the root to the web server: an A record for example.com → 203.0.113.10."
+        state: "A example.com"
+      - text: "Point docs to the platform's hostname with a CNAME: docs.example.com → yourname.docshost.net."
+        state: "CNAME docs"
+      - text: "Add MX records from the email provider, so mail for @example.com reaches them."
+        state: "MX → mail provider"
+      - text: "Add TXT records for domain verification and SPF, so your emails aren't flagged as spam."
+        state: "TXT verify + SPF ✓"
+    takeaway: >
+      Each service needs its own record type: addresses for servers, aliases
+      for hosted platforms, MX for mail, TXT for proof.
+
+  - id: net.app.dns-records#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Records on the job
+    body: >
+      - **Hosting platforms** like Vercel ask for A or CNAME records to
+        attach custom domains.
+
+      - **Let's Encrypt** can verify domains with a TXT record.
+
+      - **Email deliverability** depends on SPF, DKIM and DMARC, all TXT
+        records.
+
+      - **AWS Route 53** "alias" records act like a CNAME at the root.
+
+      - **dig** shows records: dig example.com MX.
+    tools: [vercel, lets-encrypt, aws]
+
+  - id: net.app.dns-records#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **A** / **AAAA**: name → IPv4 / IPv6.
+
+      - **CNAME**: alias to another name; not at the root.
+
+      - **MX**: mail servers. **TXT**: verification and SPF/DKIM.
+
+      - **NS**: who is authoritative for the domain.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.dns-records#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between an A record and a CNAME?
+    back: >
+      An **A record** maps a name directly to an **IPv4 address**. A **CNAME**
+      maps a name to **another name**, which is then looked up.
+    deeper: >
+      Use a CNAME when a platform manages the IPs behind its hostname, so you
+      follow their changes automatically.
+    teach: net.app.dns-records#02
+
+  - id: net.app.dns-records#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do email providers ask you to add TXT records?
+    back: >
+      TXT records publish **SPF and DKIM** rules that prove which servers may
+      send mail for your domain, so receivers don't mark it as spam.
+    deeper: >
+      TXT records also prove domain ownership to services like Google, or to
+      certificate authorities.
+    teach: net.app.dns-records#03
+
+  - id: net.app.dns-records#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You can put a standard CNAME record on a root domain like example.com.
+    answer: false
+    explain: >
+      DNS rules forbid a CNAME at the root alongside other records.
+      Providers offer alias or flattening features instead.
+    teach: net.app.dns-records#02
+
+  - id: net.app.dns-records#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which record decides where email sent to @example.com is delivered?
+    options: ["A", "CNAME", "MX", "NS"]
+    answer: 2
+    explain: >
+      MX records list the mail servers for a domain, each with a priority.
+    teach: net.app.dns-records#02

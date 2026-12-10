@@ -1,0 +1,166 @@
+concept: net.app.http-versions
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9112 — HTTP/1.1; RFC 9113 — HTTP/2; RFC 9114 — HTTP/3"
+  - "RFC 9000 — QUIC: A UDP-Based Multiplexed and Secure Transport"
+  - "Grigorik — High Performance Browser Networking, O'Reilly, ch. 11–12"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.http-versions#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Same HTTP, very different speed
+    body: >
+      A modern page loads a hundred or more files: scripts, styles, images,
+      API calls. Your code asks for them the same way whatever the HTTP
+      version, but **how** they travel changed dramatically between HTTP/1.1,
+      HTTP/2 and HTTP/3.
+
+
+      Those changes explain old tricks like bundling and domain sharding, why
+      some of them now hurt, and why HTTP/3 abandoned TCP altogether.
+
+  - id: net.app.http-versions#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three versions, three fixes
+    body: >
+      - **HTTP/1.1**: text-based; **one request at a time** per connection.
+        Browsers open about **6 connections** per host to get parallelism.
+
+      - **HTTP/2**: binary framing, **multiplexing** many requests over **one
+        TCP connection**, plus header compression. But one lost TCP packet
+        still stalls **every** stream: TCP head-of-line blocking.
+
+      - **HTTP/3**: runs on **QUIC over UDP**. Streams are independent, so a
+        loss only delays its own stream. TLS 1.3 is built in, setup is
+        faster, and connections survive switching from Wi-Fi to mobile data.
+
+
+      Methods, headers and status codes are **the same** in all three.
+
+  - id: net.app.http-versions#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Loading 30 small files
+    intro: >
+      A page needs 30 small files from one server, on a link that sometimes
+      loses packets.
+    steps:
+      - text: "HTTP/1.1: 6 connections each fetch one file at a time, so about 5 rounds of requests."
+        state: "6 at a time · ~5 rounds"
+      - text: "HTTP/2: all 30 requests go out at once on one connection, interleaved."
+        state: "30 in parallel"
+      - text: "A packet is lost. With HTTP/2 over TCP, all 30 streams wait for the resend."
+        state: "HTTP/2: all stall"
+      - text: "HTTP/3 over QUIC: only the stream that lost the packet waits; the rest keep flowing."
+        state: "HTTP/3: one stalls ✓"
+    takeaway: >
+      HTTP/2 fixed request queuing; HTTP/3 fixed transport-level stalls on
+      lossy networks.
+
+  - id: net.app.http-versions#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **CDNs** like Cloudflare enable HTTP/2 and HTTP/3 for you; browsers
+        pick the best version automatically.
+
+      - **DevTools' Network tab** has a Protocol column showing h2 or h3.
+
+      - **Domain sharding**, an HTTP/1.1 trick, hurts HTTP/2 by splitting
+        its single connection.
+
+      - **gRPC** is built on HTTP/2 streams.
+
+      - Behind load balancers, internal traffic often still uses HTTP/1.1.
+    tools: [cloudflare, chrome-devtools, grpc]
+
+  - id: net.app.http-versions#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: HTTP versions side by side
+    columns: [HTTP/1.1, HTTP/2, HTTP/3]
+    rows:
+      - [Transport, TCP, TCP, QUIC over UDP]
+      - [Parallel requests, ~6 connections, One multiplexed connection, Independent streams]
+      - [Lost packet blocks, That connection, All streams, Only its stream]
+      - [Format, Text, Binary, Binary]
+    takeaway: >
+      Each version keeps HTTP's meaning and improves only how requests
+      travel.
+
+  - id: net.app.http-versions#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **1.1**: one request at a time per connection; ~6 connections.
+
+      - **2**: many streams over **one TCP** connection; TCP stalls hit all.
+
+      - **3**: **QUIC over UDP**; independent streams, faster setup.
+
+      - Methods, headers and status codes are unchanged.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.http-versions#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is multiplexing in HTTP/2?
+    back: >
+      Sending **many requests and responses at once**, interleaved as streams
+      over a **single connection**, instead of one at a time.
+    deeper: >
+      It removed HTTP/1.1's need for many connections. But since everything
+      shares one TCP connection, a lost packet still stalls all streams.
+    teach: net.app.http-versions#02
+
+  - id: net.app.http-versions#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does HTTP/3 run over UDP instead of TCP?
+    back: >
+      To escape **TCP head-of-line blocking**. QUIC, built on UDP, keeps each
+      stream independent, so one loss doesn't stall the others.
+    deeper: >
+      QUIC also combines transport and TLS setup for faster connections, and
+      lets connections survive network changes.
+    teach: net.app.http-versions#03
+
+  - id: net.app.http-versions#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Moving to HTTP/2 requires changing your API's methods and status codes.
+    answer: false
+    explain: >
+      HTTP's meaning is identical across versions. Only the wire format and
+      transport change, usually handled by servers and CDNs.
+    teach: net.app.http-versions#02
+
+  - id: net.app.http-versions#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: On a lossy mobile network, which version is least affected by a single lost packet?
+    options: ["HTTP/1.0", "HTTP/1.1", "HTTP/2", "HTTP/3"]
+    answer: 3
+    explain: >
+      HTTP/3's independent QUIC streams confine the delay to the stream that
+      lost data.
+    teach: net.app.http-versions#05

@@ -1,0 +1,154 @@
+concept: net.app.websockets
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 6455 — The WebSocket Protocol"
+  - "WHATWG HTML Living Standard — Server-sent events"
+  - "MDN Web Docs — WebSockets API"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.websockets#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When the server needs to talk first
+    body: >
+      A chat app must show new messages the instant they're sent. A trading
+      dashboard must update prices many times a second. A collaborative
+      editor shows other people's cursors live.
+
+
+      Plain HTTP can't do this well: only the **client** can start a
+      request. Real-time apps need the **server** to push data whenever it
+      wants. That's what **WebSockets** and their alternatives are for.
+
+  - id: net.app.websockets#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Four ways to get live updates
+    body: >
+      - **Polling**: ask "anything new?" every few seconds. Simple, but
+        wasteful and laggy.
+
+      - **Long polling**: the server holds each request open until there's
+        news, then the client asks again.
+
+      - **Server-sent events** (SSE): one long HTTP response that streams
+        events **server → client** only.
+
+      - **WebSockets**: an HTTP request **upgrades** into a persistent,
+        **two-way** connection. Either side can send messages at any time.
+
+
+      WebSockets suit chat, games and collaboration; SSE suits one-way feeds,
+      such as notifications or AI responses streaming in.
+
+  - id: net.app.websockets#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Opening a WebSocket
+    intro: >
+      A chat app connects to wss://chat.example.com.
+    steps:
+      - text: "The browser sends a normal HTTP request with an Upgrade: websocket header."
+        state: "HTTP + Upgrade"
+      - text: "The server replies 101 Switching Protocols. The same connection now speaks WebSocket."
+        state: "101 → WebSocket"
+      - text: "Either side sends messages any time: the user types; the server pushes others' messages."
+        state: "two-way messages"
+      - text: "The connection stays open for the whole session, so there's no per-message request overhead."
+        state: "persistent ✓"
+    takeaway: >
+      WebSockets start as HTTP, so they pass through normal ports and
+      proxies, then become a lasting two-way channel.
+
+  - id: net.app.websockets#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Socket.IO** and similar libraries add reconnection and fallbacks on
+        top of WebSockets.
+
+      - **Scaling**: each user holds an open connection, so servers keep many
+        connections and share messages between instances with **Redis
+        pub/sub**.
+
+      - **Load balancers** such as Nginx need settings for upgraded, long-lived
+        connections.
+
+      - **AI chat interfaces** often stream replies with SSE.
+    tools: [nginx, redis, nodejs]
+
+  - id: net.app.websockets#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - HTTP alone: only the client starts requests.
+
+      - **Polling** and **long polling**: workarounds.
+
+      - **SSE**: one-way server → client stream.
+
+      - **WebSockets**: upgraded HTTP, **persistent and two-way**.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.websockets#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a WebSocket?
+    back: >
+      A **persistent, two-way** connection between browser and server, opened
+      by upgrading an HTTP request, where either side can send messages
+      anytime.
+    deeper: >
+      It avoids repeated requests and lets the server push updates instantly,
+      which suits chat, games and live collaboration.
+    teach: net.app.websockets#02
+
+  - id: net.app.websockets#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is polling a poor fit for a chat app?
+    back: >
+      Most polls return nothing, **wasting requests**, and messages wait until
+      the next poll, adding **lag**.
+    deeper: >
+      With thousands of users polling every second, servers handle huge
+      numbers of empty requests. Pushing over WebSockets avoids both
+      problems.
+    teach: net.app.websockets#02
+
+  - id: net.app.websockets#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Server-sent events let the browser and server both send messages over the same stream.
+    answer: false
+    explain: >
+      SSE is **one-way**, server to client. The client sends data with
+      ordinary HTTP requests, or you use WebSockets.
+    teach: net.app.websockets#02
+
+  - id: net.app.websockets#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What status code confirms that an HTTP connection has become a WebSocket?
+    options: ["200 OK", "101 Switching Protocols", "301 Moved Permanently", "426 Upgrade Required"]
+    answer: 1
+    explain: >
+      101 Switching Protocols tells the client the connection now speaks the
+      WebSocket protocol.
+    teach: net.app.websockets#03

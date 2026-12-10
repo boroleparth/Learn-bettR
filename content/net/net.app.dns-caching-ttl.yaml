@@ -1,0 +1,162 @@
+concept: net.app.dns-caching-ttl
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 1035 — Domain Names: Implementation and Specification (TTL)"
+  - "RFC 2308 — Negative Caching of DNS Queries (DNS NCACHE)"
+  - "Oracle Java documentation — networkaddress.cache.ttl security property"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.dns-caching-ttl#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"I changed DNS an hour ago!\""
+    body: >
+      You switch your domain to a new server. Your laptop sees the new site;
+      a colleague still sees the old one; a backend service keeps calling the
+      old IP until it's restarted.
+
+
+      DNS answers are **cached** in many places, each with its own rules.
+      Knowing where, and for how long, is what makes migrations, failovers
+      and "it works for me" bugs make sense.
+    see: [net.app.dns]
+
+  - id: net.app.dns-caching-ttl#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Caches at every layer
+    body: >
+      A DNS answer can be cached by:
+
+      - the **browser**;
+
+      - the **operating system**;
+
+      - the **recursive resolver**, such as your ISP's or 1.1.1.1;
+
+      - **your application or runtime**, which may hold answers longer than
+        the TTL.
+
+
+      Each honours the record's **TTL**, in theory. **Negative answers**,
+      "this name doesn't exist", are cached too, so a typo'd lookup can keep
+      failing after you add the record.
+
+
+      Long-lived **connections** don't re-resolve at all: a pooled connection
+      to an old IP stays put until it closes.
+
+  - id: net.app.dns-caching-ttl#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Why one service still hits the old server
+    intro: >
+      You moved api.example.com to a new IP. The TTL was 300 seconds, and an
+      hour has passed.
+    steps:
+      - text: "Browsers and resolvers have all refreshed: the TTL expired long ago."
+        state: "users → new IP ✓"
+      - text: "One backend service still sends traffic to the old IP."
+        state: "service → old IP ✗"
+      - text: "Its connection pool opened connections before the change and keeps reusing them."
+        state: "stale pooled connections"
+      - text: "Fix: limit connection lifetime, or restart, so new connections resolve the new IP."
+        state: "re-resolve → new IP ✓"
+    takeaway: >
+      TTL only controls caches that ask again. Long-lived connections and
+      runtime caches can outlast it.
+
+  - id: net.app.dns-caching-ttl#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Choosing TTLs**: hours for stable records, a minute or so for
+        records used in failover.
+
+      - **Java** caches DNS answers in the JVM, controlled by
+        networkaddress.cache.ttl, which has caused stale-IP incidents.
+
+      - **Cloudflare and AWS Route 53** health-check-based failover relies on
+        short TTLs.
+
+      - **Flushing**: browsers and operating systems have commands to clear
+        their DNS cache when testing.
+    tools: [java, cloudflare, aws]
+
+  - id: net.app.dns-caching-ttl#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - DNS is cached in **browser, OS, resolver and app**.
+
+      - **TTL** sets how long caches may reuse an answer.
+
+      - "Doesn't exist" answers are cached too.
+
+      - **Pooled connections** ignore DNS changes until they reconnect.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.dns-caching-ttl#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Where can a DNS answer be cached?
+    back: >
+      In the **browser**, the **operating system**, the **recursive
+      resolver**, and inside **applications or runtimes** such as the JVM.
+    deeper: >
+      Each layer can serve a stale answer until its cached copy expires,
+      which is why changes appear gradually.
+    teach: net.app.dns-caching-ttl#02
+
+  - id: net.app.dns-caching-ttl#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use short TTLs on records involved in failover?
+    back: >
+      When you switch to a backup server, clients only move once their cached
+      answer **expires**. A short TTL means they follow within a minute or so.
+    deeper: >
+      The trade-off is more DNS lookups. Stable records can use long TTLs to
+      reduce load and latency.
+    teach: net.app.dns-caching-ttl#04
+
+  - id: net.app.dns-caching-ttl#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Once a record's TTL expires, every client immediately uses the new IP.
+    answer: false
+    explain: >
+      Clients with open connections, or runtimes caching longer than the TTL,
+      keep using the old IP until they reconnect or refresh.
+    teach: net.app.dns-caching-ttl#03
+
+  - id: net.app.dns-caching-ttl#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You looked up a subdomain before creating it, then created it. It still fails. Why?
+    options:
+      - "DNS changes take a week"
+      - "The \"doesn't exist\" answer was cached"
+      - "The A record is too long"
+      - "Your browser blocks new subdomains"
+    answer: 1
+    explain: >
+      Negative answers are cached too. Wait for that cache to expire, or
+      flush local caches.
+    teach: net.app.dns-caching-ttl#02

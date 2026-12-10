@@ -1,0 +1,155 @@
+concept: net.app.http-statelessness
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9110 — HTTP Semantics, §3.3 (stateless request–response)"
+  - "Fielding — Architectural Styles and the Design of Network-based Software Architectures, 2000, ch. 5 (REST constraints)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.http-statelessness#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The server forgets you every time
+    body: >
+      You log in, then click to your account page. To HTTP itself, that second
+      request is from a **total stranger**: the protocol keeps no memory of
+      the first.
+
+
+      This sounds like a flaw, but it's one of the web's best design choices.
+      It's why a site can run on a hundred interchangeable servers, and why
+      every app needs a deliberate plan for remembering who you are.
+
+  - id: net.app.http-statelessness#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Each request stands alone
+    body: >
+      HTTP is **stateless**: each request must carry **everything** the
+      server needs to handle it. The server isn't required to remember
+      anything between requests.
+
+
+      Apps add state **on top**:
+
+      - **Server-side sessions**: a cookie holds a session ID; the server
+        stores the data, ideally in a shared store like Redis.
+
+      - **Tokens**: the client sends a signed token, such as a JWT, holding
+        who they are.
+
+
+      Because requests are independent, **any server** can handle **any
+      request**, which makes horizontal scaling and failover simple.
+
+  - id: net.app.http-statelessness#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Why session storage location matters
+    intro: >
+      A shop runs three servers behind a load balancer. Sessions are stored
+      in each server's memory.
+    steps:
+      - text: "A user logs in. Server A stores their session in its own memory."
+        state: "session on A"
+      - text: "Their next request goes to server B, which has never heard of that session."
+        state: "B: unknown user ✗"
+      - text: "Workaround: sticky sessions pin users to A, but if A dies, they're logged out."
+        state: "sticky: fragile"
+      - text: "Better: keep sessions in shared Redis. Any server can look them up."
+        state: "shared store ✓"
+    takeaway: >
+      Keeping servers stateless, with state in a shared store or a token,
+      lets you add or lose servers freely.
+
+  - id: net.app.http-statelessness#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Redis** is a common shared session store.
+
+      - **JWT-based auth** keeps identity in the token, so APIs need no
+        session lookup.
+
+      - **Kubernetes and autoscaling** assume app instances can be replaced at
+        any time, which only works if they hold no user state.
+
+      - **REST** lists statelessness as a core constraint.
+    tools: [redis, kubernetes]
+
+  - id: net.app.http-statelessness#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - HTTP is **stateless**: each request stands alone.
+
+      - State lives in **sessions** (cookie + shared store) or **tokens**.
+
+      - Stateless servers are **interchangeable**: easy to scale.
+
+      - Avoid in-memory sessions on one server.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.http-statelessness#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does it mean that HTTP is stateless?
+    back: >
+      Each request is handled **independently**, carrying all the information
+      needed; the protocol keeps no memory of earlier requests.
+    deeper: >
+      Logins and carts are built on top, with cookies and sessions or with
+      tokens sent on every request.
+    teach: net.app.http-statelessness#02
+
+  - id: net.app.http-statelessness#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does statelessness make web apps easier to scale?
+    back: >
+      If no server holds user state, **any server can handle any request**,
+      so you can add, remove or replace servers freely.
+    deeper: >
+      State moves to shared stores like Redis or a database, or into tokens
+      held by the client.
+    teach: net.app.http-statelessness#03
+
+  - id: net.app.http-statelessness#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Storing sessions in each server's memory works fine behind a load balancer.
+    answer: false
+    explain: >
+      Requests may land on another server that lacks the session. Use a
+      shared store, or sticky sessions with their drawbacks.
+    teach: net.app.http-statelessness#03
+
+  - id: net.app.http-statelessness#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: How do websites remember a logged-in user despite HTTP being stateless?
+    options:
+      - "The TCP connection remembers the user"
+      - "A cookie or token sent with each request identifies them"
+      - "The IP address identifies them"
+      - "HTTP stores it automatically"
+    answer: 1
+    explain: >
+      Every request carries the session cookie or token, so the server can
+      work out who's asking each time.
+    teach: net.app.http-statelessness#02

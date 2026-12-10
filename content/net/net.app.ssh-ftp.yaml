@@ -1,0 +1,155 @@
+concept: net.app.ssh-ftp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 4251 — The Secure Shell (SSH) Protocol Architecture"
+  - "RFC 959 — File Transfer Protocol (FTP)"
+  - "OpenSSH documentation — ssh, scp, sftp"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.ssh-ftp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Logging into a server far away
+    body: >
+      A production server misbehaves, so you open a terminal and type a
+      command to log in to a machine in a data centre thousands of
+      kilometres away. Seconds later you're running commands as if it were
+      your laptop.
+
+
+      That's **SSH**, one of the tools developers use most. Its predecessors,
+      Telnet and FTP, sent passwords in plain text; knowing why they were
+      replaced matters whenever you move files or access servers.
+    tools: [openssh]
+
+  - id: net.app.ssh-ftp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: SSH, FTP and SFTP
+    body: >
+      - **SSH** (port 22): an **encrypted** remote shell. Log in with a
+        **key pair** rather than a password. It can also **tunnel** other
+        traffic, for example to reach a private database.
+
+      - **FTP** (port 21): an old file-transfer protocol that sends
+        passwords and files **unencrypted**. Avoid it.
+
+      - **SFTP**: file transfer that runs **inside SSH**, so it's encrypted
+        and uses the same keys. **scp** is a simpler copy tool over SSH.
+
+
+      Despite the similar names, SFTP is **not** FTP with security added; it
+      is a separate protocol built on SSH.
+
+  - id: net.app.ssh-ftp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Setting up key-based SSH access
+    intro: >
+      You need to access a new cloud server without passwords.
+    steps:
+      - text: "Generate a key pair on your laptop. The private key stays there, protected by a passphrase."
+        state: "key pair created"
+      - text: "Add your public key to the server's list of authorised keys."
+        state: "public key on server"
+      - text: "When you connect, the server challenges you and your private key proves who you are."
+        state: "logged in ✓"
+      - text: "Disable password logins on the server, so attackers can't guess their way in."
+        state: "keys only 🔒"
+    takeaway: >
+      SSH keys replace guessable passwords with proof that only your private
+      key can produce.
+
+  - id: net.app.ssh-ftp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub** accepts SSH keys for pushing and pulling code.
+
+      - **Cloud servers** on AWS are accessed with SSH key pairs, or through
+        managed access tools.
+
+      - **Bastion hosts** and SSH tunnels reach machines in private networks.
+
+      - **SFTP** is still common for exchanging files with banks and partners.
+
+      - **Port 22 open to the world** attracts constant login attempts.
+    tools: [openssh, github, aws-ec2]
+
+  - id: net.app.ssh-ftp#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **SSH**: encrypted remote shell on port 22, ideally with **keys**.
+
+      - **FTP**: unencrypted; avoid it.
+
+      - **SFTP** and **scp**: file transfer over SSH.
+
+      - SSH **tunnels** reach private services securely.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.ssh-ftp#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is SSH used for?
+    back: >
+      **Encrypted remote access** to another machine's command line, plus
+      secure file transfer and tunnelling other traffic.
+    deeper: >
+      It runs on port 22 and supports key-based login, which is far safer than
+      passwords. Git hosting services also use it.
+    teach: net.app.ssh-ftp#02
+
+  - id: net.app.ssh-ftp#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should you avoid plain FTP?
+    back: >
+      It sends **usernames, passwords and files unencrypted**, so anyone on
+      the network path can read or steal them.
+    deeper: >
+      SFTP, which runs over SSH, offers the same file transfer with
+      encryption and key-based authentication.
+    teach: net.app.ssh-ftp#02
+
+  - id: net.app.ssh-ftp#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: SFTP is simply FTP with encryption added on top.
+    answer: false
+    explain: >
+      SFTP is a separate protocol that runs inside SSH. FTP with TLS added is
+      a different thing, called FTPS.
+    teach: net.app.ssh-ftp#02
+
+  - id: net.app.ssh-ftp#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What's the safest common way to log in to a cloud server over SSH?
+    options:
+      - "A short password"
+      - "A key pair, with password logins disabled"
+      - "Plain FTP"
+      - "Telnet"
+    answer: 1
+    explain: >
+      Key-based authentication can't be guessed like passwords, and disabling
+      passwords removes brute-force attacks.
+    teach: net.app.ssh-ftp#03

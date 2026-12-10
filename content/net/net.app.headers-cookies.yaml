@@ -1,0 +1,161 @@
+concept: net.app.headers-cookies
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9110 — HTTP Semantics (header fields)"
+  - "RFC 6265 — HTTP State Management Mechanism (cookies)"
+  - "MDN Web Docs — Set-Cookie (HttpOnly, Secure, SameSite)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.headers-cookies#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Metadata that changes everything
+    body: >
+      The same request to the same URL can return JSON or HTML, a fresh copy
+      or a cached one, your account page or a login redirect. What changes is
+      the **headers**: small labels that travel with every request and
+      response.
+
+
+      **Cookies** are a special header that lets a website remember you. Get
+      their settings wrong and you open the door to session theft.
+
+  - id: net.app.headers-cookies#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Headers and cookies
+    body: >
+      **Headers** are name–value pairs of metadata. Common ones:
+
+      - **Content-Type**: format of the body. **Accept**: formats the client
+        wants.
+
+      - **Authorization**: credentials such as a bearer token.
+
+      - **Cache-Control**: how long the response may be cached.
+
+      - **User-Agent**: what client is calling.
+
+
+      **Cookies**: the server sends **Set-Cookie**; the browser stores it and
+      **automatically sends it back** in a Cookie header on later requests to
+      that site. Security flags:
+
+      - **HttpOnly**: JavaScript can't read it.
+
+      - **Secure**: sent only over HTTPS.
+
+      - **SameSite**: limits sending it on cross-site requests.
+
+  - id: net.app.headers-cookies#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A login session with cookies
+    intro: >
+      A user logs into shop.example.com.
+    steps:
+      - text: "The browser POSTs the username and password to /login."
+        state: "POST /login"
+      - text: "The server replies with Set-Cookie: a session ID, marked HttpOnly, Secure and SameSite=Lax."
+        state: "Set-Cookie: session"
+      - text: "On every later request to the site, the browser automatically adds a Cookie header with that ID."
+        state: "Cookie sent automatically"
+      - text: "The server looks up the session ID and knows who the user is."
+        state: "user recognised ✓"
+    takeaway: >
+      The browser handles sending cookies, so the security flags decide when
+      and where they travel.
+
+  - id: net.app.headers-cookies#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **DevTools** shows request and response headers, and an Application
+        tab listing cookies.
+
+      - **APIs** usually use Authorization headers with tokens; **websites**
+        often use cookies.
+
+      - **CORS** uses headers like Access-Control-Allow-Origin to control
+        which sites may call your API.
+
+      - **Cache-Control** headers tell CDNs and browsers what to cache.
+
+      - **Privacy rules** have changed how third-party cookies are treated.
+    tools: [chrome-devtools]
+
+  - id: net.app.headers-cookies#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Headers are **metadata**: Content-Type, Authorization, Cache-Control.
+
+      - **Set-Cookie** stores a cookie; the browser **sends it back
+        automatically**.
+
+      - **HttpOnly**: no JS access. **Secure**: HTTPS only.
+
+      - **SameSite**: limits cross-site sending.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.headers-cookies#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does a cookie get from server to browser and back?
+    back: >
+      The server sends a **Set-Cookie** header. The browser stores it and
+      **automatically includes** it in a Cookie header on later requests to
+      that site.
+    deeper: >
+      That automatic sending is what makes sessions work, and also what
+      attackers try to abuse, which is why the security flags matter.
+    teach: net.app.headers-cookies#03
+
+  - id: net.app.headers-cookies#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why mark a session cookie HttpOnly?
+    back: >
+      JavaScript **can't read** an HttpOnly cookie, so a cross-site scripting
+      bug can't steal the session ID.
+    deeper: >
+      Combine it with Secure, so it only travels over HTTPS, and SameSite, to
+      limit cross-site requests carrying it.
+    teach: net.app.headers-cookies#02
+
+  - id: net.app.headers-cookies#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Browsers only send cookies when your JavaScript explicitly attaches them.
+    answer: false
+    explain: >
+      Browsers attach matching cookies **automatically**. That's convenient,
+      and why cross-site request forgery is possible without SameSite.
+    teach: net.app.headers-cookies#03
+
+  - id: net.app.headers-cookies#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which header tells the server what format the request body is in?
+    options: ["Accept", "Content-Type", "User-Agent", "Cache-Control"]
+    answer: 1
+    explain: >
+      Content-Type describes the body being sent. Accept says which formats
+      the client wants back.
+    teach: net.app.headers-cookies#02

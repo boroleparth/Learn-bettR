@@ -1,0 +1,156 @@
+concept: net.app.http-methods
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9110 — HTTP Semantics, §9 (Methods: safe and idempotent)"
+  - "RFC 5789 — PATCH Method for HTTP"
+  - "MDN Web Docs — HTTP request methods"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.http-methods#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The retry that charged twice
+    body: >
+      A mobile app sends "create order" and the network drops before the
+      reply arrives. The app retries automatically, and the customer is
+      charged twice.
+
+
+      Whether a request is **safe to retry** depends on its **HTTP method**.
+      GET, POST, PUT, PATCH and DELETE aren't just labels: each promises
+      different behaviour, and clients, caches and proxies rely on those
+      promises.
+    tools: [postman]
+
+  - id: net.app.http-methods#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Five verbs and two promises
+    body: >
+      - **GET**: read a resource. Never changes anything.
+
+      - **POST**: create something or trigger an action.
+
+      - **PUT**: **replace** a resource entirely with what you send.
+
+      - **PATCH**: **partially** update a resource.
+
+      - **DELETE**: remove a resource.
+
+
+      Two key properties:
+
+      - **Safe**: doesn't change server state. GET and HEAD.
+
+      - **Idempotent**: repeating it has the **same effect** as doing it once.
+        GET, PUT and DELETE are; **POST is not**, and PATCH isn't
+        guaranteed to be.
+
+  - id: net.app.http-methods#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Retrying each method
+    intro: >
+      The network fails before each response arrives, so the client sends
+      the same request again.
+    steps:
+      - text: "GET /orders/7 twice: you read the order twice. Nothing changed."
+        state: "GET: harmless"
+      - text: "PUT /orders/7 with the full order twice: it ends up identical either way."
+        state: "PUT: same result"
+      - text: "DELETE /orders/7 twice: it's gone after the first; the second finds nothing to delete."
+        state: "DELETE: same end state"
+      - text: "POST /orders twice: two orders are created."
+        state: "POST: duplicate ✗"
+    takeaway: >
+      Retrying idempotent methods is safe; retrying POST needs protection,
+      such as an idempotency key.
+
+  - id: net.app.http-methods#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Methods on the job
+    body: >
+      - **REST APIs** map methods to actions: GET /users lists, POST /users
+        creates, DELETE /users/42 removes.
+
+      - **Stripe** and other payment APIs accept an **Idempotency-Key**
+        header so a retried POST isn't charged twice.
+
+      - **Browsers and CDNs** cache GET responses, never POSTs by default.
+
+      - **OPTIONS** requests appear as CORS "preflight" checks in DevTools.
+    tools: [postman, chrome-devtools]
+
+  - id: net.app.http-methods#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **GET** read, **POST** create, **PUT** replace, **PATCH** update,
+        **DELETE** remove.
+
+      - **Safe**: no state change (GET, HEAD).
+
+      - **Idempotent**: repeats are harmless (GET, PUT, DELETE).
+
+      - **POST isn't**: protect retries with idempotency keys.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.http-methods#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does it mean for an HTTP method to be idempotent?
+    back: >
+      Sending the same request **several times** has the **same effect** as
+      sending it once.
+    deeper: >
+      GET, PUT and DELETE are idempotent, so clients can retry them safely
+      after a timeout. POST isn't, so a retry may duplicate the action.
+    teach: net.app.http-methods#02
+
+  - id: net.app.http-methods#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do payment APIs ask for an idempotency key on POST requests?
+    back: >
+      POST isn't idempotent, so a retried request could **charge twice**. The
+      key lets the server recognise a repeat and return the first result.
+    deeper: >
+      The client generates a unique key per operation and reuses it on every
+      retry of that same operation.
+    teach: net.app.http-methods#03
+
+  - id: net.app.http-methods#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: PUT and PATCH both mean "replace the whole resource".
+    answer: false
+    explain: >
+      PUT replaces the whole resource. PATCH changes only the fields you
+      send.
+    teach: net.app.http-methods#02
+
+  - id: net.app.http-methods#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which method should an endpoint that creates a new comment use?
+    options: ["GET", "POST", "PUT", "DELETE"]
+    answer: 1
+    explain: >
+      POST creates new resources. GET must never change data.
+    teach: net.app.http-methods#02

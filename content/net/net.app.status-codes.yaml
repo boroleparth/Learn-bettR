@@ -1,0 +1,154 @@
+concept: net.app.status-codes
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9110 — HTTP Semantics, §15 (Status codes)"
+  - "RFC 6585 — Additional HTTP Status Codes (429)"
+  - "MDN Web Docs — HTTP response status codes"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.app.status-codes#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Three digits that start every debug
+    body: >
+      An alert fires: "error rate up". The first question is always: which
+      status codes? A spike of 404s points to a broken link; 401s to an auth
+      problem; 502s to a crashed service behind the load balancer; 429s to
+      rate limiting.
+
+
+      **Status codes** are the fastest clue in any web bug, and choosing the
+      right one in your own API makes it far easier for others to use.
+
+  - id: net.app.status-codes#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Five families
+    body: >
+      The first digit gives the family:
+
+      - **2xx success**: 200 OK, 201 Created, 204 No Content.
+
+      - **3xx redirect**: 301 moved permanently, 302 temporarily, 304 Not
+        Modified, meaning use your cached copy.
+
+      - **4xx client error**, the request was wrong: 400 Bad Request, **401**
+        not authenticated, **403** authenticated but not allowed, 404 Not
+        Found, 409 Conflict, 429 Too Many Requests.
+
+      - **5xx server error**: 500 Internal Server Error, **502** Bad Gateway,
+        **503** Service Unavailable, **504** Gateway Timeout.
+
+
+      Rule: **4xx means fix the request; 5xx means fix the server.**
+
+  - id: net.app.status-codes#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Diagnosing from the code
+    intro: >
+      Requests pass through a load balancer to your app server. Read each
+      error.
+    steps:
+      - text: "401: the request had no valid token. The user must log in."
+        state: "401 → authenticate"
+      - text: "403: valid token, but this user lacks permission for the resource."
+        state: "403 → permissions"
+      - text: "502: the load balancer got no valid reply from your app; it may have crashed."
+        state: "502 → app down?"
+      - text: "504: the load balancer waited, and your app was too slow to answer."
+        state: "504 → app too slow"
+    takeaway: >
+      The code tells you where to look: the client, the permissions, or the
+      service behind the proxy.
+
+  - id: net.app.status-codes#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Dashboards** in Grafana or Datadog chart error rates by status
+        family.
+
+      - **Nginx and cloud load balancers** return 502 and 504 when upstream
+        services fail.
+
+      - **Rate-limited APIs** return 429 with a Retry-After header.
+
+      - **SEO**: use 301 for permanent moves so search engines update links.
+
+      - **Clients** usually retry 503 and 504, but not 400.
+    tools: [grafana, nginx]
+
+  - id: net.app.status-codes#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **2xx** success, **3xx** redirect, **4xx** client, **5xx** server.
+
+      - **401** not logged in; **403** not allowed.
+
+      - **502** bad reply from upstream; **504** upstream too slow.
+
+      - **429** rate limited; **304** use your cache.
+
+  # ───────────── RECALL ─────────────
+  - id: net.app.status-codes#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between 401 and 403?
+    back: >
+      **401**: you're **not authenticated**: no valid credentials. **403**:
+      you're authenticated but **not allowed** to access this resource.
+    deeper: >
+      A 401 is fixed by logging in. A 403 needs different permissions, so
+      logging in again won't help.
+    teach: net.app.status-codes#02
+
+  - id: net.app.status-codes#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a load balancer return 502 or 504 instead of your app's error?
+    back: >
+      It's reporting a problem **reaching your app**: 502 means a bad or no
+      reply, 504 means your app took too long.
+    deeper: >
+      These point at the upstream service, such as a crash, a timeout or an
+      overloaded server, not at the client's request.
+    teach: net.app.status-codes#03
+
+  - id: net.app.status-codes#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An API should return 200 with an error message in the body when a request fails.
+    answer: false
+    explain: >
+      Clients, monitoring and retries rely on status codes. Return a proper
+      4xx or 5xx so failures are visible.
+    teach: net.app.status-codes#04
+
+  - id: net.app.status-codes#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A client is sending too many requests and the API starts rejecting them. Which code fits?
+    options: ["400", "404", "429", "500"]
+    answer: 2
+    explain: >
+      429 Too Many Requests signals rate limiting, often with a Retry-After
+      header saying when to try again.
+    teach: net.app.status-codes#02
