@@ -1,0 +1,191 @@
+concept: eng.containers.why-containers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Docker Docs — What is a container?"
+  - "Docker Docs — Docker overview"
+  - "Kubernetes docs — Overview: going back in time (traditional, virtualized, container deployment)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.containers.why-containers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"It works on my machine\""
+    body: >
+      Your app runs perfectly on your laptop. On the server it crashes: the
+      server has Python 3.9, you used 3.12; a system library is missing; an
+      environment variable is different.
+
+
+      For decades teams lost days to this. **Containers** fix it by shipping
+      the app **together with everything it needs**: the runtime, the
+      libraries, the config. If it runs in the container on your laptop, the
+      same container runs the same way on the server.
+    tools: [docker]
+
+  - id: eng.containers.why-containers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a container is
+    body: >
+      A **container** is a normal process on a Linux machine that the kernel
+      **isolates**:
+
+      - it sees its **own filesystem**, with its own libraries and tools;
+
+      - it sees only **its own processes** and its own network interface;
+
+      - it gets **limits** on CPU and memory.
+
+
+      Linux provides this with **namespaces** (what a process can see) and
+      **cgroups** (how much it can use).
+
+
+      Unlike a virtual machine, a container **shares the host's kernel**. No
+      second operating system boots, so a container starts in about a second
+      and uses megabytes, not gigabytes.
+    tools: [docker, linux]
+    see: [os.virtualization.namespaces-cgroups, os.virtualization.containers-vs-vms]
+
+  - id: eng.containers.why-containers#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One app, three machines
+    intro: >
+      Your Flask app needs Python 3.12 and the libpq library. Follow it with Docker.
+    steps:
+      - text: You describe the environment in a Dockerfile and build an image.
+        state: "image: Python 3.12 + libpq + app"
+      - text: You run it on your Mac. It works.
+        state: "laptop: ✓"
+      - text: CI runs the same image to test it. Same result.
+        state: "CI: ✓"
+      - text: The server runs the same image, even though it has Python 3.9 installed.
+        state: "server: ✓, host Python ignored"
+    takeaway: >
+      The server's own setup no longer matters. The container brings its
+      environment with it.
+    tools: [docker, python]
+
+  - id: eng.containers.why-containers#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What else containers buy you
+    body: >
+      - **Consistency**: dev, test and production run identical images.
+
+      - **Fast onboarding**: a new teammate runs one command instead of a
+        day of setup.
+
+      - **Isolation**: two apps needing different Node.js versions run side
+        by side without conflict.
+
+      - **Density**: dozens of containers fit on one server, since each
+        skips a full OS.
+
+      - **Easy scaling**: need 10 copies? Start 10 containers from the
+        image.
+
+
+      Limits: containers share the kernel, so isolation is weaker than a VM,
+      and a Linux container needs a Linux kernel to run.
+    tools: [docker, nodejs]
+
+  - id: eng.containers.why-containers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Docker** made containers popular in 2013; tools like Podman run the
+        same images.
+
+      - **Kubernetes**, AWS ECS and Google Cloud Run all run containers.
+
+      - **CI**: GitHub Actions can run jobs inside containers, and spin up
+        "service containers" such as a test PostgreSQL.
+
+      - **Local databases**: `docker run postgres` gives you a database in
+        seconds, without installing it.
+
+      - Most job descriptions for backend roles now list Docker.
+    tools: [docker, kubernetes, github-actions, postgresql]
+
+  - id: eng.containers.why-containers#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A container packages an app **with its whole environment**.
+
+      - It's an **isolated process** sharing the host kernel.
+
+      - Isolation uses **namespaces**; limits use **cgroups**.
+
+      - Fixes "works on my machine": **same image everywhere**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.containers.why-containers#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a container?
+    back: >
+      An **isolated process** that runs with its own filesystem, process view
+      and resource limits, while **sharing the host's kernel**.
+    deeper: >
+      Linux namespaces control what the process can see, and cgroups limit
+      the CPU and memory it can use. Because no guest OS boots, containers
+      start in about a second and are far lighter than VMs.
+    teach: eng.containers.why-containers#02
+
+  - id: eng.containers.why-containers#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: What problem do containers solve?
+    back: >
+      "It works on my machine": differences in runtime versions, libraries
+      and config between laptops, CI and servers.
+    deeper: >
+      The container image carries the app's whole environment, so the same
+      image behaves the same everywhere. It also makes onboarding, scaling
+      and running conflicting versions side by side easy.
+    teach: eng.containers.why-containers#03
+
+  - id: eng.containers.why-containers#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Each Docker container runs its own full operating system kernel, like a virtual machine.
+    answer: false
+    explain: >
+      Containers share the host's kernel. Only VMs boot their own kernel,
+      which is why containers are much lighter.
+    teach: eng.containers.why-containers#02
+
+  - id: eng.containers.why-containers#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two services on one server need Node.js 18 and Node.js 22. What's the simplest clean setup?
+    options:
+      - "Install both on the server and switch PATH"
+      - "Run each service in its own container"
+      - "Upgrade the older service first"
+      - "Buy a second server"
+    answer: 1
+    explain: >
+      Each container carries its own Node.js version, so the two run side by
+      side without conflict.
+    teach: eng.containers.why-containers#04

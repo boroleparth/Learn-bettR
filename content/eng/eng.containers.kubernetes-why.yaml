@@ -1,0 +1,193 @@
+concept: eng.containers.kubernetes-why
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kubernetes docs — Overview: What Kubernetes can do for you"
+  - "Kubernetes docs — Cluster architecture; Controllers"
+  - "Burns et al. — Borg, Omega, and Kubernetes (ACM Queue, 2016)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.containers.kubernetes-why#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Fifty containers, ten servers
+    body: >
+      Your app has grown: 50 containers across 10 servers. A server dies at
+      night, taking 6 containers with it. Traffic doubles at lunch. You need
+      to deploy a new version without downtime. Doing all this by hand, with
+      SSH and `docker run`, is impossible.
+
+
+      An **orchestrator** does it for you. **Kubernetes** (K8s), open-sourced
+      by Google in 2014 and based on its internal system Borg, is the
+      industry standard. It runs your containers across a cluster and keeps
+      them the way you asked.
+    tools: [kubernetes, docker]
+
+  - id: eng.containers.kubernetes-why#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Desired state, not commands
+    body: >
+      You don't tell Kubernetes **what to do**. You tell it **what you want**:
+      "3 copies of api version 1.4, each with 512 MB of memory." This is
+      **declarative** configuration, written in YAML.
+
+
+      Kubernetes then runs **control loops** forever:
+
+      - observe the actual state;
+
+      - compare it with the desired state;
+
+      - act to close the gap.
+
+
+      If a container crashes, actual (2) ≠ desired (3), so it starts another.
+      You never wrote a "restart" command.
+    tools: [kubernetes]
+
+  - id: eng.containers.kubernetes-why#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What it handles for you
+    body: >
+      - **Scheduling**: picks a server with enough CPU and memory for each
+        container.
+
+      - **Self-healing**: restarts crashed containers and moves them off dead
+        servers.
+
+      - **Scaling**: change replicas from 3 to 10, or autoscale on CPU load.
+
+      - **Rolling updates and rollback**: replaces old versions gradually,
+        and can roll back.
+
+      - **Service discovery and load balancing**: a stable name and address
+        in front of changing containers.
+
+      - **Config and secrets**: injected without rebuilding images.
+
+
+      A **cluster** is a **control plane** (the brain) plus **worker nodes**
+      that run the containers.
+    tools: [kubernetes]
+
+  - id: eng.containers.kubernetes-why#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A node dies at 3 a.m.
+    intro: >
+      You declared 3 replicas of the api. Node 2, running one of them, loses power.
+    steps:
+      - text: "The control plane stops hearing from node 2 and marks it NotReady."
+        state: "desired 3 · healthy 2"
+      - text: "The controller sees the gap between desired and actual state."
+        state: "gap: 1 replica"
+      - text: "The scheduler places a new api container on node 3, which has spare memory."
+        state: "desired 3 · starting 1"
+      - text: "The container passes its health check and joins the load balancer."
+        state: "desired 3 · healthy 3 ✓"
+    takeaway: >
+      Nobody was paged. The cluster healed itself because you declared the
+      state you wanted, not the steps.
+    tools: [kubernetes]
+
+  - id: eng.containers.kubernetes-why#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Managed Kubernetes** is the norm: AWS EKS, Google GKE, Azure AKS
+        run the control plane for you.
+
+      - You interact with `kubectl` and YAML files kept in Git.
+
+      - **Helm** packages Kubernetes apps as reusable charts.
+
+      - **It's complex**: small teams often choose simpler options such as
+        AWS ECS, Google Cloud Run or a PaaS. Kubernetes pays off at larger
+        scale.
+
+      - Entry-level roles rarely run clusters, but deploying to one is a
+        common task.
+    tools: [kubernetes, aws, gcp, azure]
+
+  - id: eng.containers.kubernetes-why#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An **orchestrator** runs containers across a cluster of machines.
+
+      - Kubernetes is **declarative**: you state the desired state.
+
+      - **Control loops** keep actual state matching it: self-healing.
+
+      - It schedules, scales, rolls out, load-balances, and is **complex**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.containers.kubernetes-why#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does it mean that Kubernetes is declarative?
+    back: >
+      You describe the **desired state** ("3 replicas of api:1.4") and
+      Kubernetes continuously works to make reality match, instead of you
+      issuing step-by-step commands.
+    deeper: >
+      Controllers run loops: observe, compare with desired, act. That's why a
+      crashed container comes back without anyone running a restart command.
+    teach: eng.containers.kubernetes-why#02
+
+  - id: eng.containers.kubernetes-why#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do teams need an orchestrator like Kubernetes once they have many containers?
+    back: >
+      Placing, restarting, scaling and updating dozens of containers across
+      many servers by hand is **impossible to do reliably**.
+    deeper: >
+      Kubernetes automates scheduling, self-healing, scaling, rolling updates,
+      service discovery and config. Docker alone or Compose runs containers on
+      one machine without that cluster-wide management.
+    teach: eng.containers.kubernetes-why#03
+
+  - id: eng.containers.kubernetes-why#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every containerised app should run on Kubernetes.
+    answer: false
+    explain: >
+      Kubernetes adds real complexity. Small apps often do better on Compose,
+      ECS, Cloud Run or a PaaS.
+    teach: eng.containers.kubernetes-why#05
+
+  - id: eng.containers.kubernetes-why#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You declared 4 replicas and one container crashes. What does Kubernetes do?
+    options:
+      - "Nothing until you run a command"
+      - "Alerts you and waits"
+      - "Starts a replacement to get back to 4"
+      - "Reduces the desired count to 3"
+    answer: 2
+    explain: >
+      The controller sees actual 3 versus desired 4 and starts a new
+      container to close the gap.
+    teach: eng.containers.kubernetes-why#04

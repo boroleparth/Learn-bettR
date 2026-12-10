@@ -1,0 +1,192 @@
+concept: eng.containers.dockerfile-layers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Docker Docs — Dockerfile reference"
+  - "Docker Docs — Build cache: optimizing builds"
+  - "Docker Docs — Multi-stage builds"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.containers.dockerfile-layers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why did that build take 5 minutes?
+    body: >
+      You change one line of code and rebuild your Docker image. It
+      re-downloads every library and takes five minutes. A teammate's
+      Dockerfile rebuilds in five seconds for the same change.
+
+
+      The difference is how the Dockerfile is **ordered**. An image is built
+      as a stack of **layers**, and Docker reuses any layer that hasn't
+      changed. Writing Dockerfiles that use this cache well is one of the
+      most practical Docker skills.
+    tools: [docker]
+
+  - id: eng.containers.dockerfile-layers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A Dockerfile is a build recipe
+    body: >
+      A **Dockerfile** lists instructions, run top to bottom:
+
+      - `FROM python:3.12-slim`: start from a **base image**;
+
+      - `WORKDIR /app`: set the working folder;
+
+      - `COPY requirements.txt .`: copy files in;
+
+      - `RUN pip install -r requirements.txt`: run a command at build time;
+
+      - `EXPOSE 8000`: document the port;
+
+      - `CMD ["python", "main.py"]`: the command when a container starts.
+
+
+      `docker build -t myapp:1.0 .` runs it and produces an image.
+      `RUN` happens once at **build** time; `CMD` happens every time a
+      container **starts**.
+    tools: [docker, python]
+
+  - id: eng.containers.dockerfile-layers#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Layers and the build cache
+    body: >
+      Each instruction that changes files creates a **layer**: a snapshot of
+      just what changed. The image is these layers stacked up.
+
+
+      On rebuild, Docker walks the instructions in order. If an instruction
+      and its inputs are unchanged, it **reuses the cached layer**. The
+      moment one layer changes, **every layer after it is rebuilt**.
+
+
+      So order instructions from **least** to **most** often changed: system
+      packages first, then dependency installs, then your source code last.
+
+
+      Layers are also **shared**: ten images built on the same base store
+      that base only once.
+    tools: [docker]
+
+  - id: eng.containers.dockerfile-layers#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Reordering for a fast rebuild
+    intro: >
+      A Python app has 40 dependencies and changes its code many times a day.
+    steps:
+      - text: "Slow version: COPY . . copies everything, then RUN pip install."
+        state: "any code edit → reinstall all"
+      - text: "Fast version: COPY requirements.txt first, then RUN pip install."
+        state: "deps layer depends only on requirements"
+      - text: "Then COPY . . copies the source code last."
+        state: "code layer on top"
+      - text: "You edit main.py and rebuild. Docker reuses the dependency layer."
+        state: "rebuild: 5 s instead of 5 min ✓"
+    takeaway: >
+      Copy what changes rarely, install, then copy what changes often. The
+      same trick works for npm with package.json.
+    tools: [docker, python, pip]
+
+  - id: eng.containers.dockerfile-layers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Small base images**: `-slim` or `alpine` variants cut hundreds of
+        megabytes.
+
+      - **Multi-stage builds**: compile in a big "builder" image, then copy
+        only the output into a small final image without compilers.
+
+      - **.dockerignore** keeps node_modules, .git and secrets out of the
+        build.
+
+      - **Secrets**: a password copied in an early layer stays in the image
+        even if a later layer deletes it. Never bake secrets into images.
+
+      - **Non-root**: add a `USER` instruction so the app doesn't run as
+        root.
+    tools: [docker, npm]
+
+  - id: eng.containers.dockerfile-layers#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **Dockerfile** builds an image: FROM, COPY, RUN, CMD.
+
+      - Each step makes a **layer**; unchanged layers come from **cache**.
+
+      - A change rebuilds **all later layers**: put code last.
+
+      - Use slim bases, multi-stage builds and **no secrets** in layers.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.containers.dockerfile-layers#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between RUN and CMD in a Dockerfile?
+    back: >
+      **RUN** executes at **build time** and its result is saved in the
+      image. **CMD** is the default command run each time a **container
+      starts**.
+    deeper: >
+      RUN pip install installs libraries into a layer once. CMD python
+      main.py starts the app whenever a container launches, and can be
+      overridden on the docker run command line.
+    teach: eng.containers.dockerfile-layers#02
+
+  - id: eng.containers.dockerfile-layers#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why copy requirements.txt and install dependencies before copying the rest of the code?
+    back: >
+      So the slow dependency layer is **cached** and only rebuilt when
+      requirements change, not on every code edit.
+    deeper: >
+      When a layer changes, Docker rebuilds every layer after it. Putting
+      frequently changing source code last keeps everything before it cached.
+    teach: eng.containers.dockerfile-layers#04
+
+  - id: eng.containers.dockerfile-layers#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If a Dockerfile copies a secret in one step and deletes it in a later step, the secret is not in the final image.
+    answer: false
+    explain: >
+      The earlier layer still contains it, and anyone with the image can
+      extract it. Never put secrets in image layers.
+    teach: eng.containers.dockerfile-layers#05
+
+  - id: eng.containers.dockerfile-layers#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your Go service image is 900 MB because it includes the compiler. What's the standard fix?
+    options:
+      - "Delete the compiler in a final RUN step"
+      - "Use a multi-stage build and copy only the binary"
+      - "Compress the image"
+      - "Add more layers"
+    answer: 1
+    explain: >
+      A multi-stage build compiles in a builder stage and copies just the
+      output into a small final image. Deleting in a later layer doesn't
+      shrink earlier ones.
+    teach: eng.containers.dockerfile-layers#05

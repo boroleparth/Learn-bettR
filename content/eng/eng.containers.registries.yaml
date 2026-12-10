@@ -1,0 +1,162 @@
+concept: eng.containers.registries
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Docker Docs — Docker Hub overview; docker push / pull"
+  - "GitHub Docs — Working with the Container registry (ghcr.io)"
+  - "AWS Docs — What is Amazon Elastic Container Registry?"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.containers.registries#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Getting the image to the server
+    body: >
+      You built `myapp:1.4.0` on your laptop. The production server is
+      somewhere else. How does the image get there? Emailing a 300 MB file
+      won't scale.
+
+
+      A **container registry** is a storage server for images, like GitHub
+      for code. You **push** an image to it once, and any machine with access
+      can **pull** it. Every `docker run nginx` you've ever typed quietly
+      pulled from one.
+    tools: [docker]
+
+  - id: eng.containers.registries#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Registries, repositories, tags
+    body: >
+      - A **registry** is the server: Docker Hub, GitHub Container Registry
+        (`ghcr.io`), AWS ECR, Google Artifact Registry.
+
+      - A **repository** holds versions of one image: `ghcr.io/acme/api`.
+
+      - A **tag** names a version: `ghcr.io/acme/api:1.4.0`.
+
+
+      The full image name says where it lives. A name with no registry, like
+      `nginx`, means Docker Hub by default.
+
+
+      Registries store layers by content hash, so pushing a new version
+      uploads only the **changed layers**.
+    tools: [docker, github, aws]
+
+  - id: eng.containers.registries#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From laptop to server
+    intro: >
+      You ship version 1.4.0 of your API through GitHub Container Registry.
+    steps:
+      - text: "docker build -t ghcr.io/acme/api:1.4.0 . builds and names the image."
+        state: "image on laptop"
+      - text: "docker login ghcr.io authenticates with a token."
+        state: "logged in"
+      - text: "docker push uploads the layers the registry doesn't have yet."
+        state: "image in registry"
+      - text: "On the server, docker pull ghcr.io/acme/api:1.4.0 downloads it."
+        state: "image on server ✓"
+    takeaway: >
+      Build once, push once, pull anywhere. In practice CI does the build and
+      push, not your laptop.
+    tools: [docker, github]
+
+  - id: eng.containers.registries#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **CI pushes images**: a GitHub Actions workflow builds and pushes on
+        every merge, tagged with the version or Git commit SHA.
+
+      - **Private registries** hold company images; Kubernetes needs pull
+        credentials to fetch them.
+
+      - **Cloud registries** sit next to the compute: AWS ECR for EKS and
+        ECS.
+
+      - **Scanning**: registries and tools like Trivy scan images for known
+        vulnerabilities.
+
+      - **Rate limits**: Docker Hub limits anonymous pulls, so busy CI
+        pipelines often hit errors or use a mirror.
+    tools: [github-actions, kubernetes, aws, docker]
+
+  - id: eng.containers.registries#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **registry** stores and serves container images.
+
+      - Name = **registry/repository:tag**; no registry means Docker Hub.
+
+      - **push** uploads, **pull** downloads; only changed layers move.
+
+      - CI usually builds and pushes; servers and Kubernetes pull.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.containers.registries#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a container registry?
+    back: >
+      A server that **stores container images** so they can be pushed once
+      and pulled by any machine, like GitHub for images.
+    deeper: >
+      Examples: Docker Hub, GitHub Container Registry, AWS ECR. Images are
+      addressed as registry/repository:tag, and layers are stored by hash, so
+      only new layers transfer.
+    teach: eng.containers.registries#02
+
+  - id: eng.containers.registries#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does CI usually push images to a registry instead of developers pushing from laptops?
+    back: >
+      CI builds from the **reviewed code in a clean environment**, so every
+      image is reproducible and traceable to a commit.
+    deeper: >
+      Tagging images with the Git commit SHA means you always know exactly
+      what code is running, and can roll back by deploying an older tag.
+    teach: eng.containers.registries#04
+
+  - id: eng.containers.registries#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Pushing a new version of an image always uploads the whole image again.
+    answer: false
+    explain: >
+      Registries store layers by content hash, so only layers the registry
+      doesn't already have are uploaded.
+    teach: eng.containers.registries#02
+
+  - id: eng.containers.registries#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where does docker pull redis:7 fetch the image from?
+    options:
+      - "GitHub Container Registry"
+      - "AWS ECR"
+      - "Docker Hub, the default registry"
+      - "Your local disk only"
+    answer: 2
+    explain: >
+      An image name without a registry host refers to Docker Hub.
+    teach: eng.containers.registries#02

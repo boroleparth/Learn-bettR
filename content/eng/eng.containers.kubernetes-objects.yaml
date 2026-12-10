@@ -1,0 +1,180 @@
+concept: eng.containers.kubernetes-objects
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kubernetes docs — Pods; Deployments; Service; ConfigMaps; Secrets; Ingress"
+  - "Kubernetes docs — kubectl reference"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.containers.kubernetes-objects#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The words in every K8s YAML
+    body: >
+      Open any Kubernetes repo and you'll see YAML files starting with
+      `kind: Deployment`, `kind: Service`, `kind: Ingress`. Teammates say
+      "the pod is crash-looping" or "scale the deployment".
+
+
+      These are **Kubernetes objects**: the building blocks you combine to
+      run an app. You need only a handful to deploy a typical web service,
+      and knowing what each one does makes cluster conversations, and
+      interviews, much easier.
+    tools: [kubernetes]
+
+  - id: eng.containers.kubernetes-objects#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Pods and Deployments
+    body: >
+      - A **Pod** is the smallest unit Kubernetes runs: one container (or a
+        few that must live together), with its own IP address. Pods are
+        **disposable**; they get replaced, not repaired, and their IPs change.
+
+      - A **Deployment** manages a set of identical pods. It says "run 3
+        replicas of this pod template" and handles **rolling updates**: change
+        the image tag, and it swaps old pods for new ones a few at a time.
+
+
+      You almost never create pods directly. You create a Deployment, and it
+      creates the pods.
+    tools: [kubernetes]
+
+  - id: eng.containers.kubernetes-objects#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Services, Ingress, config
+    body: >
+      - A **Service** gives a set of pods one **stable name and IP** and
+        load-balances across them. Pods find each other through Services,
+        like `http://api:8000`, because pod IPs keep changing.
+
+      - An **Ingress** routes outside HTTP traffic to Services by host or
+        path, for example `/api` to the api Service.
+
+      - A **ConfigMap** holds settings; a **Secret** holds passwords and
+        keys. Both are injected as env vars or files.
+
+      - A **Namespace** groups objects, like `staging` and `prod`, in one
+        cluster.
+    tools: [kubernetes]
+
+  - id: eng.containers.kubernetes-objects#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Deploying a new version
+    intro: >
+      The api Deployment runs 3 pods of version 1.4 behind the api Service. You ship 1.5.
+    steps:
+      - text: "You change the image tag to 1.5 and run kubectl apply -f deployment.yaml."
+        state: "desired: 3 × v1.5"
+      - text: "The Deployment starts one v1.5 pod and waits for its readiness check."
+        state: "v1.4: 3 · v1.5: 1"
+      - text: "Once it's ready, the Service sends it traffic, and one v1.4 pod is removed."
+        state: "v1.4: 2 · v1.5: 1"
+      - text: "This repeats until all pods run 1.5."
+        state: "v1.4: 0 · v1.5: 3 ✓"
+    takeaway: >
+      The Service name never changed, so clients never noticed. If 1.5 is
+      bad, kubectl rollout undo brings 1.4 back.
+    tools: [kubernetes]
+
+  - id: eng.containers.kubernetes-objects#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - `kubectl get pods`, `kubectl logs <pod>`, `kubectl describe pod` are
+        the daily debugging trio.
+
+      - **CrashLoopBackOff** means a pod's container keeps crashing and
+        Kubernetes is waiting longer between restarts; check its logs.
+
+      - **Readiness probes** stop traffic going to pods that aren't ready;
+        **liveness probes** restart stuck ones.
+
+      - **Resource requests and limits** tell the scheduler how much CPU and
+        memory each pod needs.
+
+      - Secrets are only base64-encoded by default, **not encrypted**, unless
+        the cluster enables encryption.
+    tools: [kubernetes]
+
+  - id: eng.containers.kubernetes-objects#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Pod**: one or more containers; disposable, changing IP.
+
+      - **Deployment**: keeps N pods running and rolls out updates.
+
+      - **Service**: stable name and load balancing for pods.
+
+      - **Ingress** for outside HTTP; **ConfigMap/Secret** for config.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.containers.kubernetes-objects#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a Kubernetes Service, and why is it needed?
+    back: >
+      A stable **name and IP** that load-balances to a changing set of pods.
+      It's needed because pods are replaced and **their IPs change**.
+    deeper: >
+      Clients call the Service, such as http://api:8000, and Kubernetes
+      routes each request to a ready pod behind it. Ingress builds on
+      Services to route outside HTTP traffic.
+    teach: eng.containers.kubernetes-objects#03
+
+  - id: eng.containers.kubernetes-objects#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why create a Deployment instead of creating Pods directly?
+    back: >
+      A Deployment **keeps the desired number of pods running** and handles
+      **rolling updates and rollbacks**. A bare pod isn't replaced if it dies.
+    deeper: >
+      Deployments manage pods through ReplicaSets. Changing the pod template,
+      such as the image tag, triggers a gradual rollout, and kubectl rollout
+      undo reverts it.
+    teach: eng.containers.kubernetes-objects#02
+
+  - id: eng.containers.kubernetes-objects#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Kubernetes Secrets are encrypted by default, so they are safe to commit to Git.
+    answer: false
+    explain: >
+      By default they're only base64-encoded, which anyone can decode. Never
+      commit them; use encryption at rest or a secret manager.
+    teach: eng.containers.kubernetes-objects#05
+
+  - id: eng.containers.kubernetes-objects#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A pod's status shows CrashLoopBackOff. What should you check first?
+    options:
+      - "The Ingress rules"
+      - "The pod's logs with kubectl logs"
+      - "The Service's IP"
+      - "The Namespace name"
+    answer: 1
+    explain: >
+      The container keeps crashing on start. Its logs usually show why, such
+      as a missing env var or a bad config.
+    teach: eng.containers.kubernetes-objects#05

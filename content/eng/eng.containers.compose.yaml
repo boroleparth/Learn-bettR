@@ -1,0 +1,187 @@
+concept: eng.containers.compose
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Docker Docs — Docker Compose overview; Compose file reference"
+  - "Docker Docs — Networking in Compose"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.containers.compose#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Five containers, one command
+    body: >
+      Your app needs an API, a PostgreSQL database, Redis for caching and a
+      background worker. Starting them with `docker run` means four long
+      commands with networks, volumes, ports and env vars, typed in the right
+      order, every morning.
+
+
+      **Docker Compose** lets you write the whole setup down once, in one
+      file, and start everything with `docker compose up`. It's the standard
+      way to run a multi-container app on a laptop or a single server.
+    tools: [docker, postgresql, redis]
+
+  - id: eng.containers.compose#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The compose.yaml file
+    body: >
+      A `compose.yaml` file (older name: `docker-compose.yml`) lists
+      **services**. Each service is one container definition:
+
+      - `image:` or `build:` to say what to run;
+
+      - `ports:`, `environment:` and `volumes:`;
+
+      - `depends_on:` to start services in order.
+
+
+      Compose automatically creates **one network** for the project, so each
+      service reaches the others by **service name**: the API connects to
+      host `db`.
+
+
+      Named `volumes:` declared at the bottom keep data between runs.
+    tools: [docker]
+
+  - id: eng.containers.compose#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A morning with Compose
+    intro: >
+      A new teammate clones the repo, which has a compose.yaml with api, db and redis.
+    steps:
+      - text: "docker compose up -d builds the api image and pulls postgres and redis."
+        state: "3 services starting"
+      - text: "Compose creates the network and the pgdata volume, then starts db and redis before api."
+        state: "db, redis, api running"
+      - text: "docker compose logs -f api shows the API connecting to db and redis by name."
+        state: "api healthy ✓"
+      - text: "At the end of the day, docker compose down stops and removes the containers."
+        state: "containers gone, pgdata kept"
+    takeaway: >
+      The teammate needed no setup guide: the compose file **is** the setup
+      guide, and it lives in Git.
+    tools: [docker, postgresql, redis]
+
+  - id: eng.containers.compose#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Start order is not readiness
+    body: >
+      `depends_on: [db]` makes Compose **start** the db container before the
+      API. But "started" isn't "ready": PostgreSQL may need a few seconds
+      before it accepts connections, and the API may crash trying to connect
+      too early.
+
+
+      Two fixes:
+
+      - add a **healthcheck** to db and use `condition: service_healthy`
+        under depends_on;
+
+      - make the app **retry** its connection, which it needs in
+        production anyway.
+
+
+      `docker compose down -v` also deletes volumes: handy for a clean
+      reset, painful by accident.
+    tools: [docker, postgresql]
+
+  - id: eng.containers.compose#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Local development**: most backend repos ship a compose file for the
+        database, cache and message queue.
+
+      - **CI**: spin up the stack with Compose to run integration tests.
+
+      - **Small production**: a single VPS can run a Compose stack, often
+        with Nginx in front.
+
+      - **Not for clusters**: Compose runs on one machine. For many machines,
+        self-healing and rolling updates, teams use **Kubernetes** or a cloud
+        service like AWS ECS.
+    tools: [docker, nginx, kubernetes, aws]
+
+  - id: eng.containers.compose#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **compose.yaml** describes all services, networks and volumes.
+
+      - `docker compose up -d` / `down` start and stop the stack.
+
+      - Services reach each other by **service name**.
+
+      - **depends_on** orders start-up but doesn't wait for readiness; use
+        healthchecks or retries.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.containers.compose#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is Docker Compose?
+    back: >
+      A tool that defines a **multi-container app** in one YAML file and
+      starts or stops all of it with one command.
+    deeper: >
+      Each service lists its image or build, ports, environment and volumes.
+      Compose creates a shared network so services find each other by name.
+      It runs on a single machine.
+    teach: eng.containers.compose#02
+
+  - id: eng.containers.compose#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why commit a compose.yaml to the repo?
+    back: >
+      It turns the whole dev environment into **one command** that every
+      teammate and CI runs identically.
+    deeper: >
+      Instead of a setup document that drifts out of date, the compose file
+      is executable and versioned with the code.
+    teach: eng.containers.compose#03
+
+  - id: eng.containers.compose#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With depends_on db, Compose waits until the database accepts connections before starting the API.
+    answer: false
+    explain: >
+      By default it only waits for the db container to start. Use a
+      healthcheck with service_healthy, or retry in the app.
+    teach: eng.containers.compose#04
+
+  - id: eng.containers.compose#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your app must run across 20 servers with automatic restarts and rolling updates. Is Compose the right tool?
+    options:
+      - "Yes, Compose handles clusters"
+      - "No, use an orchestrator like Kubernetes"
+      - "Yes, with more depends_on lines"
+      - "No, use plain docker run"
+    answer: 1
+    explain: >
+      Compose manages one machine. Multi-machine scheduling, self-healing and
+      rolling updates are what Kubernetes and ECS are for.
+    teach: eng.containers.compose#05

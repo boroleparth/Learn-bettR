@@ -1,0 +1,185 @@
+concept: eng.containers.images-vs-containers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Docker Docs — What is an image?; What is a container?"
+  - "Docker Docs — docker run, docker ps, docker images reference"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.containers.images-vs-containers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The recipe and the cake
+    body: >
+      An **image** is like a recipe card, or a class in code: a fixed
+      template. A **container** is a cake baked from it, or an object made
+      from the class: a running thing you can poke, change and throw away.
+
+
+      Mixing the two up causes real confusion: "I changed a file in the
+      container, why is it gone?" or "I rebuilt the image, why is my
+      container still old?" Get this distinction right and Docker becomes
+      predictable.
+    tools: [docker]
+
+  - id: eng.containers.images-vs-containers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: "Image: a read-only template"
+    body: >
+      An **image** is a **read-only** package containing a filesystem (the
+      OS userland, runtime, libraries and your code) plus metadata such as
+      the command to run at start.
+
+
+      Images have names and **tags**: `python:3.12-slim`, `myapp:1.4.0`. The
+      tag `latest` is just a default name, not a promise of the newest
+      version.
+
+
+      You build an image once, and it never changes. To change it, you build
+      a new image. Each image also has a unique **digest** (a content hash),
+      so you can refer to an exact version.
+    tools: [docker, python]
+
+  - id: eng.containers.images-vs-containers#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: "Container: a running instance"
+    body: >
+      A **container** is a **running instance** of an image. Docker adds a
+      thin **writable layer** on top of the read-only image, so the
+      container can create and change files.
+
+
+      - One image can start **many** containers, each with its own writable
+        layer.
+
+      - A container can be **running**, **stopped** or **removed**.
+
+      - When you remove a container, its writable layer is **deleted**. Data
+        you want to keep must go in a **volume**.
+
+
+      Containers are meant to be **disposable**: replaced, not repaired.
+    tools: [docker]
+
+  - id: eng.containers.images-vs-containers#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One image, two containers
+    intro: >
+      You pull the nginx image and start two web servers from it.
+    steps:
+      - text: "docker pull nginx:1.27 downloads the image."
+        state: "images: 1 · containers: 0"
+      - text: "docker run -d --name a nginx:1.27, then the same for b."
+        state: "images: 1 · containers: 2 running"
+      - text: "You edit index.html inside container a. Container b is unchanged."
+        state: "a changed, b and image untouched"
+      - text: "docker rm -f a removes it. Its edit is gone with it."
+        state: "images: 1 · containers: 1"
+    takeaway: >
+      Changes live in a container's writable layer and die with it. The
+      image never changes.
+    tools: [docker, nginx]
+
+  - id: eng.containers.images-vs-containers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - `docker images` lists images; `docker ps` lists running containers
+        (`-a` includes stopped ones).
+
+      - **Never patch a live container** by hand: change the Dockerfile,
+        build a new image, replace the container.
+
+      - **Pin tags** in production (`postgres:16.4`, not `postgres:latest`)
+        so a redeploy doesn't silently pull a new version.
+
+      - **Kubernetes** pods reference images by name and tag, or by digest
+        for exact versions.
+
+      - Old images pile up: `docker system prune` frees disk space.
+    tools: [docker, postgresql, kubernetes]
+
+  - id: eng.containers.images-vs-containers#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Image** = read-only template; **container** = running instance.
+
+      - One image → many containers, each with a **writable layer**.
+
+      - Removing a container **deletes its changes**; use volumes for data.
+
+      - To change an app, **build a new image**; pin tags in production.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.containers.images-vs-containers#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between a Docker image and a container?
+    back: >
+      An **image** is a read-only template. A **container** is a running
+      instance of it, with its own writable layer.
+    deeper: >
+      Like a class and its objects: one image can start many containers.
+      Containers can be started, stopped and removed; images are only
+      replaced by building new ones.
+    teach: eng.containers.images-vs-containers#03
+
+  - id: eng.containers.images-vs-containers#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should you rebuild the image instead of fixing a running container by hand?
+    back: >
+      Manual fixes live only in that container's writable layer and are
+      **lost** when it's replaced. A new image makes the fix permanent and
+      repeatable.
+    deeper: >
+      Containers are designed to be disposable. Deploys, crashes and scaling
+      all create fresh containers from the image, so only what's in the image
+      (or a volume) survives.
+    teach: eng.containers.images-vs-containers#05
+
+  - id: eng.containers.images-vs-containers#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The image tag "latest" always points to the newest released version.
+    answer: false
+    explain: >
+      latest is only the default tag name. It points wherever the publisher
+      last pushed it, which may not be newest. Pin explicit versions.
+    teach: eng.containers.images-vs-containers#02
+
+  - id: eng.containers.images-vs-containers#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You add a log file inside a container, then run docker rm on it and start a new one from the same image. Where's the file?
+    options:
+      - "In the new container"
+      - "In the image"
+      - "Gone: it was in the removed container's writable layer"
+      - "In /var/log on the host"
+    answer: 2
+    explain: >
+      The file existed only in that container's writable layer. Store data
+      you need in a volume.
+    teach: eng.containers.images-vs-containers#04

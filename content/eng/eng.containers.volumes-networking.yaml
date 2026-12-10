@@ -1,0 +1,189 @@
+concept: eng.containers.volumes-networking
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Docker Docs — Volumes; Bind mounts"
+  - "Docker Docs — Networking overview; Port publishing"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.containers.volumes-networking#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Where did my database go?
+    body: >
+      You run PostgreSQL in a container, add a week of test data, then
+      recreate the container to upgrade it. Every table is gone.
+
+
+      Meanwhile your API container can't reach the database at
+      `localhost:5432`, and your browser can't reach the API either.
+
+
+      Containers are **isolated** by design: their own disposable
+      filesystem, their own network. **Volumes** and **ports** are how you
+      deliberately punch holes in that isolation for data and traffic.
+    tools: [docker, postgresql]
+
+  - id: eng.containers.volumes-networking#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Volumes keep data alive
+    body: >
+      A container's own files vanish when it's removed. To keep data, you
+      **mount** storage from outside into a folder inside the container:
+
+      - A **named volume** is storage Docker manages:
+        `-v pgdata:/var/lib/postgresql/data`. It survives container removal
+        and is the usual choice for databases.
+
+      - A **bind mount** maps a host folder in: `-v ./src:/app/src`. Great in
+        development, because code edits on your laptop appear in the
+        container instantly.
+
+
+      Rule: anything you can't afford to lose goes in a volume.
+    tools: [docker, postgresql]
+
+  - id: eng.containers.volumes-networking#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Ports and container networks
+    body: >
+      A container has its **own network interface**, so its ports are not
+      on your machine by default.
+
+
+      - **Publishing** a port maps host to container: `-p 8080:80` means
+        traffic to port 8080 on the host goes to port 80 in the container.
+        Format: host first, container second.
+
+      - On a user-defined **Docker network**, containers reach each other
+        **by name**: the API connects to `db:5432`, and Docker's built-in DNS
+        resolves "db".
+
+
+      Inside a container, `localhost` means **that container itself**, not
+      your laptop or another container.
+    tools: [docker]
+
+  - id: eng.containers.volumes-networking#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Wiring an API to its database
+    intro: >
+      You run a FastAPI container and a PostgreSQL container on one machine.
+    steps:
+      - text: "docker network create appnet gives both a private network."
+        state: "network: appnet"
+      - text: "Postgres starts as --name db on appnet with volume pgdata."
+        state: "db: data in pgdata"
+      - text: "The API starts on appnet with DATABASE_URL pointing to host db, and -p 8000:8000."
+        state: "api → db:5432 by name"
+      - text: "Your browser opens localhost:8000 and the API answers."
+        state: "host:8000 → api:8000 ✓"
+      - text: "You recreate the db container with the same volume. Data is still there."
+        state: "data survived ✓"
+    takeaway: >
+      Name-based networking for container-to-container traffic, published
+      ports for outside traffic, volumes for data.
+    tools: [docker, fastapi, postgresql]
+
+  - id: eng.containers.volumes-networking#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Docker Compose** creates a network for you, so services find each
+        other by service name.
+
+      - **Database containers** in development always get a named volume.
+
+      - **Bind mounts + hot reload**: edit code locally, the dev server in
+        the container restarts instantly.
+
+      - **Security**: `-p 5432:5432` exposes the database on every host
+        interface. Bind to `127.0.0.1` or don't publish it at all if only
+        other containers need it.
+
+      - **Kubernetes** uses PersistentVolumes and Services for the same jobs.
+    tools: [docker, kubernetes, postgresql]
+
+  - id: eng.containers.volumes-networking#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Volumes** persist data beyond a container's life.
+
+      - **Bind mounts** map host folders in; great for development.
+
+      - `-p host:container` publishes a port to the outside.
+
+      - On a Docker network, containers reach each other **by name**;
+        `localhost` means the container itself.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.containers.volumes-networking#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does -p 8080:80 do in docker run?
+    back: >
+      It **publishes** the container's port 80 on the host's port 8080, so
+      requests to host:8080 reach the app inside.
+    deeper: >
+      The format is host port first, container port second. Without
+      publishing, the container's ports are reachable only from its Docker
+      network, not from your browser or the internet.
+    teach: eng.containers.volumes-networking#03
+
+  - id: eng.containers.volumes-networking#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must a database container use a volume?
+    back: >
+      A container's own filesystem is **deleted with the container**. A
+      volume lives outside it, so the data survives upgrades and restarts.
+    deeper: >
+      Containers are meant to be replaced freely. Separating data into a
+      named volume lets you recreate the database container, for example to
+      upgrade its image, without losing tables.
+    teach: eng.containers.volumes-networking#02
+
+  - id: eng.containers.volumes-networking#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Inside an API container, localhost:5432 reaches a PostgreSQL container running on the same machine.
+    answer: false
+    explain: >
+      localhost inside a container means that container itself. Use the
+      database container's name on a shared Docker network, like db:5432.
+    teach: eng.containers.volumes-networking#03
+
+  - id: eng.containers.volumes-networking#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: During development you want code edits on your laptop to appear inside the container immediately. What do you use?
+    options:
+      - "A named volume"
+      - "A bind mount of the source folder"
+      - "Publishing a port"
+      - "Rebuilding the image on each save"
+    answer: 1
+    explain: >
+      A bind mount maps your host folder into the container, so changes show
+      up instantly.
+    teach: eng.containers.volumes-networking#02
