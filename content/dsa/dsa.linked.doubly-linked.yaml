@@ -1,0 +1,64 @@
+concept: dsa.linked.doubly-linked
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §10.1–10.2 (Stacks, queues and linked lists)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.3 (Bags, queues and stacks)"
+  - "Java SE API docs — java.util.LinkedHashMap (access order for LRU caches)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.linked.doubly-linked#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Links in both directions
+    body: >
+      In a **doubly linked list**, each node points to both the **next** and the
+      **previous** node. You can walk either way, and, given a node, **remove
+      it in O(1)** by linking its neighbours to each other.
+
+
+      In a **circular** list, the last node points back to the first, handy
+      for taking turns in a loop, as in round-robin scheduling.
+
+
+      The classic real use is the **LRU cache**: a hash map finds an entry in
+      O(1), and a doubly linked list keeps entries in order of use, so the
+      least recently used one can be dropped from the tail in O(1). Java's
+      LinkedHashMap combines exactly these two.
+    tools: [java]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.linked.doubly-linked#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What can a doubly linked list do that a singly linked list can't do efficiently?
+    back: >
+      **Remove a given node in O(1)** and walk **backwards**, because each node
+      also points to its previous node.
+    deeper: >
+      In a singly linked list, removing a node requires finding the node
+      before it, which is O(n). The extra pointer costs memory but makes
+      removal from anywhere cheap.
+    teach: dsa.linked.doubly-linked#01
+
+  - id: dsa.linked.doubly-linked#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which combination is the standard way to build an LRU cache with O(1) get and put?
+    options:
+      - "An array and binary search"
+      - "A hash map plus a doubly linked list"
+      - "Two stacks"
+      - "A sorted linked list"
+    answer: 1
+    explain: >
+      The map finds entries instantly; the list keeps them in order of use,
+      so moving an entry to the front and evicting from the back are O(1).
+    teach: dsa.linked.doubly-linked#01

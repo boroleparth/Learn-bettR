@@ -1,0 +1,60 @@
+concept: dsa.stack-queue.deque
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §10.1 (Stacks and queues)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.3"
+  - "Java SE API docs — java.util.ArrayDeque"
+  - "Python documentation — collections.deque (maxlen)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.stack-queue.deque#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Both ends, and the ring buffer
+    body: >
+      A **deque** (double-ended queue, pronounced "deck") adds and removes at
+      **both ends in O(1)**, so it works as a stack, a queue, or both.
+
+
+      Many are built on a **ring buffer** (circular buffer): a fixed array
+      where the front and back positions **wrap around** the end, so nothing
+      ever shifts.
+
+
+      In practice: **Java's ArrayDeque** is the go-to stack and queue, and
+      **Python's collections.deque** with a maximum length keeps just the
+      **last N items**, perfect for recent logs or a rolling history.
+    tools: [java, python]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.stack-queue.deque#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a deque?
+    back: >
+      A double-ended queue: you can add and remove at **both the front and the
+      back in O(1)**.
+    deeper: >
+      That makes it a stack, a queue or both. A ring buffer underneath avoids
+      shifting elements, which is why a deque beats removing from the front
+      of a dynamic array.
+    teach: dsa.stack-queue.deque#01
+
+  - id: dsa.stack-queue.deque#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want to keep only the 100 most recent log lines in Python, dropping older ones automatically. What fits best?
+    options: ["A list with pop(0)", "collections.deque with maxlen=100", "A set", "A dict"]
+    answer: 1
+    explain: >
+      A deque with a maximum length discards the oldest item on each append,
+      in O(1). pop(0) on a list shifts everything.
+    teach: dsa.stack-queue.deque#01

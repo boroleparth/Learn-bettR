@@ -1,0 +1,63 @@
+concept: dsa.stack-queue.stack-uses
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §10.1 (Stacks and queues)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.stack-queue.stack-uses#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Stacks you use every day
+    body: >
+      - **Undo and redo**: each edit is pushed; undo pops the latest.
+
+      - **Browser back button**: pages you leave are pushed; back pops.
+
+      - **The call stack**: every function call pushes a frame; returning pops
+        it.
+
+      - **Bracket matching**: push each opening bracket; on a closing bracket,
+        pop and check it matches. Anything left over, or a mismatch, means the
+        brackets are broken. Editors and compilers do this.
+
+      - **Depth-first search** keeps the path to explore next on a stack.
+    see: [cs.langs.stack-vs-heap]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.stack-queue.stack-uses#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does a stack check whether brackets like ( [ { } ] ) are balanced?
+    back: >
+      Push each **opening** bracket. On each **closing** bracket, pop and check
+      it's the matching type. Balanced if nothing mismatches and the stack
+      ends empty.
+    deeper: >
+      The stack remembers the most recent unclosed bracket, which is exactly
+      the one the next closing bracket must match, because brackets close in
+      reverse order of opening.
+    teach: dsa.stack-queue.stack-uses#01
+
+  - id: dsa.stack-queue.stack-uses#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Checking the brackets in "( [ ) ]" with a stack, what goes wrong?
+    options:
+      - "Nothing; they're balanced"
+      - "The ) pops a [, which doesn't match"
+      - "The stack overflows"
+      - "There are too many brackets"
+    answer: 1
+    explain: >
+      After pushing ( and [, the top is [. A ) must match the latest opening
+      bracket, and [ isn't a (, so the string is unbalanced.
+    teach: dsa.stack-queue.stack-uses#01

@@ -1,0 +1,147 @@
+concept: dsa.linked.fast-slow-pointers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Knuth — The Art of Computer Programming, vol. 2, §3.1 exercise 6 (Floyd's cycle-finding algorithm)"
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §10.2"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.linked.fast-slow-pointers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Is this chain going in circles?
+    body: >
+      A chain of links (list nodes, redirects, "next step" references) might
+      loop back on itself by mistake. Following it naively would run forever.
+
+
+      The obvious check remembers every node visited in a set, which needs
+      memory proportional to the chain's length. A neat trick needs **no
+      extra memory at all**: send two runners down the chain at different
+      speeds. It's also how you find the **middle** of a linked list in one
+      pass, and it's an interview classic.
+
+  - id: dsa.linked.fast-slow-pointers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The tortoise and the hare
+    body: >
+      Start two pointers at the head. Each step, the **slow** one moves **one**
+      node and the **fast** one moves **two**.
+
+      - **No cycle**: the fast pointer reaches the end, and you're done.
+
+      - **A cycle**: once both are inside the loop, the fast pointer gains one
+        node per step, so it must eventually **land on the slow one**.
+
+
+      That's **Floyd's cycle-finding algorithm**: O(n) time, O(1) memory. The
+      same two-speed idea finds a list's **middle**: when the fast pointer
+      reaches the end, the slow one is halfway.
+
+  - id: dsa.linked.fast-slow-pointers#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Catching a loop
+    intro: >
+      A list goes 1 → 2 → 3 → 4 → 5, and node 5 points back to 3. Both
+      pointers start at 1.
+    steps:
+      - text: "Step 1: slow moves to 2; fast jumps two nodes to 3."
+        state: "slow 2 · fast 3"
+      - text: "Step 2: slow moves to 3; fast jumps to 5."
+        state: "slow 3 · fast 5"
+      - text: "Step 3: slow moves to 4; fast goes from 5 back to 3, then to 4."
+        state: "slow 4 · fast 4"
+      - text: "They're on the same node, so the list must contain a cycle."
+        state: "meet → cycle ✓"
+    takeaway: >
+      Inside a loop, the faster runner always catches the slower one; without
+      a loop, it simply reaches the end.
+
+  - id: dsa.linked.fast-slow-pointers#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where the two-speed trick shows up
+    body: >
+      - **Cycle checks** on chains of references, such as redirect chains or
+        corrupted links, when memory is tight.
+
+      - **Finding the middle** of a linked list, for example to split it for
+        merge sort.
+
+      - **Interviews**: linked list cycle, middle of the list, finding where a
+        cycle starts, and finding a duplicate number in an array.
+    see: [dsa.sorting.merge-sort]
+
+  - id: dsa.linked.fast-slow-pointers#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Slow moves **1**, fast moves **2**.
+
+      - If they **meet**, there's a cycle; if fast hits the end, there isn't.
+
+      - **O(n) time, O(1) memory**, unlike a visited set.
+
+      - When fast reaches the end, slow is at the **middle**.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.linked.fast-slow-pointers#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do fast and slow pointers detect a cycle in a linked list?
+    back: >
+      Slow moves one node per step, fast moves two. If there's a cycle, fast
+      eventually **lands on slow**; if not, fast reaches the end.
+    deeper: >
+      Inside the loop, the gap between them shrinks by one each step, so they
+      must meet. This is Floyd's tortoise-and-hare algorithm.
+    teach: dsa.linked.fast-slow-pointers#02
+
+  - id: dsa.linked.fast-slow-pointers#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use fast and slow pointers instead of a set of visited nodes?
+    back: >
+      They need **O(1) extra memory**. A visited set grows with the list,
+      O(n).
+    deeper: >
+      Both take O(n) time. The pointer method matters when memory is limited,
+      and interviewers often ask for it specifically as the constant-space
+      solution.
+    teach: dsa.linked.fast-slow-pointers#01
+
+  - id: dsa.linked.fast-slow-pointers#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The fast pointer moves two steps per round, so it can jump over the slow pointer forever without ever landing on it.
+    answer: false
+    explain: >
+      Inside the loop, fast gains exactly **one** node per round on slow, so
+      the gap shrinks one at a time and they must land on the same node.
+    teach: dsa.linked.fast-slow-pointers#03
+
+  - id: dsa.linked.fast-slow-pointers#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a list with no cycle, the fast pointer reaches the end. Where is the slow pointer?
+    options: ["At the head", "Around the middle", "At the end too", "At a random node"]
+    answer: 1
+    explain: >
+      Fast covered twice the distance of slow, so slow has gone about halfway.
+    teach: dsa.linked.fast-slow-pointers#02

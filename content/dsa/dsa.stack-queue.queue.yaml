@@ -1,0 +1,60 @@
+concept: dsa.stack-queue.queue
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §10.1 (Stacks and queues)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.stack-queue.queue#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: First in, first out
+    body: >
+      A **queue** works like a line at a counter: join at the back, leave from
+      the front. The first item in is the **first out (FIFO)**.
+
+      - **enqueue** adds to the back; **dequeue** removes from the front.
+
+      - Both should be **O(1)**.
+
+
+      Queues model fairness and order: print jobs, tasks waiting for a worker,
+      requests in a buffer, and breadth-first search.
+
+
+      Build them on a linked list, a ring buffer or a deque. Removing from the
+      front of a plain dynamic array is O(n) and quietly slow.
+    see: [dsa.arrays.dynamic-array]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.stack-queue.queue#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a queue?
+    back: >
+      A **first-in, first-out** collection: items join at the back and leave
+      from the front, both in O(1).
+    deeper: >
+      It preserves arrival order, which is what fairness needs: the oldest
+      waiting task is served first. Message queues apply the same idea
+      between services.
+    teach: dsa.stack-queue.queue#01
+
+  - id: dsa.stack-queue.queue#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Tasks A, B and C are added to a queue in that order. Which one does a worker take first?
+    options: ["A", "B", "C", "A random one"]
+    answer: 0
+    explain: >
+      A queue is first in, first out, so the earliest task, A, is served
+      first.
+    teach: dsa.stack-queue.queue#01

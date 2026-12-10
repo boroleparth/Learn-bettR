@@ -1,0 +1,152 @@
+concept: dsa.stack-queue.monotonic-stack
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.3 (stacks)"
+  - "Skiena — The Algorithm Design Manual, 3rd ed., ch. 3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.stack-queue.monotonic-stack#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: How many days until it's warmer?
+    body: >
+      For each day in a year of temperatures, a weather app wants to show how
+      many days until a warmer one. A trading dashboard wants, for each day,
+      the next day the price went higher.
+
+
+      The obvious approach looks forward from every day: O(n²), slow for long
+      histories. A stack kept in sorted order answers every day in **one
+      pass**. It's a niche tool, but interviewers love it, and it shows how
+      the right structure turns a quadratic problem linear.
+
+  - id: dsa.stack-queue.monotonic-stack#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A stack that stays sorted
+    body: >
+      A **monotonic stack** keeps its items in increasing or decreasing order
+      from bottom to top.
+
+
+      To find each item's **next greater** element, scan left to right and
+      keep a **decreasing** stack of items still waiting for an answer. When a
+      new item arrives, **pop every waiting item smaller than it**: the new
+      item is the next greater element for each one popped. Then push the new
+      item.
+
+
+      Each item is pushed once and popped at most once, so the whole scan is
+      **O(n)**.
+
+  - id: dsa.stack-queue.monotonic-stack#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Next greater element for 2, 1, 5, 3
+    intro: >
+      Find, for each number, the first larger number to its right.
+    steps:
+      - text: "Read 2. The stack is empty, so push 2; it's waiting for an answer."
+        state: "stack [2]"
+      - text: "Read 1. It isn't bigger than 2, so push it too."
+        state: "stack [2, 1]"
+      - text: "Read 5. It's bigger than 1: pop 1, its answer is 5. Bigger than 2: pop 2, its answer is 5. Push 5."
+        state: "stack [5] · 1→5, 2→5"
+      - text: "Read 3. Not bigger than 5, so push it. The end: 5 and 3 never found a bigger number."
+        state: "stack [5, 3] · 5, 3 → none"
+    takeaway: >
+      Each newcomer settles every smaller item still waiting, and each item is
+      handled at most twice: O(n).
+
+  - id: dsa.stack-queue.monotonic-stack#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Interviews**: daily temperatures, next greater element, stock span,
+        largest rectangle in a histogram, and trapping rain water.
+
+      - **Finance and analytics**: price spans, such as how many previous days
+        the price was lower than today.
+
+      - **Editors and parsers** use similar sorted-stack ideas for nesting and
+        ranges.
+    see: [dsa.stack-queue.stack]
+
+  - id: dsa.stack-queue.monotonic-stack#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **monotonic stack** keeps items in sorted order.
+
+      - New item **pops every smaller waiting item**: it's their next greater.
+
+      - Each item pushed and popped at most once: **O(n)**.
+
+      - Classic for next greater element, daily temperatures, stock span.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.stack-queue.monotonic-stack#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a monotonic stack used for?
+    back: >
+      Finding each item's **next greater or next smaller** element in one
+      pass, by keeping waiting items in sorted order on a stack.
+    deeper: >
+      When a new item arrives, it settles every waiting item it beats. Daily
+      temperatures, stock span and histogram rectangle problems all use it.
+    teach: dsa.stack-queue.monotonic-stack#02
+
+  - id: dsa.stack-queue.monotonic-stack#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is the monotonic stack approach O(n), even though one step can pop many items?
+    back: >
+      Each item is **pushed once and popped at most once**, so all the pops
+      over the whole scan add up to at most n.
+    deeper: >
+      A single step may pop several items, but those items are gone for good.
+      Counting work per item rather than per step shows the total is linear,
+      an amortised argument.
+    teach: dsa.stack-queue.monotonic-stack#03
+
+  - id: dsa.stack-queue.monotonic-stack#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Items left on the stack at the end of the scan have a next greater element.
+    answer: false
+    explain: >
+      They're still waiting because **no larger item came after them**, so
+      their answer is "none".
+    teach: dsa.stack-queue.monotonic-stack#03
+
+  - id: dsa.stack-queue.monotonic-stack#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: The stack holds 9, 6, 4 (bottom to top), waiting for a next greater element. The next number is 7. What happens?
+    options:
+      - "Push 7 on top"
+      - "Pop 4 and 6, whose answer is 7, then push 7"
+      - "Pop all three"
+      - "Pop only 9"
+    answer: 1
+    explain: >
+      7 beats 4 and 6, so both are popped with answer 7. It doesn't beat 9,
+      so 9 stays and 7 is pushed above it.
+    teach: dsa.stack-queue.monotonic-stack#02

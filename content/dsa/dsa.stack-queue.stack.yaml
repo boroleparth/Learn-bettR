@@ -1,0 +1,56 @@
+concept: dsa.stack-queue.stack
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §10.1 (Stacks and queues)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.stack-queue.stack#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Last in, first out
+    body: >
+      A **stack** works like a pile of plates: you add to the top and take
+      from the top. The last item in is the **first out (LIFO)**.
+
+      - **push** adds to the top, **pop** removes from the top, **peek** looks
+        at the top without removing it.
+
+      - All three are **O(1)**.
+
+
+      Stacks fit anything that must be undone or revisited in reverse order:
+      undo history, the browser's back button, nested function calls,
+      matching brackets, and depth-first search.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.stack-queue.stack#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a stack?
+    back: >
+      A **last-in, first-out** collection: push adds to the top, pop removes
+      the most recently added item. Both are O(1).
+    deeper: >
+      Any time you need to process the most recent thing first, or reverse an
+      order, a stack fits. A dynamic array whose end is the top makes a fast
+      stack.
+    teach: dsa.stack-queue.stack#01
+
+  - id: dsa.stack-queue.stack#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: You push A, then B, then C onto a stack and pop once. What comes out?
+    options: ["A", "B", "C", "Nothing"]
+    answer: 2
+    explain: >
+      The last item pushed, C, is the first popped.
+    teach: dsa.stack-queue.stack#01

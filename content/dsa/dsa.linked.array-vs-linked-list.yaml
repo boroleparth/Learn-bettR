@@ -1,0 +1,60 @@
+concept: dsa.linked.array-vs-linked-list
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §10.1–10.2 (Stacks, queues and linked lists)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.3 (Bags, queues and stacks)"
+  - "Java SE API docs — java.util.ArrayList and java.util.LinkedList"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.linked.array-vs-linked-list#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Which list to reach for
+    body: >
+      - **Arrays and dynamic arrays**: O(1) access by index, O(1) amortised
+        append, but O(n) inserts in the middle. Elements sit side by side.
+
+      - **Linked lists**: O(1) insert and remove at a node you already hold,
+        but O(n) to reach any position. Each node is a separate object with
+        pointer overhead.
+
+
+      On paper the linked list looks better for inserts. In practice, **dynamic
+      arrays win most real workloads**: walking contiguous memory is much
+      faster than chasing pointers, and they use less memory. Reach for linked
+      lists when you constantly splice nodes you already hold, as in LRU
+      caches.
+    tools: [java]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.linked.array-vs-linked-list#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: When is a linked list a better choice than a dynamic array?
+    back: >
+      When you often **insert or remove at positions you already hold a
+      reference to**, such as moving entries in an LRU cache, so nothing needs
+      shifting.
+    deeper: >
+      If you need access by index, or mostly append and iterate, a dynamic
+      array is faster and leaner, even though some textbook costs favour the
+      linked list.
+    teach: dsa.linked.array-vs-linked-list#01
+
+  - id: dsa.linked.array-vs-linked-list#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Java's LinkedList is faster than ArrayList for most real workloads.
+    answer: false
+    explain: >
+      ArrayList usually wins: contiguous memory is fast to walk and uses less
+      memory. LinkedList only shines for frequent splicing at known nodes.
+    teach: dsa.linked.array-vs-linked-list#01
