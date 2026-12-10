@@ -1,0 +1,189 @@
+concept: os.memory.paging
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §9.3"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 18–20"
+  - "Linux kernel documentation — Page Tables"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.memory.paging#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Fitting a sofa through gaps
+    body: >
+      Imagine RAM as a long shelf. Programs come and go, leaving gaps of odd
+      sizes. A new program needs 500 MB in one piece, and there's 800 MB free
+      in total, but no single gap is big enough. That's **external
+      fragmentation**.
+
+
+      **Paging** solves it by never needing one big piece. Memory is cut into
+      small, equal **pages**, and a program's pages can sit **anywhere** in
+      RAM, scattered, while still looking continuous to the program.
+    tools: [linux]
+    see: [os.process.memory-layout]
+
+  - id: os.memory.paging#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Pages, frames and page tables
+    body: >
+      - A process's address space is divided into fixed-size **pages**,
+        usually **4 KB**.
+
+      - Physical RAM is divided into **frames** of the same size.
+
+      - Each process has a **page table** mapping its page numbers to frame
+        numbers, plus permission bits (read, write, execute, present).
+
+
+      An address splits into a **page number** and an **offset**. The page
+      number is looked up in the table; the offset stays the same within the
+      frame.
+    tools: [linux]
+
+  - id: os.memory.paging#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The TLB makes it fast
+    body: >
+      Looking up a page table on every memory access would double the cost
+      of memory. So CPUs cache recent translations in a **Translation
+      Lookaside Buffer (TLB)**.
+
+
+      - **TLB hit**: translation in about a cycle.
+
+      - **TLB miss**: the hardware walks the page table in memory, then
+        caches the result.
+
+
+      Page tables on 64-bit systems are **multi-level** (four or five levels)
+      to save space. **Huge pages** (2 MB or 1 GB) cover more memory per TLB
+      entry, which helps big databases.
+    tools: [linux, postgresql]
+
+  - id: os.memory.paging#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Translating one address
+    intro: >
+      With 4 KB pages, a process reads virtual address 8,200.
+    steps:
+      - text: "Split it: 8,200 ÷ 4,096 gives page 2, offset 8."
+        state: "page 2, offset 8"
+      - text: "Check the TLB for page 2; it's a miss."
+        state: "walk page table"
+      - text: "The page table maps page 2 to frame 7; cache it in the TLB."
+        state: "frame 7"
+      - text: "Physical address = 7 × 4,096 + 8 = 28,680."
+        state: "read from RAM ✓"
+    takeaway: >
+      Only the page number is translated; the offset carries over unchanged.
+    tools: [linux]
+
+  - id: os.memory.paging#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **getconf PAGESIZE** shows the page size on Linux (usually 4096).
+
+      - **Huge pages** are recommended for large PostgreSQL, Oracle and JVM
+        heaps.
+
+      - **Meltdown (2018)** led kernels to separate kernel page tables,
+        increasing TLB misses on system calls.
+
+      - **Apple Silicon** Macs use 16 KB pages.
+    tools: [linux, postgresql, jvm, macos]
+
+  - id: os.memory.paging#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Page vs frame
+    columns: [Page, Frame]
+    rows:
+      - [Lives in, Virtual address space, Physical RAM]
+      - [Owned by, One process, Whoever is mapped]
+      - [Size, 4 KB typical, Same as page]
+    takeaway: >
+      The page table maps each page to a frame.
+
+  - id: os.memory.paging#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Memory cut into fixed **pages** (virtual) and **frames** (physical).
+
+      - **Page table** maps pages → frames, with permissions.
+
+      - **TLB** caches translations.
+
+      - Paging ends **external fragmentation**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.memory.paging#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a page table do?
+    back: >
+      It maps a process's **virtual page numbers** to **physical frame
+      numbers**, with permission bits for each page.
+    deeper: >
+      Each process has its own page table. The CPU's memory management unit
+      uses it to translate every address, helped by the TLB cache.
+    teach: os.memory.paging#02
+
+  - id: os.memory.paging#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does paging eliminate external fragmentation?
+    back: >
+      Every page fits **any free frame**, so a process never needs one large
+      contiguous block of physical memory.
+    deeper: >
+      Some internal fragmentation remains: the last page of a region may be
+      partly unused.
+    teach: os.memory.paging#01
+
+  - id: os.memory.paging#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every memory access requires reading the page table from RAM.
+    answer: false
+    explain: >
+      Most translations hit the TLB cache; the page table is walked only on a
+      TLB miss.
+    teach: os.memory.paging#03
+
+  - id: os.memory.paging#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Why do large databases often enable huge pages?
+    options:
+      - "To encrypt memory"
+      - "So each TLB entry covers more memory, cutting TLB misses"
+      - "To avoid using RAM"
+      - "To make pages swappable"
+    answer: 1
+    explain: >
+      Fewer, larger pages mean fewer translations to cache.
+    teach: os.memory.paging#03

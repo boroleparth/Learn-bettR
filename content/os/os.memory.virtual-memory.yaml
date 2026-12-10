@@ -1,0 +1,191 @@
+concept: os.memory.virtual-memory
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 10"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 13–15"
+  - "Bryant, O'Hallaron — Computer Systems: A Programmer's Perspective, ch. 9"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.memory.virtual-memory#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Every process thinks it owns the machine
+    body: >
+      Two processes print the address of one of their variables. Both print
+      the **same address**, yet they hold different values. Neither can see
+      the other's data. And together they're using more memory than the
+      machine physically has.
+
+
+      All of this is **virtual memory**: each process gets its own private,
+      continuous **illusion** of memory, which the OS and hardware map onto
+      real RAM, and disk, behind the scenes.
+    tools: [linux, c]
+    see: [os.memory.paging]
+
+  - id: os.memory.virtual-memory#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What virtual memory gives you
+    body: >
+      - **Isolation**: each process has its own address space; it can't even
+        name another's memory.
+
+      - **Simplicity**: every program sees a clean, continuous layout
+        starting from the same addresses.
+
+      - **More than RAM**: rarely used pages can live on disk (swap) until
+        needed.
+
+      - **Sharing when wanted**: the same physical page (a shared library, a
+        memory-mapped file) can appear in many address spaces.
+
+      - **Protection**: pages can be read-only or non-executable.
+    tools: [linux]
+
+  - id: os.memory.virtual-memory#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How it works
+    body: >
+      - Every address a program uses is **virtual**.
+
+      - The CPU's **memory management unit (MMU)** translates it to a
+        physical address using the process's **page table**.
+
+      - If the page isn't in RAM, a **page fault** lets the OS load it.
+
+
+      Memory-mapping a file (mmap) maps file contents straight into the
+      address space; reading the memory reads the file, page by page, on
+      demand.
+    tools: [linux]
+    see: [os.memory.page-faults]
+
+  - id: os.memory.virtual-memory#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two processes, same address
+    intro: >
+      Processes A and B each store a value at virtual address 0x4000.
+    steps:
+      - text: "A writes 42 to 0x4000; A's page table maps it to frame 12."
+        state: "frame 12 = 42"
+      - text: "B writes 99 to 0x4000; B's page table maps it to frame 31."
+        state: "frame 31 = 99"
+      - text: "Both share libc: their tables map its pages to the same frames."
+        state: "one copy in RAM"
+      - text: "A can't reach frame 31; no entry in its table points there."
+        state: "isolated ✓"
+    takeaway: >
+      Same virtual address, different physical memory, unless sharing is
+      intended.
+    tools: [linux, c]
+
+  - id: os.memory.virtual-memory#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **top** shows VIRT (virtual size) and RES (resident in RAM): VIRT is
+        often huge and harmless.
+
+      - **Overcommit**: Linux lets processes reserve more than RAM, betting
+        they won't use it all.
+
+      - **Databases** like MongoDB (older engine), LMDB and SQLite use mmap
+        for file access.
+
+      - **Containers** share physical pages for identical image layers.
+    tools: [linux, mongodb, sqlite, docker]
+    see: [os.memory.oom-swap]
+
+  - id: os.memory.virtual-memory#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Virtual vs physical memory
+    columns: [Virtual, Physical]
+    rows:
+      - [Seen by, The program, The hardware]
+      - ["Per process?", "Yes, private", "No, shared pool"]
+      - [Size limit, Address width, Installed RAM]
+    takeaway: >
+      Programs only ever see virtual addresses; the MMU does the mapping.
+
+  - id: os.memory.virtual-memory#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Each process gets a **private virtual address space**.
+
+      - **MMU + page tables** translate to physical frames.
+
+      - Gives **isolation, protection, sharing**, more-than-RAM via swap.
+
+      - VIRT ≠ real usage; check **RES**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.memory.virtual-memory#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is virtual memory?
+    back: >
+      An abstraction giving each process its **own private address space**,
+      which the OS and MMU map onto physical RAM (and disk) page by page.
+    deeper: >
+      It provides isolation, protection, sharing of common pages and the
+      ability to use more memory than physically installed.
+    teach: os.memory.virtual-memory#02
+
+  - id: os.memory.virtual-memory#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can two processes use the same address without conflict?
+    back: >
+      The address is **virtual**; each process's **page table** maps it to a
+      **different physical frame**.
+    deeper: >
+      Only when both tables point to the same frame, as with shared
+      libraries, do they actually share memory.
+    teach: os.memory.virtual-memory#04
+
+  - id: os.memory.virtual-memory#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A process showing 10 GB of virtual memory in top is using 10 GB of RAM.
+    answer: false
+    explain: >
+      Virtual size counts reserved and mapped space. Resident size shows RAM
+      actually used.
+    teach: os.memory.virtual-memory#05
+
+  - id: os.memory.virtual-memory#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which hardware component translates virtual addresses to physical ones?
+    options:
+      - "The disk controller"
+      - "The memory management unit (MMU)"
+      - "The network card"
+      - "The scheduler"
+    answer: 1
+    explain: >
+      The MMU uses page tables, with the TLB caching results.
+    teach: os.memory.virtual-memory#03

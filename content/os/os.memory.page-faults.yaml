@@ -1,0 +1,191 @@
+concept: os.memory.page-faults
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §10.2 (Demand paging)"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 21"
+  - "Brendan Gregg — Systems Performance, 2nd ed., ch. 7 (Memory)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.memory.page-faults#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Only unpack what you need
+    body: >
+      Moving into a new flat, you don't unpack every box on day one. You open
+      the kitchen box when you need a pan. Many boxes stay closed for months.
+
+
+      Operating systems load programs the same way. A 200 MB app starts in a
+      blink because almost none of it is loaded yet. Pages are brought in
+      only when first touched, via a **page fault**. This is **demand
+      paging**.
+    tools: [linux]
+    see: [os.memory.virtual-memory]
+
+  - id: os.memory.page-faults#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a page fault is
+    body: >
+      A **page fault** is a trap raised by the MMU when a program touches a
+      page that isn't currently mapped to a frame. The kernel then decides:
+
+
+      - **Minor (soft) fault**: the data is already in RAM, such as a shared
+        library page or a fresh zero page; just map it. Microseconds.
+
+      - **Major (hard) fault**: the data must be read from **disk** (file or
+        swap). Milliseconds on HDD, tens of µs on SSD.
+
+      - **Invalid access**: no valid mapping at all; the process gets a
+        **segfault**.
+    tools: [linux]
+
+  - id: os.memory.page-faults#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Demand paging
+    body: >
+      With **demand paging**, a page is loaded **only when first accessed**,
+      not at program start.
+
+
+      - Programs **start fast** and use only the RAM they need.
+
+      - Untouched code paths (error handlers, rare features) may never load.
+
+      - Copy-on-write and memory-mapped files rely on the same mechanism.
+
+
+      The cost: the first touch of each page is slower, and too many major
+      faults mean the working set doesn't fit in RAM.
+    tools: [linux]
+    see: [os.memory.thrashing]
+
+  - id: os.memory.page-faults#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Handling a major fault
+    intro: >
+      A program reads an array element on a page that was swapped out to disk.
+    steps:
+      - text: "The MMU finds the page not present and traps to the kernel."
+        state: "page fault"
+      - text: "The kernel checks the address is valid and finds the page in swap."
+        state: "major fault"
+      - text: "It picks a free frame (evicting another page if needed) and reads the page from disk."
+        state: "process blocked on I/O"
+      - text: "It updates the page table and re-runs the faulting instruction."
+        state: "read succeeds ✓"
+    takeaway: >
+      The program never knows; it just sees one slow memory access.
+    tools: [linux]
+
+  - id: os.memory.page-faults#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ps** and **pidstat -r** show minor and major fault counts per
+        process.
+
+      - **Rising major faults** with slow responses signal memory pressure.
+
+      - **Cold starts**: the first requests after deploy are slower partly
+        from page faults; warm-up traffic helps.
+
+      - **Databases** can pre-load (pre-warm) pages to avoid faults after
+        restart.
+    tools: [linux, postgresql, aws-lambda]
+
+  - id: os.memory.page-faults#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Minor vs major page fault
+    columns: [Minor fault, Major fault]
+    rows:
+      - [Data location, Already in RAM, On disk]
+      - [Disk I/O, "No", "Yes"]
+      - [Cost, Microseconds, Much longer]
+    takeaway: >
+      Major faults are the expensive ones to watch.
+
+  - id: os.memory.page-faults#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Page fault = access to a page **not mapped** right now.
+
+      - **Minor**: map from RAM; **major**: read from disk; **invalid**:
+        segfault.
+
+      - **Demand paging** loads pages on first use.
+
+      - Many major faults = **memory pressure**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.memory.page-faults#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a page fault?
+    back: >
+      A trap raised when a program accesses a page **not currently mapped**
+      in RAM, letting the kernel load or map it, or kill the process if
+      invalid.
+    deeper: >
+      Minor faults map pages already in memory. Major faults read from disk.
+      Invalid accesses become segmentation faults.
+    teach: os.memory.page-faults#02
+
+  - id: os.memory.page-faults#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does demand paging make programs start faster?
+    back: >
+      Only the pages actually **touched** are loaded, instead of the whole
+      program being read into RAM up front.
+    deeper: >
+      Large parts of most programs are rarely used. They may never be loaded,
+      saving both time and memory.
+    teach: os.memory.page-faults#03
+
+  - id: os.memory.page-faults#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every page fault is an error that crashes the program.
+    answer: false
+    explain: >
+      Most are normal and handled invisibly. Only invalid accesses become
+      segfaults.
+    teach: os.memory.page-faults#02
+
+  - id: os.memory.page-faults#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A service slows down and its major page fault count is rising fast. Likely cause?
+    options:
+      - "Too much free RAM"
+      - "The working set no longer fits in RAM"
+      - "A slow DNS server"
+      - "Too few threads"
+    answer: 1
+    explain: >
+      Pages are being evicted and read back from disk repeatedly.
+    teach: os.memory.page-faults#05

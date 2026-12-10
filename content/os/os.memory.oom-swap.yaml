@@ -1,0 +1,195 @@
+concept: os.memory.oom-swap
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Linux kernel documentation — Out Of Memory handling, overcommit-accounting"
+  - "Kubernetes Docs — Resource Management for Pods and Containers"
+  - "Linux man pages — proc(5) oom_score_adj"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.memory.oom-swap#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "Exit code 137"
+    body: >
+      A Kubernetes pod restarts every few hours. No stack trace, no error in
+      the app logs. kubectl just shows **OOMKilled** and exit code 137.
+
+
+      The app didn't crash; the kernel **killed it**. When a Linux machine, or
+      a container's memory limit, runs out of memory, the **OOM killer**
+      picks a process and ends it to save the system. Understanding when and
+      why saves hours of confused debugging.
+    tools: [kubernetes, linux, docker]
+    see: [os.memory.virtual-memory]
+
+  - id: os.memory.oom-swap#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Swap
+    body: >
+      **Swap** is disk space used as overflow for RAM. When memory is tight,
+      the kernel moves **less-used pages** to swap, freeing frames.
+
+
+      - **Pro**: the system survives short spikes instead of killing
+        processes.
+
+      - **Con**: disk is thousands of times slower than RAM; heavy swapping
+        leads to thrashing.
+
+
+      **Swappiness** (0–100 on Linux) sets how eagerly the kernel swaps. Many
+      servers and Kubernetes nodes run with little or no swap, preferring a
+      fast failure to a slow crawl.
+    tools: [linux, kubernetes]
+    see: [os.memory.thrashing]
+
+  - id: os.memory.oom-swap#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The OOM killer
+    body: >
+      Linux **overcommits**: it lets processes reserve more memory than
+      exists. If they actually use it and RAM plus swap run out, the **OOM
+      killer** runs.
+
+
+      - Each process gets an **oom_score**, mostly based on memory use.
+
+      - The highest scorer is killed with **SIGKILL** (exit code 137).
+
+      - **oom_score_adj** lets you protect critical processes or volunteer
+        others.
+
+
+      In containers, a **cgroup memory limit** triggers the same killer for
+      that container alone.
+    tools: [linux, docker, kubernetes]
+
+  - id: os.memory.oom-swap#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An OOMKilled pod
+    intro: >
+      A Java pod has a 1 GB memory limit and a heap set to 1 GB.
+    steps:
+      - text: "Heap grows to 900 MB; thread stacks, metaspace and buffers add 200 MB."
+        state: "1.1 GB used"
+      - text: "The cgroup limit is exceeded; the kernel invokes the OOM killer."
+        state: "SIGKILL"
+      - text: "Kubernetes reports OOMKilled, exit code 137, and restarts the pod."
+        state: "restart loop"
+      - text: "Fix: cap the heap at about 75% of the limit, or raise the limit."
+        state: "stable ✓"
+    takeaway: >
+      A process's memory is more than its heap; leave headroom under the
+      limit.
+    tools: [kubernetes, jvm, java]
+
+  - id: os.memory.oom-swap#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **dmesg** or journalctl shows "Out of memory: Killed process" lines.
+
+      - **kubectl describe pod** shows OOMKilled as the last state.
+
+      - **JVM**: use MaxRAMPercentage so the heap respects container limits.
+
+      - **Databases** are often protected with a negative oom_score_adj.
+
+      - **Exit code 137** = 128 + 9, meaning SIGKILL.
+    tools: [linux, kubernetes, jvm, postgresql]
+
+  - id: os.memory.oom-swap#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Swap vs OOM kill
+    columns: [Swapping, OOM kill]
+    rows:
+      - [When, Memory tight, Memory exhausted]
+      - [Effect, Everything slows, One process dies]
+      - ["Recoverable?", "Yes, if load drops", Process restarts]
+    takeaway: >
+      Swap trades speed for survival; the OOM killer trades one process for
+      the system.
+
+  - id: os.memory.oom-swap#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Swap**: disk overflow for RAM; slow.
+
+      - Linux **overcommits**; when truly out, the **OOM killer** strikes.
+
+      - Victim chosen by **oom_score**; killed with **SIGKILL (137)**.
+
+      - Containers: **cgroup limits** trigger it per container.
+
+  # ───────────── RECALL ─────────────
+  - id: os.memory.oom-swap#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the Linux OOM killer?
+    back: >
+      A kernel mechanism that, when memory is **exhausted**, picks a process
+      (highest oom_score) and **kills it** to free memory.
+    deeper: >
+      It sends SIGKILL, so the victim exits with code 137 and can't clean up.
+      In containers it acts on the cgroup that hit its limit.
+    teach: os.memory.oom-swap#03
+
+  - id: os.memory.oom-swap#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do many Kubernetes nodes run with swap disabled?
+    back: >
+      Predictable performance: a pod over its limit is **killed and
+      restarted** quickly rather than slowing the whole node through
+      swapping.
+    deeper: >
+      Swap makes memory limits fuzzy and latency unpredictable. Newer
+      Kubernetes versions support swap but it's opt-in.
+    teach: os.memory.oom-swap#02
+
+  - id: os.memory.oom-swap#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Setting the Java heap equal to the container memory limit prevents OOM kills.
+    answer: false
+    explain: >
+      Threads, metaspace and native buffers use memory outside the heap,
+      pushing the total over.
+    teach: os.memory.oom-swap#04
+
+  - id: os.memory.oom-swap#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A container exits with code 137 and no app error. Most likely cause?
+    options:
+      - "A syntax error"
+      - "It was killed by SIGKILL, often the OOM killer"
+      - "A normal shutdown"
+      - "A DNS failure"
+    answer: 1
+    explain: >
+      137 = 128 + 9 (SIGKILL); check for OOMKilled in the pod status.
+    teach: os.memory.oom-swap#05

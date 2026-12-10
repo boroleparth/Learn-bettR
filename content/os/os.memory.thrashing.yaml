@@ -1,0 +1,188 @@
+concept: os.memory.thrashing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Denning — The Working Set Model for Program Behavior (1968)"
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §10.6"
+  - "Brendan Gregg — Systems Performance, 2nd ed., ch. 7"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.memory.thrashing#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Busy doing nothing
+    body: >
+      A server's disk light is solid, the fan roars, and yet the app barely
+      responds. CPU usage is **low**. Typing a command takes ten seconds to
+      echo.
+
+
+      The machine is **thrashing**: it's spending nearly all its time moving
+      pages between RAM and disk, evicting pages that are needed again a
+      moment later. Very little real work gets done.
+    tools: [linux]
+    see: [os.memory.page-replacement]
+
+  - id: os.memory.thrashing#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Working sets
+    body: >
+      A process's **working set** is the set of pages it's actively using
+      over a short window of time.
+
+
+      - If the **sum of all working sets fits in RAM**, faults are rare.
+
+      - If it **doesn't fit**, every fault evicts a page someone needs soon,
+        which causes another fault, and so on.
+
+
+      That vicious cycle is **thrashing**: page fault rate soars, processes
+      spend their time blocked on disk, and throughput collapses.
+    tools: [linux]
+
+  - id: os.memory.thrashing#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Fixing it
+    body: >
+      - **Reduce load**: run fewer processes or containers on the machine.
+
+      - **Add RAM** or move to a bigger instance.
+
+      - **Reduce memory use**: smaller caches, smaller heaps, fix leaks.
+
+      - **Limit per-process memory** (cgroups) so one process can't push
+        others out.
+
+
+      Old schedulers made it worse: seeing low CPU, they added more processes,
+      deepening the thrash. Modern systems watch fault rates instead.
+    tools: [linux, kubernetes]
+
+  - id: os.memory.thrashing#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How a server slides into thrashing
+    intro: >
+      A server with 8 GB RAM runs services whose working sets total 6 GB. Traffic grows.
+    steps:
+      - text: "Working sets grow to 7.5 GB; occasional faults, still fine."
+        state: "fits in RAM"
+      - text: "They reach 10 GB; pages are evicted and needed again shortly."
+        state: "fault rate climbing"
+      - text: "Processes block on disk most of the time; CPU usage drops."
+        state: "thrashing ✗"
+      - text: "Scale out to two servers; working sets fit again."
+        state: "recovered ✓"
+    takeaway: >
+      Thrashing is a cliff, not a slope: performance collapses once working
+      sets exceed RAM.
+    tools: [linux, aws-ec2]
+
+  - id: os.memory.thrashing#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **vmstat** shows heavy swap-in and swap-out (si, so columns) and high
+        I/O wait.
+
+      - **Laptops** with too many browser tabs thrash: everything crawls.
+
+      - **Kubernetes** memory limits and the OOM killer often kill a pod
+        rather than let the node thrash.
+
+      - **JVM garbage collection** on a swapped-out heap is notoriously slow.
+    tools: [linux, kubernetes, jvm]
+    see: [os.memory.oom-swap]
+
+  - id: os.memory.thrashing#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Healthy vs thrashing
+    columns: [Healthy, Thrashing]
+    rows:
+      - [Page fault rate, Low, Very high]
+      - [CPU utilisation, Normal, Low]
+      - [Disk I/O, Normal, Saturated]
+      - [Throughput, Normal, Collapsed]
+    takeaway: >
+      Low CPU plus pegged disk plus high faults: think thrashing.
+
+  - id: os.memory.thrashing#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Working set** = pages actively in use.
+
+      - Sum of working sets > RAM → **thrashing**.
+
+      - Symptoms: **high faults, low CPU, busy disk**.
+
+      - Fix: **less load, more RAM, less memory use**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.memory.thrashing#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is thrashing?
+    back: >
+      When a system spends most of its time **swapping pages in and out**
+      instead of doing useful work, because working sets don't fit in RAM.
+    deeper: >
+      Each fault evicts a page needed soon, causing more faults. CPU usage
+      drops while disk activity is maxed out.
+    teach: os.memory.thrashing#02
+
+  - id: os.memory.thrashing#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is CPU usage low during thrashing?
+    back: >
+      Processes are **blocked waiting for disk** to bring pages back, so the
+      CPU has little ready work.
+    deeper: >
+      Older schedulers misread this as spare capacity and started more
+      processes, making it worse.
+    teach: os.memory.thrashing#03
+
+  - id: os.memory.thrashing#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Starting more processes on a thrashing machine improves throughput by using idle CPU.
+    answer: false
+    explain: >
+      More processes need more memory, deepening the thrash.
+    teach: os.memory.thrashing#03
+
+  - id: os.memory.thrashing#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the root cause of thrashing?
+    options:
+      - "A slow CPU"
+      - "Active working sets exceed available RAM"
+      - "Too few disk partitions"
+      - "A network outage"
+    answer: 1
+    explain: >
+      When needed pages can't all stay in memory, the system churns.
+    teach: os.memory.thrashing#02
