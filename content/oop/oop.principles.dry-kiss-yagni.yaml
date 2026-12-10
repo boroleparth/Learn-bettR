@@ -1,0 +1,165 @@
+concept: oop.principles.dry-kiss-yagni
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Hunt & Thomas — The Pragmatic Programmer, 20th anniversary ed., Topic 9 (DRY: the evils of duplication)"
+  - "Beck — Extreme Programming Explained (YAGNI)"
+  - "Metz — The Wrong Abstraction (sandimetz.com, 2016)"
+  - "Fowler — Refactoring, 2nd ed., ch. 2 (the rule of three)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.principles.dry-kiss-yagni#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two opposite ways to make a mess
+    body: >
+      **Mess one: copy and paste.** A tax rate is typed into five files. The
+      rate changes, a developer updates four of them, and for a month invoices
+      and receipts disagree.
+
+
+      **Mess two: over-engineering.** For a single CSV export that has never
+      changed, someone builds a plugin framework with configuration files and
+      three layers of interfaces. Nobody else understands it, and the
+      flexibility is never used.
+
+
+      Three short principles, **DRY**, **KISS** and **YAGNI**, steer between
+      these two failures.
+
+  - id: oop.principles.dry-kiss-yagni#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three rules of thumb
+    body: >
+      - **DRY, Don't Repeat Yourself**: every piece of **knowledge**, such as a
+        business rule, should live in **one** place. It's about rules, not
+        about code that merely looks alike.
+
+      - **KISS, Keep It Simple**: prefer the simplest design that works; clever
+        code costs every future reader.
+
+      - **YAGNI, You Aren't Gonna Need It**: don't build features or
+        flexibility until they're actually needed.
+
+
+      They pull against each other. Merging code that only looks the same
+      creates a **wrong abstraction**, which is worse than duplication.
+      Many teams wait until the third copy before extracting it, the **rule of
+      three**.
+
+  - id: oop.principles.dry-kiss-yagni#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing the tax-rate problem
+    intro: >
+      A tax rate is hard-coded in five files across billing, checkout and
+      reports.
+    steps:
+      - text: "The same rule, the tax rate, lives in five places."
+        state: "1 rule · 5 copies"
+      - text: "The rate changes. Four files are updated, one is missed, and documents disagree."
+        state: "1 copy missed · bug"
+      - text: "Move the rule into one place, such as a TaxPolicy class or configuration, and use it everywhere."
+        state: "1 source of truth"
+      - text: "Two rounding functions look identical, but one is for tax and one for shipping, owned by different rules. Leave them separate."
+        state: "looks same ≠ same knowledge"
+    takeaway: >
+      Remove duplicated knowledge, not just duplicated-looking code; things
+      that change for different reasons should stay apart.
+
+  - id: oop.principles.dry-kiss-yagni#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: These principles at work
+    body: >
+      - **Constants and configuration** keep rules like rates, limits and URLs
+        in one place.
+
+      - **Database normalisation** is DRY for data: store each fact once.
+
+      - **Code review** comments such as "we don't need this yet" are YAGNI in
+        action.
+
+      - **Shared libraries** remove duplication across services, but a shared
+        library used by ten teams is also tight coupling, so share carefully.
+    see: [dbms.normalization.1nf-2nf-3nf]
+
+  - id: oop.principles.dry-kiss-yagni#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **DRY**: one place for each piece of knowledge.
+
+      - **KISS**: the simplest design that works.
+
+      - **YAGNI**: don't build it until it's needed.
+
+      - Similar-looking code isn't always the same knowledge; a **wrong
+        abstraction** is worse than duplication.
+
+      - The **rule of three**: extract on the third copy.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.principles.dry-kiss-yagni#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does DRY (Don't Repeat Yourself) really mean?
+    back: >
+      Each piece of **knowledge**, such as a business rule, should have one
+      authoritative place in the system.
+    deeper: >
+      It's often misread as "never write similar code twice". Two blocks that
+      look alike but represent different rules should stay separate, because
+      they'll change for different reasons.
+    teach: oop.principles.dry-kiss-yagni#02
+
+  - id: oop.principles.dry-kiss-yagni#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is YAGNI good advice?
+    back: >
+      Features and flexibility built "just in case" cost time and add
+      complexity now, and are often never used, or needed in a different
+      shape than guessed.
+    deeper: >
+      Requirements change. Building only what's needed keeps code simpler, and
+      when the need really arrives you design for the actual case instead of
+      a guess.
+    teach: oop.principles.dry-kiss-yagni#02
+
+  - id: oop.principles.dry-kiss-yagni#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: DRY means any two code blocks that look similar should be merged into one.
+    answer: false
+    explain: >
+      DRY is about duplicated **knowledge**. Merging code that only looks
+      alike creates a wrong abstraction that's harder to change than the
+      duplication was.
+    teach: oop.principles.dry-kiss-yagni#03
+
+  - id: oop.principles.dry-kiss-yagni#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A developer adds support for five databases to a service that has only ever used PostgreSQL, "in case we switch". Which principle does this go against?
+    options: ["DRY", "YAGNI", "Liskov substitution", "Encapsulation"]
+    answer: 1
+    explain: >
+      Building for a need that doesn't exist yet adds code to maintain for no
+      current benefit. That's what YAGNI warns against.
+    teach: oop.principles.dry-kiss-yagni#02

@@ -1,0 +1,167 @@
+concept: oop.principles.law-of-demeter
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Lieberherr & Holland — Assuring Good Style for Object-Oriented Programs, IEEE Software 6(5), 1989"
+  - "Hunt & Thomas — The Pragmatic Programmer, 20th anniversary ed., Topic 28 (Decoupling)"
+  - "Fowler — Refactoring, 2nd ed., Hide Delegate"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.principles.law-of-demeter#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The chain that breaks everywhere
+    body: >
+      Code that prints shipping labels asks the order for its customer, the
+      customer for their address, the address for its city, and the city for
+      its name, all in one long chain.
+
+
+      Then the team changes how addresses are stored. Dozens of places across
+      the codebase break, because they all knew the exact path through four
+      objects.
+
+
+      This kind of chain is nicknamed a **train wreck**, and the **Law of
+      Demeter** is the guideline that prevents it.
+
+  - id: oop.principles.law-of-demeter#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Talk only to your immediate friends
+    body: >
+      The **Law of Demeter** says a method should only call methods on:
+
+      - its own object;
+
+      - objects passed to it as parameters;
+
+      - objects it creates;
+
+      - its own fields.
+
+
+      It shouldn't **reach through** those to the objects *they* return and
+      keep going. The related advice is **tell, don't ask**: tell an object to
+      do something, instead of pulling out its insides and doing it yourself.
+
+
+      It's not about counting dots. Fluent APIs, where each call returns the
+      same kind of object, such as a query builder or a stream, are fine.
+
+  - id: oop.principles.law-of-demeter#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing the shipping label
+    intro: >
+      Label code walks from order to customer to address to city.
+    steps:
+      - text: "The label printer reaches through four objects to get the city name."
+        state: "knows 4 classes' structure"
+      - text: "Add a method to Order that returns what shipping needs: a shipping address."
+        state: "order offers shipping address"
+      - text: "The label printer asks the order for its shipping address, and nothing deeper."
+        state: "talks to 1 friend"
+      - text: "Address storage changes. Only Order and Address are updated; label code doesn't change."
+        state: "change stays inside"
+    takeaway: >
+      Ask objects for what you need instead of walking their insides, and
+      their structure can change freely.
+
+  - id: oop.principles.law-of-demeter#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Demeter at work
+    body: >
+      - **Code reviewers** flag long chains through different objects as
+        train wrecks.
+
+      - **Null checks** multiply with chains: every step might be missing, so
+        reach-through code is also crash-prone.
+
+      - **Fluent builders and stream pipelines**, such as Java streams, are
+        fine: each call returns the same kind of object.
+
+      - **Data transfer objects** that only carry data are a common, accepted
+        exception.
+    tools: [java]
+
+  - id: oop.principles.law-of-demeter#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Call methods only on your **immediate friends**: self, parameters,
+        objects you create, your fields.
+
+      - Don't **reach through** objects to their insides.
+
+      - **Tell, don't ask**.
+
+      - Fluent APIs are fine; it's not about counting dots.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.principles.law-of-demeter#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Law of Demeter say?
+    back: >
+      A method should only talk to its **immediate friends**: its own object,
+      its parameters, objects it creates and its fields, not objects reached
+      through them.
+    deeper: >
+      In short: don't talk to strangers. Instead of digging through an order
+      to its customer's address, ask the order for what you need, and let it
+      decide how to provide it.
+    teach: oop.principles.law-of-demeter#02
+
+  - id: oop.principles.law-of-demeter#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are long chains of calls through different objects a problem?
+    back: >
+      The calling code depends on the **internal structure** of every object
+      in the chain, so changing any of them breaks callers all over the code.
+    deeper: >
+      Each chain spreads knowledge of how objects are built. Asking the first
+      object for what you need keeps that knowledge in one place, and also
+      reduces the number of possible null pointer errors.
+    teach: oop.principles.law-of-demeter#01
+
+  - id: oop.principles.law-of-demeter#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Any line with several chained method calls breaks the Law of Demeter.
+    answer: false
+    explain: >
+      Fluent APIs and stream pipelines chain calls on the **same kind of
+      object**. The law is about reaching through different objects' insides.
+    teach: oop.principles.law-of-demeter#02
+
+  - id: oop.principles.law-of-demeter#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Billing code pulls the customer from an order, then the wallet from the customer, then the balance from the wallet. What's the Demeter-friendly fix?
+    options:
+      - "Make all those fields public"
+      - "Ask the order or customer to charge the amount, and let it handle the details"
+      - "Copy the balance into a global variable"
+      - "Add null checks at every step"
+    answer: 1
+    explain: >
+      Telling the object to do the work keeps the wallet's details private.
+      Null checks only patch the symptom of reaching through.
+    teach: oop.principles.law-of-demeter#03

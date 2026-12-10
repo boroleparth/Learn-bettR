@@ -1,0 +1,181 @@
+concept: oop.practice.equality-hashcode
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Java SE API docs — java.lang.Object: equals and hashCode contracts"
+  - "Bloch — Effective Java, 3rd ed., Items 10–11 (equals and hashCode)"
+  - "Python documentation — Data model: __eq__ and __hash__"
+  - "Java Language Specification — Records (JEP 395)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.practice.equality-hashcode#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The user who wasn't in the set
+    body: >
+      A service keeps a set of users who are online. A user with ID 7 is
+      added. Moments later, another part of the code builds a fresh user
+      object with ID 7 and asks "is this user online?". The answer comes back
+      **no**.
+
+
+      Elsewhere, a list of customers ends up with the same customer twice.
+
+
+      Both bugs come from one confusion: two objects that **mean the same
+      thing** are not automatically **the same object**, and hash-based
+      collections need to be told how to compare them.
+
+  - id: oop.practice.equality-hashcode#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Identity vs equality, and the hashCode contract
+    body: >
+      - **Identity**: are these the **same object** in memory? In Java that's
+        the == operator; in Python, the is keyword.
+
+      - **Equality**: do they **represent the same value**? In Java that's the
+        equals method; in Python, __eq__.
+
+
+      By default, equals only checks identity. To compare by value, such as by
+      user ID, you override it.
+
+
+      Hash-based collections (HashMap, HashSet, Python dicts and sets) first
+      use the **hash code** to pick a bucket, then equals inside it. So the
+      rule: **equal objects must have equal hash codes**. Override both
+      together.
+
+  - id: oop.practice.equality-hashcode#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Why the set couldn't find user 7
+    intro: >
+      User overrides equals to compare IDs, but not hashCode.
+    steps:
+      - text: "User 7 is added to a HashSet. Its default hash code, based on identity, chooses bucket 12."
+        state: "stored in bucket 12"
+      - text: "A new User object with ID 7 is created. Its default hash code points to bucket 40."
+        state: "lookup goes to bucket 40"
+      - text: "Bucket 40 is empty, so equals is never even called. The set answers: not found."
+        state: "false · despite equal IDs"
+      - text: "Override hashCode to use the ID too. Both objects now go to the same bucket, and equals matches them."
+        state: "found ✓"
+    takeaway: >
+      Always override equals and hashCode together, using the same fields.
+
+  - id: oop.practice.equality-hashcode#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Getting equality right in practice
+    body: >
+      - **Java records**, Kotlin data classes and Lombok generate matching
+        equals and hashCode from the fields.
+
+      - **Python** dataclasses generate __eq__; defining __eq__ yourself
+        without __hash__ makes objects **unhashable**, so they can't go in
+        sets.
+
+      - **JavaScript** has no custom equality: Map and Set compare objects by
+        identity, so teams key by an ID string instead.
+
+      - Never base a hash code on fields that **change**: the object gets lost
+        in its set after the change.
+    tools: [java, python, javascript]
+
+  - id: oop.practice.equality-hashcode#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Identity**: same object. **Equality**: same value.
+
+      - Default equals checks **identity**; override it for value comparison.
+
+      - **Equal objects must have equal hash codes**: override both together.
+
+      - Don't hash on **mutable** fields.
+
+      - Records and data classes generate both for you.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.practice.equality-hashcode#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between identity and equality?
+    back: >
+      **Identity**: two references point to the **same object**. **Equality**:
+      two objects **represent the same value**, as defined by equals or __eq__.
+    deeper: >
+      In Java, == checks identity and equals checks equality; in Python, is
+      checks identity and == calls __eq__. Mixing them up, especially with
+      strings, is a classic interview trap.
+    teach: oop.practice.equality-hashcode#02
+
+  - id: oop.practice.equality-hashcode#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must you override hashCode whenever you override equals?
+    back: >
+      Hash-based collections find the bucket by **hash code** first. Equal
+      objects with different hash codes land in different buckets, so lookups
+      miss and duplicates appear.
+    deeper: >
+      The contract is: if two objects are equal, their hash codes must be
+      equal. The reverse needn't hold, since different objects can share a
+      hash code and equals settles it.
+    teach: oop.practice.equality-hashcode#03
+
+  - id: oop.practice.equality-hashcode#08
+    phase: recall
+    slot: how
+    type: flashcard
+    front: In Python, what happens if a class defines __eq__ but not __hash__?
+    back: >
+      Its objects become **unhashable**: putting them in a set or using them
+      as dict keys raises a TypeError.
+    deeper: >
+      Python protects you from breaking the hash contract. Add a __hash__
+      based on the same fields, or use a frozen dataclass, which generates
+      both.
+    tools: [python]
+    teach: oop.practice.equality-hashcode#04
+
+  - id: oop.practice.equality-hashcode#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In Java, == compares the contents of two strings.
+    answer: false
+    explain: >
+      == checks whether they're the **same object**. Use equals to compare
+      contents; == can appear to work for some strings, which hides the bug.
+    teach: oop.practice.equality-hashcode#02
+
+  - id: oop.practice.equality-hashcode#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A User class overrides equals to compare IDs but not hashCode. What happens with a HashSet of users?
+    options:
+      - "Everything works normally"
+      - "Lookups for an equal user can miss, and duplicates can appear"
+      - "The code won't compile"
+      - "The set becomes sorted by ID"
+    answer: 1
+    explain: >
+      Equal users get different default hash codes and land in different
+      buckets, so the set never compares them with equals.
+    teach: oop.practice.equality-hashcode#03

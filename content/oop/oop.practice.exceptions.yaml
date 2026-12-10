@@ -1,0 +1,198 @@
+concept: oop.practice.exceptions
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed., ch. 10 (Exceptions: Items 69–77)"
+  - "Oracle — The Java Tutorials: Exceptions; The try-with-resources statement"
+  - "Python documentation — Errors and exceptions; raise ... from"
+  - "Sentry documentation — Capturing errors"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.practice.exceptions#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The error that vanished
+    body: >
+      A customer is charged, but no order appears. Weeks later, someone finds
+      the cause: a try/catch around the order save that caught every error and
+      did nothing with it. The database had timed out; the code carried on as
+      if all was well.
+
+
+      Errors in production are normal: networks drop, disks fill, inputs are
+      wrong. What separates reliable services from fragile ones is **how
+      errors are handled**: where they're caught, what's logged, and whether
+      the system is left in a consistent state.
+
+  - id: oop.practice.exceptions#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How exceptions travel
+    body: >
+      An **exception** signals that something went wrong. When one is
+      **thrown**, normal execution stops and it travels back up the call
+      stack until some code **catches** it. If nothing does, the program or
+      request fails.
+
+
+      Good habits:
+
+      - **Catch only what you can handle**; let the rest travel up.
+
+      - **Never swallow** an exception silently.
+
+      - **Add context and rethrow** when a lower-level error needs meaning,
+        such as which order failed.
+
+      - **Clean up** with finally, try-with-resources (Java) or with (Python).
+
+      - Don't use exceptions for normal control flow.
+
+  - id: oop.practice.exceptions#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A payment failure, layer by layer
+    intro: >
+      A request to place an order fails because the payment provider times
+      out.
+    steps:
+      - text: "The payment client times out and throws a PaymentTimeoutException."
+        state: "thrown at the bottom"
+      - text: "The order service can't fix a timeout, so it adds context (the order ID) and rethrows."
+        state: "context added · passed up"
+      - text: "The database transaction for the order rolls back, so no half-saved order is left behind."
+        state: "state stays consistent"
+      - text: "At the edge, the API controller catches it, logs it once with the stack trace, and returns a clear error to the client."
+        state: "caught at the boundary · logged once"
+    takeaway: >
+      Throw where things go wrong, catch where you can actually do something,
+      and log each error once.
+
+  - id: oop.practice.exceptions#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Exceptions on the job
+    body: >
+      - **Java** separates **checked** exceptions, which the compiler forces
+        you to handle, from **unchecked** ones. Spring mostly uses unchecked
+        exceptions.
+
+      - **Python** has only unchecked exceptions; raising a new error from an
+        old one keeps the original cause attached.
+
+      - **Web frameworks** map exceptions to HTTP status codes in one central
+        error handler.
+
+      - **Sentry** and similar tools capture uncaught exceptions with their
+        stack traces and alert the team.
+    tools: [java, spring, python, sentry]
+    see: [eng.observability.error-tracking]
+
+  - id: oop.practice.exceptions#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Checked vs unchecked exceptions (Java)
+    columns: [Checked, Unchecked]
+    rows:
+      - [Compiler forces handling, "Yes", "No"]
+      - [Examples, "IOException", "NullPointerException, IllegalArgumentException"]
+      - [Meant for, "Recoverable outside problems", "Programming errors, bad input"]
+    takeaway: >
+      Modern Java code, including Spring, leans towards unchecked exceptions
+      plus central handling at the edges.
+
+  - id: oop.practice.exceptions#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Exceptions travel **up the stack** until caught.
+
+      - Catch only what you can **handle**; **never swallow** errors.
+
+      - **Add context** and rethrow; **log once**, at the boundary.
+
+      - Always **clean up** resources and roll back partial work.
+
+      - Map errors to clear responses in **one central handler**.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.practice.exceptions#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What happens when an exception is thrown and nothing in the current method catches it?
+    back: >
+      It **travels up the call stack** to the caller, then its caller, until
+      something catches it, or the request or program fails.
+    deeper: >
+      This is why you don't need try/catch in every method. Low-level code
+      throws, and a boundary such as an API controller catches, logs and turns
+      the error into a response.
+    teach: oop.practice.exceptions#02
+
+  - id: oop.practice.exceptions#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is an empty catch block dangerous?
+    back: >
+      It **hides the failure**: the code carries on as if everything worked,
+      leaving bad or half-saved data and no trace of what happened.
+    deeper: >
+      A swallowed error turns a loud, easy-to-fix failure into a silent data
+      problem found weeks later. If you truly can ignore an error, log it and
+      say why in a comment.
+    teach: oop.practice.exceptions#01
+
+  - id: oop.practice.exceptions#09
+    phase: recall
+    slot: how
+    type: flashcard
+    front: How do you make sure a file or connection is closed even if an exception is thrown?
+    back: >
+      Use **try-with-resources** in Java or a **with** block in Python, or a
+      **finally** block, which runs whether or not an error occurred.
+    deeper: >
+      Resources left open after errors are a common cause of slow leaks, such
+      as running out of database connections. The language constructs close
+      them automatically on every path.
+    tools: [java, python]
+    teach: oop.practice.exceptions#02
+
+  - id: oop.practice.exceptions#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Catching every exception in every method makes a program more robust.
+    answer: false
+    explain: >
+      Catching what you can't handle hides failures and leaves bad state.
+      Catch where you can **act**, and let the rest reach a boundary handler.
+    teach: oop.practice.exceptions#03
+
+  - id: oop.practice.exceptions#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where should an API usually log an exception and turn it into an error response?
+    options:
+      - "In every method it passes through"
+      - "Once, in a central handler at the API boundary"
+      - "Nowhere; users can report errors"
+      - "Only inside the database driver"
+    answer: 1
+    explain: >
+      Logging at every layer produces duplicate noise. One central handler
+      logs the full stack trace once and returns a consistent response.
+    teach: oop.practice.exceptions#03

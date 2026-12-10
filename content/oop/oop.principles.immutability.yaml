@@ -1,0 +1,182 @@
+concept: oop.principles.immutability
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed., Item 17 (Minimize mutability) and Item 50 (Make defensive copies when needed)"
+  - "Java SE API docs — java.time package (immutable, thread-safe classes); Records (JEP 395)"
+  - "Python documentation — dataclasses (frozen=True)"
+  - "React documentation — Updating objects in state"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.principles.immutability#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The price that changed by itself
+    body: >
+      A product's price object is passed to a discount function, which
+      changes it in place to apply 10% off. The cart shows the discounted
+      price, but so does the product page for every other customer, because
+      both pointed at the **same object**.
+
+
+      In another service, two threads update the same shared object at once
+      and occasionally leave it half-changed.
+
+
+      Both bugs disappear if the object simply **can't be changed** after it's
+      created.
+    see: [cs.langs.mutability]
+
+  - id: oop.principles.immutability#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Objects that never change
+    body: >
+      An **immutable object** has its state fixed at construction. Any
+      "change" returns a **new object** and leaves the original alone.
+
+
+      How to build one:
+
+      - make all fields **private and final**, set once in the constructor;
+
+      - provide **no setters**;
+
+      - make **defensive copies** of mutable inputs, such as lists, so outside
+        code can't change them later.
+
+
+      What you get: objects that are **safe to share** between threads
+      without locks, safe to cache, safe as map keys, and much easier to
+      reason about. The cost is creating new objects, which is usually cheap.
+
+  - id: oop.principles.immutability#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Designing an immutable Money class
+    intro: >
+      Prices are passed all over a shop's code, so the team makes Money
+      immutable.
+    steps:
+      - text: "Money has two fields, amount and currency, set once in the constructor and never again."
+        state: "private final fields"
+      - text: "There are no setters. Adding tax uses an add method that returns a new Money."
+        state: "add returns new object"
+      - text: "Checkout computes the total from the price and the tax. The original price object is untouched."
+        state: "price unchanged · total new"
+      - text: "The same price object is now shared safely by the cart, the product page and other threads."
+        state: "shared safely · no locks"
+    takeaway: >
+      If an object can't change, nobody can change it behind your back, so
+      sharing it is always safe.
+
+  - id: oop.principles.immutability#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Immutability in real code
+    body: >
+      - **Java**: String and the java.time classes such as LocalDate are
+        immutable; **records** give you final fields automatically.
+
+      - **Python**: tuples and frozen dataclasses can't be changed.
+
+      - **React** expects state to be replaced, not changed in place; it
+        detects updates by spotting a new object.
+
+      - **Kotlin** data classes with read-only properties, and many functional
+        languages, make immutability the default.
+    tools: [java, python, react]
+
+  - id: oop.principles.immutability#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Immutable objects **never change** after construction; "changes"
+        return new objects.
+
+      - Final fields, **no setters**, **defensive copies** of mutable inputs.
+
+      - Safe to **share between threads**, cache, and use as map keys.
+
+      - Java String, LocalDate and records; Python frozen dataclasses; React
+        state.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.principles.immutability#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an immutable object?
+    back: >
+      An object whose state **can't change** after it's created. Operations
+      that would change it return a **new object** instead.
+    deeper: >
+      Java's String works this way: methods like toUpperCase return a new
+      string and leave the original as it was. That's why strings can be
+      shared freely across a program.
+    teach: oop.principles.immutability#02
+
+  - id: oop.principles.immutability#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are immutable objects safe to share between threads?
+    back: >
+      No thread can change them, so there's nothing to race on and **no locks
+      are needed**.
+    deeper: >
+      Most concurrency bugs come from shared state being changed by two
+      threads at once. Immutable objects remove the change, so any number of
+      threads can read them at the same time.
+    teach: oop.principles.immutability#03
+
+  - id: oop.principles.immutability#08
+    phase: recall
+    slot: how
+    type: flashcard
+    front: Why should an immutable class copy a list passed into its constructor?
+    back: >
+      Otherwise the caller still holds the original list and could **change it
+      later**, changing the "immutable" object from outside.
+    deeper: >
+      This is a defensive copy. Likewise, a getter should return a copy or a
+      read-only view, so callers can't change the internal list through it.
+    teach: oop.principles.immutability#02
+
+  - id: oop.principles.immutability#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In Java, marking every field final is enough to make an object immutable.
+    answer: false
+    explain: >
+      A final field can still point to a **mutable object**, such as a list
+      that someone changes. You also need defensive copies or immutable types.
+    teach: oop.principles.immutability#02
+
+  - id: oop.principles.immutability#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A discount function changes a shared Price object in place, and the wrong price shows on other pages. What is the most robust fix?
+    options:
+      - "Add a comment asking people not to modify prices"
+      - "Make Price immutable, so discounts return a new Price"
+      - "Copy every Price before showing it"
+      - "Lock the Price object with a mutex"
+    answer: 1
+    explain: >
+      If Price can't change, no function can corrupt the shared object.
+      Copying or locking everywhere relies on every caller remembering to do
+      it.
+    teach: oop.principles.immutability#03

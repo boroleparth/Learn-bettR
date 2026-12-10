@@ -1,0 +1,172 @@
+concept: oop.practice.generics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Oracle — The Java Tutorials: Generics (type erasure, bounded type parameters)"
+  - "Bloch — Effective Java, 3rd ed., ch. 5 (Generics)"
+  - "TypeScript Handbook — Generics"
+  - "Go release notes — Go 1.18 (type parameters)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.practice.generics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The wrong thing in the list
+    body: >
+      A list is meant to hold prices, but nothing stops someone adding a
+      product name to it. Days later, a report adds the prices up and crashes,
+      far from the line that caused the problem.
+
+
+      Before generics, collections in Java held plain "objects", and every
+      read needed a cast that could fail at runtime. **Generics** let you say
+      "a list of prices" and have the **compiler** reject anything else, so
+      the mistake is caught the moment it's written.
+
+  - id: oop.practice.generics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Code that works for many types, safely
+    body: >
+      **Generics** add **type parameters** to classes and methods: a
+      List of User, or a Map from String to Order. One piece of code works
+      for many types, and the compiler checks each use, with no casts.
+
+
+      You can also **bound** a type parameter, such as "any type that can be
+      compared", so generic code can rely on certain methods.
+
+
+      In Java, generics are checked at compile time and then **erased**: at
+      runtime, a list of users and a list of orders are both just Lists. That
+      **type erasure** is why some runtime checks on generic types aren't
+      possible.
+
+  - id: oop.practice.generics#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A cache, before and after generics
+    intro: >
+      A team writes a simple in-memory cache used for users, products and
+      sessions.
+    steps:
+      - text: "Without generics, the cache stores plain objects, and every caller casts what it gets back."
+        state: "casts everywhere"
+      - text: "Someone stores a Product in the user cache. The mistake is only found when a later cast fails at runtime."
+        state: "runtime crash"
+      - text: "Make it a cache of keys K and values V. The user cache is declared as String keys and User values."
+        state: "Cache<K, V>"
+      - text: "Putting a Product into the user cache now fails to compile, and reads need no casts."
+        state: "caught at compile time"
+    takeaway: >
+      One generic class serves every type, and the compiler guards each use.
+
+  - id: oop.practice.generics#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Generics everywhere
+    body: >
+      - **Java**: all collections, Optional, and Spring's ResponseEntity use
+        type parameters.
+
+      - **TypeScript**: Promise and Array are generic, and generic functions
+        keep types flowing through utility code.
+
+      - **Go** added generics in version 1.18, after years of developers
+        writing the same code for each type.
+
+      - **Python** type hints support generics such as a list of ints,
+        checked by tools like mypy.
+    tools: [java, typescript, go, python]
+
+  - id: oop.practice.generics#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Generics add **type parameters**: one class, many types.
+
+      - The compiler **catches type mistakes**; no casts needed.
+
+      - **Bounds** restrict a type parameter to types with certain abilities.
+
+      - Java **erases** generic types at runtime.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.practice.generics#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What problem do generics solve?
+    back: >
+      They let one class or method work with **many types** while the compiler
+      still **checks types**, so there are no unsafe casts.
+    deeper: >
+      Without them, you either duplicate code per type or store plain objects
+      and cast, which fails at runtime. Generics give reuse and safety
+      together.
+    teach: oop.practice.generics#02
+
+  - id: oop.practice.generics#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a compile-time type error better than a runtime cast failure?
+    back: >
+      It's caught **when the code is written**, at the exact line, instead of
+      crashing in production somewhere far from the cause.
+    deeper: >
+      Runtime cast failures appear only when that path runs, maybe days later
+      under real traffic. Compile-time errors never reach users at all.
+    teach: oop.practice.generics#01
+
+  - id: oop.practice.generics#08
+    phase: recall
+    slot: how
+    type: flashcard
+    front: What is type erasure in Java generics?
+    back: >
+      Generic type information is used for **compile-time checks** and then
+      **removed**, so at runtime a list of users is just a List.
+    deeper: >
+      Erasure kept new generic code compatible with old Java code. The cost:
+      you can't create an object of a type parameter directly or test at
+      runtime what a list's element type is.
+    tools: [java]
+    teach: oop.practice.generics#02
+
+  - id: oop.practice.generics#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In Java, you can check at runtime whether a List is specifically a list of Strings.
+    answer: false
+    explain: >
+      Because of **type erasure**, the element type isn't kept at runtime.
+      You can check that it's a List, but not what it holds.
+    teach: oop.practice.generics#02
+
+  - id: oop.practice.generics#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: What's the main benefit of declaring a cache as having String keys and User values, instead of storing plain objects?
+    options:
+      - "It makes the cache faster"
+      - "The compiler rejects wrong types and no casts are needed"
+      - "It uses less memory"
+      - "It makes the cache thread-safe"
+    answer: 1
+    explain: >
+      Generics are about type safety and clarity. They don't change speed,
+      memory or thread-safety.
+    teach: oop.practice.generics#03
