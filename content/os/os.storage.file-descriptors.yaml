@@ -1,0 +1,195 @@
+concept: os.storage.file-descriptors
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Linux man pages — open(2), dup2(2), getrlimit(2)"
+  - "Kerrisk — The Linux Programming Interface, ch. 4–5"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 39"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.storage.file-descriptors#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: '"Too many open files"'
+    body: >
+      A busy Node or Java server suddenly fails to accept connections. The
+      logs say: "EMFILE: too many open files". But the app hardly touches
+      files.
+
+
+      In Unix, **network connections are files too**, as are pipes,
+      terminals and devices. Each is reached through a small integer called a
+      **file descriptor**, and every process has a limit on how many it can
+      hold.
+    tools: [linux, nodejs, java]
+    see: [os.basics.system-calls]
+
+  - id: os.storage.file-descriptors#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a file descriptor is
+    body: >
+      A **file descriptor (fd)** is a small non-negative integer that a
+      process uses to refer to an open resource. The kernel keeps a
+      **per-process table** mapping fds to open-file entries.
+
+
+      - **0** = standard input, **1** = standard output, **2** = standard
+        error.
+
+      - open, socket, pipe and accept return new fds.
+
+      - read, write and close take an fd.
+
+
+      fds are **inherited** across fork and survive exec, which is how shell
+      redirection works.
+    tools: [linux, c]
+    see: [os.process.creation]
+
+  - id: os.storage.file-descriptors#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Everything is a file
+    body: >
+      Unix's big idea: use **one interface** (open, read, write, close) for
+      almost everything:
+
+
+      - regular files and directories,
+
+      - **sockets** and **pipes**,
+
+      - **devices** under /dev,
+
+      - **kernel info** under /proc and /sys.
+
+
+      So tools compose: cat can read a file, a device or a pipe the same way.
+      The limit: **ulimit -n** caps open fds per process, often 1,024 by
+      default, too low for busy servers.
+    tools: [linux, bash]
+
+  - id: os.storage.file-descriptors#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An fd leak takes down a server
+    intro: >
+      A service opens an HTTP connection per request but forgets to close it on errors. ulimit -n is 1,024.
+    steps:
+      - text: "Each failed request leaves one socket fd open."
+        state: "fds slowly rising"
+      - text: "After hours, the process holds 1,024 fds."
+        state: "limit hit"
+      - text: "accept and open now fail with EMFILE; new users get errors."
+        state: "outage ✗"
+      - text: "Fix the leak (close in finally) and raise the limit for headroom."
+        state: "stable ✓"
+    takeaway: >
+      Leaked descriptors are a slow-motion outage; always close what you open.
+    tools: [linux, java]
+
+  - id: os.storage.file-descriptors#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ls /proc/PID/fd** lists a process's open fds; **lsof -p PID** names
+        them.
+
+      - **systemd** sets limits with LimitNOFILE; Docker with --ulimit.
+
+      - **nginx** sets worker_rlimit_nofile for many connections.
+
+      - **Python's with** and **Java's try-with-resources** close fds
+        automatically.
+    tools: [linux, nginx, docker, python, java]
+
+  - id: os.storage.file-descriptors#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Standard file descriptors
+    columns: [Name, Default target]
+    rows:
+      - ["0", Standard input, Keyboard or pipe]
+      - ["1", Standard output, Terminal]
+      - ["2", Standard error, Terminal]
+    takeaway: >
+      Redirecting is just pointing these numbers somewhere else.
+
+  - id: os.storage.file-descriptors#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - fd = **integer handle** to an open resource.
+
+      - **0, 1, 2** = stdin, stdout, stderr.
+
+      - Files, sockets, pipes, devices: **same interface**.
+
+      - Limited by **ulimit -n**; leaks cause **EMFILE**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.storage.file-descriptors#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a file descriptor?
+    back: >
+      A small integer a process uses to refer to an **open resource**: a
+      file, socket, pipe or device.
+    deeper: >
+      It indexes the process's fd table in the kernel. 0, 1 and 2 are
+      standard input, output and error. System calls like read and write take
+      an fd.
+    teach: os.storage.file-descriptors#02
+
+  - id: os.storage.file-descriptors#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a web server hit "too many open files" without opening many files?
+    back: >
+      Every **network connection** uses a file descriptor too, so many
+      concurrent or leaked sockets exhaust the per-process limit.
+    deeper: >
+      Raise the limit (ulimit -n, LimitNOFILE) for busy servers and make sure
+      connections are always closed.
+    teach: os.storage.file-descriptors#03
+
+  - id: os.storage.file-descriptors#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: File descriptors are only used for files on disk.
+    answer: false
+    explain: >
+      Sockets, pipes, terminals and devices all use file descriptors.
+    teach: os.storage.file-descriptors#03
+
+  - id: os.storage.file-descriptors#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a shell, which fd does "2>" redirect?
+    options:
+      - "Standard input"
+      - "Standard output"
+      - "Standard error"
+      - "The network socket"
+    answer: 2
+    explain: >
+      fd 2 is standard error; "2>" sends error output to a file.
+    teach: os.storage.file-descriptors#06

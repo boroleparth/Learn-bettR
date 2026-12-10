@@ -1,0 +1,195 @@
+concept: os.storage.buffering-fsync
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Linux man pages — fsync(2), write(2)"
+  - "PostgreSQL Documentation — WAL Reliability, fsync"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 42 (Crash consistency)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.storage.buffering-fsync#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Saved... or was it?
+    body: >
+      An app writes an order to a file, gets "success" back, and tells the
+      customer "order placed". One second later the power fails. After the
+      reboot, the order is **gone**.
+
+
+      The write did succeed, but only into the OS's **page cache** in RAM.
+      It hadn't reached the disk yet. To be sure data survives a crash, you
+      need **fsync**.
+    tools: [linux, postgresql]
+    see: [os.basics.system-calls]
+
+  - id: os.storage.buffering-fsync#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The page cache
+    body: >
+      Linux keeps recently read and written file data in RAM: the **page
+      cache**.
+
+
+      - **Reads** hit the cache when possible: second reads are fast.
+
+      - **Writes** go into the cache and return immediately; the pages are
+        marked **dirty**.
+
+      - The kernel **flushes** dirty pages to disk later, typically within
+        seconds.
+
+
+      This makes I/O fast, but recent writes live **only in RAM** until
+      flushed. Free RAM on Linux is mostly used as page cache, which is
+      normal.
+    tools: [linux]
+
+  - id: os.storage.buffering-fsync#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Buffering layers and fsync
+    body: >
+      Data passes through several buffers:
+
+
+      - **App/library buffers** (stdio, Java BufferedWriter): flush moves
+        data to the kernel.
+
+      - **Kernel page cache**: **fsync** forces a file's dirty pages to disk
+        and waits.
+
+      - **Disk's own cache**: fsync also asks the drive to flush it.
+
+
+      fsync is **slow** (milliseconds), so databases batch many commits into
+      one fsync (**group commit**).
+    tools: [linux, java, postgresql]
+
+  - id: os.storage.buffering-fsync#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How a database commit survives a crash
+    intro: >
+      A PostgreSQL client commits a transaction.
+    steps:
+      - text: "The change is written to the write-ahead log (WAL) in the page cache."
+        state: "in RAM"
+      - text: "Postgres calls fsync on the WAL file."
+        state: "flushing to disk"
+      - text: "fsync returns; only now is the COMMIT acknowledged."
+        state: "durable ✓"
+      - text: "Data files are updated lazily; after a crash, the WAL replays them."
+        state: "recoverable"
+    takeaway: >
+      Durability means fsync before saying "done".
+    tools: [postgresql]
+
+  - id: os.storage.buffering-fsync#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** fsyncs the WAL on commit; synchronous_commit off trades
+        safety for speed.
+
+      - **Redis AOF** offers appendfsync always, everysec or no.
+
+      - **Kafka** relies on replication more than fsync for durability.
+
+      - **free -h** shows "buff/cache": RAM used by the page cache, reclaimable
+        when apps need it.
+
+      - **fsyncgate (2018)**: Postgres learned that failed fsyncs on Linux
+        could silently lose data.
+    tools: [postgresql, redis, kafka, linux]
+
+  - id: os.storage.buffering-fsync#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: write vs fsync
+    columns: [write, fsync]
+    rows:
+      - [Data goes to, Page cache (RAM), Disk]
+      - [Speed, Microseconds, Milliseconds]
+      - [Survives power loss, Not yet, "Yes"]
+    takeaway: >
+      write is fast and volatile; fsync is slow and durable.
+
+  - id: os.storage.buffering-fsync#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Writes land in the **page cache** first.
+
+      - Dirty pages flush **later**; a crash can lose them.
+
+      - **fsync** forces data to disk and waits.
+
+      - Databases fsync the **log** on commit; batch with **group commit**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.storage.buffering-fsync#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does fsync do?
+    back: >
+      It forces a file's **buffered data and metadata** from the OS page
+      cache **to the storage device** and waits until it's durable.
+    deeper: >
+      It also asks the drive to flush its own write cache. Without it,
+      successful writes may sit in RAM for seconds.
+    teach: os.storage.buffering-fsync#03
+
+  - id: os.storage.buffering-fsync#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do databases use group commit?
+    back: >
+      fsync is **slow**, so combining many transactions' log writes into
+      **one fsync** greatly increases commits per second.
+    deeper: >
+      Each transaction waits a tiny bit longer, but throughput rises because
+      the disk flush cost is shared.
+    teach: os.storage.buffering-fsync#03
+
+  - id: os.storage.buffering-fsync#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: When write returns successfully, the data is safely on disk.
+    answer: false
+    explain: >
+      It's usually only in the page cache. A crash before flushing can lose
+      it.
+    teach: os.storage.buffering-fsync#02
+
+  - id: os.storage.buffering-fsync#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: free -h shows almost no "free" RAM but lots of "buff/cache". Is the server out of memory?
+    options:
+      - "Yes, add RAM now"
+      - "No, page cache is reclaimed when apps need memory"
+      - "Yes, the disk is full"
+      - "No, swap is always used first"
+    answer: 1
+    explain: >
+      Linux uses spare RAM as cache; "available" is the number to watch.
+    teach: os.storage.buffering-fsync#05

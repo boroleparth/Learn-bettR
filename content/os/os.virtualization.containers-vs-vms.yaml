@@ -1,0 +1,189 @@
+concept: os.virtualization.containers-vs-vms
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Docker Docs — What is a container?"
+  - "Kubernetes Docs — Overview"
+  - "AWS Docs — Firecracker microVMs"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.virtualization.containers-vs-vms#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Houses vs flats
+    body: >
+      A **VM** is like a detached house: its own foundations, plumbing and
+      walls. Very private, but expensive and slow to build.
+
+
+      A **container** is like a flat in a block: its own front door and
+      rooms, but it **shares the building's foundations**, the host kernel.
+      Cheap, quick to move into, packed densely, but a problem in the
+      foundations affects everyone.
+
+
+      Choosing between them is a classic system design and interview topic.
+    tools: [docker, aws-ec2]
+    see: [os.virtualization.virtual-machines, os.virtualization.namespaces-cgroups]
+
+  - id: os.virtualization.containers-vs-vms#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The core difference
+    body: >
+      - **VMs** virtualise **hardware**. Each runs a full guest OS with its
+        own kernel, on a hypervisor.
+
+      - **Containers** virtualise the **OS**. They are isolated processes
+        sharing the **host kernel**, using namespaces and cgroups.
+
+
+      Consequences: containers start in **milliseconds**, use **megabytes**
+      of overhead, and pack many per host. VMs take **seconds to minutes**
+      and gigabytes, but give **stronger isolation** and can run a different
+      OS.
+    tools: [docker, linux]
+
+  - id: os.virtualization.containers-vs-vms#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Often used together
+    body: >
+      In practice, it's rarely either/or:
+
+
+      - Cloud **Kubernetes nodes are VMs**; containers run inside them.
+
+      - **Docker Desktop** on Mac and Windows runs a small Linux VM, because
+        Linux containers need a Linux kernel.
+
+      - **MicroVMs** (Firecracker, gVisor-style sandboxes, Kata Containers)
+        blend VM isolation with near-container speed, for running untrusted
+        code.
+    tools: [kubernetes, docker, aws-lambda]
+
+  - id: os.virtualization.containers-vs-vms#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing for three workloads
+    intro: >
+      A team must host three things.
+    steps:
+      - text: "Twenty stateless microservices that scale up and down often."
+        state: "containers on Kubernetes"
+      - text: "A legacy Windows app alongside Linux services."
+        state: "VM (different OS)"
+      - text: "Customer-uploaded code that must not escape."
+        state: "microVM sandbox"
+      - text: "Kubernetes nodes themselves run on cloud VMs."
+        state: "both layers ✓"
+    takeaway: >
+      Pick containers for density and speed, VMs for isolation and OS
+      choice.
+    tools: [kubernetes, docker, aws-ec2]
+
+  - id: os.virtualization.containers-vs-vms#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **CI pipelines** spin up containers per job in seconds.
+
+      - **AWS Lambda and Fargate** run on Firecracker microVMs.
+
+      - **Security-sensitive multi-tenant** platforms prefer VM boundaries.
+
+      - **Container escapes** via kernel bugs are why untrusted workloads get
+        extra sandboxing.
+    tools: [github-actions, aws-lambda, aws, docker]
+
+  - id: os.virtualization.containers-vs-vms#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Containers vs virtual machines
+    columns: [Containers, Virtual machines]
+    rows:
+      - [Virtualises, The OS, The hardware]
+      - [Kernel, Shared with host, Own guest kernel]
+      - [Start time, Milliseconds to seconds, Seconds to minutes]
+      - [Overhead, Megabytes, Gigabytes]
+      - [Isolation, Process-level, Hardware-level]
+    takeaway: >
+      Containers are lighter; VMs isolate more strongly.
+
+  - id: os.virtualization.containers-vs-vms#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - VMs virtualise **hardware**; containers virtualise the **OS**.
+
+      - Containers **share the host kernel**: fast, light, weaker isolation.
+
+      - VMs: own kernel, any OS, stronger isolation.
+
+      - Usually **combined**: containers on VMs.
+
+  # ───────────── RECALL ─────────────
+  - id: os.virtualization.containers-vs-vms#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the main difference between a container and a VM?
+    back: >
+      Containers **share the host OS kernel** as isolated processes; VMs run
+      a **full guest OS** with their own kernel on a hypervisor.
+    deeper: >
+      This makes containers faster and lighter, while VMs offer stronger
+      isolation and can run a different operating system.
+    teach: os.virtualization.containers-vs-vms#02
+
+  - id: os.virtualization.containers-vs-vms#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does Docker Desktop on a Mac run a Linux VM?
+    back: >
+      Linux containers need a **Linux kernel** to share, and macOS doesn't
+      have one.
+    deeper: >
+      The containers run inside a lightweight Linux VM. The same applies on
+      Windows, using WSL 2.
+    teach: os.virtualization.containers-vs-vms#03
+
+  - id: os.virtualization.containers-vs-vms#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Containers provide the same security isolation as virtual machines.
+    answer: false
+    explain: >
+      They share the host kernel, so a kernel exploit can break out. VMs have
+      a stronger boundary.
+    teach: os.virtualization.containers-vs-vms#06
+
+  - id: os.virtualization.containers-vs-vms#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need to run a Windows-only app on a Linux server. Which fits?
+    options:
+      - "A Linux container"
+      - "A virtual machine running Windows"
+      - "A cgroup"
+      - "A PID namespace"
+    answer: 1
+    explain: >
+      Containers share the host's Linux kernel; a different OS needs a VM.
+    teach: os.virtualization.containers-vs-vms#02

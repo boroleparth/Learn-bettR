@@ -1,0 +1,183 @@
+concept: os.storage.inodes-links
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Linux man pages — inode(7), ln(1), symlink(7)"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 39"
+  - "Kerrisk — The Linux Programming Interface, ch. 14, 18"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.storage.inodes-links#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Disk full with 40% free?
+    body: >
+      A server reports "No space left on device", but df -h shows 40% free.
+      The culprit: millions of tiny session files. The disk had space, but it
+      ran out of **inodes**, the records that describe each file.
+
+
+      Inodes also explain a Unix puzzle: how one file can have **two names**,
+      and why deleting a file that a program still has open doesn't free any
+      space.
+    tools: [linux]
+    see: [os.storage.file-system-basics]
+
+  - id: os.storage.inodes-links#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Inodes
+    body: >
+      In Unix file systems, each file is an **inode**: a numbered record
+      holding its metadata (size, owner, permissions, timestamps) and
+      pointers to its data blocks.
+
+
+      Crucially, the inode holds **no name**. Names live in **directories**,
+      which map names to inode numbers.
+
+
+      Many file systems create a fixed number of inodes at format time.
+      **df -i** shows inode usage.
+    tools: [linux]
+
+  - id: os.storage.inodes-links#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Hard links vs symbolic links
+    body: >
+      - A **hard link** is another directory entry pointing to the **same
+        inode**. Both names are equal; the inode keeps a **link count**. Data
+        is freed only when the count hits zero **and** no process has it
+        open. Can't cross file systems or link directories.
+
+      - A **symbolic link** (symlink) is a small file containing a **path**
+        to another file. It can point anywhere, even across file systems,
+        but **breaks** if the target moves or is deleted.
+    tools: [linux, bash]
+
+  - id: os.storage.inodes-links#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Deleting a file that's still open
+    intro: >
+      A service writes to app.log (inode 5012). You delete app.log to free space.
+    steps:
+      - text: "rm removes the directory entry; the link count drops to 0."
+        state: "name gone"
+      - text: "The service still has the file open, so the inode and blocks stay."
+        state: "space not freed ✗"
+      - text: "df still shows the disk full; the log keeps growing."
+        state: "hidden file"
+      - text: "Restart the service (or truncate the file instead of deleting)."
+        state: "space freed ✓"
+    takeaway: >
+      Data lives until the last name and the last open handle are gone.
+    tools: [linux]
+
+  - id: os.storage.inodes-links#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ls -i** shows inode numbers; **stat** shows link counts.
+
+      - **lsof** with +L1 lists deleted-but-open files eating disk space.
+
+      - **Symlinks** switch versions: a "current" link pointing to a release
+        folder enables instant deploys and rollbacks.
+
+      - **Backup tools** and **git** use hard links to save space.
+    tools: [linux, git]
+
+  - id: os.storage.inodes-links#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Hard link vs symbolic link
+    columns: [Hard link, Symbolic link]
+    rows:
+      - [Points to, An inode, A path]
+      - [Across file systems, "No", "Yes"]
+      - [Target deleted, Data survives, Link breaks]
+      - [Link to directory, "No", "Yes"]
+    takeaway: >
+      Hard links are extra names; symlinks are signposts.
+
+  - id: os.storage.inodes-links#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Inode** = file metadata + block pointers, **no name**.
+
+      - Directories map **names → inode numbers**.
+
+      - **Hard link**: another name for the same inode.
+
+      - **Symlink**: a path to another file; can break.
+
+      - Can run out of **inodes** before space.
+
+  # ───────────── RECALL ─────────────
+  - id: os.storage.inodes-links#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an inode?
+    back: >
+      A file system record holding a file's **metadata and data block
+      locations**, identified by a number, but **not its name**.
+    deeper: >
+      Names live in directory entries that point to inode numbers. That's how
+      one inode can have several names (hard links).
+    teach: os.storage.inodes-links#02
+
+  - id: os.storage.inodes-links#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why doesn't deleting a large log file free space while a process writes to it?
+    back: >
+      The process still holds it **open**, so the inode and data blocks stay
+      until the file is closed.
+    deeper: >
+      rm only removes the name. Truncate the file, or restart or signal the
+      process to reopen its log, to free the space.
+    teach: os.storage.inodes-links#04
+
+  - id: os.storage.inodes-links#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Deleting the original file breaks a hard link to it.
+    answer: false
+    explain: >
+      Both names point to the same inode; the data remains via the other
+      name.
+    teach: os.storage.inodes-links#03
+
+  - id: os.storage.inodes-links#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: df -h shows free space but writes fail with "No space left". What to check next?
+    options:
+      - "df -i for inode usage"
+      - "ping the disk"
+      - "Reboot immediately"
+      - "chmod the directory"
+    answer: 0
+    explain: >
+      Millions of small files can exhaust inodes before blocks.
+    teach: os.storage.inodes-links#02

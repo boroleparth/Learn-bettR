@@ -1,0 +1,189 @@
+concept: os.storage.file-system-basics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 13–14"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 39–40"
+  - "Linux kernel documentation — ext4 and Btrfs overviews"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.storage.file-system-basics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A disk only knows numbered blocks
+    body: >
+      To the hardware, an SSD is just billions of numbered blocks: "write
+      these 4,096 bytes at block 9,183,442". It has no idea what a folder,
+      a file name or a photo is.
+
+
+      The **file system** builds all of that on top: names, folders, sizes,
+      owners, timestamps, and a record of which blocks belong to which file.
+      It turns a flat sea of blocks into something humans and programs can
+      use.
+    tools: [linux]
+    see: [eng.linux.filesystem-layout]
+
+  - id: os.storage.file-system-basics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Files, directories, metadata
+    body: >
+      - A **file** is a named sequence of bytes. The OS doesn't care what's
+        inside; apps interpret it.
+
+      - A **directory** is a special file mapping **names** to files or other
+        directories, forming a tree.
+
+      - **Metadata** describes a file: size, owner, permissions, timestamps
+        (created, modified, accessed), and where its data blocks are.
+
+
+      On Linux, stat shows a file's metadata; ls -l shows a summary.
+    tools: [linux, bash]
+    see: [eng.linux.permissions]
+
+  - id: os.storage.file-system-basics#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Allocation and crash safety
+    body: >
+      - The file system tracks **free blocks** (bitmaps or extents) and
+        which blocks each file uses.
+
+      - **Extents** (start block + length) describe big contiguous runs
+        efficiently.
+
+      - A crash mid-update could leave things inconsistent, so modern file
+        systems use **journaling**: write intended changes to a log first,
+        then apply them. After a crash, replay or discard the log.
+
+      - **Copy-on-write** file systems like Btrfs and ZFS never overwrite in
+        place, enabling cheap snapshots.
+    tools: [linux]
+
+  - id: os.storage.file-system-basics#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Creating a file with journaling
+    intro: >
+      An app creates report.txt and writes 10 KB to it on ext4.
+    steps:
+      - text: "The file system allocates metadata and three 4 KB data blocks."
+        state: "blocks reserved"
+      - text: "It writes the planned metadata changes to the journal."
+        state: "intent logged"
+      - text: "It writes the data and updates the directory entry and free-block map."
+        state: "changes applied"
+      - text: "It marks the journal entry complete."
+        state: "consistent ✓"
+    takeaway: >
+      If power fails mid-way, the journal tells recovery what to finish or
+      undo.
+    tools: [linux]
+
+  - id: os.storage.file-system-basics#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ext4 and XFS** are common Linux server file systems; **NTFS** on
+        Windows; **APFS** on macOS.
+
+      - **df -h** shows space per file system; **du** shows usage per
+        directory.
+
+      - **"No space left on device"** can mean out of blocks **or** out of
+        inodes.
+
+      - **Network and object storage** (NFS, S3) look file-like but behave
+        differently, for example S3 has no real directories.
+    tools: [linux, windows, macos, aws-s3]
+
+  - id: os.storage.file-system-basics#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: File vs directory
+    columns: [File, Directory]
+    rows:
+      - [Contains, Bytes of data, Name-to-file entries]
+      - [Has metadata, "Yes", "Yes"]
+      - [Interpreted by, Applications, The file system]
+    takeaway: >
+      A directory is just a file whose contents the file system understands.
+
+  - id: os.storage.file-system-basics#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - File systems turn **blocks** into **files and directories**.
+
+      - **Metadata**: size, owner, permissions, times, block locations.
+
+      - **Journaling** keeps things consistent after crashes.
+
+      - Full disk can mean **blocks or inodes** ran out.
+
+  # ───────────── RECALL ─────────────
+  - id: os.storage.file-system-basics#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a file system do?
+    back: >
+      It organises raw disk **blocks** into named **files and directories**,
+      tracking metadata and which blocks belong to each file.
+    deeper: >
+      It also manages free space, permissions and crash consistency, often via
+      journaling. Examples: ext4, XFS, NTFS, APFS.
+    teach: os.storage.file-system-basics#02
+
+  - id: os.storage.file-system-basics#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do file systems use a journal?
+    back: >
+      To stay **consistent after a crash**: changes are logged first, so
+      recovery can complete or discard half-done updates.
+    deeper: >
+      Without it, a crash could leave blocks marked used but unreferenced, or
+      directory entries pointing to garbage, needing a slow full check.
+    teach: os.storage.file-system-basics#03
+
+  - id: os.storage.file-system-basics#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Amazon S3 folders work exactly like directories on a local file system.
+    answer: false
+    explain: >
+      S3 is a flat key-value store; "folders" are just key prefixes.
+    teach: os.storage.file-system-basics#05
+
+  - id: os.storage.file-system-basics#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is NOT usually part of a file's metadata?
+    options:
+      - "Owner"
+      - "Modification time"
+      - "Size"
+      - "The text inside the file"
+    answer: 3
+    explain: >
+      Contents are data; metadata describes the file.
+    teach: os.storage.file-system-basics#02

@@ -1,0 +1,189 @@
+concept: os.virtualization.virtual-machines
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 18"
+  - "AWS Docs — The Nitro System"
+  - "Popek, Goldberg — Formal Requirements for Virtualizable Third Generation Architectures (1974)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.virtualization.virtual-machines#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Renting a slice of someone else's server
+    body: >
+      When you launch an EC2 instance, AWS doesn't wheel a new server into a
+      rack for you. Your "machine" is one of many **virtual machines** on a
+      big physical host, each running its own full operating system,
+      convinced it has the hardware to itself.
+
+
+      The software that makes this possible is a **hypervisor**. It's the
+      foundation of the entire cloud.
+    tools: [aws-ec2, aws]
+    see: [eng.cloud.what-is-cloud]
+
+  - id: os.virtualization.virtual-machines#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Hypervisors
+    body: >
+      A **hypervisor** (virtual machine monitor) creates and runs VMs,
+      giving each **virtual CPUs, memory, disks and network cards**.
+
+
+      - **Type 1 (bare-metal)**: runs directly on hardware. Examples: KVM,
+        Xen, VMware ESXi, Hyper-V. Used in data centres and clouds.
+
+      - **Type 2 (hosted)**: runs as an app on a normal OS. Examples:
+        VirtualBox, VMware Workstation, Parallels. Used on laptops.
+
+
+      Each VM runs a **complete guest OS** with its own kernel.
+    tools: [linux, windows, macos]
+
+  - id: os.virtualization.virtual-machines#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How it runs fast
+    body: >
+      Early VMs were slow because the hypervisor had to trap and emulate
+      privileged instructions. Modern CPUs add **hardware virtualisation**
+      (Intel VT-x, AMD-V) so guest code runs **directly on the CPU**, with
+      the hypervisor stepping in only for sensitive operations.
+
+
+      - **Extended page tables** let hardware translate guest memory.
+
+      - **Paravirtualised drivers** (virtio) give fast disk and network I/O.
+
+
+      Overhead is now often a few percent.
+    tools: [linux, aws-ec2]
+    see: [os.basics.kernel-user-mode]
+
+  - id: os.virtualization.virtual-machines#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Launching a cloud VM
+    intro: >
+      You click "Launch instance" for a 2-vCPU, 4 GB Linux VM.
+    steps:
+      - text: "The cloud scheduler picks a physical host with spare capacity."
+        state: "host chosen"
+      - text: "The hypervisor reserves 2 vCPUs and 4 GB of memory for the VM."
+        state: "virtual hardware ready"
+      - text: "A virtual disk is attached, cloned from the chosen image."
+        state: "boot disk ready"
+      - text: "The guest Linux kernel boots, unaware it's virtual."
+        state: "instance running ✓"
+    takeaway: >
+      Each VM is a full computer in software, isolated by the hypervisor.
+    tools: [aws-ec2, linux]
+
+  - id: os.virtualization.virtual-machines#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS** uses its Nitro hypervisor (KVM-based); **GCP** uses KVM;
+        **Azure** uses Hyper-V.
+
+      - **Noisy neighbours**: other VMs on the same host can affect your
+        performance.
+
+      - **Firecracker** microVMs power AWS Lambda with VM isolation and fast
+        start.
+
+      - **Developers** run Linux VMs on Macs and Windows for testing.
+    tools: [aws, gcp, azure, aws-lambda]
+
+  - id: os.virtualization.virtual-machines#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Type 1 vs type 2 hypervisor
+    columns: [Type 1, Type 2]
+    rows:
+      - [Runs on, Hardware directly, A host OS]
+      - [Examples, "KVM, Xen, ESXi", "VirtualBox, Parallels"]
+      - [Used for, Clouds and data centres, Desktops and laptops]
+      - [Overhead, Lower, Higher]
+    takeaway: >
+      Clouds run type 1; your laptop typically runs type 2.
+
+  - id: os.virtualization.virtual-machines#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **VM** = full computer in software, with its own **guest OS**.
+
+      - **Hypervisor** shares hardware among VMs.
+
+      - **Type 1** bare-metal; **Type 2** hosted.
+
+      - **Hardware virtualisation** makes VMs near-native speed.
+
+  # ───────────── RECALL ─────────────
+  - id: os.virtualization.virtual-machines#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a hypervisor?
+    back: >
+      Software that **creates and runs virtual machines**, giving each its
+      own virtual CPU, memory, disk and network on shared hardware.
+    deeper: >
+      Type 1 runs directly on hardware (KVM, Xen, ESXi); type 2 runs on a host
+      OS (VirtualBox). Each VM runs its own guest kernel.
+    teach: os.virtualization.virtual-machines#02
+
+  - id: os.virtualization.virtual-machines#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are modern VMs nearly as fast as bare metal?
+    back: >
+      **Hardware virtualisation** (VT-x, AMD-V) lets guest code run directly
+      on the CPU, and paravirtual drivers speed up I/O.
+    deeper: >
+      The hypervisor only intervenes for sensitive operations. Extended page
+      tables handle guest memory translation in hardware.
+    teach: os.virtualization.virtual-machines#03
+
+  - id: os.virtualization.virtual-machines#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: All VMs on one physical host share a single operating system kernel.
+    answer: false
+    explain: >
+      Each VM runs its own complete guest OS and kernel. Containers are the
+      ones that share a kernel.
+    teach: os.virtualization.virtual-machines#02
+
+  - id: os.virtualization.virtual-machines#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is a type 1 (bare-metal) hypervisor?
+    options:
+      - "VirtualBox"
+      - "KVM"
+      - "Docker"
+      - "Parallels Desktop"
+    answer: 1
+    explain: >
+      KVM is part of the Linux kernel and runs VMs directly on hardware.
+    teach: os.virtualization.virtual-machines#06

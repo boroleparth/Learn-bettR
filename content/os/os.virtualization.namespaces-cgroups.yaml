@@ -1,0 +1,197 @@
+concept: os.virtualization.namespaces-cgroups
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Linux man pages — namespaces(7), cgroups(7)"
+  - "Docker Docs — Docker overview: the underlying technology"
+  - "Kubernetes Docs — Resource Management for Pods and Containers"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.virtualization.namespaces-cgroups#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: There's no such thing as a container
+    body: >
+      Search the Linux kernel source for "container" and you won't find a
+      container object. A Docker container is just **an ordinary process**
+      with two kernel features applied:
+
+
+      - **namespaces** control what it can **see**,
+
+      - **cgroups** control how much it can **use**.
+
+
+      Understanding these two makes containers far less magical, and their
+      limits far easier to debug.
+    tools: [linux, docker]
+    see: [eng.containers.why-containers]
+
+  - id: os.virtualization.namespaces-cgroups#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Namespaces isolate the view
+    body: >
+      A **namespace** gives a process its own private copy of some system
+      resource:
+
+
+      - **PID**: the process sees itself as PID 1 and can't see host
+        processes.
+
+      - **Mount**: its own file system tree (the image's root).
+
+      - **Network**: its own interfaces, IPs, ports and routing.
+
+      - **UTS**: its own hostname.
+
+      - **User**: root inside can map to an unprivileged user outside.
+
+      - **IPC**: its own shared memory and message queues.
+    tools: [linux, docker]
+
+  - id: os.virtualization.namespaces-cgroups#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Cgroups limit the resources
+    body: >
+      **Control groups (cgroups)** put processes in groups and **limit,
+      account for and prioritise** their resources:
+
+
+      - **CPU**: shares and quotas (such as 0.5 CPU).
+
+      - **Memory**: a hard limit; exceeding it triggers the OOM killer.
+
+      - **I/O** bandwidth, and the **number of processes**.
+
+
+      Kubernetes requests and limits become cgroup settings. cgroups also
+      report usage, which is how docker stats and monitoring tools work.
+    tools: [linux, kubernetes, docker]
+    see: [os.memory.oom-swap]
+
+  - id: os.virtualization.namespaces-cgroups#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: What docker run actually does
+    intro: >
+      You run an nginx container with a 512 MB memory limit.
+    steps:
+      - text: "Docker creates new PID, mount, network, UTS and IPC namespaces."
+        state: "private view"
+      - text: "It mounts the nginx image layers as the process's root file system."
+        state: "own filesystem"
+      - text: "It creates a cgroup with a 512 MB memory limit."
+        state: "resources capped"
+      - text: "It starts nginx inside them; on the host it's just another process."
+        state: "container running ✓"
+    takeaway: >
+      A container is a process plus namespaces plus cgroups plus an image.
+    tools: [docker, nginx, linux]
+
+  - id: os.virtualization.namespaces-cgroups#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ps on the host** shows container processes with host PIDs.
+
+      - **CPU throttling** from cgroup quotas causes latency spikes even when
+        the host has idle CPU.
+
+      - **Rootless containers** rely on user namespaces.
+
+      - **systemd** also uses cgroups to manage and limit services.
+
+      - **Shared kernel** means a kernel exploit can escape containers.
+    tools: [linux, docker, kubernetes]
+
+  - id: os.virtualization.namespaces-cgroups#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Namespaces vs cgroups
+    columns: [Namespaces, Cgroups]
+    rows:
+      - [Control, What a process sees, How much it uses]
+      - [Examples, "PID, network, mount", "CPU, memory, I/O"]
+      - [Container role, Isolation, Resource limits]
+    takeaway: >
+      Namespaces isolate; cgroups limit. Containers need both.
+
+  - id: os.virtualization.namespaces-cgroups#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Container = **process + namespaces + cgroups**.
+
+      - **Namespaces**: private PID, mount, network, hostname, users.
+
+      - **Cgroups**: limit CPU, memory, I/O, process count.
+
+      - All containers **share the host kernel**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.virtualization.namespaces-cgroups#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do Linux namespaces do?
+    back: >
+      They give a process its **own isolated view** of system resources, such
+      as process IDs, network interfaces, mounts and hostname.
+    deeper: >
+      Inside a PID namespace a process can be PID 1 and see only its own
+      children. Network namespaces give separate IPs and ports.
+    teach: os.virtualization.namespaces-cgroups#02
+
+  - id: os.virtualization.namespaces-cgroups#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a container be CPU-throttled while the host has idle CPU?
+    back: >
+      Its **cgroup CPU quota** caps how much CPU time it may use per period,
+      regardless of spare capacity.
+    deeper: >
+      Kubernetes CPU limits set this quota. Many teams set CPU requests but no
+      CPU limits to avoid throttling.
+    teach: os.virtualization.namespaces-cgroups#03
+
+  - id: os.virtualization.namespaces-cgroups#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Each container runs its own Linux kernel.
+    answer: false
+    explain: >
+      Containers share the host's kernel; they're isolated processes, not
+      VMs.
+    teach: os.virtualization.namespaces-cgroups#05
+
+  - id: os.virtualization.namespaces-cgroups#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which kernel feature enforces a container's memory limit?
+    options:
+      - "PID namespace"
+      - "Cgroups"
+      - "Mount namespace"
+      - "Hypervisor"
+    answer: 1
+    explain: >
+      Cgroups cap memory and trigger the OOM killer when exceeded.
+    teach: os.virtualization.namespaces-cgroups#03
