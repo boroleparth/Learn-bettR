@@ -1,0 +1,158 @@
+concept: oop.patterns.structural.facade
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Facade"
+  - "AWS documentation — Amazon S3 Transfer Manager"
+  - "Fowler — Patterns of Enterprise Application Architecture, Service Layer"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.structural.facade#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Placing an order touches six systems
+    body: >
+      To place an order, code must reserve stock, charge the card, create a
+      shipment, award loyalty points, send a confirmation and record
+      analytics, in the right order, undoing earlier steps if a later one
+      fails.
+
+
+      If every controller, mobile endpoint and admin tool does all of that
+      itself, the steps get copied and drift apart. Someone forgets loyalty
+      points in the admin tool.
+
+
+      A **Facade** gives the whole process **one simple front door**.
+
+  - id: oop.patterns.structural.facade#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: One simple entry point to a complex subsystem
+    body: >
+      A **Facade** is a single, simple interface in front of a complicated set
+      of classes. It knows which parts to call and in what order, so callers
+      don't have to.
+
+
+      It **simplifies**, it doesn't **lock away**: code with special needs can
+      still use the parts directly.
+
+
+      Facade vs adapter: an **adapter** makes one interface fit another; a
+      **facade** creates a simpler interface over **many** classes.
+
+  - id: oop.patterns.structural.facade#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An OrderFacade
+    intro: >
+      Web, mobile and admin code each repeat the six order steps.
+    steps:
+      - text: "Create OrderFacade with one method: place order."
+        state: "1 entry point"
+      - text: "Inside, it calls inventory, payment, shipping, loyalty, email and analytics in order, and undoes earlier steps on failure."
+        state: "steps in one place"
+      - text: "Web, mobile and admin all call the facade instead of the six services."
+        state: "callers simplified"
+      - text: "A new step, fraud checks, is added once inside the facade, and every caller gets it."
+        state: "change made once"
+    takeaway: >
+      A facade keeps a multi-step process in one place, so callers stay
+      simple and consistent.
+
+  - id: oop.patterns.structural.facade#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Facades you've used
+    body: >
+      - **AWS's S3 Transfer Manager** hides multipart uploads, retries and
+        parallel parts behind one upload call.
+
+      - **Service layers** in backend apps act as facades over repositories
+        and external clients.
+
+      - **jQuery** became popular as a facade over clumsy, inconsistent
+        browser APIs.
+
+      - **SDKs** for complex APIs often offer high-level helpers on top of
+        low-level calls.
+    tools: [aws, aws-s3]
+
+  - id: oop.patterns.structural.facade#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A Facade offers **one simple interface** over a complex subsystem.
+
+      - It **orchestrates** the parts so callers don't have to.
+
+      - It simplifies, but doesn't forbid direct access.
+
+      - Adapter **converts** one interface; Facade **simplifies** many.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.structural.facade#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Facade pattern do?
+    back: >
+      It provides **one simple interface** in front of a complex subsystem,
+      calling its many parts in the right order on the caller's behalf.
+    deeper: >
+      Callers get one method like "place order" instead of coordinating six
+      services. The subsystem's classes still exist and can be used directly
+      when needed.
+    teach: oop.patterns.structural.facade#02
+
+  - id: oop.patterns.structural.facade#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a facade helpful when several callers run the same multi-step process?
+    back: >
+      The steps live in **one place**, so callers stay consistent and a new
+      step is added once instead of in every caller.
+    deeper: >
+      Without a facade, each caller copies the sequence and they drift: one
+      forgets a step, another orders them differently. The facade becomes the
+      single source of truth for the process.
+    teach: oop.patterns.structural.facade#01
+
+  - id: oop.patterns.structural.facade#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A facade must prevent all direct access to the classes behind it.
+    answer: false
+    explain: >
+      A facade **simplifies** common use; code with special needs can still use
+      the underlying classes.
+    teach: oop.patterns.structural.facade#02
+
+  - id: oop.patterns.structural.facade#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What's the key difference between a facade and an adapter?
+    options:
+      - "They are the same pattern"
+      - "A facade simplifies many classes; an adapter makes one interface fit another"
+      - "An adapter simplifies many classes; a facade converts one interface"
+      - "A facade is only for databases"
+    answer: 1
+    explain: >
+      Both wrap other code, but a facade creates a simpler entry point over a
+      subsystem, while an adapter translates one existing interface.
+    teach: oop.patterns.structural.facade#02

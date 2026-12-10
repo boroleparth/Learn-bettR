@@ -1,0 +1,170 @@
+concept: oop.patterns.structural.proxy
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Proxy"
+  - "Hibernate ORM documentation — Fetching: lazy loading and proxies; LazyInitializationException"
+  - "Spring Framework documentation — Understanding AOP proxies (self-invocation is not intercepted)"
+  - "MDN Web Docs — Proxy"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.structural.proxy#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The object that wasn't really there
+    body: >
+      A Java developer loads an order with Hibernate, then reads the order's
+      customer name, and a database query runs at that moment, not when the
+      order was loaded. Later, the same line throws a
+      LazyInitializationException.
+
+
+      In Spring, a method marked @Transactional runs without a transaction
+      when it's called from another method in the same class.
+
+
+      Both puzzles have one explanation: the object being used was a
+      **Proxy**, a stand-in for the real thing.
+    tools: [hibernate, spring]
+
+  - id: oop.patterns.structural.proxy#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A stand-in that controls access
+    body: >
+      A **Proxy** has the **same interface** as a real object and sits in
+      front of it, **controlling access**. Callers can't tell the difference.
+
+
+      Common reasons:
+
+      - **Lazy loading**: create or fetch the real object only when first
+        used.
+
+      - **Access control**: check permissions before forwarding.
+
+      - **Remote access**: look like a local object but send calls over the
+        network.
+
+      - **Extras** around calls, such as starting transactions.
+
+
+      Structurally it looks like a decorator; the difference is intent: a
+      proxy **controls access** to the real object rather than adding
+      features.
+
+  - id: oop.patterns.structural.proxy#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Lazy loading with a Hibernate proxy
+    intro: >
+      An Order has a Customer. Hibernate is set to load customers lazily.
+    steps:
+      - text: "You load order 42. Hibernate fetches the order row and puts a proxy where the customer should be."
+        state: "customer = proxy · not loaded"
+      - text: "Code reads the customer's name. The proxy notices and runs a query for the customer."
+        state: "query on first use"
+      - text: "Inside the database session this works fine and saves queries when the customer isn't needed."
+        state: "efficient lazy load"
+      - text: "If the name is read after the session has closed, the proxy can't query, and throws LazyInitializationException."
+        state: "session closed · error"
+    takeaway: >
+      Proxies make expensive objects appear instantly, but the work still
+      happens later, and only while the proxy can still reach the real thing.
+
+  - id: oop.patterns.structural.proxy#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Proxies in real frameworks
+    body: >
+      - **Hibernate** uses proxies for lazily loaded relationships.
+
+      - **Spring** wraps beans in proxies to add transactions, caching and
+        security. A call from one method to another **inside the same class**
+        skips the proxy, so @Transactional on the second method has no effect.
+
+      - **gRPC** client stubs are remote proxies: calling a method sends a
+        network request.
+
+      - **JavaScript's** built-in Proxy object intercepts property access.
+    tools: [hibernate, spring, grpc, javascript]
+
+  - id: oop.patterns.structural.proxy#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A Proxy is a **stand-in** with the same interface that **controls
+        access**.
+
+      - Uses: **lazy loading**, access checks, remote calls, transactions.
+
+      - Hibernate lazy loading and Spring's @Transactional rely on proxies.
+
+      - Calls **within the same class** bypass Spring's proxy.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.structural.proxy#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Proxy pattern do?
+    back: >
+      It puts a **stand-in object** with the same interface in front of a
+      real one, to **control access**: delay its creation, check permissions,
+      or forward calls over a network.
+    deeper: >
+      Callers can't tell they're talking to a proxy. That transparency is the
+      power, and the reason proxy-related bugs, like lazy-loading errors, can
+      be confusing.
+    teach: oop.patterns.structural.proxy#02
+
+  - id: oop.patterns.structural.proxy#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does Hibernate use proxies for related objects?
+    back: >
+      For **lazy loading**: the related object is fetched only when it's first
+      used, saving queries when it isn't needed.
+    deeper: >
+      Loading every related object up front could pull half the database into
+      memory. The cost: touching a lazy relationship after the session closes
+      throws an exception.
+    teach: oop.patterns.structural.proxy#03
+
+  - id: oop.patterns.structural.proxy#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In Spring, calling a @Transactional method from another method in the same class always starts a transaction.
+    answer: false
+    explain: >
+      The transaction is added by a **proxy** around the bean. A call within
+      the same class doesn't go through the proxy, so no transaction starts.
+    teach: oop.patterns.structural.proxy#04
+
+  - id: oop.patterns.structural.proxy#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Reading order.customer.name throws LazyInitializationException after the request's database session has ended. Why?
+    options:
+      - "The customer was deleted"
+      - "The customer is a lazy proxy that can't query once the session is closed"
+      - "The name field is private"
+      - "The order was never saved"
+    answer: 1
+    explain: >
+      The proxy only loads the real customer on first use, and that needs an
+      open session. Load it while the session is open or fetch it eagerly.
+    teach: oop.patterns.structural.proxy#03

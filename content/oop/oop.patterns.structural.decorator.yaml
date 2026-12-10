@@ -1,0 +1,157 @@
+concept: oop.patterns.structural.decorator
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Decorator"
+  - "Oracle — Java I/O tutorial (buffered streams wrap other streams)"
+  - "Python documentation — Glossary: decorator; PEP 318"
+  - "Express documentation — Using middleware"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.structural.decorator#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Adding caching without touching the class
+    body: >
+      A ProductRepository loads products from the database. Product pages are
+      slow, so the team wants caching. Then they want timing logs. Then, for
+      one client, retries.
+
+
+      Editing the repository for each request mixes unrelated concerns into
+      one class. Subclassing for every combination explodes the class count.
+
+
+      The **Decorator** pattern adds behaviour by **wrapping** the object in
+      layers, without changing it.
+    see: [oop.relations.composition-over-inheritance]
+
+  - id: oop.patterns.structural.decorator#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Wrap it, keep the same interface
+    body: >
+      A **Decorator** implements the **same interface** as the object it
+      wraps. It holds the inner object, does something extra before or after,
+      and passes the call on.
+
+
+      Because decorators look exactly like the thing they wrap, they
+      **stack**: caching around logging around the real object, in any order
+      and combination.
+
+
+      Compared with subclassing, behaviour is **composed at runtime** and each
+      concern stays in its own small class. Compared with an adapter, the
+      interface **doesn't change**; only behaviour is added.
+
+  - id: oop.patterns.structural.decorator#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Layering caching and logging
+    intro: >
+      ProductRepository is an interface; DbProductRepository is the real
+      database version.
+    steps:
+      - text: "Write CachingRepository: it implements ProductRepository, holds another repository, and checks a cache before calling it."
+        state: "caching layer"
+      - text: "Write LoggingRepository the same way: it times each call and logs it."
+        state: "logging layer"
+      - text: "At setup, wrap the layers: logging around caching around the database repository."
+        state: "logging(caching(db))"
+      - text: "Callers still just see a ProductRepository; none of their code changes."
+        state: "same interface for callers"
+    takeaway: >
+      Each decorator adds one concern, and they combine like layers of an
+      onion around the real object.
+
+  - id: oop.patterns.structural.decorator#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Decorators in real code
+    body: >
+      - **Java I/O**: a BufferedInputStream wraps another stream and adds
+        buffering; streams stack.
+
+      - **Express middleware** wraps request handling in layers such as
+        authentication, logging and compression.
+
+      - **Python's @ decorators** apply the same idea to functions: wrap a
+        function to add caching, timing or access checks.
+
+      - **HTTP clients** commonly stack retry, logging and auth layers.
+    tools: [java, express, python]
+
+  - id: oop.patterns.structural.decorator#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A Decorator **wraps** an object and **adds behaviour**.
+
+      - It keeps the **same interface**, so decorators **stack**.
+
+      - One concern per decorator, combined at runtime.
+
+      - Adapter **changes** the interface; Decorator **keeps** it.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.structural.decorator#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Decorator pattern do?
+    back: >
+      It **wraps** an object in another object with the **same interface**,
+      adding behaviour before or after passing calls through.
+    deeper: >
+      Because wrappers look identical to what they wrap, they can be stacked
+      and reordered freely, for example caching, logging and retries around
+      one repository.
+    teach: oop.patterns.structural.decorator#02
+
+  - id: oop.patterns.structural.decorator#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use decorators instead of subclasses to add optional behaviours?
+    back: >
+      Decorators **combine freely at runtime**, one small class per concern.
+      Subclasses need a new class for every combination.
+    deeper: >
+      With three optional behaviours, subclassing can need up to eight
+      classes. Three decorators cover every combination and leave the original
+      class untouched.
+    teach: oop.patterns.structural.decorator#01
+
+  - id: oop.patterns.structural.decorator#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A decorator changes the interface of the object it wraps.
+    answer: false
+    explain: >
+      A decorator keeps the **same interface**, which is what lets it stack.
+      Changing the interface is what an adapter does.
+    teach: oop.patterns.structural.decorator#02
+
+  - id: oop.patterns.structural.decorator#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need to add retries to an existing HTTP client without editing its class, keeping the same interface for callers. Which pattern fits?
+    options: ["Adapter", "Decorator", "Factory", "Singleton"]
+    answer: 1
+    explain: >
+      A retrying decorator wraps the client, implements the same interface
+      and adds the retry behaviour around each call.
+    teach: oop.patterns.structural.decorator#03

@@ -1,0 +1,152 @@
+concept: oop.patterns.structural.adapter
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Adapter"
+  - "Java SE API docs — java.util.Arrays.asList, java.io.InputStreamReader"
+  - "Evans — Domain-Driven Design, ch. 14 (Anticorruption layer)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.structural.adapter#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The SDK that doesn't fit
+    body: >
+      Checkout talks to payment providers through your PaymentGateway
+      interface, with charge and refund methods. The business signs a new
+      provider whose SDK calls these makePayment and reverseTransaction, takes
+      amounts in a different format, and reports errors its own way.
+
+
+      Rewriting checkout around this one SDK would spread its quirks through
+      your code, and you'd repeat that for every vendor. You want the SDK to
+      **fit the shape your code already uses**. That's exactly what an
+      **Adapter** does.
+
+  - id: oop.patterns.structural.adapter#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Translate one interface into another
+    body: >
+      An **Adapter** wraps an object with an **incompatible interface** and
+      presents the **interface your code expects**, translating each call,
+      just like a travel plug adapter.
+
+
+      It doesn't add features; it only **converts**: method names, argument
+      formats, units, error types.
+
+
+      The big practical win is **containment**: all knowledge of a
+      third-party library lives in one class. Swap the vendor or upgrade the
+      SDK, and only the adapter changes.
+
+  - id: oop.patterns.structural.adapter#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fitting the new payment SDK
+    intro: >
+      Checkout uses PaymentGateway (charge, refund); the new SDK speaks
+      differently.
+    steps:
+      - text: "Write NewProviderAdapter, which implements PaymentGateway."
+        state: "adapter fits your interface"
+      - text: "Inside, charge converts the amount to the SDK's format and calls makePayment."
+        state: "translates calls"
+      - text: "SDK-specific errors are caught and rethrown as your own PaymentFailed errors."
+        state: "translates errors"
+      - text: "Checkout uses the adapter like any other gateway and never sees the SDK."
+        state: "checkout unchanged"
+    takeaway: >
+      The adapter is the one place that knows the vendor's quirks; everything
+      else talks to your own interface.
+
+  - id: oop.patterns.structural.adapter#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Adapters in real code
+    body: >
+      - **Java**: Arrays.asList lets an array be used as a List;
+        InputStreamReader adapts a stream of bytes into a reader of
+        characters.
+
+      - **Third-party wrappers**: teams wrap payment, email and storage SDKs
+        behind their own interfaces.
+
+      - **Domain-driven design** calls a larger version an **anti-corruption
+        layer**: it stops an outside system's model leaking into yours.
+    tools: [java]
+
+  - id: oop.patterns.structural.adapter#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An Adapter **converts** one interface into the one your code expects.
+
+      - It **translates** names, formats and errors; it adds no features.
+
+      - It **contains** a third-party library's quirks in one class.
+
+      - Swapping vendors means writing a new adapter, not changing callers.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.structural.adapter#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Adapter pattern do?
+    back: >
+      It wraps an object with an incompatible interface and exposes the
+      **interface your code expects**, translating calls between them.
+    deeper: >
+      Like a travel plug adapter, it changes the shape of the connection, not
+      what flows through it. Method names, data formats and errors are
+      converted in one place.
+    teach: oop.patterns.structural.adapter#02
+
+  - id: oop.patterns.structural.adapter#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why wrap a third-party SDK in an adapter instead of calling it directly everywhere?
+    back: >
+      So the vendor's quirks live in **one class**. Upgrading or replacing the
+      vendor changes only the adapter, not every caller.
+    deeper: >
+      Calling an SDK directly across a codebase ties your code to its names,
+      formats and errors. An adapter also lets tests use a fake that
+      implements your own interface.
+    teach: oop.patterns.structural.adapter#01
+
+  - id: oop.patterns.structural.adapter#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An adapter's main job is to add new behaviour to an object.
+    answer: false
+    explain: >
+      An adapter **converts** an interface. Adding behaviour while keeping the
+      same interface is the Decorator pattern.
+    teach: oop.patterns.structural.adapter#02
+
+  - id: oop.patterns.structural.adapter#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your code expects a Logger interface, but a new monitoring library offers a differently named API. Which pattern lets you use it without changing your code?
+    options: ["Adapter", "Singleton", "Builder", "Observer"]
+    answer: 0
+    explain: >
+      An adapter implements your Logger interface and translates each call
+      to the library's API.
+    teach: oop.patterns.structural.adapter#03
