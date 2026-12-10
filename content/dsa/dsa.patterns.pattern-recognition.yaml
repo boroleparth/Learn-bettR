@@ -1,0 +1,180 @@
+concept: dsa.patterns.pattern-recognition
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Skiena — The Algorithm Design Manual, 3rd ed., ch. 1 and the War Stories"
+  - "Laaksonen — Competitive Programmer's Handbook, ch. 2 (Time complexity: estimating efficiency)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.patterns.pattern-recognition#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Read the problem for clues
+    body: >
+      Strong candidates don't solve interview problems from scratch. Within
+      a minute they say "sorted input, so two pointers" or "fewest steps, so
+      BFS". That isn't magic: problems leave **clues** in their wording and
+      in their **input limits**.
+
+
+      Learning to read those clues turns a blank page into a short list of
+      likely approaches, and helps on the job too, when a slow feature turns
+      out to be a known pattern in disguise.
+
+  - id: dsa.patterns.pattern-recognition#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Limits hint at the complexity
+    body: >
+      A typical machine does roughly **10⁸ simple operations a second**. So the
+      input size tells you how fast the solution must be:
+
+      - n ≤ 20: **O(2ⁿ)** is fine, so try every subset or backtracking.
+
+      - n ≤ a few thousand: **O(n²)**, such as nested loops or 2D DP.
+
+      - n up to 10⁵–10⁶: **O(n log n)** or **O(n)**: sorting, heaps, hashing,
+        two pointers.
+
+      - Huge n, or repeated queries: **O(log n)** or **O(1)**: binary search
+        or precomputation.
+
+
+      Then the wording narrows down the technique.
+
+  - id: dsa.patterns.pattern-recognition#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Decoding a problem
+    intro: >
+      "Find the longest stretch of a string with no repeated characters. The
+      string can be 100,000 characters long."
+    steps:
+      - text: "n is 100,000, so O(n²), about 10¹⁰ steps, is too slow. Aim for O(n)."
+        state: "target O(n)"
+      - text: "\"Longest stretch\" means a contiguous piece: a strong hint for a sliding window."
+        state: "sliding window"
+      - text: "Detecting a repeat inside the window needs fast lookups: a hash set."
+        state: "+ hash set"
+      - text: "Grow the window right; on a repeat, shrink from the left. One pass."
+        state: "O(n) ✓"
+    takeaway: >
+      The input limit set the speed target, and the wording picked the
+      technique.
+    see: [dsa.arrays.sliding-window]
+
+  - id: dsa.patterns.pattern-recognition#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Common clue → technique pairs
+    body: >
+      - **Sorted input**, or "pair that sums to": binary search or **two
+        pointers**.
+
+      - **Contiguous subarray or substring**: **sliding window** or prefix
+        sums.
+
+      - **Fewest steps or moves**: **BFS**.
+
+      - **Dependencies or prerequisites**: **topological sort**.
+
+      - **Top K, Kth largest, merge K**: a **heap**.
+
+      - **Count the ways, or min or max with choices**: **dynamic
+        programming**.
+
+      - **All combinations or arrangements**: **backtracking**.
+
+      - **Seen before? Count of each?**: a **hash map**.
+
+  - id: dsa.patterns.pattern-recognition#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Beyond interviews
+    body: >
+      - A slow report that compares every row with every other is an O(n²)
+        problem; a **hash map** often makes it O(n).
+
+      - "What runs first?" in a deployment pipeline is **topological sort**.
+
+      - "Most frequent errors today" in logs is **top K with a heap**.
+
+      - Rate limiting over the last minute is a **sliding window**.
+
+
+      Naming the pattern lets you reuse well-tested solutions rather than
+      invent fragile ones.
+
+  - id: dsa.patterns.pattern-recognition#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - About **10⁸ operations a second**: input size sets the speed target.
+
+      - n ≤ 20: 2ⁿ. Thousands: n². 10⁵ or more: n log n or n.
+
+      - Wording picks the technique: sorted, contiguous, fewest steps, top K.
+
+      - Name the pattern, then reuse the known solution.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.patterns.pattern-recognition#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: If n can be 100,000, which time complexities are usually fast enough?
+    back: >
+      **O(n log n)** or **O(n)**. O(n²) would be about 10¹⁰ steps, far beyond
+      the roughly 10⁸ simple operations a second.
+    deeper: >
+      This immediately rules out nested loops over the input and points to
+      sorting, hashing, heaps, two pointers or a sliding window.
+    teach: dsa.patterns.pattern-recognition#02
+
+  - id: dsa.patterns.pattern-recognition#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why check the input limits before choosing an approach?
+    back: >
+      They tell you the **slowest complexity that will still pass**, which
+      rules out whole families of solutions immediately.
+    deeper: >
+      With n ≤ 20, trying every subset is fine. With n of a million, only
+      near-linear approaches will work, so you don't waste time on the wrong
+      idea.
+    teach: dsa.patterns.pattern-recognition#02
+
+  - id: dsa.patterns.pattern-recognition#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With n ≤ 20, an exponential O(2ⁿ) solution is too slow to consider.
+    answer: false
+    explain: >
+      2²⁰ is about a million steps, easily fast enough. Small limits often
+      hint that trying every subset is the intended solution.
+    teach: dsa.patterns.pattern-recognition#02
+
+  - id: dsa.patterns.pattern-recognition#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A problem asks for the minimum number of moves on a board where every move costs the same. Which technique does that suggest?
+    options: ["Dynamic programming on subsets", "Breadth-first search", "Sliding window", "A max-heap"]
+    answer: 1
+    explain: >
+      "Fewest moves" with equal costs means shortest path in an unweighted
+      graph: BFS.
+    teach: dsa.patterns.pattern-recognition#04

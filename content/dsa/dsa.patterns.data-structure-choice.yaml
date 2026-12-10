@@ -1,0 +1,177 @@
+concept: dsa.patterns.data-structure-choice
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Skiena — The Algorithm Design Manual, 3rd ed., ch. 3 (Data structures)"
+  - "Java SE API docs — java.util.LinkedHashMap (access order, removeEldestEntry)"
+  - "Redis documentation — data types (hashes, sorted sets, lists, sets)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.patterns.data-structure-choice#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The right container decides speed
+    body: >
+      A feature checks whether a user is blocked by scanning a list of 2
+      million blocked IDs on every request. It works in testing and grinds to
+      a halt in production. Swapping the list for a **hash set** fixes it in
+      one line.
+
+
+      Most performance problems engineers meet aren't clever algorithms
+      gone wrong. They're the wrong **data structure** for the operations
+      the code actually performs.
+
+  - id: dsa.patterns.data-structure-choice#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Start from the operations
+    body: >
+      Pick a structure by asking which operations happen **most often**:
+
+      - **Lookup by key**, "seen it?", counting: **hash map or set**, O(1)
+        average.
+
+      - **Keep things sorted**, range queries, next bigger: **balanced tree**
+        or sorted structure, O(log n).
+
+      - **Always the smallest or biggest**: **heap**.
+
+      - **Process in arrival order**: **queue**. **Undo, most recent first**:
+        **stack**.
+
+      - **Access by position**, fast iteration: **array**.
+
+
+      When one structure can't do everything fast, **combine two**, keeping
+      them in sync.
+
+  - id: dsa.patterns.data-structure-choice#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Designing an LRU cache
+    intro: >
+      A cache holds 1,000 items. Lookups must be O(1), and when full it
+      evicts the least recently used item.
+    steps:
+      - text: "Fast lookup by key needs a hash map. But a map has no idea which item is oldest."
+        state: "map: lookup ✓, order ✗"
+      - text: "Tracking order of use needs a list where items move to the front when used."
+        state: "list: order ✓"
+      - text: "A doubly linked list can move or remove a node in O(1), given the node."
+        state: "move in O(1)"
+      - text: "Combine them: the map points to list nodes. Evict from the list's tail."
+        state: "map + list: all O(1) ✓"
+    takeaway: >
+      When no single structure gives every operation fast, combine two that
+      cover each other's gaps.
+
+  - id: dsa.patterns.data-structure-choice#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Structure choices in real tools
+    body: >
+      - **Java's LinkedHashMap** combines a hash map with a linked list, and
+        can be configured as an LRU cache.
+
+      - **Redis** offers hashes, lists, sets and **sorted sets**, which pair a
+        hash table with a skip list for leaderboards.
+
+      - **Databases** choose B-tree indexes for ranges and hash indexes for
+        exact matches.
+
+      - **Schedulers** keep due jobs in heaps; **message brokers** keep queues.
+    tools: [java, redis]
+
+  - id: dsa.patterns.data-structure-choice#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Which structure for which need?
+    columns: [Best structure, Typical cost]
+    rows:
+      - [Lookup or count by key, Hash map or set, "O(1) average"]
+      - [Sorted order and ranges, Balanced tree, "O(log n)"]
+      - [Always the min or max, Heap, "O(log n)"]
+      - ["First in, first out", Queue, "O(1)"]
+      - [Access by position, Array, "O(1)"]
+    takeaway: >
+      Name the operation you do most, and the right structure usually follows.
+
+  - id: dsa.patterns.data-structure-choice#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Choose by the **most frequent operations**.
+
+      - Key lookups: **hash map**. Order and ranges: **tree**. Min or max:
+        **heap**.
+
+      - Arrival order: **queue**. Most recent: **stack**.
+
+      - **Combine** structures when one can't do it all, as in an LRU cache.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.patterns.data-structure-choice#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How is an LRU cache usually built?
+    back: >
+      A **hash map** for O(1) lookup, pointing into a **doubly linked list**
+      that keeps items in order of use, so eviction from the tail is O(1).
+    deeper: >
+      Each access moves the item's node to the front of the list. Java's
+      LinkedHashMap packages exactly this combination.
+    teach: dsa.patterns.data-structure-choice#03
+
+  - id: dsa.patterns.data-structure-choice#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why choose a data structure by its most frequent operations?
+    back: >
+      Each structure makes some operations fast and others slow. The ones
+      performed **most often** decide overall performance.
+    deeper: >
+      Checking membership in a list costs O(n) each time; a hash set makes it
+      O(1). With millions of checks that's the difference between seconds and
+      hours.
+    teach: dsa.patterns.data-structure-choice#02
+
+  - id: dsa.patterns.data-structure-choice#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A hash map is the best choice whenever you need fast lookups.
+    answer: false
+    explain: >
+      If you also need **sorted order** or range queries, a hash map can't
+      help. A balanced tree gives O(log n) lookups plus order.
+    teach: dsa.patterns.data-structure-choice#05
+
+  - id: dsa.patterns.data-structure-choice#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A leaderboard must update scores often and show the top players at any time. Which fits best?
+    options:
+      - "An unsorted array"
+      - "A sorted structure, such as a Redis sorted set"
+      - "A stack"
+      - "A plain queue"
+    answer: 1
+    explain: >
+      A sorted set keeps players ordered by score, with O(log n) updates and
+      fast reads of the top ranks.
+    teach: dsa.patterns.data-structure-choice#04
