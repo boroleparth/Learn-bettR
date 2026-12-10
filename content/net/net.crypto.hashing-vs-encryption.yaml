@@ -1,0 +1,157 @@
+concept: net.crypto.hashing-vs-encryption
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "NIST FIPS 180-4 — Secure Hash Standard (SHA-256)"
+  - "RFC 4648 — The Base16, Base32, and Base64 Data Encodings"
+  - "OWASP — Password Storage Cheat Sheet (Argon2id, bcrypt, salting)"
+  - "RFC 7519 — JSON Web Token (JWT)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.crypto.hashing-vs-encryption#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Three things people confuse
+    body: >
+      A developer "encrypts" passwords with base64. Another stores them with
+      reversible AES. A third pastes a JWT into a decoder and is shocked to
+      read the user's email inside. All three mixed up **encoding**,
+      **encryption** and **hashing**.
+
+
+      These are three different tools for three different jobs. Confusing
+      them causes some of the most common, and most embarrassing, security
+      bugs.
+
+  - id: net.crypto.hashing-vs-encryption#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Who can reverse it?
+    body: >
+      - **Encoding** changes the **format** so data travels safely, such as
+        base64 or URL encoding. **Anyone** can reverse it. No secrecy at all.
+
+      - **Encryption** hides data so only **key holders** can reverse it, such
+        as AES. Use it for data you need back.
+
+      - **Hashing** is **one-way**: it turns any input into a fixed-size
+        fingerprint, such as SHA-256. You can't get the input back, and tiny
+        input changes alter the whole hash.
+
+
+      **Passwords** need a **slow** hash with a unique random **salt**, such
+      as bcrypt or Argon2, not plain SHA-256 and never encryption.
+
+  - id: net.crypto.hashing-vs-encryption#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Storing and checking a password
+    intro: >
+      A user signs up with the password "sunflower42".
+    steps:
+      - text: "Generate a random salt for this user, so identical passwords get different hashes."
+        state: "salt: random"
+      - text: "Hash password + salt with Argon2, which is deliberately slow. Store only the salt and the hash."
+        state: "store salt + hash"
+      - text: "At login, hash the typed password with the stored salt and compare the results."
+        state: "hashes match → login ✓"
+      - text: "If the database leaks, attackers get hashes, not passwords, and each guess costs real time."
+        state: "leak ≠ passwords"
+    takeaway: >
+      You never need the password back, only to check it, so a one-way slow
+      hash is the right tool.
+
+  - id: net.crypto.hashing-vs-encryption#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where each shows up
+    body: >
+      - **Encoding**: base64 in data URLs, email attachments, and JWT
+        sections.
+
+      - **Encryption**: HTTPS traffic, encrypted databases and S3 buckets,
+        secrets in a vault.
+
+      - **Hashing**: Git commit IDs, file checksums for downloads, cache keys,
+        and password storage.
+
+      - **JWTs** are **signed**, not encrypted: anyone can decode and read the
+        payload.
+    tools: [git, aws-s3]
+
+  - id: net.crypto.hashing-vs-encryption#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Encoding**: format change, anyone reverses it. Not security.
+
+      - **Encryption**: secret, reversible **with the key**.
+
+      - **Hashing**: one-way fingerprint.
+
+      - Passwords: **slow, salted hash**, such as bcrypt or Argon2.
+
+  # ───────────── RECALL ─────────────
+  - id: net.crypto.hashing-vs-encryption#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between hashing and encryption?
+    back: >
+      **Encryption** is reversible with the key, so you can get the data back.
+      **Hashing** is **one-way**: a fixed-size fingerprint that can't be
+      reversed.
+    deeper: >
+      Encrypt data you'll need again, such as stored card tokens. Hash data
+      you only need to check, such as passwords or file integrity.
+    teach: net.crypto.hashing-vs-encryption#02
+
+  - id: net.crypto.hashing-vs-encryption#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should password hashes be slow and salted?
+    back: >
+      **Slow** hashing makes each guess expensive for attackers. A unique
+      **salt** stops identical passwords having identical hashes and defeats
+      precomputed tables.
+    deeper: >
+      Fast hashes like SHA-256 allow billions of guesses a second on a GPU.
+      bcrypt and Argon2 are designed to be slow and memory-hungry.
+    teach: net.crypto.hashing-vs-encryption#03
+
+  - id: net.crypto.hashing-vs-encryption#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Base64-encoding a secret keeps it safe from people who intercept it.
+    answer: false
+    explain: >
+      Base64 is encoding, not encryption. Anyone can decode it instantly.
+    teach: net.crypto.hashing-vs-encryption#02
+
+  - id: net.crypto.hashing-vs-encryption#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You put a user's email into a JWT's payload. Who can read it?
+    options:
+      - "Only your server, which holds the signing key"
+      - "Anyone who has the token"
+      - "No one, because it's hashed"
+      - "Only the user's browser"
+    answer: 1
+    explain: >
+      A typical JWT is signed, not encrypted. The payload is just base64 and
+      readable by anyone holding the token.
+    teach: net.crypto.hashing-vs-encryption#04

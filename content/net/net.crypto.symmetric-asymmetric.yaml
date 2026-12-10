@@ -1,0 +1,172 @@
+concept: net.crypto.symmetric-asymmetric
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "NIST FIPS 197 — Advanced Encryption Standard (AES)"
+  - "RFC 8017 — PKCS #1: RSA Cryptography Specifications"
+  - "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3"
+  - "Ferguson, Schneier & Kohno — Cryptography Engineering, ch. 2–3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.crypto.symmetric-asymmetric#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: How do strangers share a secret?
+    body: >
+      Your browser has never met your bank's server. Yet within a fraction of
+      a second they agree on a secret key, over a network anyone could be
+      listening to, and start exchanging encrypted data.
+
+
+      That seems impossible: how do you agree on a secret in public? The
+      answer combines two kinds of encryption, **symmetric** and
+      **asymmetric**, and it sits under HTTPS, SSH, signed software updates
+      and every login you build.
+
+  - id: net.crypto.symmetric-asymmetric#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: One shared key vs a key pair
+    body: >
+      - **Symmetric**: the **same key** encrypts and decrypts. Very **fast**,
+        so it's used for bulk data. Example: **AES**. Problem: both sides
+        need the key first.
+
+      - **Asymmetric**: a **key pair**. The **public key** can be shared with
+        anyone; the **private key** stays secret. Data encrypted with the
+        public key only opens with the private key. Examples: **RSA**,
+        elliptic-curve (ECC). Much **slower**.
+
+      - **Signatures** run the other way: sign with the private key; anyone
+        verifies with the public key.
+
+
+      Real systems are **hybrid**: asymmetric to agree a key, symmetric for
+      the data.
+
+  - id: net.crypto.symmetric-asymmetric#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The hybrid approach in HTTPS
+    intro: >
+      A browser and a server set up a secure connection, simplified.
+    steps:
+      - text: "The server presents its public key, inside a certificate. Its private key never leaves the server."
+        state: "public key shared"
+      - text: "The server signs part of the handshake with its private key. The browser checks it with the public key."
+        state: "server proven ✓"
+      - text: "Using asymmetric key exchange, both sides derive the same fresh session key without ever sending it."
+        state: "shared session key"
+      - text: "All page data is now encrypted with fast symmetric AES using that session key."
+        state: "bulk data: AES"
+    takeaway: >
+      Asymmetric crypto solves trust and key agreement; symmetric crypto does
+      the heavy lifting.
+
+  - id: net.crypto.symmetric-asymmetric#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **SSH keys**: you put your public key on a server; only your private
+        key can log in.
+
+      - **HTTPS** uses certificates with public keys, then AES or ChaCha20 for
+        data.
+
+      - **JWT tokens** are often signed with RS256, an RSA signature, so
+        services can verify them with a public key.
+
+      - **Cloud KMS** services hold keys so apps never handle raw private
+        keys.
+
+      - Never commit a **private key** to Git.
+    tools: [openssh, openssl, aws]
+
+  - id: net.crypto.symmetric-asymmetric#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Symmetric vs asymmetric
+    columns: [Symmetric, Asymmetric]
+    rows:
+      - [Keys, One shared key, Public + private pair]
+      - [Speed, Fast, Much slower]
+      - [Main use, Bulk data, "Key exchange, signatures"]
+      - [Examples, "AES, ChaCha20", "RSA, ECC"]
+    takeaway: >
+      Use asymmetric to establish trust and keys, then symmetric for the
+      actual data.
+
+  - id: net.crypto.symmetric-asymmetric#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Symmetric**: one shared key, fast. AES.
+
+      - **Asymmetric**: public and private key pair, slower. RSA, ECC.
+
+      - **Signatures**: sign with private, verify with public.
+
+      - Real systems are **hybrid**: asymmetric setup, symmetric data.
+
+  # ───────────── RECALL ─────────────
+  - id: net.crypto.symmetric-asymmetric#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between symmetric and asymmetric encryption?
+    back: >
+      **Symmetric** uses one shared key to encrypt and decrypt. **Asymmetric**
+      uses a key pair: a public key anyone can have and a private key kept
+      secret.
+    deeper: >
+      Symmetric ciphers like AES are fast. Asymmetric ones like RSA are slow
+      but solve the problem of agreeing on keys with strangers.
+    teach: net.crypto.symmetric-asymmetric#02
+
+  - id: net.crypto.symmetric-asymmetric#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does HTTPS use both kinds of encryption?
+    back: >
+      Asymmetric crypto lets strangers **agree a key and verify identity**,
+      but it's slow. Symmetric crypto then encrypts the data **quickly**.
+    deeper: >
+      The handshake uses the slow, clever part once; every byte afterwards
+      uses a fast shared session key.
+    teach: net.crypto.symmetric-asymmetric#03
+
+  - id: net.crypto.symmetric-asymmetric#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A digital signature is made with the signer's public key.
+    answer: false
+    explain: >
+      It's made with the **private** key, so only the owner can sign. Anyone
+      verifies it with the public key.
+    teach: net.crypto.symmetric-asymmetric#02
+
+  - id: net.crypto.symmetric-asymmetric#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: When setting up SSH key login, which key do you copy to the server?
+    options: ["Your private key", "Your public key", "Both keys", "A shared symmetric key"]
+    answer: 1
+    explain: >
+      The server stores your public key. Your private key never leaves your
+      machine and proves who you are.
+    teach: net.crypto.symmetric-asymmetric#04
