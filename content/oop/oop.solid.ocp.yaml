@@ -1,0 +1,162 @@
+concept: oop.solid.ocp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Meyer — Object-Oriented Software Construction, 2nd ed., §3.3 (The open-closed principle)"
+  - "Martin — Clean Architecture, ch. 8 (OCP)"
+  - "VS Code documentation — Extension API"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.solid.ocp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Every new carrier means editing working code
+    body: >
+      A shop calculates shipping with a long if/else chain: one branch per
+      courier company. Each time the business signs a new courier, a developer
+      edits that chain, carefully, because it's used by every order, and
+      every courier's tests have to be rerun.
+
+
+      One day a new branch has a typo, and all shipping quotes break.
+
+
+      The **open/closed principle** asks for a design where adding a courier
+      doesn't touch the code that already works.
+
+  - id: oop.solid.ocp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Open to extension, closed to modification
+    body: >
+      The **open/closed principle (OCP)** says software should be **open for
+      extension** but **closed for modification**: you add new behaviour by
+      **adding new code**, not by editing code that already works.
+
+
+      The usual tools are **polymorphism** and **plug-in points**: define an
+      interface for the part that varies, and add each new variant as a new
+      class.
+
+
+      It doesn't forbid ever editing code: bugs get fixed and designs change.
+      It means designing the parts that **change often** so that their
+      changes are additions.
+    see: [oop.pillars.polymorphism]
+
+  - id: oop.solid.ocp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Making shipping open to new couriers
+    intro: >
+      Shipping cost is one big if/else with a branch per courier.
+    steps:
+      - text: "Define an interface, ShippingRate, with one method that quotes a parcel."
+        state: "interface: quote"
+      - text: "Move each courier's branch into its own class implementing ShippingRate."
+        state: "one class per courier"
+      - text: "Checkout keeps a list of ShippingRate objects and asks each for a quote."
+        state: "no if/else left"
+      - text: "A new courier arrives: write one new class and register it at setup."
+        state: "added, not edited"
+      - text: "Existing courier classes and their tests are untouched."
+        state: "working code stays closed"
+    takeaway: >
+      Put the part that varies behind an interface, and new variants become
+      new classes.
+
+  - id: oop.solid.ocp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Open/closed in real software
+    body: >
+      - **Plug-in systems** are OCP at product scale: VS Code extensions and
+        webpack plugins add features without changing the core.
+
+      - **Payment providers, notification channels and export formats** are
+        typical extension points in business apps.
+
+      - **Spring** picks up every bean that implements an interface, so a new
+        implementation is often just a new class.
+
+      - **Over-applying it**, by adding extension points that never get used,
+        just adds complexity.
+    tools: [webpack, spring]
+
+  - id: oop.solid.ocp#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Open for extension, closed for modification**.
+
+      - New behaviour arrives as **new code**, usually a new class behind an
+        interface.
+
+      - Apply it where variation is **real and frequent**.
+
+      - It doesn't ban editing code; bugs still get fixed.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.solid.ocp#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the open/closed principle say?
+    back: >
+      Code should be **open for extension, closed for modification**: add new
+      behaviour by adding new code, not by editing code that already works.
+    deeper: >
+      In practice it means putting the parts that vary behind interfaces, so
+      each new variant is a new class and working, tested code stays
+      untouched.
+    teach: oop.solid.ocp#02
+
+  - id: oop.solid.ocp#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is adding behaviour by extension safer than editing existing code?
+    back: >
+      Existing, tested code isn't touched, so a new feature can't break the
+      features that already work.
+    deeper: >
+      Editing a shared if/else chain risks every branch in it. A new class
+      can only break itself, and only its own tests need to cover it.
+    teach: oop.solid.ocp#01
+
+  - id: oop.solid.ocp#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The open/closed principle means existing code must never be edited.
+    answer: false
+    explain: >
+      Bugs get fixed and designs evolve. OCP asks that the **frequent, expected
+      changes** be possible as additions.
+    teach: oop.solid.ocp#02
+
+  - id: oop.solid.ocp#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Every new export format (PDF, CSV, Excel) means editing a switch statement in ExportService. Which change follows the open/closed principle?
+    options:
+      - "Add another case to the switch"
+      - "Define an Exporter interface with one class per format"
+      - "Copy ExportService for each format"
+      - "Make the switch statement longer but tidier"
+    answer: 1
+    explain: >
+      With an interface, a new format is a new class and ExportService never
+      changes. The other options keep editing or duplicating working code.
+    teach: oop.solid.ocp#03

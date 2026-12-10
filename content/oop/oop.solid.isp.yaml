@@ -1,0 +1,164 @@
+concept: oop.solid.isp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin — Agile Software Development: Principles, Patterns, and Practices, ch. 12 (ISP)"
+  - "Martin — Clean Architecture, ch. 10 (ISP)"
+  - "Go standard library documentation — package io (Reader, Writer)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.solid.isp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Forced to implement fax
+    body: >
+      An office app defines one Machine interface: print, scan, fax and
+      staple. A team adds a basic home printer. It can only print, but the
+      interface forces it to implement scan, fax and staple anyway, so they
+      throw "not supported".
+
+
+      Now code holding "a Machine" can't trust any method, and every change to
+      the fax method forces the simple printer to be rebuilt and retested.
+
+
+      The **interface segregation principle** says the interface was too big.
+
+  - id: oop.solid.isp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Small, focused interfaces
+    body: >
+      The **interface segregation principle (ISP)** says code **shouldn't be
+      forced to depend on methods it doesn't use**. Prefer several small,
+      role-specific interfaces over one large, general one.
+
+
+      Small interfaces mean:
+
+      - classes implement only what they really do;
+
+      - callers ask only for the capability they need;
+
+      - a change to one capability doesn't ripple into unrelated classes.
+
+
+      A class can still implement several small interfaces when it really has
+      several roles.
+
+  - id: oop.solid.isp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Splitting the Machine interface
+    intro: >
+      Machine has print, scan, fax and staple, and the basic printer fakes
+      three of them.
+    steps:
+      - text: "Split Machine into Printer, Scanner, Fax and Stapler, one capability each."
+        state: "4 small interfaces"
+      - text: "The basic printer implements Printer only, with no fake methods."
+        state: "basic printer: Printer"
+      - text: "The office multifunction device implements all four."
+        state: "multifunction: all 4"
+      - text: "A print-queue service asks for a Printer, so any printer works and nothing else is required."
+        state: "callers ask for 1 capability"
+    takeaway: >
+      Shape interfaces around what callers need, not around everything one
+      class happens to do.
+
+  - id: oop.solid.isp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Small interfaces in real code
+    body: >
+      - **Go** is famous for tiny interfaces: `io.Reader` and `io.Writer` each
+        have one method, and almost every library builds on them.
+
+      - **Java** has small capability interfaces such as `Comparable`,
+        `Runnable` and `AutoCloseable`.
+
+      - **APIs between services** follow the same idea: give each client the
+        endpoints it needs, instead of one giant API for everyone.
+
+      - **Test fakes** are easy to write for a two-method interface and
+        painful for a thirty-method one.
+    tools: [go, java]
+
+  - id: oop.solid.isp#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Don't force classes to depend on **methods they don't use**.
+
+      - Prefer **small, role-specific** interfaces.
+
+      - Methods that throw "not supported" signal an oversized interface.
+
+      - Callers should ask only for the **capability** they need.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.solid.isp#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the interface segregation principle say?
+    back: >
+      Code shouldn't be forced to depend on methods it doesn't use, so prefer
+      several **small, focused interfaces** over one large one.
+    deeper: >
+      Each interface should describe one role or capability. A class with
+      several real roles implements several interfaces; a class with one role
+      isn't burdened with the rest.
+    teach: oop.solid.isp#02
+
+  - id: oop.solid.isp#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: What goes wrong when an interface is too large?
+    back: >
+      Classes must implement methods they can't support, often by throwing
+      errors, and changes to one capability force unrelated classes to change
+      and be retested.
+    deeper: >
+      Callers also can't trust the interface: any method might be a fake. That
+      leads to type checks and defensive code, the opposite of what interfaces
+      are for.
+    teach: oop.solid.isp#01
+
+  - id: oop.solid.isp#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The interface segregation principle means a class should implement only one interface.
+    answer: false
+    explain: >
+      It means interfaces should be **small**. A class with several genuine
+      roles can implement several small interfaces.
+    teach: oop.solid.isp#03
+
+  - id: oop.solid.isp#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Storage interface has read, write, delete and backup, and a read-only cache throws errors for the last three. What's the best fix?
+    options:
+      - "Keep throwing errors; callers should catch them"
+      - "Split into smaller interfaces, such as Readable and Writable"
+      - "Add more methods to Storage"
+      - "Make the cache extend a database class"
+    answer: 1
+    explain: >
+      The cache can then implement Readable only. Callers that need to write
+      ask for Writable, so no one receives an object that can't do the job.
+    teach: oop.solid.isp#03

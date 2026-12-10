@@ -1,0 +1,170 @@
+concept: oop.solid.lsp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Liskov & Wing — A Behavioral Notion of Subtyping, ACM TOPLAS 16(6), 1994"
+  - "Martin — Clean Architecture, ch. 9 (LSP; the square/rectangle problem)"
+  - "Java SE API docs — java.util.List (optional operations) and Collections.unmodifiableList"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.solid.lsp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The subclass that broke the caller
+    body: >
+      A method accepts any List and adds an item to it. It works for months.
+      Then someone passes in an unmodifiable list, a perfectly valid List in
+      Java, and the method crashes with an UnsupportedOperationException in
+      production.
+
+
+      Nothing was wrong with the method, and the list did exactly what its
+      class promised. The problem was a **subtype that doesn't behave like its
+      type**, which is what the **Liskov substitution principle** warns
+      about.
+    tools: [java]
+
+  - id: oop.solid.lsp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Subtypes must be true substitutes
+    body: >
+      The **Liskov substitution principle (LSP)**, from Barbara Liskov, says
+      objects of a subclass must be usable **anywhere** the parent is
+      expected, **without surprising the caller**.
+
+
+      A subclass breaks it when it:
+
+      - **demands more** than the parent, such as rejecting inputs the parent
+        accepted;
+
+      - **promises less**, such as returning results the parent ruled out;
+
+      - **refuses** an operation the parent supports, by throwing an error.
+
+
+      Compiling isn't enough: the subclass must keep the parent's
+      **behavioural promises**, not just its method signatures.
+
+  - id: oop.solid.lsp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Why a square isn't a rectangle (in code)
+    intro: >
+      Rectangle has setWidth and setHeight; area is width times height. Square
+      extends Rectangle.
+    steps:
+      - text: "In maths a square is a rectangle, so Square extends Rectangle."
+        state: "Square is-a Rectangle"
+      - text: "To stay square, Square's setWidth also changes the height, and setHeight also changes the width."
+        state: "setters change both sides"
+      - text: "Some code takes a Rectangle, sets width 5 and height 4, and expects area 20."
+        state: "expects 20"
+      - text: "Given a Square, the second call overwrote the first: both sides are 4, so the area is 16."
+        state: "gets 16 · promise broken"
+      - text: "Fix: Square and Rectangle don't inherit from each other; both implement a Shape interface with an area method."
+        state: "siblings, not parent and child"
+    takeaway: >
+      Is-a in the real world doesn't guarantee is-a in code. Check that the
+      subclass keeps every promise the parent makes.
+
+  - id: oop.solid.lsp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Liskov violations in real code
+    body: >
+      - **Java collections**: unmodifiable lists throw on add, so code that
+        accepts "a List" can't safely assume it can add to it.
+
+      - **Overridden methods** that throw "not implemented" are a classic
+        warning sign.
+
+      - **Test suites** written against the parent class are a practical
+        check: every subclass should pass them.
+
+      - Better designs split capabilities, for example separate read-only and
+        writable interfaces.
+    tools: [java]
+
+  - id: oop.solid.lsp#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A subclass must work **anywhere** its parent is expected.
+
+      - Don't demand more, promise less, or refuse supported operations.
+
+      - Matching method signatures isn't enough; **behaviour** must match.
+
+      - Throwing "not supported" in an override is a warning sign.
+
+      - Square-extends-Rectangle is the classic violation.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.solid.lsp#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Liskov substitution principle say?
+    back: >
+      A subclass must be usable **anywhere its parent is expected** without
+      surprising the code that uses it.
+    deeper: >
+      It's about behaviour, not syntax: a subclass that compiles but rejects
+      inputs, breaks promised results or throws on supported operations still
+      violates it.
+    teach: oop.solid.lsp#02
+
+  - id: oop.solid.lsp#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do Liskov violations cause bugs that are hard to find?
+    back: >
+      The calling code is correct for the parent type, so it breaks only when
+      a particular subclass happens to be passed in, often far away and much
+      later.
+    deeper: >
+      The caller can't see which subclass it got. Polymorphism only works if
+      every subtype keeps the same promises; otherwise every caller must check
+      types, which defeats the point.
+    teach: oop.solid.lsp#01
+
+  - id: oop.solid.lsp#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If a subclass compiles and overrides the right methods, it satisfies the Liskov substitution principle.
+    answer: false
+    explain: >
+      LSP is about **behaviour**. A subclass that compiles can still break the
+      parent's promises, like Square changing both sides on setWidth.
+    teach: oop.solid.lsp#03
+
+  - id: oop.solid.lsp#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A ReadOnlyAccount extends Account but throws an error whenever deposit is called. What's wrong?
+    options:
+      - "Nothing; throwing errors is good practice"
+      - "It violates Liskov: code expecting an Account can't safely deposit"
+      - "It violates the single responsibility principle"
+      - "deposit should be made static"
+    answer: 1
+    explain: >
+      Any code given an Account expects deposit to work. A subclass that
+      refuses it isn't a true substitute; a separate read-only type fits
+      better.
+    teach: oop.solid.lsp#02

@@ -1,0 +1,162 @@
+concept: oop.solid.overview
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin — Design Principles and Design Patterns (2000)"
+  - "Martin — Clean Architecture, part III (Design principles)"
+  - "Martin — Agile Software Development: Principles, Patterns, and Practices (2002)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.solid.overview#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Five rules for code that stays changeable
+    body: >
+      Every codebase starts clean. A year and a hundred features later, some
+      are still easy to change and others make every edit risky. The
+      difference is rarely talent; it's design habits.
+
+
+      **SOLID** is a set of five design principles, popularised by Robert C.
+      Martin, that capture those habits. They come up in almost every
+      object-oriented interview, and you'll hear them in code reviews: "this
+      class has too many responsibilities", "depend on the interface, not the
+      implementation".
+
+  - id: oop.solid.overview#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The five letters
+    body: >
+      - **S, Single responsibility**: a class should have one reason to
+        change.
+
+      - **O, Open/closed**: add new behaviour by adding code, not by editing
+        working code.
+
+      - **L, Liskov substitution**: a subclass must work anywhere its parent
+        is expected.
+
+      - **I, Interface segregation**: prefer small, focused interfaces over
+        one big one.
+
+      - **D, Dependency inversion**: business logic depends on abstractions,
+        not on details like databases.
+
+
+      The shared goal: a change in one place shouldn't break, or force edits
+      in, many others.
+
+  - id: oop.solid.overview#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: SOLID while adding a discount type
+    intro: >
+      An online shop wants a new "buy 2, get 1 free" discount at checkout.
+    steps:
+      - text: "Discount rules live in their own classes, not inside the checkout class. (S)"
+        state: "discounts separate from checkout"
+      - text: "The new discount is a new class; no existing discount code is edited. (O)"
+        state: "added, not edited"
+      - text: "It can stand in anywhere the base Discount is used, with no surprises. (L)"
+        state: "safe substitute"
+      - text: "Checkout uses a small interface with one method: apply to a cart. (I)"
+        state: "small interface"
+      - text: "Checkout depends on that interface; the actual discounts are injected. (D)"
+        state: "checkout never changes"
+    takeaway: >
+      Together the five principles let a new feature arrive as new code,
+      without disturbing code that already works.
+
+  - id: oop.solid.overview#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: SOLID in practice, and its limits
+    body: >
+      - **Frameworks** lean on it: Spring's dependency injection supports D,
+        and plugin systems are O in action.
+
+      - **Code reviews** use its language: "too many responsibilities",
+        "depend on an interface here".
+
+      - **Overdoing it** is a real failure too: dozens of one-method classes
+        and interfaces with a single implementation make code harder to read.
+
+
+      Treat SOLID as guidance for code that changes often, not as rules to
+      apply to every line.
+    tools: [spring]
+
+  - id: oop.solid.overview#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **S**ingle responsibility, **O**pen/closed, **L**iskov substitution,
+        **I**nterface segregation, **D**ependency inversion.
+
+      - Goal: changes stay **local**; new features arrive as **new code**.
+
+      - Use it where code changes often; don't over-engineer the rest.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.solid.overview#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do the five letters of SOLID stand for?
+    back: >
+      **Single responsibility, Open/closed, Liskov substitution, Interface
+      segregation, Dependency inversion.**
+    deeper: >
+      In one breath: one reason to change; extend rather than edit; subtypes
+      must be true substitutes; small interfaces; depend on abstractions. Each
+      has its own pack with an example.
+    teach: oop.solid.overview#02
+
+  - id: oop.solid.overview#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: What is the overall goal of the SOLID principles?
+    back: >
+      To keep code **easy to change**: a change in one place shouldn't break
+      or force edits in many others, and new features arrive as new code.
+    deeper: >
+      Most of a codebase's cost comes after it's written, while it's being
+      changed. SOLID targets exactly that: contained changes, safe
+      extensions, and parts that can be swapped or tested alone.
+    teach: oop.solid.overview#01
+
+  - id: oop.solid.overview#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Applying SOLID as strictly as possible always makes code better.
+    answer: false
+    explain: >
+      Over-applied, it produces piles of tiny classes and one-implementation
+      interfaces that are harder to read. Use it where code actually changes.
+    teach: oop.solid.overview#04
+
+  - id: oop.solid.overview#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: '"A subclass must work anywhere its parent class is expected." Which SOLID principle is this?'
+    options: ["Single responsibility", "Open/closed", "Liskov substitution", "Dependency inversion"]
+    answer: 2
+    explain: >
+      That's the L, Liskov substitution. Open/closed is about extending
+      without editing; dependency inversion is about depending on
+      abstractions.
+    teach: oop.solid.overview#02

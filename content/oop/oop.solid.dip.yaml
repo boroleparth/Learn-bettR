@@ -1,0 +1,163 @@
+concept: oop.solid.dip
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin — The Dependency Inversion Principle, C++ Report (1996)"
+  - "Martin — Clean Architecture, ch. 11 (DIP) and ch. 22 (The clean architecture)"
+  - "Cockburn — Hexagonal architecture (ports and adapters), alistair.cockburn.us"
+  - "Spring Data documentation — Repositories"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.solid.dip#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Business rules chained to a database
+    body: >
+      An order service's pricing and stock rules, the heart of the business,
+      call MySQL directly all over the place. Now the company moves to
+      PostgreSQL, and every business rule has to be edited and retested. Unit
+      tests are impossible without a live database.
+
+
+      The most important code depends on the least important detail. The
+      **dependency inversion principle** flips that dependency around.
+    tools: [mysql, postgresql]
+
+  - id: oop.solid.dip#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Depend on abstractions you own
+    body: >
+      The **dependency inversion principle (DIP)** says:
+
+      - **High-level** code (business rules) shouldn't depend on
+        **low-level** details (databases, web frameworks, HTTP clients).
+
+      - Both should depend on **abstractions**, and the business side
+        **defines** those abstractions in its own terms.
+
+
+      So the order logic declares "I need an OrderRepository that can save and
+      find orders", and the MySQL or PostgreSQL code implements it. The
+      direction of the dependency is **inverted**: details now depend on the
+      business, not the other way round.
+
+
+      **Dependency injection** is the usual way to hand the implementation in.
+    see: [oop.relations.dependency-injection]
+
+  - id: oop.solid.dip#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Freeing OrderService from MySQL
+    intro: >
+      OrderService calls a MySQLOrderDao class directly.
+    steps:
+      - text: "Before: OrderService depends on MySQLOrderDao, a database detail."
+        state: "business → MySQL"
+      - text: "Define an OrderRepository interface in the order module, in business terms: save, find by ID."
+        state: "abstraction owned by business"
+      - text: "OrderService now depends only on OrderRepository."
+        state: "business → interface"
+      - text: "MySQL code implements OrderRepository. Later a PostgreSQL version and an in-memory test version do too."
+        state: "details → interface"
+      - text: "Switching databases or testing without one no longer touches OrderService."
+        state: "business rules untouched"
+    takeaway: >
+      Point dependencies at stable business abstractions, and details become
+      plug-ins.
+
+  - id: oop.solid.dip#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Dependency inversion at work
+    body: >
+      - **Hexagonal architecture** ("ports and adapters") and **clean
+        architecture** are DIP at application scale: the core defines ports,
+        and databases and web frameworks are adapters.
+
+      - **Spring Data** lets you declare repository interfaces that your
+        services depend on, while Spring supplies the implementation.
+
+      - **Testing**: the core can be tested with in-memory implementations,
+        fast and without infrastructure.
+    tools: [spring]
+
+  - id: oop.solid.dip#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Business logic shouldn't depend on **details** like databases.
+
+      - Both depend on **abstractions owned by the business side**.
+
+      - The dependency arrow is **inverted**: details depend on the core.
+
+      - **DIP** is the principle; **dependency injection** is a technique for
+        it.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.solid.dip#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the dependency inversion principle say?
+    back: >
+      High-level business code shouldn't depend on low-level details; both
+      should depend on **abstractions**, defined on the business side.
+    deeper: >
+      Instead of order logic calling MySQL code, the order module defines an
+      OrderRepository interface and the MySQL code implements it. Details plug
+      into the core, not the other way around.
+    teach: oop.solid.dip#02
+
+  - id: oop.solid.dip#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should business logic not depend directly on the database code?
+    back: >
+      Then changing the database, or testing without one, means editing the
+      **most important code** for the least important reason.
+    deeper: >
+      Business rules change for business reasons; storage changes for
+      technical ones. Separating them through an interface lets each change on
+      its own schedule.
+    teach: oop.solid.dip#01
+
+  - id: oop.solid.dip#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Dependency inversion and dependency injection are the same thing.
+    answer: false
+    explain: >
+      Inversion is the **principle** (depend on abstractions); injection is one
+      **technique** for supplying the implementation from outside.
+    teach: oop.solid.dip#02
+
+  - id: oop.solid.dip#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Under dependency inversion, which code should define the OrderRepository interface?
+    options:
+      - "The MySQL library"
+      - "The order business module that uses it"
+      - "The web framework"
+      - "Each database driver separately"
+    answer: 1
+    explain: >
+      The business side owns the abstraction in its own terms, and database
+      code implements it. That's what inverts the dependency.
+    teach: oop.solid.dip#03

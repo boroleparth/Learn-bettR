@@ -1,0 +1,160 @@
+concept: oop.solid.srp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin — Clean Architecture, ch. 7 (SRP: a module should be responsible to one, and only one, actor)"
+  - "Martin — Agile Software Development: Principles, Patterns, and Practices, ch. 8"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.solid.srp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The class everyone has to edit
+    body: >
+      A ReportService computes monthly sales figures, lays them out as a PDF,
+      and emails the PDF to managers.
+
+
+      Finance asks for a new revenue formula. Design wants a new logo on the
+      PDF. IT wants emails sent through a new provider. Three teams, three
+      unrelated requests, and every one of them means editing the same class,
+      with merge conflicts and the risk that a logo change breaks the maths.
+
+
+      The **single responsibility principle** is about avoiding exactly this.
+
+  - id: oop.solid.srp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: One reason to change
+    body: >
+      The **single responsibility principle (SRP)** says a class should have
+      **one reason to change**. Robert Martin sharpens it: a module should
+      answer to **one group of people**, one actor.
+
+
+      It doesn't mean "one method" or "one tiny task". A class can have many
+      methods as long as they all serve the same responsibility and change for
+      the same reasons.
+
+
+      Ask: "who would ask me to change this class?" If the honest answer lists
+      several unrelated groups, the class is doing several jobs.
+    see: [oop.relations.coupling-cohesion]
+
+  - id: oop.solid.srp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Splitting the ReportService
+    intro: >
+      ReportService calculates figures, renders a PDF and emails it.
+    steps:
+      - text: "List who asks for changes: finance (figures), design (layout), IT (email delivery)."
+        state: "3 actors · 1 class"
+      - text: "Move the calculations into SalesCalculator, owned by finance's rules."
+        state: "SalesCalculator"
+      - text: "Move PDF layout into ReportRenderer, and delivery into ReportMailer."
+        state: "ReportRenderer, ReportMailer"
+      - text: "ReportService just runs the three steps in order."
+        state: "coordinator only"
+      - text: "Design's logo change now touches ReportRenderer alone, and can't break the maths."
+        state: "change stays local"
+    takeaway: >
+      Split by who requests changes, so each request touches one focused
+      class.
+
+  - id: oop.solid.srp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Spotting SRP problems at work
+    body: >
+      - **Names** give it away: classes called Manager, Helper or Utils, or
+        names joined with "And".
+
+      - **Pull requests** for unrelated features keep touching the same file,
+        causing merge conflicts.
+
+      - **Tests** need lots of unrelated setup, such as a mail server just to
+        check a calculation.
+
+      - At larger scale, the same idea decides how teams split **services**:
+        one service per business capability.
+
+  - id: oop.solid.srp#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A class should have **one reason to change**: one actor it answers to.
+
+      - It's not "one method": many methods can serve one responsibility.
+
+      - Ask "who would request changes here?"
+
+      - Warning signs: Manager or Utils names, merge conflicts, bloated test
+        setup.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.solid.srp#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the single responsibility principle say?
+    back: >
+      A class should have **one reason to change**: it should serve one
+      responsibility, answering to one group of people.
+    deeper: >
+      Responsibilities are defined by who requests changes, not by counting
+      methods. A class used by finance and design for different reasons has
+      two responsibilities even if it's small.
+    teach: oop.solid.srp#02
+
+  - id: oop.solid.srp#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a class with several responsibilities risky to change?
+    back: >
+      A change for one purpose can **break another**, and unrelated requests
+      collide in the same file, causing merge conflicts and wider retesting.
+    deeper: >
+      When a logo change and a revenue formula live in one class, every edit
+      puts both at risk. Separate classes keep each change contained and each
+      test focused.
+    teach: oop.solid.srp#01
+
+  - id: oop.solid.srp#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The single responsibility principle means each class should have only one method.
+    answer: false
+    explain: >
+      It's about **one reason to change**, not one method. A class can have
+      many methods that all serve the same responsibility.
+    teach: oop.solid.srp#02
+
+  - id: oop.solid.srp#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A UserService handles sign-up, builds marketing email templates and exports users to CSV for finance. What's the best first step?
+    options:
+      - "Add more comments to the class"
+      - "Split it by responsibility: accounts, marketing emails, finance export"
+      - "Make all its methods static"
+      - "Move it into a bigger package"
+    answer: 1
+    explain: >
+      Three groups request changes for different reasons, so the class has
+      three responsibilities. Splitting them keeps each change local.
+    teach: oop.solid.srp#03
