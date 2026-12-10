@@ -1,0 +1,160 @@
+concept: dsa.greedy.intervals
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleinberg & Tardos — Algorithm Design, §4.1 (Interval scheduling) and §4.2 (Interval partitioning)"
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §15.1 (Activity selection)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.greedy.intervals#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Calendars are interval problems
+    body: >
+      Your calendar app must merge overlapping busy blocks to show free time.
+      A booking system must find how many meeting rooms a day's meetings
+      need. A billing system must combine overlapping usage windows so no
+      minute is charged twice.
+
+
+      Each item is an **interval** with a start and an end. These problems
+      look fiddly, but almost all of them yield to one move: **sort by start
+      or end time**, then sweep through once.
+
+  - id: dsa.greedy.intervals#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Sort, then sweep
+    body: >
+      Three patterns cover most interval problems:
+
+      - **Merge overlapping intervals**: sort by **start**. If the next one
+        starts before the current one ends, extend the current end;
+        otherwise start a new block.
+
+      - **Most non-overlapping intervals**: sort by **end** and greedily keep
+        each interval that starts after the last kept one ends. Finishing
+        early leaves the most room.
+
+      - **Rooms needed**: sort by start, keep a **min-heap of end times**, and
+        reuse a room whose meeting has ended. The heap's largest size is the
+        answer.
+
+
+      Each is **O(n log n)**, dominated by the sort.
+    see: [dsa.heaps.heap]
+
+  - id: dsa.greedy.intervals#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Merging busy blocks
+    intro: >
+      Busy times: 9–10, 13–15, 9:30–11 and 14–16. Merge them to show real busy
+      periods.
+    steps:
+      - text: "Sort by start: 9–10, 9:30–11, 13–15, 14–16."
+        state: "sorted by start"
+      - text: "9:30 starts before 10 ends, so extend: the block becomes 9–11."
+        state: "block 9–11"
+      - text: "13 starts after 11, so close 9–11 and start a new block at 13–15."
+        state: "9–11 · 13–15"
+      - text: "14 starts before 15 ends: extend to 13–16."
+        state: "busy: 9–11, 13–16 ✓"
+    takeaway: >
+      After sorting by start, only the current block's end needs comparing, so
+      one pass is enough.
+
+  - id: dsa.greedy.intervals#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Intervals on the job
+    body: >
+      - **Calendar apps** compute free and busy slots and conflicts.
+
+      - **Booking systems** for rooms, hotels and cloud resources count
+        overlapping reservations.
+
+      - **Observability tools** merge overlapping incident or downtime
+        windows to report total outage time.
+
+      - **Databases** check whether time ranges overlap, for example
+        PostgreSQL's range types.
+
+      - **Interviews**: merge intervals, meeting rooms, insert interval,
+        non-overlapping intervals.
+
+  - id: dsa.greedy.intervals#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Merge**: sort by start, extend while overlapping.
+
+      - **Keep the most**: sort by end, keep each that fits.
+
+      - **Rooms needed**: sort by start, min-heap of end times.
+
+      - All **O(n log n)** because of the sort.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.greedy.intervals#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you merge a list of overlapping intervals?
+    back: >
+      **Sort by start**, then sweep: if the next interval starts before the
+      current block ends, extend the end; otherwise start a new block.
+    deeper: >
+      Sorting is what makes one pass enough: once sorted, an interval can only
+      overlap the block being built right now. Total cost is O(n log n).
+    teach: dsa.greedy.intervals#03
+
+  - id: dsa.greedy.intervals#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: To fit the most non-overlapping meetings, why sort by end time?
+    back: >
+      Picking the meeting that **finishes earliest** leaves the most time free
+      for the rest. This greedy choice is provably optimal.
+    deeper: >
+      Sorting by start fails: one early meeting lasting all day would block
+      everything else.
+    teach: dsa.greedy.intervals#02
+
+  - id: dsa.greedy.intervals#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: To choose the most non-overlapping meetings, picking the shortest meetings first is always optimal.
+    answer: false
+    explain: >
+      A short meeting can overlap two others that would both fit without it.
+      Sorting by **earliest end** is the provably correct rule.
+    teach: dsa.greedy.intervals#02
+
+  - id: dsa.greedy.intervals#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need the minimum number of meeting rooms for a day of meetings. What fits best?
+    options:
+      - "Sort by start and keep a min-heap of end times"
+      - "Count all the meetings"
+      - "Sort by duration"
+      - "Use a stack of start times"
+    answer: 0
+    explain: >
+      The heap shows the earliest-ending room. Reuse it if free; otherwise add
+      a room. The heap's peak size is the answer.
+    teach: dsa.greedy.intervals#02
