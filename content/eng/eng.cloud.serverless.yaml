@@ -1,0 +1,189 @@
+concept: eng.cloud.serverless
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS Lambda Developer Guide — Lambda execution environment lifecycle; Provisioned concurrency; SnapStart"
+  - "Vercel docs — Functions"
+  - "Cloudflare Workers docs — How Workers works"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.serverless#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Paying only when code runs
+    body: >
+      A taxi meter only runs while you're riding. You don't pay for the taxi
+      sitting in a garage overnight.
+
+
+      **Serverless functions** bill the same way. You upload a function, and
+      the cloud runs it only when something happens: an HTTP request, a file
+      upload, a timer. No traffic, no bill. A thousand requests at once?
+      The provider runs a thousand copies. But there's a catch, the
+      **cold start**, that every serverless developer has to understand.
+    tools: [aws-lambda]
+
+  - id: eng.cloud.serverless#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How a function runs
+    body: >
+      "Serverless" doesn't mean no servers; it means **you don't manage
+      them**.
+
+      - A function is triggered by an **event**: API Gateway request, S3
+        upload, queue message, schedule.
+
+      - The platform starts an **execution environment** (a small isolated
+        sandbox), loads your code and runs the handler.
+
+      - After the response, the environment stays **warm** for a while and
+        handles later requests quickly.
+
+      - Idle long enough, it's shut down. Many simultaneous requests get
+        **separate** environments.
+
+
+      Functions should be **stateless**: don't keep data in memory or local
+      disk between calls.
+    tools: [aws-lambda, aws-s3]
+
+  - id: eng.cloud.serverless#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Cold start, warm start
+    intro: >
+      A Node.js function behind an API has had no traffic for an hour.
+    steps:
+      - text: "Request 1 arrives. No environment exists, so one is created and the code loaded."
+        state: "cold start: ~400 ms extra"
+      - text: "Init code runs once: imports, database client setup."
+        state: "environment warm"
+      - text: "Request 2 arrives a second later and reuses the warm environment."
+        state: "warm: 30 ms"
+      - text: "20 requests arrive at once; 19 new environments start."
+        state: "19 more cold starts"
+    takeaway: >
+      Cold starts hit the **first** request after idle and every **scale-up**.
+      Small packages and light init keep them short.
+    tools: [nodejs, aws-lambda]
+
+  - id: eng.cloud.serverless#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Taming cold starts and limits
+    body: >
+      Cold starts range from tens of milliseconds to seconds, depending on
+      language, package size and network setup. Heavy runtimes like Java
+      were slowest. Fixes:
+
+      - keep packages **small**, and do expensive setup **outside** the
+        handler so warm calls reuse it;
+
+      - **provisioned concurrency** keeps environments pre-warmed, for a fee;
+
+      - Lambda **SnapStart** restores a snapshot of an initialised function.
+
+
+      Other limits: maximum run time (15 minutes on Lambda), concurrency
+      quotas, and many functions each opening database connections can
+      exhaust the database.
+    tools: [aws-lambda, java]
+
+  - id: eng.cloud.serverless#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS Lambda** with API Gateway is the classic serverless API.
+
+      - **Vercel and Netlify functions** power Next.js API routes.
+
+      - **Cloudflare Workers** run at edge locations using lightweight
+        isolates, with very fast starts.
+
+      - **Event glue**: resize an image on S3 upload, process a queue
+        message, run a nightly cron.
+
+      - **Database connections**: use a pooler such as RDS Proxy, or HTTP-based
+        databases, because thousands of functions can overwhelm Postgres.
+    tools: [aws-lambda, vercel, nextjs, cloudflare, aws-rds]
+
+  - id: eng.cloud.serverless#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Serverless = **you don't manage servers**; billed per use.
+
+      - Event-triggered, **scales out and to zero**, must be **stateless**.
+
+      - **Cold start** = delay creating a new environment.
+
+      - Mind **time limits** and **database connection** storms.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.serverless#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a cold start in serverless computing?
+    back: >
+      The extra delay when the platform must **create a new execution
+      environment** and load your code before handling a request.
+    deeper: >
+      It happens on the first request after idle time and whenever traffic
+      scales up. Small packages, light init code, provisioned concurrency and
+      Lambda SnapStart reduce it.
+    teach: eng.cloud.serverless#03
+
+  - id: eng.cloud.serverless#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must serverless functions be stateless?
+    back: >
+      Each request may run in a **different, short-lived environment**, so
+      anything kept in memory or local disk can vanish or be missing.
+    deeper: >
+      Store state in a database, cache or object storage. Reusing things like
+      a database client across warm calls is fine as an optimisation, but
+      code must not rely on it.
+    teach: eng.cloud.serverless#02
+
+  - id: eng.cloud.serverless#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Serverless means the code runs without any servers.
+    answer: false
+    explain: >
+      Servers still run the code; the provider manages them, and you never
+      see or patch them.
+    teach: eng.cloud.serverless#02
+
+  - id: eng.cloud.serverless#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An API on Lambda is slow only for the first request after quiet periods. What's the most direct fix?
+    options:
+      - "Add a bigger database"
+      - "Use provisioned concurrency or slim down init code"
+      - "Increase the time limit"
+      - "Make the function stateful"
+    answer: 1
+    explain: >
+      That's a cold start. Pre-warmed environments or faster initialisation
+      reduce it.
+    teach: eng.cloud.serverless#04

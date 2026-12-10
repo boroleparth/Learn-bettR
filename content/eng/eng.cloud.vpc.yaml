@@ -1,0 +1,179 @@
+concept: eng.cloud.vpc
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Amazon VPC User Guide — How Amazon VPC works; Subnets; Security groups; NAT gateways"
+  - "AWS — Reference architecture: VPC with public and private subnets"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.vpc#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A private office in a shared building
+    body: >
+      A cloud provider's data centre is shared by thousands of companies. Yet
+      your database must be reachable by your servers and **nobody else**.
+
+
+      A **virtual private cloud (VPC)** is your own private, isolated network
+      inside the provider's cloud, like a locked office floor in a shared
+      building. You decide its address range, split it into rooms
+      (subnets), and set which doors open to the street.
+    tools: [aws]
+    see: [net.ip.subnetting-cidr, net.security.firewalls]
+
+  - id: eng.cloud.vpc#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: VPCs and subnets
+    body: >
+      - A **VPC** gets a private IP range in CIDR notation, such as
+        `10.0.0.0/16` (about 65,000 addresses).
+
+      - It's divided into **subnets**, smaller ranges like `10.0.1.0/24`, each
+        in one availability zone.
+
+      - A **public subnet** has a route to an **internet gateway**, so
+        resources there can be reached from the internet if allowed.
+
+      - A **private subnet** has no direct inbound route from the internet.
+        Its servers can reach out through a **NAT gateway** (for updates)
+        but can't be reached in.
+    tools: [aws]
+
+  - id: eng.cloud.vpc#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Security groups and NACLs
+    body: >
+      Two layers of firewall control traffic:
+
+      - **Security groups** wrap each resource, like a server or database.
+        They **allow** specific ports from specific sources, such as "port
+        5432 only from the app servers' security group". They're
+        **stateful**: replies to allowed traffic are allowed automatically.
+
+      - **Network ACLs** apply to whole subnets, can **deny** traffic, and are
+        **stateless**: return traffic needs its own rule.
+
+
+      Most day-to-day work happens in security groups.
+    tools: [aws]
+
+  - id: eng.cloud.vpc#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The classic three-tier layout
+    intro: >
+      A web app on AWS: a load balancer, app servers and a PostgreSQL database.
+    steps:
+      - text: "The load balancer sits in public subnets and accepts 443 from anywhere."
+        state: "internet → load balancer"
+      - text: "App servers sit in private subnets; their security group allows traffic only from the load balancer."
+        state: "LB → app"
+      - text: "The database's security group allows 5432 only from the app servers."
+        state: "app → DB"
+      - text: "App servers fetch updates out through a NAT gateway."
+        state: "outbound only ✓"
+    takeaway: >
+      Only the load balancer faces the internet. An attacker can't even reach
+      the database's port.
+    tools: [aws-elb, postgresql]
+
+  - id: eng.cloud.vpc#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Every AWS account starts with a **default VPC**; production uses
+        custom ones, usually built with Terraform.
+
+      - **Plan CIDR ranges** so they don't overlap, or you can't connect VPCs
+        or office networks later.
+
+      - **VPC peering**, Transit Gateway and VPNs connect networks.
+
+      - **NAT gateways** charge per hour and per gigabyte, a common surprise
+        on the bill.
+
+      - "Database open to 0.0.0.0/0" is a classic security finding.
+    tools: [aws, terraform]
+
+  - id: eng.cloud.vpc#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **VPC** is your private network in the cloud.
+
+      - **Public** subnets route to the internet; **private** ones don't.
+
+      - **Security groups**: per-resource, allow rules, stateful.
+
+      - Put databases and app servers in **private subnets**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.vpc#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a public and a private subnet?
+    back: >
+      A **public** subnet has a route to an internet gateway. A **private**
+      subnet has no inbound route from the internet.
+    deeper: >
+      Private subnets can still reach out, for updates, through a NAT gateway.
+      Load balancers go in public subnets; app servers and databases go in
+      private ones.
+    teach: eng.cloud.vpc#02
+
+  - id: eng.cloud.vpc#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why put the database in a private subnet?
+    back: >
+      So it **can't be reached from the internet at all**, only by the app
+      servers allowed by its security group.
+    deeper: >
+      Even with a strong password, a database exposed to the internet invites
+      brute-force attempts and exploits. Network isolation removes that attack
+      surface.
+    teach: eng.cloud.vpc#04
+
+  - id: eng.cloud.vpc#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A security group needs a separate rule to allow the replies to traffic it let in.
+    answer: false
+    explain: >
+      Security groups are stateful, so return traffic is allowed
+      automatically. Network ACLs are the stateless ones.
+    teach: eng.cloud.vpc#03
+
+  - id: eng.cloud.vpc#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: App servers in a private subnet need to download OS updates. What lets them?
+    options:
+      - "Move them to a public subnet"
+      - "A NAT gateway"
+      - "Open their security group to 0.0.0.0/0"
+      - "VPC peering"
+    answer: 1
+    explain: >
+      A NAT gateway allows outbound connections while keeping the servers
+      unreachable from outside.
+    teach: eng.cloud.vpc#02

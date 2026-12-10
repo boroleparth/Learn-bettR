@@ -1,0 +1,190 @@
+concept: eng.cloud.what-is-cloud
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "NIST SP 800-145 — The NIST Definition of Cloud Computing (2011)"
+  - "AWS — What is cloud computing? (aws.amazon.com)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.what-is-cloud#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Renting instead of building
+    body: >
+      In 2005, launching a website meant buying servers, waiting weeks for
+      delivery, renting rack space and guessing how many machines you'd need.
+      Guess low and the site crashes on launch day; guess high and money sits
+      idle.
+
+
+      Today you click a button, or run one command, and a server is running
+      in under a minute, billed by the second. That's **cloud computing**:
+      renting computing power from someone else's data centres, the way you
+      rent electricity instead of building a power plant.
+    tools: [aws]
+
+  - id: eng.cloud.what-is-cloud#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What makes it "cloud"
+    body: >
+      The US standards body **NIST** lists five essential traits:
+
+      - **On-demand self-service**: you create resources yourself, instantly,
+        no phone call.
+
+      - **Broad network access**: reachable over the internet.
+
+      - **Resource pooling**: many customers share huge pools of hardware.
+
+      - **Rapid elasticity**: scale up for a sale, down at night.
+
+      - **Measured service**: you **pay for what you use**, per second, per
+        gigabyte, per request.
+
+
+      The big three providers are **AWS**, **Microsoft Azure** and **Google
+      Cloud**.
+    tools: [aws, azure, gcp]
+
+  - id: eng.cloud.what-is-cloud#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A sale-day traffic spike
+    intro: >
+      An online shop runs on AWS and expects 10× traffic for a festival sale.
+    steps:
+      - text: "Normal day: 4 servers handle the traffic."
+        state: "4 servers · normal bill"
+      - text: "Sale morning: autoscaling adds servers as traffic climbs."
+        state: "40 servers"
+      - text: "The sale ends; traffic falls and extra servers are removed."
+        state: "back to 4 servers"
+      - text: "The bill includes 36 extra servers for about 8 hours only."
+        state: "paid for the peak, briefly ✓"
+    takeaway: >
+      Owning hardware for a once-a-year peak would leave 36 machines idle the
+      rest of the year. Elasticity avoids that.
+    tools: [aws-ec2]
+
+  - id: eng.cloud.what-is-cloud#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Trade-offs and deployment models
+    body: >
+      Cloud **swaps capital spending for running costs**: no big upfront
+      purchase, but a monthly bill that can grow quietly.
+
+
+      **Shared responsibility**: the provider secures the data centres and
+      hardware; **you** secure your configuration, data and access. Most cloud
+      breaches are customer misconfigurations.
+
+
+      Deployment models:
+
+      - **Public cloud**: AWS, Azure, GCP.
+
+      - **Private cloud**: cloud-style tools on your own hardware.
+
+      - **Hybrid**: a mix, common in banks and government.
+    tools: [aws]
+
+  - id: eng.cloud.what-is-cloud#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Startups usually start fully in the cloud; large enterprises migrate
+        gradually.
+
+      - **AWS** has the largest market share, followed by **Azure** and
+        **Google Cloud**.
+
+      - Common first services: EC2 (VMs), S3 (storage), RDS (databases),
+        Lambda (functions).
+
+      - Certifications like AWS Cloud Practitioner or Solutions Architect
+        Associate are popular with freshers.
+
+      - Developer platforms like **Vercel** and **Cloudflare** run on or
+        alongside the big clouds.
+    tools: [aws, azure, gcp, vercel, cloudflare]
+
+  - id: eng.cloud.what-is-cloud#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Cloud = **rent computing on demand**, pay for what you use.
+
+      - Key traits: **self-service, elasticity, measured billing**.
+
+      - **Shared responsibility**: you secure your config and data.
+
+      - Big three: **AWS, Azure, Google Cloud**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.what-is-cloud#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is cloud computing?
+    back: >
+      Renting computing resources, servers, storage and databases, **on
+      demand over the internet**, and paying only for what you use.
+    deeper: >
+      NIST's five traits: on-demand self-service, broad network access,
+      resource pooling, rapid elasticity and measured service. AWS, Azure and
+      Google Cloud are the largest providers.
+    teach: eng.cloud.what-is-cloud#02
+
+  - id: eng.cloud.what-is-cloud#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is elasticity a big advantage of the cloud?
+    back: >
+      You can **scale up for peaks and back down** afterwards, paying for
+      extra capacity only while you use it.
+    deeper: >
+      With owned hardware you must buy for the peak, leaving machines idle
+      most of the year, or under-buy and crash when traffic spikes.
+    teach: eng.cloud.what-is-cloud#03
+
+  - id: eng.cloud.what-is-cloud#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In the cloud, the provider is responsible for securing your data and access settings.
+    answer: false
+    explain: >
+      Under shared responsibility, the provider secures the infrastructure;
+      you secure your configuration, data and permissions.
+    teach: eng.cloud.what-is-cloud#04
+
+  - id: eng.cloud.what-is-cloud#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A bank keeps sensitive systems on its own hardware and runs its website on AWS. What model is this?
+    options:
+      - "Public cloud only"
+      - "Private cloud only"
+      - "Hybrid cloud"
+      - "Serverless"
+    answer: 2
+    explain: >
+      Mixing on-premises or private infrastructure with a public cloud is
+      hybrid cloud.
+    teach: eng.cloud.what-is-cloud#04

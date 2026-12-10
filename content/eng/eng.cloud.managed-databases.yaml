@@ -1,0 +1,169 @@
+concept: eng.cloud.managed-databases
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Amazon RDS User Guide — What is Amazon RDS?; Multi-AZ deployments; Automated backups"
+  - "Amazon DynamoDB Developer Guide — What is DynamoDB?"
+  - "AWS — Shared responsibility model"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.managed-databases#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who gets paged for the database?
+    body: >
+      Running PostgreSQL yourself means installing it, patching it, taking
+      backups (and testing restores), setting up a standby for failover,
+      watching disk space and upgrading versions. Each one is a 3 a.m. phone
+      call waiting to happen.
+
+
+      A **managed database** hands that work to the cloud provider. You get
+      a connection string; they keep it running. Most companies now use one,
+      so it's worth knowing what you get, and what is still your job.
+    tools: [postgresql, aws-rds]
+
+  - id: eng.cloud.managed-databases#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What the provider handles
+    body: >
+      With **Amazon RDS**, Google Cloud SQL or Azure Database, the provider
+      runs a familiar engine (PostgreSQL, MySQL, SQL Server) and handles:
+
+      - **provisioning** in minutes;
+
+      - **automated backups** with point-in-time restore;
+
+      - **OS and minor-version patching** in a maintenance window;
+
+      - **high availability**: Multi-AZ keeps a standby in another zone and
+        fails over automatically;
+
+      - **read replicas** to spread read traffic;
+
+      - monitoring and storage scaling.
+
+
+      **Still yours**: schema design, indexes, slow queries, access control
+      and cost.
+    tools: [aws-rds, postgresql, mysql, gcp, azure]
+
+  - id: eng.cloud.managed-databases#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A bad migration, rescued
+    intro: >
+      A team's app uses RDS for PostgreSQL with 7-day automated backups.
+    steps:
+      - text: "At 14:05 a migration script deletes a column it shouldn't."
+        state: "data lost in prod"
+      - text: "The team restores the database to 14:04 as a new instance."
+        state: "point-in-time restore"
+      - text: "About 20 minutes later, the restored copy is available."
+        state: "old column recovered"
+      - text: "They copy the missing data back into production."
+        state: "data repaired ✓"
+    takeaway: >
+      Self-run databases often have untested backups. Managed point-in-time
+      restore turned a disaster into a 20-minute fix.
+    tools: [aws-rds, postgresql]
+
+  - id: eng.cloud.managed-databases#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Relational**: RDS, Aurora (AWS's compatible engine), Cloud SQL,
+        Azure Database; Supabase and Neon offer managed Postgres for
+        developers.
+
+      - **NoSQL**: **DynamoDB** (key-value, serverless), MongoDB Atlas,
+        managed Redis such as ElastiCache.
+
+      - **Costs**: an always-on instance plus storage, backups and data
+        transfer; idle dev databases add up.
+
+      - **Limits**: no shell on the host, only approved extensions, and
+        upgrades on the provider's schedule.
+
+      - Keep databases in **private subnets**, never open to the internet.
+    tools: [aws-rds, dynamodb, mongodb, redis, postgresql]
+
+  - id: eng.cloud.managed-databases#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Managed DB = provider runs **backups, patching, failover, replicas**.
+
+      - You still own **schema, queries, indexes, access, cost**.
+
+      - Point-in-time restore and **Multi-AZ** are the big wins.
+
+      - Trade-off: **less control**, higher price than DIY.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.managed-databases#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a managed database service?
+    back: >
+      A cloud service, like **Amazon RDS** or Cloud SQL, that runs a database
+      engine for you, handling **backups, patching, failover and scaling**.
+    deeper: >
+      You connect with a normal connection string. The provider owns the
+      servers and routine operations; you still design the schema, tune
+      queries and control access.
+    teach: eng.cloud.managed-databases#02
+
+  - id: eng.cloud.managed-databases#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do most teams use managed databases instead of running their own?
+    back: >
+      Backups, failover and patching are **hard to get right** and cause
+      outages when wrong. The provider does them reliably.
+    deeper: >
+      Point-in-time restore and automatic Multi-AZ failover would take a team
+      significant time to build and test. The trade-off is cost and less
+      low-level control.
+    teach: eng.cloud.managed-databases#03
+
+  - id: eng.cloud.managed-databases#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With a managed database, the provider also fixes your slow queries and missing indexes.
+    answer: false
+    explain: >
+      The provider runs the infrastructure. Schema design, indexes and query
+      performance remain your job.
+    teach: eng.cloud.managed-databases#02
+
+  - id: eng.cloud.managed-databases#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which RDS feature lets a database survive the loss of one availability zone?
+    options:
+      - "Read replicas only"
+      - "Multi-AZ deployment"
+      - "Bigger instance size"
+      - "Storage autoscaling"
+    answer: 1
+    explain: >
+      Multi-AZ keeps a synchronous standby in another zone and fails over to
+      it automatically.
+    teach: eng.cloud.managed-databases#02

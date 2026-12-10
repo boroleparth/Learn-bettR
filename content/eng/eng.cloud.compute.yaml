@@ -1,0 +1,172 @@
+concept: eng.cloud.compute
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS — Overview of Amazon Web Services: Compute services"
+  - "AWS Lambda Developer Guide — What is AWS Lambda?; Lambda quotas"
+  - "Google Cloud — Cloud Run documentation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.compute#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Where should this code run?
+    body: >
+      You've built an API. The cloud offers to run it in at least three very
+      different ways: on a virtual machine you manage, in containers, or as
+      functions that only exist while a request is being handled.
+
+
+      Each choice changes your bill, how fast you can scale, how much
+      operations work you take on, and what the app is allowed to do. Picking
+      the right one is a daily architecture decision, and a favourite
+      system-design interview question.
+    tools: [aws-ec2, aws-lambda]
+
+  - id: eng.cloud.compute#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: VMs, containers, functions
+    body: >
+      - **Virtual machines** (AWS EC2, Azure VMs, GCE): a whole server. You
+        pick CPU and memory, install anything, and run it as long as you like.
+        Billed while it's on, busy or idle.
+
+      - **Containers** (ECS, EKS, Google Cloud Run): your app packaged as an
+        image, run on a managed cluster or service. Starts in seconds; scales
+        by adding containers.
+
+      - **Serverless functions** (AWS Lambda, Azure Functions, Cloudflare
+        Workers): you upload a function; it runs per event and **scales to
+        zero**. Billed per request and runtime. Lambda caps each run at 15
+        minutes.
+    tools: [aws-ec2, aws-lambda, kubernetes, cloudflare]
+
+  - id: eng.cloud.compute#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Matching jobs to compute
+    intro: >
+      A food-delivery startup has four workloads to place.
+    steps:
+      - text: "The main API gets steady traffic all day. Containers on ECS run it."
+        state: "API → containers"
+      - text: "Resizing restaurant photos on upload happens in bursts. A Lambda function per upload."
+        state: "images → functions"
+      - text: "A legacy route optimiser needs a special library and runs for hours. An EC2 VM."
+        state: "optimiser → VM"
+      - text: "A nightly report takes 5 minutes. A scheduled function."
+        state: "report → functions ✓"
+    takeaway: >
+      Steady services suit containers or VMs; bursty, event-driven, short
+      jobs suit functions. Most companies mix all three.
+    tools: [aws-ec2, aws-lambda]
+
+  - id: eng.cloud.compute#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Kubernetes** (EKS, GKE, AKS) is common at larger companies for
+        container workloads.
+
+      - **Cloud Run** and AWS Fargate run containers **without managing
+        servers**, blurring the line with serverless.
+
+      - **Spot instances** sell spare VM capacity at a large discount, but
+        can be taken back at short notice: good for batch jobs.
+
+      - **Serverless gotchas**: cold starts, time limits, and costs that can
+        exceed a VM at very high steady traffic.
+    tools: [kubernetes, aws, gcp]
+
+  - id: eng.cloud.compute#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Three ways to run code
+    columns: [VM, Container, Function]
+    rows:
+      - [You manage, "OS and everything above", Image and app, Just the function]
+      - [Start time, Minutes, Seconds, Milliseconds to seconds]
+      - [Idle cost, Full price, Usually some, Zero]
+      - [Best for, "Long-running, special setups", Steady services, "Bursty, short events"]
+    takeaway: >
+      More control on the left, less operations work and finer billing on
+      the right.
+
+  - id: eng.cloud.compute#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **VMs**: full control, billed while on.
+
+      - **Containers**: packaged apps, fast scaling, steady services.
+
+      - **Functions**: per-event, **scale to zero**, time-limited.
+
+      - Choose by **traffic shape, run time and control** needed.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.compute#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three main cloud compute options?
+    back: >
+      **Virtual machines** (EC2), **containers** (ECS, EKS, Cloud Run) and
+      **serverless functions** (Lambda).
+    deeper: >
+      They trade control for convenience: VMs give the most control and
+      operations work; functions give the least of both, scale to zero and
+      bill per request.
+    teach: eng.cloud.compute#02
+
+  - id: eng.cloud.compute#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are serverless functions a good fit for bursty, event-driven work?
+    back: >
+      They **scale automatically with events and cost nothing when idle**,
+      so you pay only for the bursts.
+    deeper: >
+      Examples are processing uploads, webhooks and scheduled jobs. For heavy
+      steady traffic, always-on containers or VMs can be cheaper.
+    teach: eng.cloud.compute#03
+
+  - id: eng.cloud.compute#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: AWS Lambda is a good fit for a job that runs continuously for three hours.
+    answer: false
+    explain: >
+      A Lambda invocation can run at most 15 minutes. Long jobs belong on
+      containers, VMs or batch services.
+    teach: eng.cloud.compute#02
+
+  - id: eng.cloud.compute#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An old app needs a custom kernel setting and a licensed library installed on the OS. Which option fits?
+    options:
+      - "Serverless function"
+      - "Virtual machine"
+      - "SaaS product"
+      - "Static hosting"
+    answer: 1
+    explain: >
+      Only a VM gives control over the operating system itself.
+    teach: eng.cloud.compute#05

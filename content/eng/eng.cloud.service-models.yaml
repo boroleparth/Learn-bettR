@@ -1,0 +1,173 @@
+concept: eng.cloud.service-models
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "NIST SP 800-145 — Service models: SaaS, PaaS, IaaS"
+  - "AWS — Types of cloud computing"
+  - "Vercel docs — Overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.service-models#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Pizza four ways
+    body: >
+      You want pizza. You can make it all at home. You can buy a frozen one
+      and bake it. You can order delivery. Or you can go to a restaurant
+      where everything, even the plates, is handled for you.
+
+
+      Cloud services come in the same layers. The question is always: **how
+      much do you manage, and how much does the provider?** The answer
+      decides your cost, your control and how much of your weekend goes to
+      patching servers.
+    tools: [aws]
+
+  - id: eng.cloud.service-models#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: IaaS, PaaS, SaaS
+    body: >
+      - **IaaS** (Infrastructure as a Service): you rent **virtual machines,
+        storage and networks**. You manage the OS, runtime and app. Example:
+        AWS **EC2**.
+
+      - **PaaS** (Platform as a Service): you hand over **your code**; the
+        platform runs, scales and patches it. Examples: **Heroku**, Google App
+        Engine, **Vercel**, AWS Elastic Beanstalk.
+
+      - **SaaS** (Software as a Service): you just **use finished software**
+        in a browser. Examples: Gmail, Slack, Salesforce, Jira.
+
+
+      Moving from IaaS to SaaS, you manage **less** and control **less**.
+    tools: [aws-ec2, vercel, jira]
+
+  - id: eng.cloud.service-models#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Deploying the same app twice
+    intro: >
+      A small Node.js web app is deployed once on IaaS and once on PaaS.
+    steps:
+      - text: "IaaS: launch an EC2 VM, install Node.js and Nginx, set up firewall rules."
+        state: "IaaS: 2 hours setup"
+      - text: "IaaS: configure TLS certificates, OS updates and restarts yourself."
+        state: "IaaS: you own patching"
+      - text: "PaaS: connect the GitHub repo to Vercel and push."
+        state: "PaaS: live in 5 min"
+      - text: "PaaS: TLS, scaling and patching are handled; but you can't tune the OS."
+        state: "PaaS: less control"
+    takeaway: >
+      PaaS trades control for speed. IaaS gives full control, and full
+      responsibility.
+    tools: [aws-ec2, nodejs, nginx, vercel, github]
+
+  - id: eng.cloud.service-models#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Startups** often begin on PaaS to ship fast, then move parts to
+        IaaS or containers as needs grow.
+
+      - **Serverless** functions (AWS Lambda) and managed databases (RDS) sit
+        between IaaS and PaaS: the provider runs the servers, you run code or
+        data.
+
+      - **Lock-in** grows as you move up: PaaS features are harder to move to
+        another provider than plain VMs.
+
+      - Companies use **many SaaS** tools daily: GitHub, Slack, Jira.
+    tools: [aws-lambda, aws-rds, github, jira]
+
+  - id: eng.cloud.service-models#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Who manages what
+    columns: [IaaS, PaaS, SaaS]
+    rows:
+      - [You manage, "OS, runtime, app, data", "App code, data", Just your usage]
+      - [Provider manages, "Hardware, network, VMs", "Everything below your code", Everything]
+      - [Example, AWS EC2, "Heroku, Vercel", "Gmail, Slack"]
+    takeaway: >
+      Each step up hands more work to the provider and leaves you less
+      control.
+
+  - id: eng.cloud.service-models#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **IaaS**: rent VMs; you manage OS and up.
+
+      - **PaaS**: deploy code; platform runs it.
+
+      - **SaaS**: use finished software.
+
+      - Higher layers = **less work, less control, more lock-in**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.service-models#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between IaaS and PaaS?
+    back: >
+      **IaaS** rents you virtual machines and you manage the OS and runtime.
+      **PaaS** takes your code and runs it, handling servers, scaling and
+      patching.
+    deeper: >
+      EC2 is IaaS; Heroku, Vercel and Google App Engine are PaaS. PaaS is
+      faster to start, but you can't tune the underlying OS, and moving away
+      later is harder.
+    teach: eng.cloud.service-models#02
+
+  - id: eng.cloud.service-models#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might a startup pick PaaS over IaaS?
+    back: >
+      To **ship fast with a small team**: no servers to set up, patch or
+      scale by hand.
+    deeper: >
+      The trade-off is less control and more lock-in, so teams sometimes move
+      heavy or unusual workloads to IaaS or containers later.
+    teach: eng.cloud.service-models#03
+
+  - id: eng.cloud.service-models#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With IaaS, the cloud provider installs your operating system security updates for you.
+    answer: false
+    explain: >
+      With IaaS you manage the OS, including patches. PaaS and SaaS hand that
+      job to the provider.
+    teach: eng.cloud.service-models#05
+
+  - id: eng.cloud.service-models#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your company uses Jira in the browser and never thinks about its servers. Which model is it?
+    options:
+      - "IaaS"
+      - "PaaS"
+      - "SaaS"
+      - "On-premises"
+    answer: 2
+    explain: >
+      You use finished software over the web; the provider runs everything.
+    teach: eng.cloud.service-models#02

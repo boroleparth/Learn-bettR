@@ -1,0 +1,183 @@
+concept: eng.cloud.cost-basics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS — How AWS pricing works (whitepaper)"
+  - "AWS — Amazon EC2 pricing: On-Demand, Savings Plans, Spot"
+  - "FinOps Foundation — What is FinOps?"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.cost-basics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The surprise bill
+    body: >
+      A student tries a GPU server for a weekend project and forgets to shut
+      it down. A month later, the bill is hundreds of dollars. A startup's
+      bill doubles, and it turns out most of it is data leaving the cloud,
+      not servers.
+
+
+      Cloud is pay-per-use, which is great until nobody watches the meter.
+      Engineers choose instance sizes, storage and architecture, so
+      engineers create the bill. Knowing the basics makes you the person who
+      saves money, not the one who burns it.
+    tools: [aws]
+
+  - id: eng.cloud.cost-basics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What you pay for
+    body: >
+      - **Compute**: per second or hour while a VM or container runs, busy or
+        idle; per request and duration for functions.
+
+      - **Storage**: per gigabyte per month, plus requests; snapshots and
+        backups count too.
+
+      - **Data transfer**: data coming **in** is usually free; data going
+        **out** to the internet (**egress**) is charged per gigabyte. Traffic
+        between AZs and regions is charged too.
+
+      - **Managed services**: load balancers, NAT gateways and databases
+        charge by the hour even when quiet.
+    tools: [aws, aws-ec2, aws-s3]
+
+  - id: eng.cloud.cost-basics#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Paying less for the same thing
+    body: >
+      - **Right-sizing**: most servers run far below capacity; pick smaller
+        ones.
+
+      - **Commitments**: AWS Savings Plans and Reserved Instances give big
+        discounts for 1- or 3-year commitments on steady usage.
+
+      - **Spot instances**: spare capacity at a large discount, but can be
+        reclaimed at short notice. Good for batch jobs and CI.
+
+      - **Turn things off**: dev environments at night and weekends.
+
+      - **Storage tiers**: move old data to cheaper classes.
+
+      - **Cache and CDN**: serving from a CDN cuts egress from servers.
+    tools: [aws-ec2, aws-s3, cloudflare]
+
+  - id: eng.cloud.cost-basics#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Cutting a monthly bill
+    intro: >
+      A startup's AWS bill is 10,000 dollars a month. The team investigates in Cost Explorer.
+    steps:
+      - text: "Tags show 30% is dev and staging servers running 24/7."
+        state: "found: idle environments"
+      - text: "A schedule stops them nights and weekends."
+        state: "saved ~2,000"
+      - text: "Production servers average 15% CPU; they're downsized one step."
+        state: "saved ~1,500"
+      - text: "Video downloads cause large egress; a CDN caches them."
+        state: "saved ~1,500 · bill ≈ 5,000 ✓"
+    takeaway: >
+      Half the bill was waste, found by **tagging** resources and looking at
+      where the money went.
+    tools: [aws]
+
+  - id: eng.cloud.cost-basics#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Budgets and alerts**: set a billing alarm on day one of any account,
+        including your personal one.
+
+      - **Tags** on every resource (team, project, environment) make costs
+        traceable.
+
+      - **FinOps** is the practice of engineers, finance and product sharing
+        responsibility for cloud spend.
+
+      - **Free tiers** exist but expire or have limits; read them.
+
+      - **Egress fees** shape architecture: some providers like Cloudflare R2
+        charge no egress, which is a selling point.
+    tools: [aws, cloudflare]
+
+  - id: eng.cloud.cost-basics#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Pay for **compute time, storage, data out, managed services**.
+
+      - **Egress** (data out) is charged; data in is usually free.
+
+      - Save with **right-sizing, commitments, spot, turning things off**.
+
+      - **Tag** resources and set **budget alerts**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.cost-basics#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are egress fees?
+    back: >
+      Charges per gigabyte for data **leaving** the cloud provider's network,
+      for example to users on the internet.
+    deeper: >
+      Data coming in is usually free. Traffic between availability zones and
+      regions is also billed. Heavy downloads like video can make egress a
+      large part of the bill; CDNs help.
+    teach: eng.cloud.cost-basics#02
+
+  - id: eng.cloud.cost-basics#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why tag every cloud resource?
+    back: >
+      Tags like team, project and environment show **where the money goes**,
+      so waste can be found and charged to the right owner.
+    deeper: >
+      Without tags, a bill is one big number. Cost Explorer can group spend by
+      tag, revealing idle dev servers or a single expensive service.
+    teach: eng.cloud.cost-basics#04
+
+  - id: eng.cloud.cost-basics#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A running VM that handles no traffic costs nothing.
+    answer: false
+    explain: >
+      VMs are billed while running, busy or idle. Stop or delete what you
+      don't need.
+    teach: eng.cloud.cost-basics#02
+
+  - id: eng.cloud.cost-basics#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A nightly batch job can be interrupted and retried. Which option cuts its compute cost most?
+    options:
+      - "On-demand instances"
+      - "Spot instances"
+      - "A bigger instance"
+      - "A NAT gateway"
+    answer: 1
+    explain: >
+      Spot capacity is heavily discounted; interruptions are fine for jobs
+      that can retry.
+    teach: eng.cloud.cost-basics#03

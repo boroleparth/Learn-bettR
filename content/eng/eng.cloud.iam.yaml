@@ -1,0 +1,183 @@
+concept: eng.cloud.iam
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS IAM User Guide — What is IAM?; Policies and permissions; IAM roles"
+  - "AWS IAM User Guide — Security best practices in IAM"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.iam#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The key that opened everything
+    body: >
+      A developer pastes an AWS access key into a public GitHub repo.
+      Within minutes bots find it, and because the key belonged to an admin
+      user, the attackers can do anything: spin up crypto-mining servers,
+      read every customer file, delete backups.
+
+
+      **Identity and access management (IAM)** decides who can do what in a
+      cloud account. Get it right, and a leaked key can only do a little
+      harm. Get it wrong, and one mistake exposes everything.
+    tools: [aws-iam, github]
+
+  - id: eng.cloud.iam#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Identities and policies
+    body: >
+      In AWS IAM:
+
+      - **Users** are people (or old-style apps) with long-term credentials.
+
+      - **Groups** bundle users, like "developers".
+
+      - **Roles** are identities that people or services **assume
+        temporarily**, getting short-lived credentials. A server or Lambda
+        function gets a role, not a stored key.
+
+      - **Policies** are JSON documents listing **allowed actions** on
+        **resources**, such as "read objects in bucket invoices".
+
+
+      By default everything is **denied**. An explicit deny always wins over
+      an allow.
+    tools: [aws-iam, aws-lambda]
+
+  - id: eng.cloud.iam#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Least privilege
+    body: >
+      The core rule: grant **only the permissions a job needs, nothing
+      more**. This is the **principle of least privilege**.
+
+      - A report service needs to **read one bucket**: not write it, not
+        read every bucket, not delete databases.
+
+      - Developers get read access in production, not admin.
+
+      - Admin power is rare, logged and protected with **MFA**.
+
+
+      Then a leaked credential, or a bug, can only do as much damage as its
+      narrow permissions allow. This idea is the same as role-based access
+      control in apps.
+    tools: [aws-iam]
+    see: [web.auth.rbac]
+
+  - id: eng.cloud.iam#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Giving a function access, safely
+    intro: >
+      A Lambda function must read uploaded invoices from the S3 bucket acme-invoices.
+    steps:
+      - text: "Bad idea: paste an admin user's access key into the code."
+        state: "leaked key = full account"
+      - text: "Instead, create a role the Lambda service can assume."
+        state: "role: invoice-reader"
+      - text: "Attach a policy allowing only read on objects in acme-invoices."
+        state: "allowed: read 1 bucket"
+      - text: "Lambda gets short-lived credentials from the role automatically."
+        state: "no stored keys ✓"
+    takeaway: >
+      No long-lived secret exists to leak, and even a compromised function
+      can only read invoices.
+    tools: [aws-lambda, aws-iam, aws-s3]
+
+  - id: eng.cloud.iam#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Never use the root account** day to day; lock it with MFA.
+
+      - **Roles for workloads**: EC2 instance profiles, Lambda execution
+        roles, Kubernetes service-account roles.
+
+      - **CI without keys**: GitHub Actions can use OpenID Connect to assume
+        an AWS role, instead of storing access keys as secrets.
+
+      - **SSO** for people: log in through the company identity provider.
+
+      - Tools like IAM Access Analyzer flag unused or overly broad
+        permissions.
+    tools: [aws-iam, aws-ec2, github-actions, kubernetes]
+
+  - id: eng.cloud.iam#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - IAM controls **who can do what** on which resources.
+
+      - **Policies** allow actions; default is deny; explicit deny wins.
+
+      - Use **roles** with temporary credentials, not stored keys.
+
+      - **Least privilege** limits the damage of any leak.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.iam#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the principle of least privilege?
+    back: >
+      Give every person and service **only the permissions it needs** for its
+      job, and nothing more.
+    deeper: >
+      If credentials leak or code is buggy, the damage is limited to those
+      narrow permissions. In AWS this means tight IAM policies scoped to
+      specific actions and resources.
+    teach: eng.cloud.iam#03
+
+  - id: eng.cloud.iam#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use IAM roles instead of access keys for services?
+    back: >
+      Roles provide **short-lived credentials automatically**, so there's no
+      long-lived secret to store, rotate or leak.
+    deeper: >
+      EC2, Lambda and Kubernetes workloads can assume roles. GitHub Actions
+      can assume one through OpenID Connect without stored keys.
+    teach: eng.cloud.iam#04
+
+  - id: eng.cloud.iam#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If one policy allows an action and another explicitly denies it, AWS allows it.
+    answer: false
+    explain: >
+      An explicit deny always wins over any allow.
+    teach: eng.cloud.iam#02
+
+  - id: eng.cloud.iam#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A reporting service only needs to read files from one S3 bucket. Which permission is right?
+    options:
+      - "AdministratorAccess"
+      - "Full S3 access to all buckets"
+      - "Read-only access to that one bucket"
+      - "The root account's keys"
+    answer: 2
+    explain: >
+      Least privilege: only the actions and resources the job needs.
+    teach: eng.cloud.iam#03

@@ -1,0 +1,175 @@
+concept: eng.cloud.storage-types
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS — Object, block and file storage: what's the difference?"
+  - "Amazon S3 User Guide — What is Amazon S3?; Storage classes"
+  - "Amazon EBS and Amazon EFS documentation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.storage-types#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Where do the photos go?
+    body: >
+      Your app has three kinds of data: user profile photos, a PostgreSQL
+      database, and a shared folder of reports that several servers read.
+      Putting them all on the server's disk works on day one, then breaks the
+      moment you add a second server or the machine dies.
+
+
+      Cloud storage comes in three flavours, **object**, **block** and
+      **file**, each built for a different job. Picking the right one is a
+      basic cloud-architecture skill.
+    tools: [aws-s3, postgresql]
+
+  - id: eng.cloud.storage-types#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three kinds of storage
+    body: >
+      - **Object storage** (AWS S3, Google Cloud Storage, Azure Blob): stores
+        whole files as **objects** with a key and metadata, reached over
+        **HTTP**. Practically unlimited, cheap, very durable. You replace an
+        object, you don't edit bytes in place.
+
+      - **Block storage** (AWS EBS): a **virtual disk** attached to one VM.
+        Fast, low latency, edited byte by byte. Ideal for databases and the
+        OS.
+
+      - **File storage** (AWS EFS, Azure Files): a **shared network folder**
+        that many servers mount at once, with normal folders and files.
+    tools: [aws-s3, gcp, azure]
+
+  - id: eng.cloud.storage-types#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Placing an app's data
+    intro: >
+      A photo-sharing app runs on three servers behind a load balancer.
+    steps:
+      - text: "Uploaded photos go to an S3 bucket; the app stores only each object's key."
+        state: "photos → object"
+      - text: "Browsers fetch photos through a CDN in front of the bucket."
+        state: "served via CDN"
+      - text: "The self-managed PostgreSQL VM keeps its data on an EBS volume."
+        state: "database → block"
+      - text: "A legacy report tool on all three servers needs one shared folder: EFS."
+        state: "shared folder → file ✓"
+    takeaway: >
+      No data lives on a single app server's own disk, so servers can be
+      added or replaced freely.
+    tools: [aws-s3, postgresql]
+
+  - id: eng.cloud.storage-types#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **S3** is the default home for uploads, backups, logs, static
+        websites and data lakes. AWS designs it for 99.999999999% (eleven
+        nines) durability.
+
+      - **Storage classes**: rarely read data moves to cheaper tiers like S3
+        Glacier.
+
+      - **Pre-signed URLs** let browsers upload straight to S3 without passing
+        through your servers.
+
+      - **Public bucket leaks** are a classic breach; buckets are private by
+        default, keep them that way.
+
+      - Many tools speak the S3 API: Cloudflare R2, MinIO.
+    tools: [aws-s3, cloudflare]
+
+  - id: eng.cloud.storage-types#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Object vs block vs file storage
+    columns: [Object, Block, File]
+    rows:
+      - [Accessed via, HTTP API, Attached disk, Network file share]
+      - [Shared by many servers, "Yes", "Usually no, one VM", "Yes"]
+      - [Edit part of a file, "No, replace object", "Yes", "Yes"]
+      - [Typical use, "Uploads, backups, media", "Databases, OS disks", Shared folders]
+    takeaway: >
+      Object for files at scale, block for fast single-server disks, file for
+      shared folders.
+
+  - id: eng.cloud.storage-types#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Object** (S3): files over HTTP, huge scale, cheap.
+
+      - **Block** (EBS): a fast disk for one VM; databases.
+
+      - **File** (EFS): a shared folder many servers mount.
+
+      - Keep data **off app servers** so they're replaceable.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.storage-types#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is object storage?
+    back: >
+      Storage that keeps whole files as **objects with a key and metadata**,
+      accessed over an **HTTP API**, at near-unlimited scale. Example: AWS S3.
+    deeper: >
+      Objects are written and replaced whole, not edited in place. It's cheap
+      and extremely durable, which makes it the default for uploads, backups,
+      logs and static assets.
+    teach: eng.cloud.storage-types#02
+
+  - id: eng.cloud.storage-types#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why store user uploads in S3 rather than on the app server's disk?
+    back: >
+      Every server can reach them, they survive server replacement, and
+      storage scales without managing disks.
+    deeper: >
+      With uploads on one server's disk, a second server behind the load
+      balancer can't see them, and a crashed server loses them.
+    teach: eng.cloud.storage-types#03
+
+  - id: eng.cloud.storage-types#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Object storage like S3 is the best place to run a PostgreSQL database's data files.
+    answer: false
+    explain: >
+      Databases need a low-latency disk with in-place edits: block storage.
+      S3 suits backups of the database instead.
+    teach: eng.cloud.storage-types#05
+
+  - id: eng.cloud.storage-types#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Five servers must read and write the same folder of files at once. Which storage fits?
+    options:
+      - "Block storage (EBS)"
+      - "File storage (EFS)"
+      - "Each server's local disk"
+      - "A Git repository"
+    answer: 1
+    explain: >
+      File storage is a network file system that many servers can mount
+      together.
+    teach: eng.cloud.storage-types#02

@@ -1,0 +1,181 @@
+concept: eng.cloud.regions-azs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS — Regions and Availability Zones (aws.amazon.com/about-aws/global-infrastructure)"
+  - "AWS Well-Architected Framework — Reliability pillar"
+  - "AWS — Summary of the Amazon S3 Service Disruption in us-east-1 (2017)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cloud.regions-azs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When a data centre goes dark
+    body: >
+      A power cut, a flood, a cut fibre cable: data centres do fail. In 2017
+      a typo during maintenance took Amazon S3 down in one AWS region for
+      about four hours, and a large part of the internet went with it.
+
+
+      Cloud providers spread their hardware across the world in a
+      deliberate structure: **regions** and **availability zones**. Knowing
+      it tells you where your users' data lives, how fast it reaches them and
+      what survives when something breaks.
+    tools: [aws, aws-s3]
+
+  - id: eng.cloud.regions-azs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Regions and availability zones
+    body: >
+      - A **region** is a geographic area with its own cluster of data
+        centres, like `ap-south-1` (Mumbai) or `us-east-1` (N. Virginia).
+        Regions are independent of each other.
+
+      - An **availability zone (AZ)** is one or more separate data centres
+        **inside** a region, with independent power, cooling and networking.
+        Most AWS regions have three or more.
+
+      - AZs in a region are linked by **fast, low-latency** connections, so
+        you can spread one app across them.
+
+
+      Azure and Google Cloud use the same idea, called regions and zones.
+    tools: [aws, azure, gcp]
+
+  - id: eng.cloud.regions-azs#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Surviving a zone outage
+    intro: >
+      Your app runs in ap-south-1 across AZs a and b, with a load balancer and a multi-AZ database.
+    steps:
+      - text: "Normal: two app servers in each AZ; the database primary is in AZ a."
+        state: "4 servers · DB primary in a"
+      - text: "AZ a loses power. Its two servers and the primary database go down."
+        state: "AZ a: down"
+      - text: "The load balancer sends all traffic to the servers in AZ b."
+        state: "traffic: AZ b only"
+      - text: "The database fails over to its standby in AZ b within a few minutes."
+        state: "app running ✓"
+    takeaway: >
+      Spreading across **AZs** survives a data-centre failure. Surviving a
+      whole region failing needs a second **region**.
+    tools: [aws-elb, aws-rds]
+
+  - id: eng.cloud.regions-azs#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Choosing a region
+    body: >
+      - **Latency**: pick a region close to your users. Mumbai serves Indian
+        users far faster than Virginia.
+
+      - **Data laws**: some data must stay in a country (data residency),
+        such as certain financial or health data.
+
+      - **Services and price**: not every service is in every region, and
+        prices differ between regions.
+
+      - **Cost of crossing**: data moving between AZs, and especially between
+        regions, is billed.
+
+
+      Multi-region setups are complex and costly; most apps start
+      **multi-AZ in one region**.
+    tools: [aws]
+
+  - id: eng.cloud.regions-azs#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **us-east-1** is AWS's oldest, busiest region, and its outages make
+        headlines.
+
+      - **Managed services** like RDS Multi-AZ and S3 handle zone redundancy
+        for you; EC2 instances do not, so you place them.
+
+      - **CDNs** such as Cloudflare and CloudFront cache content in hundreds
+        of edge locations, far more than regions.
+
+      - Interview phrase: "deploy across at least two AZs behind a load
+        balancer".
+    tools: [aws, aws-rds, aws-s3, aws-ec2, cloudflare]
+
+  - id: eng.cloud.regions-azs#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Region** = geographic area; **AZ** = isolated data centre(s) in it.
+
+      - Spread across **AZs** to survive a data-centre failure.
+
+      - Pick regions for **latency, data laws, services, price**.
+
+      - Multi-region is for surviving **whole-region** outages.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cloud.regions-azs#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an availability zone?
+    back: >
+      One or more **isolated data centres within a cloud region**, with
+      independent power, cooling and networking.
+    deeper: >
+      AZs in a region are connected by fast links, so one app can run across
+      them. A failure in one AZ shouldn't affect the others.
+    teach: eng.cloud.regions-azs#02
+
+  - id: eng.cloud.regions-azs#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why deploy an app across multiple availability zones?
+    back: >
+      So it **keeps running if one data centre fails**: traffic shifts to the
+      healthy zones.
+    deeper: >
+      A load balancer spreads requests across zones, and services like RDS
+      Multi-AZ keep a standby database in another zone for failover.
+    teach: eng.cloud.regions-azs#03
+
+  - id: eng.cloud.regions-azs#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Running in three availability zones protects you if the entire region goes down.
+    answer: false
+    explain: >
+      All AZs are in the same region. Surviving a region-wide outage needs a
+      deployment in a second region.
+    teach: eng.cloud.regions-azs#03
+
+  - id: eng.cloud.regions-azs#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Most of your users are in India and some data must legally stay in the country. Which region fits?
+    options:
+      - "us-east-1 (N. Virginia)"
+      - "eu-west-1 (Ireland)"
+      - "ap-south-1 (Mumbai)"
+      - "Any region; it doesn't matter"
+    answer: 2
+    explain: >
+      Mumbai gives the lowest latency for Indian users and keeps data in the
+      country.
+    teach: eng.cloud.regions-azs#04
