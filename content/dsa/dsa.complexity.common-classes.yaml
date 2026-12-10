@@ -1,0 +1,62 @@
+concept: dsa.complexity.common-classes
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.4 (order-of-growth classifications)"
+  - "Skiena — The Algorithm Design Manual, 3rd ed., §2.3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.complexity.common-classes#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The complexities you'll meet most
+    body: >
+      From slowest-growing to fastest-growing:
+
+      - **O(1)**: constant, such as a hash table lookup.
+
+      - **O(log n)**: halving each step, such as binary search.
+
+      - **O(n)**: one pass over the data.
+
+      - **O(n log n)**: efficient sorting.
+
+      - **O(n²)**: comparing every pair, often two nested loops.
+
+      - **O(2ⁿ)**: trying every subset.
+
+
+      For a feel: with a million items, n log n is about 20 million steps,
+      quick; n² is a trillion, far too slow. A rough rule is around 10⁸ simple
+      steps per second.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.complexity.common-classes#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Order these from slowest-growing to fastest-growing - O(n²), O(1), O(n log n), O(log n), O(n).
+    back: >
+      **O(1) < O(log n) < O(n) < O(n log n) < O(n²)**.
+    deeper: >
+      Typical examples, in the same order: hash lookup, binary search, a
+      single scan, a good sort, nested loops over the input. O(2ⁿ), trying all
+      subsets, grows faster than all of them.
+    teach: dsa.complexity.common-classes#01
+
+  - id: dsa.complexity.common-classes#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: An input has 100,000 items. Which complexity is too slow to run in about a second?
+    options: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"]
+    answer: 2
+    explain: >
+      n² is 10¹⁰ steps, about a hundred seconds at 10⁸ per second. n log n is
+      under two million, which is instant.
+    teach: dsa.complexity.common-classes#01

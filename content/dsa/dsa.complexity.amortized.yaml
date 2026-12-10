@@ -1,0 +1,157 @@
+concept: dsa.complexity.amortized
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 16 (Amortized analysis; dynamic tables)"
+  - "Java SE source and API docs — java.util.ArrayList (growth policy, ensureCapacity)"
+  - "C++ reference — std::vector::reserve"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.complexity.amortized#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: How can a copy be O(1)?
+    body: >
+      Adding to a Java ArrayList or a Python list is described as O(1). Yet
+      every so often the list runs out of room and **copies every element**
+      into a bigger array, which is clearly O(n).
+
+
+      Both statements are true. The trick is that the expensive copies are
+      rare and become rarer as the list grows. Averaged over many additions,
+      each one is cheap. That averaging-over-a-sequence idea is called
+      **amortised analysis**.
+
+  - id: dsa.complexity.amortized#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Average cost over a sequence
+    body: >
+      **Amortised cost** is the total cost of a long sequence of operations
+      divided by the number of operations. Individual operations may be
+      expensive, but the **sequence as a whole** is guaranteed cheap.
+
+
+      It's different from average-case analysis: no luck or probability is
+      involved. The bound holds for **any** sequence.
+
+
+      The classic example: a dynamic array that **doubles** its capacity when
+      full. Copies happen at sizes 1, 2, 4, 8 and so on, and their total over
+      n additions is under 2n, so each addition is **O(1) amortised**.
+
+  - id: dsa.complexity.amortized#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Appending 8 items with doubling
+    intro: >
+      An array starts with room for one item and doubles whenever it's full.
+      Count the element copies.
+    steps:
+      - text: "Append item 1. It fits."
+        state: "capacity 1 · copies so far 0"
+      - text: "Append item 2. Full: allocate room for 2 and copy 1 item across."
+        state: "capacity 2 · copies 1"
+      - text: "Append item 3. Full again: allocate 4, copy 2 items."
+        state: "capacity 4 · copies 3"
+      - text: "Item 4 fits. Item 5 finds it full: allocate 8, copy 4 items."
+        state: "capacity 8 · copies 7"
+      - text: "Items 6, 7 and 8 fit. Total: 8 writes plus 7 copies for 8 appends."
+        state: "15 units of work · 8 appends"
+    takeaway: >
+      Under two units of work per append, however long you keep going: the
+      rare big copies are paid for by many cheap appends.
+
+  - id: dsa.complexity.amortized#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Amortised costs in real code
+    body: >
+      - **Java's ArrayList** grows by about 1.5×, **Python lists**
+        over-allocate, and **C++ vectors** grow geometrically too. All give
+        O(1) amortised appends.
+
+      - **Latency-sensitive code** avoids the occasional slow copy by
+        pre-sizing: Java's ensureCapacity, C++'s reserve.
+
+      - **Hash tables** rehash into a bigger table when they fill up, another
+        amortised O(1) cost.
+
+      - Geometric growth is essential: growing by a fixed amount, say 10 slots
+        each time, makes appends O(n) amortised.
+    tools: [java, python, cpp]
+
+  - id: dsa.complexity.amortized#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Amortised cost**: total cost of a sequence ÷ number of operations.
+
+      - It's a **guarantee** over any sequence, not a probability.
+
+      - Doubling arrays give **O(1) amortised** appends despite O(n) copies.
+
+      - Individual operations can still be slow: **pre-size** to avoid spikes.
+
+      - Growth must be **geometric**, not by a fixed amount.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.complexity.amortized#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does "O(1) amortised" mean?
+    back: >
+      Averaged over **any long sequence** of operations, each costs constant
+      time, even though a few individual operations are expensive.
+    deeper: >
+      Unlike average-case analysis, it doesn't depend on random inputs or
+      luck. The total cost of n operations is guaranteed to be O(n).
+    teach: dsa.complexity.amortized#02
+
+  - id: dsa.complexity.amortized#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might a latency-sensitive service pre-size its lists?
+    back: >
+      Amortised O(1) still allows a **single slow operation** when the list
+      resizes and copies everything, which shows up as a latency spike.
+    deeper: >
+      If you know roughly how many items are coming, Java's ensureCapacity or
+      C++'s reserve allocates once up front, so no append ever triggers a big
+      copy.
+    teach: dsa.complexity.amortized#04
+
+  - id: dsa.complexity.amortized#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: O(1) amortised means every single append takes constant time.
+    answer: false
+    explain: >
+      Some appends copy the whole array and take O(n). Only the **average
+      over the sequence** is constant.
+    teach: dsa.complexity.amortized#03
+
+  - id: dsa.complexity.amortized#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A dynamic array grows by a fixed 10 slots whenever it's full. What is the amortised cost per append?
+    options: ["O(1)", "O(log n)", "O(n)", "O(n²)"]
+    answer: 2
+    explain: >
+      It copies every 10 appends, and each copy is O(n), so total work is
+      about n²/20: O(n) per append. Doubling avoids this.
+    teach: dsa.complexity.amortized#04

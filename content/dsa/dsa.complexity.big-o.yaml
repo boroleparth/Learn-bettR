@@ -1,0 +1,58 @@
+concept: dsa.complexity.big-o
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen, Leiserson, Rivest & Stein — Introduction to Algorithms, 4th ed., ch. 3 (Characterizing running times)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.4"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.complexity.big-o#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How cost grows with input
+    body: >
+      **Big-O** describes how an algorithm's running time, or memory, **grows
+      as the input size n grows**. It ignores constant factors and smaller
+      terms, keeping only what dominates for large n: 3n² + 5n + 2 steps is
+      simply **O(n²)**.
+
+
+      That makes it hardware-independent: it doesn't predict seconds, it
+      predicts **what happens when the data gets 10× bigger**. An O(n) job
+      takes about 10× longer; an O(n²) job about 100× longer.
+
+
+      In interviews, the Big-O you state is usually the **worst case** unless
+      asked otherwise.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.complexity.big-o#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does Big-O notation describe?
+    back: >
+      How an algorithm's time or memory **grows as the input size grows**,
+      keeping only the dominant term and dropping constants.
+    deeper: >
+      It answers "what happens at scale?" rather than "how many milliseconds?".
+      Two O(n) algorithms can differ in real speed by a constant factor, but
+      both grow linearly with the data.
+    teach: dsa.complexity.big-o#01
+
+  - id: dsa.complexity.big-o#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: An algorithm takes 5n + n² + 100 steps. What is its Big-O?
+    options: ["O(n)", "O(n²)", "O(5n)", "O(100)"]
+    answer: 1
+    explain: >
+      For large n, the n² term dominates everything else, and constants and
+      smaller terms are dropped.
+    teach: dsa.complexity.big-o#01

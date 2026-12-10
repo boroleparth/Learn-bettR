@@ -1,0 +1,58 @@
+concept: dsa.complexity.best-average-worst
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §2.2 and ch. 7 (Quicksort) and ch. 11 (Hash tables)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.complexity.best-average-worst#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Best, average and worst case
+    body: >
+      The same algorithm can cost very different amounts depending on the
+      input:
+
+      - **Linear search**: best O(1) if the item is first; worst O(n).
+
+      - **Quicksort**: average O(n log n), but worst O(n²) with consistently
+        bad pivots.
+
+      - **Hash table lookup**: average O(1), but worst O(n) if many keys
+        collide.
+
+
+      Interview answers usually give the **worst case** unless asked. In
+      production, worst cases matter because they become **latency spikes**,
+      and attackers can sometimes trigger them on purpose.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.complexity.best-average-worst#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Why can't you describe quicksort with a single Big-O?
+    back: >
+      Its cost depends on the input: **O(n log n) on average**, but **O(n²) in
+      the worst case**, when pivots keep splitting the data badly.
+    deeper: >
+      Good implementations choose pivots randomly or with heuristics to make
+      the worst case very unlikely, and some switch to another algorithm if
+      recursion gets too deep.
+    teach: dsa.complexity.best-average-worst#01
+
+  - id: dsa.complexity.best-average-worst#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Hash table lookups take O(1) time in every case.
+    answer: false
+    explain: >
+      O(1) is the **average**. If many keys collide in one bucket, a lookup
+      can degrade to O(n).
+    teach: dsa.complexity.best-average-worst#01

@@ -1,0 +1,61 @@
+concept: dsa.complexity.time-vs-space
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 1–3"
+  - "Skiena — The Algorithm Design Manual, 3rd ed., ch. 2"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.complexity.time-vs-space#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Spending memory to save time
+    body: >
+      **Time complexity** counts steps; **space complexity** counts the extra
+      memory an algorithm needs beyond its input.
+
+
+      They often trade against each other. To find whether a list has
+      duplicates, you can:
+
+      - remember every item in a **hash set** as you go: O(n) time, O(n)
+        extra space; or
+
+      - **sort** the list in place and check neighbours: O(n log n) time,
+        little extra space.
+
+
+      Caching is the same trade at system scale: spend memory to avoid
+      repeating work. Interviewers expect you to state both costs.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.complexity.time-vs-space#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the time–space trade-off?
+    back: >
+      Using **more memory to save time**, or accepting more time to save
+      memory, such as a hash set that makes lookups fast at the cost of
+      storing every item.
+    deeper: >
+      Neither side is free. When memory is limited, as on small devices or
+      huge datasets, the slower, leaner approach may be the right one.
+    teach: dsa.complexity.time-vs-space#01
+
+  - id: dsa.complexity.time-vs-space#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Checking a list for duplicates with a hash set takes O(n) time. What does it cost in extra space?
+    options: ["O(1)", "O(log n)", "O(n)", "O(n²)"]
+    answer: 2
+    explain: >
+      In the worst case, every item is stored in the set before a duplicate
+      is found, so extra memory grows with n.
+    teach: dsa.complexity.time-vs-space#01
