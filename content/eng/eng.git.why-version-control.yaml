@@ -1,0 +1,183 @@
+concept: eng.git.why-version-control
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chacon & Straub — Pro Git, 2nd ed., ch. 1 (git-scm.com/book)"
+  - "Stack Overflow Developer Survey 2022 — version control usage"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.why-version-control#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: final_v2_REALLY_final.zip
+    body: >
+      Two students build a project by emailing zip files. Both edit the same
+      file on the same night; one copy silently overwrites the other. A
+      change last week broke the login page, and nobody can tell which change
+      or who made it.
+
+
+      Now picture 200 engineers on one codebase, shipping every day. Without
+      a system that records **every change, who made it and why**, software
+      teams simply couldn't work. That system is **version control**.
+
+  - id: eng.git.why-version-control#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What version control gives you
+    body: >
+      A **version control system (VCS)** records your project's history as a
+      series of saved snapshots.
+
+      - **History**: see every past version, and who changed what, when and
+        why.
+
+      - **Undo**: go back to a working version when something breaks.
+
+      - **Parallel work**: many people change the code at once, then combine
+        their work safely.
+
+      - **Experiments**: try an idea on the side without risking the main
+        code.
+
+      - **Accountability and review**: every change is visible before and
+        after it lands.
+
+
+      The history lives in a **repository** (repo): your files plus their
+      full record of changes.
+
+  - id: eng.git.why-version-control#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Centralised vs distributed
+    body: >
+      - **Centralised** (older tools like SVN): one server holds the
+        history. You need it to see history or save work, and if it's down,
+        everyone waits.
+
+      - **Distributed** (Git): every developer has a **full copy** of the
+        repository, history included. You can save, browse history and
+        branch **offline**, then sync with others later.
+
+
+      **Git** was created by Linus Torvalds in **2005** to manage the Linux
+      kernel. Today it's the near-universal standard: surveys show over 90%
+      of developers use it.
+    tools: [git, linux]
+
+  - id: eng.git.why-version-control#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Finding what broke login
+    intro: >
+      Login worked on Monday and fails on Friday. The team uses Git.
+    steps:
+      - text: "A developer lists the history of the login code and sees 6 changes since Monday."
+        state: "6 suspect changes"
+      - text: "Each change shows its author, date and message, such as \"switch password hashing library\"."
+        state: "context for each change"
+      - text: "Checking out Monday's version confirms login worked then."
+        state: "good version found"
+      - text: "Testing versions in between narrows it to the hashing change."
+        state: "culprit found"
+      - text: "That one change is reversed, and the fix ships within the hour."
+        state: "login fixed ✓"
+    takeaway: >
+      History turns "something broke" into "this change broke it", which
+      turns a crisis into a quick fix.
+    tools: [git]
+
+  - id: eng.git.why-version-control#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Everything goes in Git**: application code, infrastructure
+        configs, documentation, even database migration scripts.
+
+      - **Hosting platforms** like GitHub, GitLab and Bitbucket store the
+        shared copy and add pull requests, issues and CI.
+
+      - **Deploys** are often triggered by changes to a branch, so history
+        also records what went to production.
+
+      - Your first task at a new job is usually to **clone the repo**.
+    tools: [git, github, github-actions]
+
+  - id: eng.git.why-version-control#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Version control records **every change, who and why**.
+
+      - It enables **undo, parallel work and experiments**.
+
+      - **Git is distributed**: everyone has the full history.
+
+      - It's the industry standard; GitHub hosts the shared copy.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.why-version-control#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a version control system do?
+    back: >
+      It records a project's **history of changes**: what changed, who
+      changed it, when and why, so you can review, undo and work in parallel.
+    deeper: >
+      The project plus its history is called a repository. Git is the most
+      widely used version control system.
+    teach: eng.git.why-version-control#02
+
+  - id: eng.git.why-version-control#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is Git called a distributed version control system?
+    back: >
+      Every developer has a **full copy of the repository and its history**,
+      so most work happens locally, even offline.
+    deeper: >
+      Centralised systems like SVN keep history on one server that you need
+      for most operations.
+    teach: eng.git.why-version-control#03
+
+  - id: eng.git.why-version-control#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Git and GitHub are the same thing.
+    answer: false
+    explain: >
+      Git is the version control tool. GitHub is a hosting platform for Git
+      repositories that adds pull requests, issues and CI.
+    teach: eng.git.why-version-control#05
+
+  - id: eng.git.why-version-control#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Login broke sometime this week. How does version control help most?
+    options:
+      - "It fixes the bug automatically"
+      - "It shows each change since it worked, so you can find the culprit"
+      - "It prevents all bugs"
+      - "It backs up the database"
+    answer: 1
+    explain: >
+      History lets you compare versions and narrow the problem to one
+      change, then reverse it.
+    teach: eng.git.why-version-control#04

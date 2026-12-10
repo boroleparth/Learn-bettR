@@ -1,0 +1,195 @@
+concept: eng.git.merge-vs-rebase
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chacon & Straub — Pro Git, 2nd ed., ch. 3.2 and 3.6 (git-scm.com/book)"
+  - "Atlassian Git tutorials — Merging vs. rebasing"
+  - "GitHub Docs — About merge methods on GitHub"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.merge-vs-rebase#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two ways to catch up
+    body: >
+      Your feature branch is three days old. Meanwhile, teammates added 10
+      commits to main. Before your work can land, the two lines of history
+      must be **combined**.
+
+
+      Git offers two ways: **merge** and **rebase**. Both end with the same
+      code, but they leave **different history** behind. "Merge or rebase?"
+      is a classic interview question, and teams often have firm rules about
+      it.
+    see: [eng.git.branches]
+
+  - id: eng.git.merge-vs-rebase#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Merge joins histories
+    body: >
+      `git merge main`, run on your feature branch, creates a **merge
+      commit** with **two parents**: your latest commit and main's latest.
+
+
+      - History is kept **exactly as it happened**, branches and all.
+
+      - Nothing is rewritten, so it's **safe on shared branches**.
+
+      - The downside: many merge commits can make history look tangled.
+
+
+      **Fast-forward**: if main has no new commits since you branched, Git
+      simply moves the main label forward to your commit, with no merge
+      commit needed.
+    tools: [git]
+
+  - id: eng.git.merge-vs-rebase#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Rebase replays your commits
+    body: >
+      `git rebase main`, run on your feature branch, takes your commits and
+      **replays them on top of** main's latest commit, as if you'd started
+      your work today.
+
+
+      - History becomes a **straight line**, easy to read.
+
+      - But the replayed commits are **new commits with new hashes**. The
+        old ones are discarded.
+
+
+      **The golden rule**: never rebase commits that others have already
+      pulled. Their copies still have the old commits, and the two
+      histories will clash. Rebase only your own, unshared work.
+    tools: [git]
+
+  - id: eng.git.merge-vs-rebase#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Same start, different history
+    intro: >
+      main has commits A and B, then gains C. Your feature branch has X and Y, built on B.
+    steps:
+      - text: "Option 1, merge: Git creates a merge commit M whose parents are C and Y."
+        state: "A-B-C + X-Y, joined by M"
+      - text: "Your X and Y keep their original hashes; the branch shape stays visible."
+        state: "true history kept"
+      - text: "Option 2, rebase: Git replays X and Y on top of C as new commits X' and Y'."
+        state: "A-B-C-X'-Y'"
+      - text: "The history is a straight line, and the old X and Y are dropped."
+        state: "linear, rewritten"
+    takeaway: >
+      The final code is identical. Merge records what happened; rebase
+      tidies it into what reads well.
+    tools: [git]
+
+  - id: eng.git.merge-vs-rebase#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub pull requests** offer three buttons: merge commit, **squash
+        and merge** (all commits become one), and rebase and merge.
+
+      - Many teams **squash** feature branches for a clean main history.
+
+      - A common habit: **rebase your own branch** on main to stay current,
+        then merge through a pull request.
+
+      - After rebasing a branch you'd already pushed, you'll need
+        `git push --force-with-lease`, the safer form of force-push. Only on
+        your own branch.
+    tools: [git, github]
+    see: [eng.git.pull-requests]
+
+  - id: eng.git.merge-vs-rebase#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Merge or rebase?
+    columns: [Merge, Rebase]
+    rows:
+      - [History, "True, with merge commits", "Linear, rewritten"]
+      - [Commit hashes, Unchanged, "New for replayed commits"]
+      - [Safe on shared branches, "Yes", "No"]
+      - [Best for, Integrating shared work, Tidying your own branch]
+    takeaway: >
+      Rebase private work; merge shared work.
+
+  - id: eng.git.merge-vs-rebase#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Merge** adds a merge commit; history kept as it was.
+
+      - **Rebase** replays commits on top; **new hashes**, linear history.
+
+      - **Never rebase commits others have pulled.**
+
+      - Same final code either way.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.merge-vs-rebase#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does git rebase main do to your feature branch?
+    back: >
+      It **replays your commits on top of main's latest commit**, creating
+      new commits with new hashes and a straight-line history.
+    deeper: >
+      The final code matches a merge; only the shape of history differs.
+    teach: eng.git.merge-vs-rebase#03
+
+  - id: eng.git.merge-vs-rebase#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why shouldn't you rebase commits that teammates have already pulled?
+    back: >
+      Rebase **replaces** those commits with new ones. Teammates still have
+      the old ones, so the histories clash and work gets duplicated or lost.
+    deeper: >
+      Rebase only private, unshared work. Merge is safe on shared branches
+      because it rewrites nothing.
+    teach: eng.git.merge-vs-rebase#03
+
+  - id: eng.git.merge-vs-rebase#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Merging and rebasing the same branches produce different final code.
+    answer: false
+    explain: >
+      The resulting files are the same. Only the commit history looks
+      different.
+    teach: eng.git.merge-vs-rebase#04
+
+  - id: eng.git.merge-vs-rebase#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: When does a merge happen as a fast-forward?
+    options:
+      - "When there are conflicts"
+      - "When the target branch has no new commits since you branched"
+      - "When you use rebase"
+      - "Always on GitHub"
+    answer: 1
+    explain: >
+      With nothing new on the target, Git just moves its label forward to
+      your commit; no merge commit is needed.
+    teach: eng.git.merge-vs-rebase#02

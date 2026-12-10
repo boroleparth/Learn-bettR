@@ -1,0 +1,180 @@
+concept: eng.git.remotes
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chacon & Straub — Pro Git, 2nd ed., ch. 2.5 and 3.5 (git-scm.com/book)"
+  - "Git documentation — git-fetch, git-pull, git-push"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.remotes#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your copy and the team's copy
+    body: >
+      Your laptop has the full repository. So does every teammate's. But the
+      team needs **one shared place** where everyone's work meets, usually on
+      GitHub or GitLab.
+
+
+      Moving commits between your copy and that shared copy takes four
+      commands: **clone, fetch, pull and push**. Mixing them up is the
+      source of many "why is my code missing?" moments in a first job.
+    tools: [github]
+
+  - id: eng.git.remotes#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Remotes and tracking branches
+    body: >
+      A **remote** is a named link to another copy of the repository. The
+      one you cloned from is called **origin** by default.
+
+
+      Git keeps **remote-tracking branches** such as origin/main: your
+      local record of where the remote's branches were **when you last
+      checked**. They don't update by themselves.
+
+
+      Your own **main** and **origin/main** are separate pointers. They can
+      differ: you may have new local commits, and the remote may have
+      teammates' commits you haven't fetched yet.
+    tools: [git]
+
+  - id: eng.git.remotes#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four commands
+    body: >
+      - `git clone <url>`: copy a remote repository, all history included,
+        and set it up as origin. Done once.
+
+      - `git fetch`: **download** new commits from the remote and update
+        origin/main, **without touching your files** or branches. Always safe.
+
+      - `git pull`: **fetch, then merge** (or rebase) those commits into your
+        current branch.
+
+      - `git push`: **upload** your local commits to the remote branch.
+
+
+      A push is **rejected** if the remote has commits you don't have. Pull
+      first, combine the work, then push again.
+    tools: [git]
+
+  - id: eng.git.remotes#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A rejected push
+    intro: >
+      You and Priya both cloned the repo when main was at C1.
+    steps:
+      - text: "Priya pushes her commit C2. The remote's main is now at C2."
+        state: "remote main: C2"
+      - text: "You commit C3 locally and push. Git rejects it: the remote has work you lack."
+        state: "push rejected"
+      - text: "You run git fetch. origin/main moves to C2; your files are unchanged."
+        state: "origin/main: C2"
+      - text: "You merge origin/main into your branch, combining C2 and C3."
+        state: "local has C2 + C3"
+      - text: "You push again, and it succeeds."
+        state: "remote has both ✓"
+    takeaway: >
+      Git never silently overwrites a teammate's work; it makes you combine
+      it first.
+    tools: [git]
+
+  - id: eng.git.remotes#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Fetch or pull before starting work** each day, so you build on the
+        latest code.
+
+      - **Authentication**: GitHub uses SSH keys or HTTPS tokens, not your
+        account password.
+
+      - **Forks**: in open source you push to your own copy and add the
+        original as a second remote, usually called upstream.
+
+      - **Never force-push to shared branches**: `git push --force`
+        overwrites the remote and can delete teammates' commits.
+    tools: [git, github, openssh]
+
+  - id: eng.git.remotes#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **origin** is the default remote; **origin/main** is your last view of it.
+
+      - **fetch** downloads only; **pull** = fetch + merge.
+
+      - **push** uploads; it's rejected if you're behind.
+
+      - Never **force-push** shared branches.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.remotes#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between git fetch and git pull?
+    back: >
+      **fetch** downloads new commits and updates remote-tracking branches
+      only. **pull** fetches **and then merges** them into your current
+      branch.
+    deeper: >
+      fetch is always safe because it never changes your files. pull can
+      cause merge conflicts.
+    teach: eng.git.remotes#03
+
+  - id: eng.git.remotes#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might git push be rejected?
+    back: >
+      The remote branch has **commits you don't have**. Git refuses to
+      overwrite them, so you must pull and combine first.
+    deeper: >
+      Forcing the push would delete those commits from the remote, which is
+      why force-pushing shared branches is banned.
+    teach: eng.git.remotes#04
+
+  - id: eng.git.remotes#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: origin/main always shows exactly what is on the remote right now.
+    answer: false
+    explain: >
+      It shows the remote as of your last fetch or pull. It doesn't update
+      by itself.
+    teach: eng.git.remotes#02
+
+  - id: eng.git.remotes#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want to see teammates' new commits without changing your files. Which command?
+    options:
+      - "git push"
+      - "git pull"
+      - "git fetch"
+      - "git clone"
+    answer: 2
+    explain: >
+      fetch downloads commits and updates origin/main but leaves your
+      branches and files alone.
+    teach: eng.git.remotes#03

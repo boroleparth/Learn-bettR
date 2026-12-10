@@ -1,0 +1,178 @@
+concept: eng.git.branches
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chacon & Straub — Pro Git, 2nd ed., ch. 3 Git Branching (git-scm.com/book)"
+  - "Git documentation — git-branch, git-switch"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.branches#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Work on a feature without breaking main
+    body: >
+      You're halfway through a new checkout page when an urgent bug report
+      arrives. Your half-built code can't ship, but the bug fix must ship
+      today.
+
+
+      **Branches** solve this. Each piece of work lives on its own line of
+      history, so you can switch from the feature to the bug fix in seconds
+      and back again. In Git, branches are so cheap that teams create one
+      for nearly every task.
+
+  - id: eng.git.branches#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A branch is just a pointer
+    body: >
+      A **branch** is a movable **label pointing to one commit**. Creating a
+      branch doesn't copy any files; it just makes a new label, which is why
+      it's instant.
+
+
+      When you commit on a branch, the label **moves forward** to the new
+      commit automatically.
+
+
+      The default branch is usually called **main** (older repos use
+      **master**). By convention, main holds code that works.
+    tools: [git]
+
+  - id: eng.git.branches#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: HEAD means "where you are"
+    body: >
+      **HEAD** is Git's marker for **what you currently have checked out**.
+      Normally it points to a branch, and that branch points to a commit.
+
+
+      - `git switch feature` moves HEAD to the feature branch and updates
+        your files to match it.
+
+      - New commits go on **whichever branch HEAD points to**.
+
+
+      If you check out a specific commit instead of a branch, you're in
+      **detached HEAD** state: you can look around, but new commits belong
+      to no branch and are easy to lose. Create a branch if you want to keep
+      them.
+    tools: [git]
+
+  - id: eng.git.branches#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Pausing a feature for a bug fix
+    intro: >
+      main points to commit C3. You're building a checkout page.
+    steps:
+      - text: "You create and switch to the branch checkout. Both labels point to C3."
+        state: "HEAD → checkout → C3"
+      - text: "You make 2 commits. The checkout label moves to C5; main stays on C3."
+        state: "checkout at C5, main at C3"
+      - text: "A bug arrives. You switch to main; your files return to C3, without the half-built page."
+        state: "HEAD → main → C3"
+      - text: "You create the branch fix-login and commit the fix as C6."
+        state: "fix-login at C6"
+      - text: "The fix is merged and shipped. You switch back to checkout and carry on."
+        state: "back to feature ✓"
+    takeaway: >
+      Each branch kept its work separate, and switching took seconds because
+      branches are only pointers.
+    tools: [git]
+
+  - id: eng.git.branches#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **One branch per task**, often named after the ticket, like
+        feature/PAY-142-checkout.
+
+      - **main is protected** on GitHub: no direct pushes, changes arrive
+        through reviewed pull requests.
+
+      - **Short-lived branches** (days, not months) are easier to merge.
+
+      - `git switch` is the modern command to change branches; older guides
+        use `git checkout`, which does the same and more.
+    tools: [git, github, jira]
+    see: [eng.git.workflows]
+
+  - id: eng.git.branches#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A branch is a **movable pointer** to a commit.
+
+      - Creating one is **instant**; no files are copied.
+
+      - **HEAD** marks what you have checked out.
+
+      - New commits go on the branch HEAD points to.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.branches#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a Git branch, technically?
+    back: >
+      A **movable label that points to a commit**. Committing on the branch
+      moves the label to the new commit.
+    deeper: >
+      Because it's only a pointer, creating a branch copies no files and is
+      instant.
+    teach: eng.git.branches#02
+
+  - id: eng.git.branches#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do teams create a branch for almost every task?
+    back: >
+      It keeps unfinished work **separate from main**, so you can switch
+      tasks freely and main stays working.
+    deeper: >
+      Branches are cheap in Git, and the work joins main later through a
+      reviewed pull request.
+    teach: eng.git.branches#04
+
+  - id: eng.git.branches#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Commits made in detached HEAD state are safely kept on a branch.
+    answer: false
+    explain: >
+      They belong to no branch and are easy to lose. Create a branch to keep
+      them.
+    teach: eng.git.branches#03
+
+  - id: eng.git.branches#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does HEAD point to normally?
+    options:
+      - "The newest commit on GitHub"
+      - "The branch you currently have checked out"
+      - "The first commit ever made"
+      - "The staging area"
+    answer: 1
+    explain: >
+      HEAD marks where you are: usually a branch, which in turn points to a
+      commit.
+    teach: eng.git.branches#03

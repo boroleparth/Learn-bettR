@@ -1,0 +1,184 @@
+concept: eng.git.commits-snapshots
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chacon & Straub — Pro Git, 2nd ed., ch. 1.3 and 2.2 (git-scm.com/book)"
+  - "Git documentation — git-add, git-commit, git-status"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.commits-snapshots#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A save point for the whole project
+    body: >
+      In a video game, a save point captures **everything**: your position,
+      your items, the whole world. If you fail, you reload it.
+
+
+      A Git **commit** is a save point for your whole project. But unlike a
+      game, you choose **exactly which changes** go into each save. That
+      choice happens in a place beginners find confusing: the **staging
+      area**. Once it clicks, Git's everyday commands make sense.
+
+  - id: eng.git.commits-snapshots#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Snapshots, not differences
+    body: >
+      A **commit** records a **snapshot** of all tracked files at one moment,
+      plus:
+
+      - the **author** and date;
+
+      - a **message** explaining the change;
+
+      - a link to its **parent** commit, the one before it.
+
+
+      Each commit has an ID, a **hash** such as a1b2c3d, computed from its
+      contents. Change anything and the hash changes, so history can't be
+      silently edited.
+
+
+      Git stores snapshots efficiently: an unchanged file isn't copied again,
+      just pointed to. The chain of commits, each pointing to its parent,
+      **is** your history.
+
+  - id: eng.git.commits-snapshots#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three areas
+    body: >
+      Your work passes through three places:
+
+      1. **Working directory**: the files you edit.
+
+      2. **Staging area** (the index): changes you've marked for the next
+         commit, with `git add`.
+
+      3. **Repository**: saved commits, created with `git commit`.
+
+
+      Why the middle step? You might fix a bug **and** tidy some styling in
+      one sitting. Staging lets you commit the bug fix alone, then the
+      styling separately, so each commit tells **one clear story**.
+
+
+      `git status` shows which files are in each area.
+    tools: [git]
+
+  - id: eng.git.commits-snapshots#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two changes, two commits
+    intro: >
+      You've edited login.js to fix a bug and styles.css to change a colour.
+    steps:
+      - text: "git status lists both files as modified but not staged."
+        state: "2 files changed"
+      - text: "You run git add on login.js only."
+        state: "login.js staged"
+      - text: "You commit with the message \"Fix crash on empty password\"."
+        state: "commit 1 saved"
+      - text: "You stage and commit styles.css with \"Use brand blue for buttons\"."
+        state: "commit 2 saved"
+      - text: "git log shows two separate, clearly named commits."
+        state: "clean history ✓"
+    takeaway: >
+      Staging let one editing session become two focused commits, each easy
+      to review or undo on its own.
+    tools: [git]
+
+  - id: eng.git.commits-snapshots#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Commit often**, in small steps. Small commits are easy to review
+        and to undo.
+
+      - **IDEs** like VS Code show the staging area visually; you can even
+        stage single lines.
+
+      - `git diff` shows unstaged changes; `git diff --staged` shows what
+        will be committed. Check it before committing.
+
+      - **Commits are local** until you push them to a shared remote.
+    tools: [git, github]
+    see: [eng.git.remotes]
+
+  - id: eng.git.commits-snapshots#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A commit is a **snapshot** with author, message and parent.
+
+      - Each commit has a **hash** ID based on its contents.
+
+      - **Working directory → staging area → repository**.
+
+      - Stage selectively to make **focused commits**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.commits-snapshots#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a Git commit contain?
+    back: >
+      A **snapshot** of the tracked files, the **author** and date, a
+      **message**, and a link to its **parent** commit.
+    deeper: >
+      Its ID is a hash computed from that content, so any change to history
+      changes the hash.
+    teach: eng.git.commits-snapshots#02
+
+  - id: eng.git.commits-snapshots#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does Git have a staging area?
+    back: >
+      It lets you **choose which changes** go into the next commit, so
+      unrelated edits become separate, focused commits.
+    deeper: >
+      You stage with git add and commit only what's staged.
+    teach: eng.git.commits-snapshots#03
+
+  - id: eng.git.commits-snapshots#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Running git commit saves every file you've edited, staged or not.
+    answer: false
+    explain: >
+      Only staged changes are committed. Unstaged edits stay in your working
+      directory.
+    teach: eng.git.commits-snapshots#03
+
+  - id: eng.git.commits-snapshots#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You edited two files for two unrelated reasons. What's the best practice?
+    options:
+      - "Commit both together with a vague message"
+      - "Stage and commit each file separately"
+      - "Delete one change"
+      - "Never commit until the end of the week"
+    answer: 1
+    explain: >
+      Separate commits keep each change focused, easy to review and easy to
+      undo.
+    teach: eng.git.commits-snapshots#04

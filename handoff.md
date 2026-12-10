@@ -186,7 +186,7 @@ cards:
 
 **Syllabus v0.5:** 541 concepts in 12 domains. 50 are brief and 491 full; 499 appear in the main feed. Tiers: 201 core · 249 important · 91 good. The tool registry has 101 tools.
 
-**Packs drafted: 211 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
+**Packs drafted: 216 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
 
 | Domain | Concepts | Drafted | Notes |
 |---|---|---|---|
@@ -198,7 +198,7 @@ cards:
 | os | 46 | 1 | only the example pack `os.sync.semaphore` |
 | dbms | 52 | 1 | only the example pack `dbms.indexing.b-tree-index` |
 | web | 70 | 0 | |
-| eng (tools and practices) | 74 | 0 | Git topic is next in curriculum order |
+| eng (tools and practices) | 74 | 5 | eng.git 5 of 11: why-version-control, commits-snapshots, branches, remotes, merge-vs-rebase |
 | sd (system design) | 48 | 0 | |
 | apti (aptitude tab) | 24 | 0 | |
 | interview (interview tab) | 18 | 0 | |
@@ -217,7 +217,7 @@ All 14 `ai.agents` packs are drafted, so the AI domain is complete (36/36). Fact
 
 ### 7.2 Then continue other domains
 
-- **Default:** curriculum order (see `python3 -m pipeline status`). Next up are **eng.git** (11 concepts), then the aptitude topics, then the rest of `eng`, `os`, `dbms`, `web` and `sd`.
+- **Default:** curriculum order (see `python3 -m pipeline status`). Next up: finish **eng.git** (6 left: merge-conflicts, pull-requests, commit-messages, undoing, workflows, gitignore-tags), then the aptitude topics, then the rest of `eng`, `os`, `dbms`, `web` and `sd`.
 - **Ask the owner** which domain to do next if it isn't obvious. Suggested order for job value: `eng` (Git first), `web`, `dbms`, `os`, `sd`, then the `interview` and `apti` tabs.
 - **Before drafting `os`:** ask whether to trim further low-level OS items. This decision is still open.
 
