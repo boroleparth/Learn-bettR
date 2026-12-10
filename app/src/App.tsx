@@ -29,7 +29,10 @@ export function App() {
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    // New versions install by themselves and the page reloads; also look for one every 30 minutes.
+    onRegisteredSW: (_url, reg) => reg && setInterval(() => void reg.update(), 30 * 60 * 1000),
+  });
 
   useEffect(() => {
     loadContent().then(setContent, (e: Error) => setError(e.message));

@@ -11,7 +11,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "prompt",
+      registerType: "autoUpdate", // new versions apply on the next load, no tap needed
       includeAssets: ["icons/*.png"],
       manifest: {
         name: "Learn-bettR",

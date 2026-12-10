@@ -22,7 +22,7 @@ npm run preview    # serve dist/ to try the installable, offline version
 
 Live at **https://boroleparth.github.io/Learn-bettR/**. `.github/workflows/pages.yml` builds and deploys on every push to `main` (or by hand from the Actions tab). It sets `BASE_PATH=/Learn-bettR/` (the app's sub-path) and the public Supabase URL and publishable key. One-time setup: repo **Settings → Pages → Source: GitHub Actions**. Pages is free because the repo is public.
 
-Installed apps pick up a new version and show "A new version is ready" under **More**. Run `BASE_PATH=/Learn-bettR/ npm run build && npm run preview` to try the sub-path locally.
+Installed apps update by themselves: the new version loads the next time the app is opened or reloaded (and it checks every 30 minutes). Run `BASE_PATH=/Learn-bettR/ npm run build && npm run preview` to try the sub-path locally.
 
 ## Login and sync (step 2b, Supabase)
 
