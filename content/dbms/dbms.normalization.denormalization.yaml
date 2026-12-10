@@ -1,0 +1,181 @@
+concept: dbms.normalization.denormalization
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 2 and ch. 3 (denormalisation, star schemas)"
+  - "Kimball & Ross — The Data Warehouse Toolkit, 3rd ed., ch. 1–2 (dimensional modelling)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.normalization.denormalization#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When the joins get too slow
+    body: >
+      Your app's feed shows each post with its author's name and the number
+      of likes. Normalised, that's a join to users and a COUNT over a likes
+      table with 200 million rows, run for every page load.
+
+
+      Sometimes the cleanest design is too slow. **Denormalisation** means
+      deliberately storing some data **twice** to make reads fast, and
+      accepting the job of keeping the copies in sync.
+    see: [dbms.normalization.1nf-2nf-3nf]
+
+  - id: dbms.normalization.denormalization#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What denormalisation means
+    body: >
+      **Denormalisation** adds redundancy on purpose, so a common read needs
+      fewer joins or less computing.
+
+
+      Common forms:
+
+      - **Copied columns:** store author_name on each post.
+
+      - **Counters:** keep a like_count column on posts instead of counting
+        likes each time.
+
+      - **Summary tables:** daily_sales with totals already computed.
+
+      - **Materialised views** that store a join's result.
+
+
+      It's a trade: **faster reads** for **slower, riskier writes**. Every
+      copy must be updated when the original changes.
+    see: [dbms.sql.views]
+
+  - id: dbms.normalization.denormalization#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Adding a like counter
+    intro: >
+      Showing 20 posts counts their likes in a 200-million-row likes table.
+      Add a like_count column to posts instead.
+    steps:
+      - text: "Before: each feed page runs COUNT over likes for 20 posts."
+        state: "page load: 300 ms"
+      - text: "Add like_count to posts and fill it once from the likes table."
+        state: "copy of the count stored"
+      - text: "Now a like inserts into likes and adds 1 to like_count, in one transaction."
+        state: "write: 2 statements"
+      - text: "The feed reads like_count directly. No counting."
+        state: "page load: 20 ms ✓"
+      - text: "Risk: code that inserts a like and forgets the counter makes them disagree."
+        state: "possible drift ✗"
+    takeaway: >
+      Reads got 15× faster; writes got more complex. Do the two writes in one
+      transaction so they can't half happen.
+
+  - id: dbms.normalization.denormalization#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Data warehouses** use **star schemas**: big fact tables surrounded
+        by wide, denormalised dimension tables, built for fast scans.
+
+      - **NoSQL** stores like MongoDB and DynamoDB are often designed around
+        denormalised documents, since joins are limited or absent.
+
+      - **Caches** such as Redis are a form of denormalisation outside the
+        database.
+
+      - Rule teams follow: **normalise first**, measure, then denormalise only
+        the hot paths that need it.
+    tools: [mongodb, dynamodb, redis]
+
+  - id: dbms.normalization.denormalization#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Normalised vs denormalised
+    columns: [Normalised, Denormalised]
+    rows:
+      - [Each fact stored, "Once", "Several times"]
+      - [Reads, "More joins, slower", "Fewer joins, faster"]
+      - [Writes, "Simple, one place", "Update every copy"]
+      - [Risk, "Slow queries", "Copies disagree"]
+    takeaway: >
+      Normalise for correctness; denormalise specific paths for speed, and own
+      the sync work.
+
+  - id: dbms.normalization.denormalization#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Denormalisation** stores data twice on purpose for faster reads.
+
+      - Forms: copied columns, counters, summary tables, materialised views.
+
+      - Cost: writes must update **every copy**, or data drifts.
+
+      - **Normalise first**; denormalise only measured hot paths.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.normalization.denormalization#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is denormalisation?
+    back: >
+      **Deliberately adding redundancy**, such as copied columns or stored
+      counts, so frequent reads need fewer joins or calculations.
+    deeper: >
+      It's the opposite direction from normalisation and is done on purpose,
+      after normalising, for specific slow queries. The cost is keeping every
+      copy in sync on writes.
+    teach: dbms.normalization.denormalization#02
+
+  - id: dbms.normalization.denormalization#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should a denormalised counter be updated in the same transaction as the main write?
+    back: >
+      So both changes happen **together or not at all**. Otherwise a crash
+      between them leaves the counter and the real data disagreeing.
+    deeper: >
+      Inserting a like and incrementing like_count in one transaction keeps
+      them consistent. A periodic job that recounts can also repair any
+      drift.
+    teach: dbms.normalization.denormalization#03
+
+  - id: dbms.normalization.denormalization#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A well-designed production database should always be fully normalised.
+    answer: false
+    explain: >
+      Many production systems denormalise selected hot paths, like counters
+      or summary tables, for speed. Normalise first, then denormalise where
+      measurements show a need.
+    teach: dbms.normalization.denormalization#04
+
+  - id: dbms.normalization.denormalization#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the main cost of storing author_name on every post?
+    options:
+      - "Reads become slower"
+      - "Renaming an author means updating all their posts"
+      - "Joins become impossible"
+      - "Indexes stop working"
+    answer: 1
+    explain: >
+      The name is now stored in many places, so a rename must update every
+      copy. Reads actually get faster, which is the point.
+    teach: dbms.normalization.denormalization#05

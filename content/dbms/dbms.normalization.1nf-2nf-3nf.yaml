@@ -1,0 +1,186 @@
+concept: dbms.normalization.1nf-2nf-3nf
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Codd — Further Normalization of the Data Base Relational Model (1971)"
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., 7.3–7.4 (functional dependencies, 3NF, BCNF)"
+  - "Kent — A Simple Guide to Five Normal Forms in Relational Database Theory (CACM, 1983)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.normalization.1nf-2nf-3nf#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A checklist for good tables
+    body: >
+      "Normalise this table to 3NF" is one of the most common DBMS interview
+      and exam questions. It sounds like theory, but it's really a
+      **checklist** for spotting where a table stores the same fact twice.
+
+
+      Each **normal form** removes one kind of redundancy. Pass 1NF, then
+      2NF, then 3NF, and most anomalies are gone.
+    see: [dbms.normalization.anomalies]
+
+  - id: dbms.normalization.1nf-2nf-3nf#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Functional dependencies
+    body: >
+      The normal forms are defined with **functional dependencies**. "A → B"
+      means: **if you know A, you know B**. Each value of A goes with exactly
+      one value of B.
+
+
+      - student_id → student_name: one id has one name.
+
+      - course_id → teacher: each course has one teacher.
+
+      - teacher → office: each teacher has one office.
+
+
+      Redundancy appears when a table holds a dependency whose left side
+      **isn't the whole key**: the same B gets repeated wherever A repeats.
+
+  - id: dbms.normalization.1nf-2nf-3nf#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three normal forms
+    body: >
+      - **1NF:** every cell holds **one atomic value**; no lists or repeating
+        groups such as phone1, phone2.
+
+      - **2NF:** 1NF, and no non-key column depends on **only part** of a
+        composite key (no *partial dependency*).
+
+      - **3NF:** 2NF, and no non-key column depends on **another non-key
+        column** (no *transitive dependency*).
+
+
+      A handy summary: every non-key column must depend on "**the key, the
+      whole key, and nothing but the key**".
+
+
+      A table with a single-column key is automatically in 2NF if it's in
+      1NF.
+
+  - id: dbms.normalization.1nf-2nf-3nf#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Normalising an enrolments table
+    intro: >
+      Table: student_id, course_id, student_name, teacher, office, grade. Key:
+      (student_id, course_id). One cell lists two phone numbers.
+    steps:
+      - text: "1NF: move phone numbers to a separate table, one number per row."
+        state: "atomic cells ✓"
+      - text: "2NF: student_name depends only on student_id, part of the key. Move it to students."
+        state: "students(student_id, student_name)"
+      - text: "teacher depends only on course_id. Move course_id, teacher and office to courses."
+        state: "enrolments(student_id, course_id, grade)"
+      - text: "3NF: in courses, office depends on teacher, not on the key. Move it to teachers."
+        state: "courses(course_id, teacher)"
+      - text: "Every non-key column now depends on its whole key and nothing else."
+        state: "4 tables · each fact once ✓"
+    takeaway: >
+      grade stays in enrolments: it depends on the whole key, the student
+      and the course together.
+
+  - id: dbms.normalization.1nf-2nf-3nf#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Working engineers rarely name the forms; they ask "is this fact
+        stored in more than one place?" That question gets you to about 3NF.
+
+      - **BCNF** (Boyce–Codd) is a slightly stricter 3NF; textbooks go on to
+        4NF and 5NF, but they rarely matter in practice.
+
+      - Most production OLTP schemas aim for **3NF**, then **denormalise**
+        selectively where reads are too slow.
+
+      - Tools like dbdiagram.io help you see dependencies when designing.
+    see: [dbms.normalization.denormalization]
+
+  - id: dbms.normalization.1nf-2nf-3nf#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **A → B**: knowing A tells you B.
+
+      - **1NF:** atomic values, no repeating groups.
+
+      - **2NF:** no dependency on **part** of the key.
+
+      - **3NF:** no dependency on **another non-key** column.
+
+      - "The key, the whole key, and nothing but the key."
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.normalization.1nf-2nf-3nf#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does 3NF require?
+    back: >
+      The table is in 2NF, and **no non-key column depends on another non-key
+      column**: there are no transitive dependencies.
+    deeper: >
+      In courses(course_id, teacher, office), office depends on teacher, not
+      directly on course_id. Moving office into a teachers table fixes it, so
+      each office is stored once.
+    teach: dbms.normalization.1nf-2nf-3nf#03
+
+  - id: dbms.normalization.1nf-2nf-3nf#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a partial dependency cause redundancy?
+    back: >
+      A column that depends on only **part** of the key repeats wherever that
+      part repeats. student_name is copied on every enrolment of that
+      student.
+    deeper: >
+      With key (student_id, course_id), a student in 6 courses has their
+      name stored 6 times. Moving it to a students table stores it once. That
+      fix is what 2NF asks for.
+    teach: dbms.normalization.1nf-2nf-3nf#04
+
+  - id: dbms.normalization.1nf-2nf-3nf#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A table in 1NF whose primary key is a single column can still violate 2NF.
+    answer: false
+    explain: >
+      2NF is about depending on **part** of a composite key. A single-column
+      key has no parts, so a 1NF table with one is automatically in 2NF.
+    teach: dbms.normalization.1nf-2nf-3nf#03
+
+  - id: dbms.normalization.1nf-2nf-3nf#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: "employees(emp_id, dept_id, dept_name), key emp_id. dept_name depends on dept_id. Which form is violated?"
+    options:
+      - "1NF"
+      - "2NF"
+      - "3NF"
+      - "None; it's fully normalised"
+    answer: 2
+    explain: >
+      dept_name depends on dept_id, a non-key column: a transitive
+      dependency, which breaks 3NF. 2NF holds because the key is a single
+      column.
+    teach: dbms.normalization.1nf-2nf-3nf#03

@@ -1,0 +1,175 @@
+concept: dbms.normalization.anomalies
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., ch. 7 (Relational Database Design)"
+  - "Elmasri & Navathe — Fundamentals of Database Systems, 7th ed., 14.1 (update anomalies)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.normalization.anomalies#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One big table, many small bugs
+    body: >
+      A college keeps everything in one table: each row has a student, the
+      course they take, the course's teacher and the teacher's office.
+
+
+      It's easy to start with. Then the teacher moves office and only half
+      the rows get updated. A new course can't be added until someone
+      enrols. The last student drops a course and the teacher's office
+      vanishes with them.
+
+
+      These are **anomalies**: bugs caused not by code, but by **storing the
+      same fact in many places**.
+
+  - id: dbms.normalization.anomalies#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Redundancy is the root cause
+    body: >
+      In the big table, "Prof. Rao's office is B-204" is repeated on **every
+      row** for every student in every course Rao teaches. That's
+      **redundancy**: one fact stored many times.
+
+
+      Redundancy wastes space, but the real problem is that the copies can
+      **disagree**. The database has no idea they're meant to be the same.
+
+
+      **Normalisation** fixes this by splitting tables so each fact is
+      stored **once**.
+    see: [dbms.normalization.1nf-2nf-3nf]
+
+  - id: dbms.normalization.anomalies#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three anomalies
+    body: >
+      - **Update anomaly:** changing one fact means updating many rows. Miss
+        one and the data contradicts itself: B-204 on some rows, C-110 on
+        others.
+
+      - **Insert anomaly:** you can't record a fact without an unrelated
+        one. A new course with no students has no row to live in.
+
+      - **Delete anomaly:** deleting one fact destroys another. Remove the
+        last student in a course and you lose who teaches it.
+
+  - id: dbms.normalization.anomalies#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Watching the anomalies happen
+    intro: >
+      Table enrolments: student, course, teacher, office. Rao teaches DBMS
+      in B-204; 120 students take DBMS.
+    steps:
+      - text: "Rao moves to C-110. An update script fails after 70 rows."
+        state: "70 rows C-110 · 50 rows B-204 ✗"
+      - text: "A new course, Compilers, is ready, but no one has enrolled yet. There's no student to put in the row."
+        state: "course can't be stored ✗"
+      - text: "Only one student takes Ethics; they drop it. Their row is deleted."
+        state: "Ethics' teacher lost ✗"
+      - text: "Split into students, courses (with teacher) and enrolments. Rao's office is stored once."
+        state: "update 1 row · no anomalies ✓"
+    takeaway: >
+      Each anomaly disappears once every fact has exactly one home.
+
+  - id: dbms.normalization.anomalies#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Data exported from a spreadsheet into one wide table is the classic
+        source of anomalies in real projects.
+
+      - Symptoms you'll see: the same customer with two different addresses,
+        or reports that disagree depending on which row they read.
+
+      - In OLTP databases like PostgreSQL and MySQL, teams normalise to avoid
+        this. Analytics warehouses deliberately allow some redundancy for
+        speed.
+    tools: [postgresql, mysql]
+    see: [dbms.normalization.denormalization]
+
+  - id: dbms.normalization.anomalies#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Anomalies come from **redundancy**: one fact stored many times.
+
+      - **Update:** copies disagree after a partial change.
+
+      - **Insert:** can't store a fact without another.
+
+      - **Delete:** removing one fact loses another.
+
+      - **Normalisation** gives each fact one home.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.normalization.anomalies#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an update anomaly?
+    back: >
+      When one fact is stored in **many rows**, changing it means updating
+      all of them; miss one and the data **contradicts itself**.
+    deeper: >
+      A teacher's office repeated on 120 enrolment rows can end up with two
+      different values after a partial update. Storing it once, in a
+      teachers or courses table, removes the risk.
+    teach: dbms.normalization.anomalies#03
+
+  - id: dbms.normalization.anomalies#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does redundancy cause bugs, not just wasted space?
+    back: >
+      The copies can **disagree**. The database doesn't know they should be
+      equal, so a partial update leaves conflicting versions of the truth.
+    deeper: >
+      Reports then give different answers depending on which row they read.
+      Normalisation removes the copies so there's nothing to disagree.
+    teach: dbms.normalization.anomalies#02
+
+  - id: dbms.normalization.anomalies#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Anomalies are caused by bugs in application code, so a better ORM prevents them.
+    answer: false
+    explain: >
+      They're caused by the **schema design**: storing one fact in many
+      places. Any program, however careful, can hit them. The fix is
+      splitting the tables.
+    teach: dbms.normalization.anomalies#02
+
+  - id: dbms.normalization.anomalies#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Deleting the last order for a product also loses the product's price. Which anomaly is this?
+    options:
+      - "Update anomaly"
+      - "Insert anomaly"
+      - "Delete anomaly"
+      - "Join anomaly"
+    answer: 2
+    explain: >
+      Removing one fact (the order) destroyed another (the price): a delete
+      anomaly. It happens because the price is only stored on order rows.
+    teach: dbms.normalization.anomalies#03
