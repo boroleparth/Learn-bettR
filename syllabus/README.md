@@ -2,7 +2,7 @@
 
 The syllabus is the **tree of everything Learn-bettR teaches**: domains, topics, optional subtopics and concepts, **in learning order**, with the metadata the app needs for ordering, search and filtering. Cards are written per concept in [`content/`](../content/) following [`docs/CARD-TEMPLATE.md`](../docs/CARD-TEMPLATE.md).
 
-Level: **fresher**. Depth and breadth grow later. Changes are logged in [`CHANGELOG.md`](CHANGELOG.md).
+Level: **fresher**. Depth and breadth grow later. Changes are logged in [`CHANGELOG.md`](CHANGELOG.md). Topics planned for later are in [`BACKLOG.md`](BACKLOG.md); a readable outline of the whole tree is in [`TREE.md`](TREE.md).
 
 **Size:** 527 concepts (485 in the main feed): 50 **brief** (first-year material) and 435 **full**.
 
