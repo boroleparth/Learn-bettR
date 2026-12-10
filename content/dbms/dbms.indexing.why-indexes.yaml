@@ -1,0 +1,182 @@
+concept: dbms.indexing.why-indexes
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Use The Index, Luke (use-the-index-luke.com) — Anatomy of an Index; The Where Clause"
+  - "PostgreSQL documentation — 11.1 Indexes: Introduction"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.indexing.why-indexes#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Fast at 1,000 rows, slow at 10 million
+    body: >
+      The login page was instant in testing. Six months after launch, with
+      10 million users, each login takes 3 seconds and the database CPU is
+      at 100%.
+
+
+      Nothing in the code changed. The query "find the user with this email"
+      just has to check **every row** now. The single most common fix for a
+      slow query is an **index**, and knowing when it helps is a core
+      backend skill.
+
+  - id: dbms.indexing.why-indexes#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Full table scan vs index lookup
+    body: >
+      Without help, the database answers a WHERE by reading the whole table
+      and testing every row: a **full table scan**. Its cost grows with the
+      table, **O(n)**.
+
+
+      An **index** is a separate, **sorted** structure holding one or more
+      columns' values, each with a pointer to its row. To find an email, the
+      database searches the index, about **O(log n)**, and jumps straight to
+      the row.
+
+
+      Like a book's index: you don't read 800 pages to find "deadlock"; you
+      look it up and turn to page 312.
+    see: [dbms.indexing.b-tree-index]
+
+  - id: dbms.indexing.why-indexes#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Same query, before and after
+    intro: >
+      users has 10 million rows. Query: the user whose email is
+      maya@example.com.
+    steps:
+      - text: "No index: the database reads every row and compares the email."
+        state: "10,000,000 rows checked"
+      - text: "Add an index on email. The database builds a sorted copy of all emails with row pointers."
+        state: "index built once"
+      - text: "Run the query again. It searches the index's few levels to find maya's entry."
+        state: "about 3–4 index pages read"
+      - text: "It follows the pointer and reads that one row."
+        state: "1 row read · milliseconds ✓"
+    takeaway: >
+      The index turned a scan of 10 million rows into a handful of page
+      reads, and the gap grows as the table grows.
+
+  - id: dbms.indexing.why-indexes#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: When an index doesn't help
+    body: >
+      - **The query returns most of the table.** If 60% of orders are
+        "paid", reading the whole table in order is cheaper than millions of
+        index jumps. The planner will choose a scan.
+
+      - **Small tables:** a scan of 200 rows is already fast.
+
+      - **The column is wrapped** in a function or expression, like
+        LOWER(email), unless the index is built on that same expression.
+
+      - **Leading wildcards:** LIKE '%gmail.com' has no starting point in
+        the sorted order.
+
+
+      Indexes help most for **selective** queries: ones that pick a few rows
+      from many.
+
+  - id: dbms.indexing.why-indexes#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Primary keys** and **UNIQUE** columns are indexed automatically in
+        PostgreSQL and MySQL.
+
+      - Columns you **filter, join or sort on** often are the usual
+        candidates, such as foreign keys and created_at.
+
+      - Find slow queries with PostgreSQL's `pg_stat_statements` or MySQL's
+        slow query log, then check them with `EXPLAIN`.
+
+      - Managed services like AWS RDS Performance Insights suggest which
+        queries need help.
+    tools: [postgresql, mysql, aws-rds]
+    see: [dbms.indexing.explain-plans]
+
+  - id: dbms.indexing.why-indexes#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Full table scan:** read every row, O(n).
+
+      - **Index:** a sorted copy of a column with row pointers, about
+        O(log n) lookups.
+
+      - Indexes help **selective** queries most.
+
+      - Functions on the column and leading wildcards defeat a normal index.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.indexing.why-indexes#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a database index?
+    back: >
+      A separate, **sorted** structure of one or more columns' values, each
+      pointing to its row, so the database can find matching rows without
+      scanning the whole table.
+    deeper: >
+      Most indexes are B-trees, giving about O(log n) lookups. The database
+      keeps the index in sync on every insert, update and delete.
+    teach: dbms.indexing.why-indexes#02
+
+  - id: dbms.indexing.why-indexes#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might the database ignore an index and scan the whole table instead?
+    back: >
+      If the query matches a **large share** of rows, reading the table in
+      one sweep is cheaper than jumping through the index for each row.
+    deeper: >
+      The query planner estimates both costs from table statistics. Indexes
+      win when the query is selective, picking a few rows from many.
+    teach: dbms.indexing.why-indexes#04
+
+  - id: dbms.indexing.why-indexes#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An index on email speeds up WHERE LOWER(email) = 'a@b.com'.
+    answer: false
+    explain: >
+      The index is sorted by email, not by LOWER(email). You need an index on
+      that expression, or store emails already lower-cased.
+    teach: dbms.indexing.why-indexes#04
+
+  - id: dbms.indexing.why-indexes#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which query benefits MOST from an index on the filtered column?
+    options:
+      - "Orders where status = 'paid' (70% of rows)"
+      - "Users where email = one given address"
+      - "All rows of a 50-row settings table"
+      - "Products where name LIKE '%phone'"
+    answer: 1
+    explain: >
+      One email among millions is highly selective. 70% of rows is cheaper to
+      scan, 50 rows is already fast, and a leading wildcard can't use the
+      index.
+    teach: dbms.indexing.why-indexes#04

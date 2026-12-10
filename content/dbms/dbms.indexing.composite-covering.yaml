@@ -1,0 +1,183 @@
+concept: dbms.indexing.composite-covering
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 11.3 Multicolumn Indexes; 11.9 Index-Only Scans and Covering Indexes (INCLUDE, since 11)"
+  - "MySQL 8.0 Reference Manual — Multiple-Column Indexes (leftmost prefix)"
+  - "Use The Index, Luke — Concatenated Indexes"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.indexing.composite-covering#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Sorted by surname, then first name
+    body: >
+      A phone book sorted by **surname, then first name** makes "Sharma,
+      Priya" instant, and "all the Sharmas" easy. But "everyone named Priya"?
+      You'd have to read the whole book.
+
+
+      Indexes on **several columns** work exactly like that. Column order
+      decides which queries they help. Get it right and one index serves many
+      queries; get it wrong and it serves none.
+
+  - id: dbms.indexing.composite-covering#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Composite indexes and the leftmost rule
+    body: >
+      A **composite index** (multi-column index) on (city, created_at)
+      sorts entries by city, and **within each city** by created_at.
+
+
+      The **leftmost prefix rule**: the index helps queries that filter on
+      its **leading columns**, in order.
+
+      - city = 'Pune': yes.
+
+      - city = 'Pune' AND created_at > last week: yes, and very well.
+
+      - created_at > last week alone: **no**, because the dates are
+        scattered across every city.
+
+
+      A useful habit: put columns compared with **=** first and range
+      columns (>, BETWEEN) last.
+
+  - id: dbms.indexing.composite-covering#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Covering indexes
+    body: >
+      Normally an index lookup has two steps: find the key, then fetch the
+      row from the table for the other columns.
+
+
+      If the index **already contains every column the query needs**, the
+      second step is skipped. That's a **covering index**, and the plan is
+      called an **index-only scan**.
+
+
+      Example: SELECT created_at, total WHERE city = 'Pune'. An index on
+      (city, created_at, total) answers it alone.
+
+
+      PostgreSQL 11+ can add non-key columns with `INCLUDE`, so they're stored
+      in the index without affecting its order.
+
+  - id: dbms.indexing.composite-covering#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Three queries, one index
+    intro: >
+      orders has 5 million rows and an index on (customer_id, status).
+    steps:
+      - text: "customer_id = 7: leading column, so jump to customer 7's entries."
+        state: "index used ✓"
+      - text: "customer_id = 7 AND status = 'paid': both columns; jump straight to those."
+        state: "index used, narrower ✓"
+      - text: "status = 'paid' alone: statuses are spread across every customer."
+        state: "leading column missing ✗"
+      - text: "Selecting only customer_id and status for customer 7: everything is in the index."
+        state: "index-only scan ✓"
+    takeaway: >
+      Order matters: (customer_id, status) is not the same index as (status,
+      customer_id).
+
+  - id: dbms.indexing.composite-covering#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** `EXPLAIN` shows **Index Only Scan** for covering
+        queries; MySQL shows "Using index" in the Extra column.
+
+      - In PostgreSQL, index-only scans also need the table's visibility map
+        to be current, which VACUUM maintains.
+
+      - An index on (a, b) usually makes a separate index on (a) redundant.
+
+      - PostgreSQL and MySQL 8.0.13+ can also "skip scan" in some cases, but
+        don't design around it.
+    tools: [postgresql, mysql]
+    see: [dbms.indexing.explain-plans]
+
+  - id: dbms.indexing.composite-covering#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **composite index** sorts by its first column, then the next.
+
+      - **Leftmost prefix:** it helps queries on its leading columns.
+
+      - Equality columns first; range columns last.
+
+      - A **covering index** holds every needed column: no table lookup.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.indexing.composite-covering#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a covering index?
+    back: >
+      An index that contains **every column a query needs**, so the database
+      answers from the index alone without reading the table: an
+      **index-only scan**.
+    deeper: >
+      PostgreSQL 11+ lets you add extra columns with INCLUDE, so they're
+      carried in the index without changing its sort order.
+    teach: dbms.indexing.composite-covering#03
+
+  - id: dbms.indexing.composite-covering#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can't an index on (city, created_at) help a query filtering only on created_at?
+    back: >
+      The index is sorted by **city first**. Dates are only in order
+      **within** each city, so a given date range is scattered across the
+      whole index.
+    deeper: >
+      This is the leftmost prefix rule. For date-only queries, add a separate
+      index on created_at, or put created_at first if that's the main query.
+    teach: dbms.indexing.composite-covering#02
+
+  - id: dbms.indexing.composite-covering#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Indexes on (a, b) and (b, a) are interchangeable.
+    answer: false
+    explain: >
+      Column order decides the sort. (a, b) helps queries on a; (b, a) helps
+      queries on b. Each serves different filters.
+    teach: dbms.indexing.composite-covering#04
+
+  - id: dbms.indexing.composite-covering#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: "A common query is: status = 'open' AND created_at after a date. Which index fits best?"
+    options:
+      - "(created_at, status)"
+      - "(status, created_at)"
+      - "(created_at) only"
+      - "(status) only"
+    answer: 1
+    explain: >
+      Equality column first, range column last: jump to status 'open', then
+      read its dates in order. With created_at first, the range comes first
+      and status can't narrow the jump.
+    teach: dbms.indexing.composite-covering#02

@@ -1,0 +1,159 @@
+concept: dbms.indexing.index-costs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 28.2 The Cumulative Statistics System (pg_stat_user_indexes); CREATE INDEX CONCURRENTLY"
+  - "Use The Index, Luke — Insert, Delete and Update (index write cost)"
+  - "PostgreSQL documentation — 73.7 Heap-Only Tuples (HOT)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.indexing.index-costs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Twelve indexes and slow inserts
+    body: >
+      An orders table has collected 12 indexes over the years, each added to
+      fix one slow report. Now checkout inserts take five times longer, the
+      indexes use more disk than the data, and nobody knows which are still
+      needed.
+
+
+      Indexes make reads faster, but **every one has a price** paid on every
+      write and in storage. Senior engineers are judged as much on the
+      indexes they remove as on the ones they add.
+    see: [dbms.indexing.why-indexes]
+
+  - id: dbms.indexing.index-costs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Where the cost comes from
+    body: >
+      - **Writes:** every INSERT must add an entry to **every** index on the
+        table. Every DELETE must remove them. An UPDATE that changes an
+        indexed column must update that index too.
+
+      - **Page splits:** keeping a B-tree sorted sometimes means splitting
+        full pages, extra work and fragmentation.
+
+      - **Storage and memory:** indexes take disk space, and they compete
+        with table data for the database's memory cache.
+
+      - **Planning:** more indexes give the planner more options to weigh,
+        and occasionally it picks a bad one.
+
+  - id: dbms.indexing.index-costs#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One insert, many writes
+    intro: >
+      orders has a primary key plus 5 secondary indexes. A customer places
+      one order.
+    steps:
+      - text: "Write the row into the table."
+        state: "1 table write"
+      - text: "Add the new key to the primary key index."
+        state: "2 writes"
+      - text: "Add entries to each of the 5 secondary indexes, each in its own sorted place."
+        state: "7 writes"
+      - text: "Log all of it to the WAL for durability."
+        state: "7 changes logged"
+      - text: "Drop 3 indexes that no query uses."
+        state: "4 writes per insert ✓"
+    takeaway: >
+      Each index multiplies write work. Unused indexes are pure cost.
+
+  - id: dbms.indexing.index-costs#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Managing indexes at work
+    body: >
+      - **Find unused indexes:** PostgreSQL's `pg_stat_user_indexes` shows
+        how often each index is scanned; MySQL has
+        `sys.schema_unused_indexes`.
+
+      - **Build safely:** a plain CREATE INDEX blocks writes in PostgreSQL;
+        `CREATE INDEX CONCURRENTLY` doesn't, but is slower.
+
+      - **Partial indexes** in PostgreSQL index only some rows, such as only
+        unshipped orders, keeping them small.
+
+      - Write-heavy tables, like logs and events, get as few indexes as
+        possible.
+    tools: [postgresql, mysql]
+
+  - id: dbms.indexing.index-costs#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Every index slows **inserts, deletes** and updates to its columns.
+
+      - Indexes use **disk** and compete for **memory**.
+
+      - Find and drop **unused** indexes.
+
+      - Build indexes on live tables with **CONCURRENTLY** in PostgreSQL.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.indexing.index-costs#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the main costs of adding an index?
+    back: >
+      **Slower writes** (every insert and delete updates it), **extra disk
+      space**, and **memory** pressure, as it competes with table data for
+      cache.
+    deeper: >
+      Updates only pay if they change an indexed column. Page splits to keep
+      the tree sorted add further write work.
+    teach: dbms.indexing.index-costs#02
+
+  - id: dbms.indexing.index-costs#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is it worth dropping an index that no query uses?
+    back: >
+      It gives **no read benefit** but still costs work on **every write**,
+      plus storage and memory.
+    deeper: >
+      PostgreSQL's pg_stat_user_indexes shows a scan count of zero for such
+      indexes. Check replicas and rare monthly jobs before dropping one.
+    teach: dbms.indexing.index-costs#03
+
+  - id: dbms.indexing.index-costs#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In PostgreSQL, a plain CREATE INDEX on a busy table lets writes continue normally while it builds.
+    answer: false
+    explain: >
+      A plain CREATE INDEX blocks writes until it finishes. CREATE INDEX
+      CONCURRENTLY avoids that, at the cost of a slower build.
+    teach: dbms.indexing.index-costs#04
+
+  - id: dbms.indexing.index-costs#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: An events table gets 50,000 inserts a second and is read rarely. What's the best index strategy?
+    options:
+      - "Index every column for flexibility"
+      - "Keep indexes to the minimum the rare reads need"
+      - "Add indexes and rebuild them hourly"
+      - "Use only hash indexes"
+    answer: 1
+    explain: >
+      Every index multiplies write work, which dominates here. Keep only what
+      the reads truly need.
+    teach: dbms.indexing.index-costs#04

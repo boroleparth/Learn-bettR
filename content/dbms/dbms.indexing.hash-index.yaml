@@ -1,0 +1,168 @@
+concept: dbms.indexing.hash-index
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 11.2 Index Types (Hash); 72 Hash Indexes (WAL-logged since 10)"
+  - "MySQL 8.0 Reference Manual — Comparison of B-Tree and Hash Indexes; Adaptive Hash Index"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.indexing.hash-index#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Exact matches, and nothing else
+    body: >
+      A coat check hands you ticket 214. To get your coat back, the
+      attendant goes straight to hook 214, no searching. But ask "give me
+      all coats on hooks 200 to 250, in order" and the system is no help.
+
+
+      A **hash index** works like that coat check: brilliant at **exact
+      lookups**, useless for **ranges** and **sorting**. Knowing that
+      trade-off is why B-trees are the default and hash indexes are a niche
+      tool.
+    see: [dsa.hashing.hash-table]
+
+  - id: dbms.indexing.hash-index#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How a hash index works
+    body: >
+      A **hash index** runs each key through a **hash function**, which
+      turns it into a number that picks a **bucket**. The bucket holds
+      pointers to the matching rows.
+
+
+      To look up a key, hash it, go to that bucket, done: about **O(1)**,
+      independent of table size.
+
+
+      But hashing **scrambles order**: "apple" and "apples" land in unrelated
+      buckets. So a hash index supports only **equality** (=). It can't
+      answer `<`, `>`, BETWEEN, prefixes or ORDER BY.
+
+  - id: dbms.indexing.hash-index#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One lookup, one failed range
+    intro: >
+      A sessions table has a hash index on token. Two queries arrive.
+    steps:
+      - text: "Query 1: the session with token = 'x9f2'. Hash 'x9f2' to get bucket 5,117."
+        state: "bucket 5,117"
+      - text: "Read that bucket, check the stored hash, follow the pointer to the row."
+        state: "1 row found · ~O(1) ✓"
+      - text: "Query 2: tokens between 'a' and 'c'. Neighbouring tokens sit in random buckets."
+        state: "no order to follow"
+      - text: "The hash index can't help; the database scans the table or uses another index."
+        state: "full scan ✗"
+    takeaway: >
+      Hash indexes answer "exactly this value?" very fast and nothing else.
+
+  - id: dbms.indexing.hash-index#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** supports `USING hash`. Since version 10 they're
+        crash-safe and replicated; before that, they weren't, so old advice
+        says to avoid them.
+
+      - In practice a **B-tree** is nearly as fast for equality and also
+        does ranges, so most teams never create hash indexes.
+
+      - **MySQL InnoDB** doesn't let you create hash indexes on tables; it
+        builds an internal **adaptive hash index** automatically for hot
+        lookups.
+
+      - **Redis** and other key-value stores are hash tables at heart.
+    tools: [postgresql, mysql, redis]
+
+  - id: dbms.indexing.hash-index#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Hash index vs B-tree index
+    columns: [Hash, B-tree]
+    rows:
+      - [Equality lookups, "About O(1)", "About O(log n)"]
+      - [Ranges and prefixes, "No", "Yes"]
+      - [ORDER BY, "No", "Yes"]
+      - [Default type, "No", "Yes, in PostgreSQL and MySQL"]
+    takeaway: >
+      B-trees do everything well; hash indexes do one thing slightly better.
+
+  - id: dbms.indexing.hash-index#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A hash index maps each key to a **bucket** via a hash function.
+
+      - Equality lookups are about **O(1)**.
+
+      - **No ranges, prefixes or sorting**: hashing destroys order.
+
+      - B-trees are the default because they handle all cases.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.indexing.hash-index#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What kind of query can a hash index speed up?
+    back: >
+      Only **equality** lookups, such as token = 'x9f2'. Hash the value, go to
+      its bucket, follow the pointer.
+    deeper: >
+      Ranges, prefixes and ORDER BY need sorted order, which hashing destroys.
+      For those, the database falls back to a B-tree or a scan.
+    teach: dbms.indexing.hash-index#02
+
+  - id: dbms.indexing.hash-index#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can't a hash index answer a range query like price BETWEEN 100 AND 200?
+    back: >
+      A hash function **scatters** keys: 100 and 101 land in unrelated
+      buckets. There's no order to walk from 100 to 200.
+    deeper: >
+      A B-tree keeps keys sorted, so it finds 100 and walks the leaves until
+      200. That flexibility is why B-trees are the default.
+    teach: dbms.indexing.hash-index#03
+
+  - id: dbms.indexing.hash-index#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: PostgreSQL hash indexes are still unsafe to use because they aren't crash-safe.
+    answer: false
+    explain: >
+      That was true before PostgreSQL 10. Since then they're WAL-logged,
+      crash-safe and replicated. B-trees are still usually the better choice.
+    teach: dbms.indexing.hash-index#04
+
+  - id: dbms.indexing.hash-index#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which query could a hash index on created_at help?
+    options:
+      - "created_at > last week"
+      - "ORDER BY created_at"
+      - "created_at = one exact timestamp"
+      - "created_at BETWEEN two dates"
+    answer: 2
+    explain: >
+      Only the exact-match query. Ranges and sorting need ordered keys, which
+      a hash index doesn't keep.
+    teach: dbms.indexing.hash-index#05

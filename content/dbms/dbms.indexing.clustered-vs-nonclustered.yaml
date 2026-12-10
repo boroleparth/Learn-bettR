@@ -1,0 +1,203 @@
+concept: dbms.indexing.clustered-vs-nonclustered
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MySQL 8.0 Reference Manual — Clustered and Secondary Indexes (InnoDB)"
+  - "PostgreSQL documentation — CLUSTER; 73.1 Database File Layout (heap storage)"
+  - "Microsoft SQL documentation — Clustered and nonclustered indexes described"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.indexing.clustered-vs-nonclustered#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The phone book and the index
+    body: >
+      A phone book is **sorted by surname**: the entries themselves are in
+      that order, so finding "Sharma" takes you straight to the data. That
+      book can only be sorted **one** way.
+
+
+      A textbook's index at the back is different: a separate list that
+      **points** to pages.
+
+
+      Databases have both kinds. A **clustered index** decides the order the
+      rows are physically stored in; a **non-clustered index** is a separate
+      list of pointers. "What's the difference?" is a classic interview
+      question.
+
+  - id: dbms.indexing.clustered-vs-nonclustered#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Clustered indexes
+    body: >
+      In a **clustered index**, the table's rows are **stored inside the
+      index**, in key order. The leaf level of the B-tree *is* the data.
+
+
+      - A table can have **only one**, since rows can only be stored in one
+        order.
+
+      - Range queries on the key are very fast: matching rows sit next to
+        each other on disk.
+
+      - Finding a row by key needs **no extra hop**.
+
+
+      In **MySQL InnoDB**, the primary key is always the clustered index.
+    see: [dbms.indexing.b-tree-index]
+
+  - id: dbms.indexing.clustered-vs-nonclustered#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Non-clustered (secondary) indexes
+    body: >
+      A **non-clustered index**, also called a **secondary index**, is a
+      separate structure: sorted keys with a **pointer to the row**.
+
+
+      - A table can have **many**.
+
+      - A lookup usually needs **two steps**: find the key in the index,
+        then fetch the row.
+
+
+      What the pointer is depends on the database:
+
+      - **InnoDB:** the row's **primary key**, so the second step is another
+        lookup in the clustered index.
+
+      - **PostgreSQL:** the row's physical location in the table, since
+        PostgreSQL tables aren't clustered.
+
+  - id: dbms.indexing.clustered-vs-nonclustered#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two lookups in MySQL InnoDB
+    intro: >
+      users has primary key id (clustered) and a secondary index on email.
+    steps:
+      - text: "Find id = 42: search the clustered index. The leaf holds the full row."
+        state: "1 tree search · row found ✓"
+      - text: "Find email = maya@example.com: search the email index first."
+        state: "found: email → id 42"
+      - text: "The secondary index stores the primary key, so search the clustered index for id 42."
+        state: "2nd tree search"
+      - text: "The leaf holds the full row."
+        state: "2 tree searches · row found ✓"
+    takeaway: >
+      Secondary lookups cost an extra hop. That's also why a long primary
+      key in InnoDB makes every secondary index bigger.
+
+  - id: dbms.indexing.clustered-vs-nonclustered#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **MySQL InnoDB** clusters on the primary key; with none, it uses
+        the first UNIQUE NOT NULL index, or a hidden row id.
+
+      - **PostgreSQL** stores tables as an unordered **heap**; all its
+        indexes are non-clustered. The `CLUSTER` command reorders a table
+        once, but new rows don't keep that order.
+
+      - **SQL Server** lets you choose which index is clustered.
+
+      - InnoDB tip: a short, increasing primary key keeps inserts cheap and
+        secondary indexes small.
+    tools: [mysql, postgresql]
+    see: [dbms.relational.surrogate-natural-keys]
+
+  - id: dbms.indexing.clustered-vs-nonclustered#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Clustered vs non-clustered
+    columns: [Clustered, Non-clustered]
+    rows:
+      - [Holds, "The rows themselves", "Keys plus row pointers"]
+      - [Per table, "At most one", "Many"]
+      - [Lookup, "One step", "Index, then row"]
+      - [Example, "InnoDB primary key", "Index on email"]
+    takeaway: >
+      The clustered index is the table's storage order; others are side
+      indexes that point into it.
+
+  - id: dbms.indexing.clustered-vs-nonclustered#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Clustered:** rows stored in index order; only **one** per table.
+
+      - **Non-clustered:** separate index with pointers; many per table.
+
+      - InnoDB clusters on the **primary key**; secondaries store the PK.
+
+      - PostgreSQL tables are heaps: **no** clustered index is maintained.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.indexing.clustered-vs-nonclustered#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a clustered index?
+    back: >
+      An index whose leaf level **is the table's rows**, stored in key order.
+      Since rows can only be ordered one way, a table has **at most one**.
+    deeper: >
+      In MySQL InnoDB, the primary key is the clustered index. Range scans on
+      it are fast because matching rows are physically next to each other.
+    teach: dbms.indexing.clustered-vs-nonclustered#02
+
+  - id: dbms.indexing.clustered-vs-nonclustered#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a long primary key make every InnoDB secondary index larger?
+    back: >
+      Each secondary index entry **stores the primary key** as its pointer to
+      the row. A longer key is copied into every entry of every secondary
+      index.
+    deeper: >
+      A 16-byte UUID instead of an 8-byte integer doubles that part of each
+      entry, across all secondary indexes. That's one reason InnoDB favours
+      short, increasing keys.
+    teach: dbms.indexing.clustered-vs-nonclustered#04
+
+  - id: dbms.indexing.clustered-vs-nonclustered#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: PostgreSQL automatically keeps every table physically sorted by its primary key.
+    answer: false
+    explain: >
+      PostgreSQL tables are unordered heaps. The CLUSTER command sorts a table
+      once, but new and updated rows don't keep that order.
+    teach: dbms.indexing.clustered-vs-nonclustered#05
+
+  - id: dbms.indexing.clustered-vs-nonclustered#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In MySQL InnoDB, what does a secondary index on email store alongside each email?
+    options:
+      - "The full row"
+      - "The row's primary key"
+      - "A physical disk address"
+      - "Nothing; it only stores emails"
+    answer: 1
+    explain: >
+      InnoDB secondary indexes point to rows by primary key, then search the
+      clustered index. PostgreSQL, by contrast, stores a physical location.
+    teach: dbms.indexing.clustered-vs-nonclustered#03

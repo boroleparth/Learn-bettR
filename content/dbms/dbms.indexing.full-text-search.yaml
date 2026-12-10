@@ -1,0 +1,166 @@
+concept: dbms.indexing.full-text-search
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 12 Full Text Search (tsvector, tsquery, GIN indexes)"
+  - "Elasticsearch Guide — Similarity module (BM25 default)"
+  - "Manning, Raghavan & Schütze — Introduction to Information Retrieval, ch. 1 (inverted index)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.indexing.full-text-search#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why LIKE '%laptop%' doesn't scale
+    body: >
+      A shop's search box runs `name LIKE '%laptop%'`. It's slow, because the
+      leading wildcard defeats a normal index. It misses "laptops" and
+      "Laptop". And it can't rank the best match first.
+
+
+      Real search needs a different kind of index: one built around
+      **words**, not whole column values. That's **full-text search**, and the
+      structure behind it, the **inverted index**, also powers Google and
+      Elasticsearch.
+    see: [dbms.indexing.why-indexes]
+
+  - id: dbms.indexing.full-text-search#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The inverted index
+    body: >
+      An **inverted index** maps **each word to the list of documents** that
+      contain it, like the index at the back of a book.
+
+
+      Before indexing, text is **analysed**:
+
+      - split into words (**tokenised**);
+
+      - lower-cased;
+
+      - reduced to a root form (**stemming**: "laptops" becomes "laptop");
+
+      - very common **stop words** like "the" are dropped.
+
+
+      A search runs the same analysis on the query, then looks up each word's
+      list and **intersects** them. Results are **ranked** by relevance, for
+      example favouring rare words that appear often in a document.
+
+  - id: dbms.indexing.full-text-search#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building and searching the index
+    intro: >
+      Three products: 1 "Wireless Laptops", 2 "Laptop bag", 3 "Wireless
+      mouse". A user searches "wireless laptop".
+    steps:
+      - text: "Analyse each name: lower-case and stem."
+        state: "laptops becomes laptop; all lower-case"
+      - text: "Build the inverted index: word → product ids."
+        state: "wireless: 1,3 · laptop: 1,2 · bag: 2"
+      - text: "Analyse the query the same way."
+        state: "query: wireless, laptop"
+      - text: "Look up both lists. Product 1 has both words; 2 and 3 have one."
+        state: "1 ranked first, then 2 and 3"
+    takeaway: >
+      Lookups go word by word, not row by row, so search stays fast however
+      many documents there are.
+
+  - id: dbms.indexing.full-text-search#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** has built-in full-text search: text becomes a
+        `tsvector`, queries a `tsquery`, indexed with a **GIN** index. Good
+        enough for many apps.
+
+      - **MySQL** offers `FULLTEXT` indexes with MATCH … AGAINST.
+
+      - **Elasticsearch** and OpenSearch, built on Lucene, are dedicated
+        search engines with typo tolerance, facets and **BM25** ranking.
+
+      - Common pattern: PostgreSQL is the source of truth; changes are copied
+        into Elasticsearch for search.
+    tools: [postgresql, mysql, elasticsearch]
+
+  - id: dbms.indexing.full-text-search#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An **inverted index** maps words to the documents containing them.
+
+      - Text is **tokenised, lower-cased, stemmed**; stop words dropped.
+
+      - Results are **ranked** by relevance.
+
+      - PostgreSQL uses **tsvector + GIN**; Elasticsearch is the dedicated
+        option.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.indexing.full-text-search#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an inverted index?
+    back: >
+      A map from **each word to the list of documents** containing it, so a
+      search looks up the query's words instead of scanning every document.
+    deeper: >
+      It's called inverted because a document normally lists its words; here
+      each word lists its documents. Elasticsearch, Lucene and PostgreSQL's
+      GIN indexes for full-text search all use it.
+    teach: dbms.indexing.full-text-search#02
+
+  - id: dbms.indexing.full-text-search#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is LIKE '%word%' a poor way to build search?
+    back: >
+      The leading wildcard **can't use a B-tree index**, so every row is
+      scanned. It also misses word forms like plurals and can't **rank**
+      results.
+    deeper: >
+      Full-text search analyses text into words and stems, indexes them in an
+      inverted index, and ranks matches by relevance.
+    teach: dbms.indexing.full-text-search#01
+
+  - id: dbms.indexing.full-text-search#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You need Elasticsearch to do any full-text search; PostgreSQL can't.
+    answer: false
+    explain: >
+      PostgreSQL has built-in full-text search with tsvector, tsquery and GIN
+      indexes. Elasticsearch adds richer features at larger scale.
+    teach: dbms.indexing.full-text-search#04
+
+  - id: dbms.indexing.full-text-search#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A user searches "running shoes" and a product called "Run Shoe" matches. Which step made that possible?
+    options:
+      - "Stemming during analysis"
+      - "A B-tree index"
+      - "Stop-word removal"
+      - "ORDER BY"
+    answer: 0
+    explain: >
+      Stemming reduces "running" and "run", "shoes" and "shoe", to the same
+      roots on both sides. Stop-word removal only drops common words like
+      "the".
+    teach: dbms.indexing.full-text-search#02

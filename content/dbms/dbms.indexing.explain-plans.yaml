@@ -1,0 +1,182 @@
+concept: dbms.indexing.explain-plans
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 14.1 Using EXPLAIN; EXPLAIN (ANALYZE, BUFFERS)"
+  - "MySQL 8.0 Reference Manual — EXPLAIN Output Format; EXPLAIN ANALYZE (8.0.18+)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.indexing.explain-plans#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Stop guessing why it's slow
+    body: >
+      A query takes 4 seconds. You add an index. Still 4 seconds. You add
+      another. Still 4 seconds.
+
+
+      Guessing is the slow way. Every SQL database will tell you **exactly
+      how** it plans to run a query, and how long each step really took, if
+      you ask with **EXPLAIN**. Reading a plan is the skill that separates
+      "I added an index" from "I fixed the query".
+
+  - id: dbms.indexing.explain-plans#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What EXPLAIN shows
+    body: >
+      Put `EXPLAIN` before a query and the database returns its **plan**: a
+      tree of steps, such as scans, joins and sorts, with the planner's
+      **estimated** cost and row count for each.
+
+
+      `EXPLAIN ANALYZE` actually **runs** the query and adds the **real**
+      rows and time per step.
+
+
+      Read it **inside out**: the most indented steps run first and feed
+      their parents.
+
+
+      The key check: compare **estimated rows** with **actual rows**. A big
+      mismatch means stale statistics, and the planner chose based on a bad
+      guess.
+
+  - id: dbms.indexing.explain-plans#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Scan types to recognise
+    body: >
+      In PostgreSQL plans:
+
+      - **Seq Scan:** reads the whole table. Fine for small tables; a red
+        flag on big ones with selective filters.
+
+      - **Index Scan:** walks an index, then fetches each row.
+
+      - **Index Only Scan:** answered from the index alone.
+
+      - **Bitmap Heap Scan:** collects matches from an index, then reads the
+        table pages in order. Used for medium-sized results.
+
+
+      Joins appear as **Nested Loop**, **Hash Join** or **Merge Join**.
+
+  - id: dbms.indexing.explain-plans#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing a slow query with a plan
+    intro: >
+      Orders for customer 7 take 2 seconds on a 5-million-row table. Run
+      EXPLAIN ANALYZE.
+    steps:
+      - text: "The plan shows Seq Scan on orders with a filter on customer_id."
+        state: "5,000,000 rows read · 2,000 ms"
+      - text: "Rows removed by filter: 4,999,950. Only 50 rows were needed."
+        state: "selective query, no index"
+      - text: "Create an index on orders.customer_id."
+        state: "index built"
+      - text: "Run EXPLAIN ANALYZE again: Index Scan using the new index."
+        state: "50 rows read · 0.3 ms ✓"
+    takeaway: >
+      The plan told you what was wrong (a full scan for 50 rows) and proved
+      the fix worked.
+
+  - id: dbms.indexing.explain-plans#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL:** `EXPLAIN (ANALYZE, BUFFERS)` also shows memory and
+        disk reads. Paste plans into explain.depesz.com to read them easily.
+
+      - **MySQL:** EXPLAIN's type column shows `ALL` for a full scan and
+        `ref` or `range` for index use; `EXPLAIN ANALYZE` exists since 8.0.18.
+
+      - Careful: EXPLAIN ANALYZE **really runs** the statement, so an UPDATE
+        or DELETE changes data unless you wrap it in a transaction and roll
+        back.
+
+      - Run `ANALYZE` to refresh statistics when estimates are badly off.
+    tools: [postgresql, mysql]
+
+  - id: dbms.indexing.explain-plans#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **EXPLAIN** shows the plan; **EXPLAIN ANALYZE** runs it and shows
+        real numbers.
+
+      - Read plans **inside out**.
+
+      - **Seq Scan** on a big table with few results suggests a missing
+        index.
+
+      - Big estimate vs actual gaps mean stale **statistics**.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.indexing.explain-plans#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between EXPLAIN and EXPLAIN ANALYZE?
+    back: >
+      **EXPLAIN** shows the planned steps with **estimated** costs and rows.
+      **EXPLAIN ANALYZE** actually **runs** the query and adds real row
+      counts and timings.
+    deeper: >
+      Comparing estimated and actual rows reveals stale statistics. Because
+      ANALYZE executes the statement, wrap data-changing queries in a
+      transaction and roll back.
+    teach: dbms.indexing.explain-plans#02
+
+  - id: dbms.indexing.explain-plans#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a large gap between estimated and actual rows matter?
+    back: >
+      The planner chose its plan from the **estimate**. If it's far off, it
+      may have picked the wrong scan or join type.
+    deeper: >
+      Running ANALYZE refreshes the table statistics. Skewed data or
+      correlated columns can also fool the estimates.
+    teach: dbms.indexing.explain-plans#02
+
+  - id: dbms.indexing.explain-plans#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: EXPLAIN ANALYZE on a DELETE only shows the plan and never removes any rows.
+    answer: false
+    explain: >
+      EXPLAIN ANALYZE **executes** the statement, so the rows really are
+      deleted. Wrap it in BEGIN and ROLLBACK to test safely.
+    teach: dbms.indexing.explain-plans#05
+
+  - id: dbms.indexing.explain-plans#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A PostgreSQL plan shows Seq Scan on a 5-million-row table returning 50 rows. What's the most likely fix?
+    options:
+      - "Add an index on the filtered column"
+      - "Add more RAM"
+      - "Switch to UNION ALL"
+      - "Use a materialised view of the whole table"
+    answer: 0
+    explain: >
+      Reading 5 million rows to return 50 means no useful index exists for
+      that filter. An index turns it into a short Index Scan.
+    teach: dbms.indexing.explain-plans#04
