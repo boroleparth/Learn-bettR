@@ -1,0 +1,58 @@
+concept: dsa.sorting.simple-sorts
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §2.1 (Elementary sorts)"
+  - "Peters — listsort.txt (Timsort design notes, CPython source)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.sorting.simple-sorts#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Bubble, selection and insertion sort
+    body: >
+      - **Bubble sort**: repeatedly swap neighbours that are out of order.
+
+      - **Selection sort**: each pass, find the smallest remaining item and
+        put it next.
+
+      - **Insertion sort**: take items one by one and insert each into its
+        place in the sorted part, like sorting playing cards in your hand.
+
+
+      All three are **O(n²)**, too slow for big data. But **insertion sort**
+      is excellent on **small or nearly sorted** input: on almost-sorted data
+      it runs in close to O(n). That's why real library sorts, including
+      Timsort, use insertion sort for small pieces.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.sorting.simple-sorts#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does insertion sort work, and when is it a good choice?
+    back: >
+      It takes each item and **inserts it into the sorted part** to its left.
+      It's O(n²) in general but fast on **small or nearly sorted** data.
+    deeper: >
+      On nearly sorted input, each item moves only a little, so the total work
+      is close to O(n). Library sorts switch to insertion sort for tiny
+      sub-arrays for this reason.
+    teach: dsa.sorting.simple-sorts#01
+
+  - id: dsa.sorting.simple-sorts#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A list of 20 items is already almost in order. Which simple sort handles it best?
+    options: ["Selection sort", "Insertion sort", "Bubble sort with no early exit", "None; always use merge sort"]
+    answer: 1
+    explain: >
+      Insertion sort barely moves items that are nearly in place, so it's
+      close to linear here. Selection sort scans everything regardless.
+    teach: dsa.sorting.simple-sorts#01

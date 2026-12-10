@@ -1,0 +1,63 @@
+concept: dsa.sorting.why-sort
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Knuth — The Art of Computer Programming, vol. 3, ch. 5 (Sorting: introduction)"
+  - "Skiena — The Algorithm Design Manual, 3rd ed., §4.1 (Applications of sorting)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.sorting.why-sort#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Sorted data is easier data
+    body: >
+      Sorting is one of the most common operations in software, because
+      sorted data makes other jobs easy:
+
+      - **Searching**: binary search needs sorted data.
+
+      - **Duplicates** end up next to each other, so one pass finds them.
+
+      - **Merging** two sorted lists takes a single pass.
+
+      - **Ranking and top-N**: highest scores, newest orders.
+
+      - **Grouping** related records together.
+
+
+      Databases sort for ORDER BY, for some joins, and their indexes keep data
+      in sorted order. Good sorting takes **O(n log n)**, the best possible
+      for comparison-based sorts.
+    see: [dsa.searching.binary-search]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.sorting.why-sort#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Name three jobs that become easier once data is sorted.
+    back: >
+      Any three of: **binary search**, finding **duplicates** (they're
+      neighbours), **merging** lists, **ranking / top-N**, and **grouping**.
+    deeper: >
+      Sorting once, O(n log n), often turns a later O(n²) task into O(n) or
+      O(log n). That's why "sort first" is such a common first step in
+      algorithm design.
+    teach: dsa.sorting.why-sort#01
+
+  - id: dsa.sorting.why-sort#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the best possible worst-case time for a sort that works by comparing items?
+    options: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"]
+    answer: 1
+    explain: >
+      Comparison sorts can't beat O(n log n) in the worst case. Merge sort and
+      heap sort reach that bound.
+    teach: dsa.sorting.why-sort#01

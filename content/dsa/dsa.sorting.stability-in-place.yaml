@@ -1,0 +1,169 @@
+concept: dsa.sorting.stability-in-place
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Python documentation — Sorting HOW TO: sort stability and complex sorts"
+  - "Java SE API docs — java.util.List.sort (stable)"
+  - "ECMAScript 2019 specification — Array.prototype.sort is stable"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §2.5 (Stability)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.sorting.stability-in-place#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why did my orders get shuffled?
+    body: >
+      A support dashboard shows orders sorted by time. An agent clicks
+      "group by customer", and expects each customer's orders to stay in time
+      order. Sometimes they do; on another system, the same click scrambles
+      them.
+
+
+      The difference is whether the sort is **stable**. A second property,
+      whether a sort is **in-place**, decides how much extra memory it needs.
+      Both come up in interviews and in real choices about which sort to use.
+
+  - id: dsa.sorting.stability-in-place#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two properties of a sort
+    body: >
+      - **Stable**: items with **equal keys keep their original order**. Sort
+        by customer, and each customer's orders stay in the order they were
+        already in.
+
+      - **In-place**: the sort needs only a **small, fixed amount of extra
+        memory**, rearranging items within the original array.
+
+
+      Stability enables **multi-key sorting**: sort by the secondary key
+      first, then by the primary key with a stable sort, and the secondary
+      order survives inside each group.
+
+
+      Merge sort and Timsort are stable but use extra memory; quicksort is
+      in-place but not stable; insertion sort is both.
+
+  - id: dsa.sorting.stability-in-place#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Grouping orders by customer
+    intro: >
+      Orders are already in time order - Ana at 9:00, Ben at 9:05, Ana at
+      9:10. Now sort them by customer name.
+    steps:
+      - text: "The two Ana orders have equal keys (the customer name)."
+        state: "Ana 9:00, Ben 9:05, Ana 9:10"
+      - text: "A stable sort keeps equal keys in their existing order: Ana 9:00 before Ana 9:10."
+        state: "Ana 9:00, Ana 9:10, Ben 9:05"
+      - text: "An unstable sort is free to swap them: Ana 9:10 might come first."
+        state: "Ana 9:10, Ana 9:00, Ben 9:05 ✗"
+      - text: "With a stable sort, sorting by time, then by customer, gives customer order with time order inside each."
+        state: "multi-key sort ✓"
+    takeaway: >
+      Stability preserves the order you already had for ties, which is what
+      makes sorting by several keys in turn work.
+
+  - id: dsa.sorting.stability-in-place#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Which sorts are stable in practice
+    body: >
+      - **Python** guarantees its sorts are stable, and its docs recommend
+        sorting in several passes for multiple keys.
+
+      - **Java's** List.sort and sorting of object arrays are stable.
+
+      - **JavaScript's** Array sort has been required to be stable since
+        ES2019.
+
+      - **C++** std::sort isn't guaranteed stable; use std::stable_sort.
+    tools: [python, java, javascript, cpp]
+
+  - id: dsa.sorting.stability-in-place#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Stable and in-place, by algorithm
+    columns: [Stable, In-place]
+    rows:
+      - [Merge sort, "Yes", "No: O(n) extra"]
+      - [Quicksort, "No", "Yes"]
+      - [Timsort, "Yes", "No"]
+      - [Insertion sort, "Yes", "Yes"]
+    takeaway: >
+      When ties must keep their order, choose a stable sort; when memory is
+      tight, an in-place one.
+
+  - id: dsa.sorting.stability-in-place#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Stable**: equal keys keep their original order.
+
+      - **In-place**: little extra memory.
+
+      - Stability enables **multi-key sorting** in passes.
+
+      - Python, Java object sorts and JavaScript sorts are **stable**.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.sorting.stability-in-place#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does it mean for a sort to be stable?
+    back: >
+      Items with **equal keys stay in the same relative order** they had
+      before sorting.
+    deeper: >
+      If two orders from the same customer were in time order, a stable sort
+      by customer keeps them that way. An unstable sort might swap them.
+    teach: dsa.sorting.stability-in-place#02
+
+  - id: dsa.sorting.stability-in-place#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does stability matter when sorting by more than one key?
+    back: >
+      Sort by the **secondary** key first, then stably by the **primary** key:
+      the secondary order is preserved within each primary group.
+    deeper: >
+      An unstable second pass would scramble the first pass's order among
+      ties. Alternatively, sort once with a comparator that compares both keys.
+    teach: dsa.sorting.stability-in-place#03
+
+  - id: dsa.sorting.stability-in-place#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: C++'s std::sort is guaranteed to be stable.
+    answer: false
+    explain: >
+      It isn't; C++ provides std::stable_sort for that. Python, Java's object
+      sorts and modern JavaScript sorts are stable.
+    teach: dsa.sorting.stability-in-place#04
+
+  - id: dsa.sorting.stability-in-place#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which sort is both stable and in-place?
+    options: ["Merge sort", "Quicksort", "Insertion sort", "Heap sort"]
+    answer: 2
+    explain: >
+      Insertion sort keeps ties in order and needs no extra buffer, though
+      it's O(n²). Merge sort needs extra memory; quicksort and heap sort
+      aren't stable.
+    teach: dsa.sorting.stability-in-place#05

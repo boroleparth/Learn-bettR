@@ -1,0 +1,152 @@
+concept: dsa.sorting.merge-sort
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §2.3 (Merge sort)"
+  - "Knuth — The Art of Computer Programming, vol. 3, §5.4 (External sorting)"
+  - "PostgreSQL documentation — work_mem and EXPLAIN output (external merge sort)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.sorting.merge-sort#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A sort you can always count on
+    body: >
+      A database must sort 50 GB of rows for a report, but has only a few
+      gigabytes of memory. A payments system needs a sort that's never slow on
+      unlucky input and keeps equal items in their original order.
+
+
+      **Merge sort** handles both. It always takes O(n log n), whatever the
+      input, it's stable, and its core step, merging sorted lists, works just
+      as well on chunks stored on disk. Variants of it power Python's and
+      Java's object sorting.
+
+  - id: dsa.sorting.merge-sort#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Split, sort halves, merge
+    body: >
+      **Merge sort** splits the list in half, sorts each half recursively,
+      then **merges** the two sorted halves. Merging walks a pointer through
+      each half and repeatedly takes the smaller front item, in one pass.
+
+
+      Properties:
+
+      - **O(n log n) always**: best, average and worst case.
+
+      - **Stable**: equal items keep their original order.
+
+      - Needs **O(n) extra memory** for merging, so it isn't in-place.
+
+      - Works well on **linked lists** and on data too big for memory.
+    see: [dsa.recursion.divide-and-conquer]
+
+  - id: dsa.sorting.merge-sort#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Merging two sorted halves
+    intro: >
+      The halves 2, 5, 9 and 1, 6 are already sorted. Merge them.
+    steps:
+      - text: "Compare the fronts: 2 and 1. Take 1."
+        state: "output 1"
+      - text: "Compare 2 and 6. Take 2."
+        state: "output 1, 2"
+      - text: "Compare 5 and 6. Take 5."
+        state: "output 1, 2, 5"
+      - text: "Compare 9 and 6. Take 6. The right half is empty, so append the rest: 9."
+        state: "output 1, 2, 5, 6, 9 ✓"
+    takeaway: >
+      Merging is a single pass. Done across log n levels of halving, that
+      gives O(n log n) for the whole sort.
+
+  - id: dsa.sorting.merge-sort#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Merge sort in real systems
+    body: >
+      - **Databases**: when a sort doesn't fit in memory, PostgreSQL sorts
+        chunks, writes them to disk and merges them; its query plans call
+        this an "external merge".
+
+      - **Command-line sort** on huge files works the same way.
+
+      - **Timsort**, used by Python and Java for objects, is merge-based.
+
+      - **Distributed systems** sort pieces on many machines, then merge.
+    tools: [postgresql]
+
+  - id: dsa.sorting.merge-sort#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Split in half, sort each half, **merge** in one pass.
+
+      - **O(n log n) in every case**, and **stable**.
+
+      - Needs **O(n) extra memory**.
+
+      - The basis of **external sorting** for data bigger than memory.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.sorting.merge-sort#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does merge sort work?
+    back: >
+      Split the list in half, sort each half recursively, then **merge** the
+      two sorted halves by repeatedly taking the smaller front item.
+    deeper: >
+      A list of one item is the base case. All the real work happens while
+      merging, which takes O(n) per level across about log n levels.
+    teach: dsa.sorting.merge-sort#02
+
+  - id: dsa.sorting.merge-sort#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is merge sort used to sort data that doesn't fit in memory?
+    back: >
+      Merging only needs to read each sorted chunk **front to back**, so
+      sorted chunks on disk can be merged while holding only a little of each
+      in memory.
+    deeper: >
+      Sort memory-sized chunks, write each to disk, then merge them all in one
+      streaming pass. Databases call this external sorting.
+    teach: dsa.sorting.merge-sort#04
+
+  - id: dsa.sorting.merge-sort#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Standard merge sort sorts arrays in place with O(1) extra memory.
+    answer: false
+    explain: >
+      Merging arrays needs a buffer, so standard merge sort uses **O(n) extra
+      memory**. Quicksort and heap sort are the in-place options.
+    teach: dsa.sorting.merge-sort#02
+
+  - id: dsa.sorting.merge-sort#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need a sort that is guaranteed O(n log n) on every input and keeps equal items in their original order. Which fits?
+    options: ["Quicksort", "Merge sort", "Selection sort", "Bubble sort"]
+    answer: 1
+    explain: >
+      Merge sort is O(n log n) in every case and stable. Quicksort can hit
+      O(n²) and isn't stable.
+    teach: dsa.sorting.merge-sort#02

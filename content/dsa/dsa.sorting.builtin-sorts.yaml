@@ -1,0 +1,62 @@
+concept: dsa.sorting.builtin-sorts
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Python documentation — Sorting HOW TO (sorts are guaranteed stable)"
+  - "Java SE API docs — java.util.Arrays.sort (dual-pivot quicksort for primitives; stable TimSort-based sort for objects)"
+  - "C++ reference — std::sort and std::stable_sort"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.sorting.builtin-sorts#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What your language's sort really does
+    body: >
+      You'll almost never write a sort yourself; the built-ins are tuned and
+      tested:
+
+      - **Python** uses **Timsort**: a stable merge sort that spots runs that
+        are already in order, so partly sorted data sorts very fast.
+
+      - **Java** sorts **objects** with a stable Timsort-based sort, but sorts
+        **primitive** arrays like int[] with **dual-pivot quicksort**, which
+        isn't stable (primitives don't need it).
+
+      - **C++** std::sort is usually **introsort** (quicksort with a heap sort
+        fallback); std::stable_sort is the stable option.
+
+
+      Your job is supplying the right **key or comparator**.
+    tools: [python, java, cpp]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.sorting.builtin-sorts#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What sorting algorithm does Python use, and what's special about it?
+    back: >
+      **Timsort**: a stable, O(n log n) merge-based sort that finds stretches
+      already in order and merges them, making partly sorted data very fast.
+    deeper: >
+      Real data is often partly sorted, such as logs appended in time order.
+      Timsort exploits that and falls back to insertion sort for small pieces.
+      Java uses it for sorting objects too.
+    teach: dsa.sorting.builtin-sorts#01
+
+  - id: dsa.sorting.builtin-sorts#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Java's Arrays.sort uses the same algorithm for an int[] as for a String[].
+    answer: false
+    explain: >
+      Primitives use **dual-pivot quicksort**; objects use a **stable
+      Timsort-based** sort, because stability matters for objects with equal
+      keys.
+    teach: dsa.sorting.builtin-sorts#01

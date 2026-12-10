@@ -1,0 +1,160 @@
+concept: dsa.sorting.quick-sort
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 7 (Quicksort)"
+  - "Musser — Introspective Sorting and Selection Algorithms, Software: Practice and Experience 27(8), 1997"
+  - "Java SE API docs — java.util.Arrays.sort(int[]) (dual-pivot quicksort)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.sorting.quick-sort#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Fast in practice, with one trap
+    body: >
+      Quicksort is one of the fastest general-purpose sorts in practice. It
+      sorts in place, plays well with memory, and variants of it sit inside
+      Java's sort for primitive arrays and C++'s std::sort.
+
+
+      It also has a famous trap. Implemented naively, on input that's
+      **already sorted**, it slows from O(n log n) to **O(n²)**. Knowing why,
+      and how real libraries avoid it, is a classic interview topic.
+
+  - id: dsa.sorting.quick-sort#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Partition around a pivot
+    body: >
+      **Quicksort** picks a **pivot** and **partitions** the list: smaller items
+      to its left, larger to its right. The pivot is now in its **final
+      position**. Then it recursively sorts each side.
+
+
+      Properties:
+
+      - **Average O(n log n)**, and very fast in practice.
+
+      - **Worst case O(n²)**, when pivots keep splitting badly, such as always
+        picking the first item of already sorted data.
+
+      - **In-place**: no big extra buffer.
+
+      - **Not stable**.
+
+
+      Fixes for the worst case: pick **random** or median-of-three pivots, or
+      switch to heap sort when recursion gets too deep (**introsort**).
+    see: [dsa.complexity.best-average-worst]
+
+  - id: dsa.sorting.quick-sort#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Quicksort on 7, 2, 9, 4, 5
+    intro: >
+      Use the last item, 5, as the pivot.
+    steps:
+      - text: "Choose the pivot: 5."
+        state: "pivot 5"
+      - text: "Partition: items smaller than 5 go left, larger go right."
+        state: "[2, 4] 5 [7, 9]"
+      - text: "5 is now exactly where it belongs and never moves again."
+        state: "5 placed for good"
+      - text: "Recursively sort each side. Both are already in order here."
+        state: "2, 4, 5, 7, 9 ✓"
+    takeaway: >
+      Each partition fixes one pivot in place and splits the work. Even splits
+      give O(n log n); lopsided ones push towards O(n²).
+
+  - id: dsa.sorting.quick-sort#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Quicksort in real libraries
+    body: >
+      - **Java** sorts primitive arrays with **dual-pivot quicksort**.
+
+      - **C++'s std::sort** is usually **introsort**: quicksort that switches to
+        heap sort if recursion gets too deep, so the worst case stays
+        O(n log n).
+
+      - **Random pivots** also protect services from attackers who craft
+        inputs to trigger the worst case.
+
+      - **Quickselect**, its cousin, finds the k-th smallest item in average
+        O(n) without fully sorting.
+    tools: [java, cpp]
+
+  - id: dsa.sorting.quick-sort#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Pick a **pivot**, **partition** smaller left and larger right, recurse.
+
+      - **Average O(n log n)**, **worst O(n²)**.
+
+      - **In-place** but **not stable**.
+
+      - Avoid the worst case with **random pivots** or **introsort**.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.sorting.quick-sort#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does quicksort work?
+    back: >
+      Choose a **pivot**, **partition** the items into smaller and larger
+      groups around it, which puts the pivot in its final place, then sort
+      each group recursively.
+    deeper: >
+      All the work happens in partitioning, done in place by swapping items.
+      There's no merge step: once both sides are sorted, the whole list is.
+    teach: dsa.sorting.quick-sort#02
+
+  - id: dsa.sorting.quick-sort#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can quicksort degrade to O(n²)?
+    back: >
+      If pivots keep splitting the list **very unevenly**, such as always
+      choosing the smallest item, each partition removes just one item, giving
+      n levels of O(n) work.
+    deeper: >
+      Choosing the first item as pivot on already sorted data does exactly
+      this. Random or median-of-three pivots, or introsort's fallback, make it
+      practically impossible.
+    teach: dsa.sorting.quick-sort#02
+
+  - id: dsa.sorting.quick-sort#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Quicksort is a stable sort.
+    answer: false
+    explain: >
+      Partitioning swaps items across long distances, so equal items can
+      change their relative order. Merge sort and Timsort are stable.
+    teach: dsa.sorting.quick-sort#02
+
+  - id: dsa.sorting.quick-sort#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A naive quicksort always picks the first item as pivot. On which input does it perform worst?
+    options: ["Random data", "Already sorted data", "Data with all different values", "A list of two items"]
+    answer: 1
+    explain: >
+      On sorted data the first item is always the smallest, so every partition
+      is maximally lopsided, giving O(n²).
+    teach: dsa.sorting.quick-sort#03
