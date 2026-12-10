@@ -1,0 +1,183 @@
+concept: web.foundations.static-vs-dynamic
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Introduction to the server side (static vs dynamic sites)"
+  - "Cloudflare Pages docs; Netlify docs — static site hosting"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.foundations.static-vs-dynamic#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A printed menu or a chef
+    body: >
+      A printed menu is the same for every customer: cheap, fast, ready
+      instantly. A chef cooking to order can make something just for you, but
+      needs a kitchen and takes time.
+
+
+      Websites are the same. Some pages are **static**: files made once and
+      handed to everyone. Others are **dynamic**: built fresh for each
+      request, like your personal inbox. Choosing between them affects cost,
+      speed and how you host the site.
+    tools: [cloudflare]
+
+  - id: web.foundations.static-vs-dynamic#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Static sites
+    body: >
+      A **static** site is a set of ready-made files: HTML, CSS, JavaScript,
+      images. The server just **sends the files as they are**; every visitor
+      gets the same thing.
+
+      - **Fast**: files can be cached on a **CDN** close to users.
+
+      - **Cheap and simple**: no app server or database to run.
+
+      - **Secure**: little server-side code to attack.
+
+
+      Good for portfolios, docs, blogs and marketing pages. Static doesn't
+      mean boring: JavaScript in the page can still call APIs for live data.
+    tools: [cloudflare, vercel]
+
+  - id: web.foundations.static-vs-dynamic#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Dynamic sites
+    body: >
+      A **dynamic** site **builds pages on the server** for each request,
+      using code and a database.
+
+      - It can show **personal data**: your orders, your feed.
+
+      - It can change instantly when data changes.
+
+      - It needs an **application server** (Django, Spring, Express) and
+        usually a database, so it costs more and must scale.
+
+
+      Many sites mix both: a static marketing site plus a dynamic app at
+      app.example.com, or static pages that load personal data via APIs.
+    tools: [django, spring, express]
+
+  - id: web.foundations.static-vs-dynamic#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two requests, two paths
+    intro: >
+      A company has a static docs site and a dynamic dashboard.
+    steps:
+      - text: "A user requests /docs/install. A CDN edge server has the file cached."
+        state: "static: served from CDN"
+      - text: "The page arrives in 30 ms; no app server ran at all."
+        state: "cost: almost zero"
+      - text: "The user opens /dashboard. The request reaches the Django app."
+        state: "dynamic: app server runs"
+      - text: "Django queries the user's data and renders their HTML in 200 ms."
+        state: "personal page built ✓"
+    takeaway: >
+      Static is fastest and cheapest when content is the same for everyone.
+      Dynamic is needed when it's personal or always changing.
+    tools: [cloudflare, django]
+
+  - id: web.foundations.static-vs-dynamic#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Static hosts**: GitHub Pages, Cloudflare Pages, Netlify, Vercel,
+        AWS S3 with CloudFront.
+
+      - **Static site generators** build HTML from Markdown: Hugo, Astro,
+        Jekyll, Docusaurus.
+
+      - **Single-page apps** built with React are static files too; the
+        dynamic part is the API they call.
+
+      - Frameworks like Next.js mix static generation and server rendering
+        per page.
+
+      - Your **portfolio** should probably be a static site: free, fast and
+        easy to host.
+    tools: [github, cloudflare, vercel, aws-s3, nextjs]
+
+  - id: web.foundations.static-vs-dynamic#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Static**: same prebuilt files for everyone; CDN-friendly.
+
+      - **Dynamic**: pages built per request from code and data.
+
+      - Static is **faster, cheaper, safer**; dynamic is **personal**.
+
+      - Most real products **mix** both.
+
+  # ───────────── RECALL ─────────────
+  - id: web.foundations.static-vs-dynamic#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a static and a dynamic website?
+    back: >
+      A **static** site serves the same prebuilt files to everyone. A
+      **dynamic** site builds pages on the server per request, using code
+      and data.
+    deeper: >
+      Static sites can still fetch live data with JavaScript. Dynamic sites
+      need an application server and usually a database, which adds cost and
+      complexity.
+    teach: web.foundations.static-vs-dynamic#03
+
+  - id: web.foundations.static-vs-dynamic#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are static sites so fast and cheap to host?
+    back: >
+      They're plain files that a **CDN can cache worldwide**, with no app
+      server or database running per request.
+    deeper: >
+      Hosts like Cloudflare Pages and GitHub Pages serve static sites for
+      free or very cheaply, and there's little server code to attack.
+    teach: web.foundations.static-vs-dynamic#02
+
+  - id: web.foundations.static-vs-dynamic#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A static site can never show live data like stock prices.
+    answer: false
+    explain: >
+      JavaScript in a static page can call an API and display live data. The
+      files themselves are static.
+    teach: web.foundations.static-vs-dynamic#02
+
+  - id: web.foundations.static-vs-dynamic#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which page most needs to be dynamic?
+    options:
+      - "A company's About page"
+      - "Product documentation"
+      - "A logged-in user's order history"
+      - "A personal portfolio"
+    answer: 2
+    explain: >
+      Order history is personal and changes with each user, so it must be
+      built from data per request.
+    teach: web.foundations.static-vs-dynamic#03

@@ -1,0 +1,183 @@
+concept: web.foundations.client-server
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Client-Server overview"
+  - "MDN Web Docs — An overview of HTTP"
+  - "RFC 9110 — HTTP Semantics"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.foundations.client-server#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The waiter and the kitchen
+    body: >
+      In a restaurant, you don't walk into the kitchen. You tell a waiter
+      what you want; the waiter brings it back. The kitchen serves hundreds
+      of tables, and you never need to know how it works inside.
+
+
+      The web works the same way. Your browser or phone app is the
+      **client**: it asks. A computer somewhere else is the **server**: it
+      answers. Every website, app and API you'll build follows this split,
+      so it's the first idea to get completely solid.
+    see: [net.app.http]
+
+  - id: web.foundations.client-server#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Requests and responses
+    body: >
+      - The **client** starts every conversation by sending a **request**:
+        "GET the page /products" or "POST this new order".
+
+      - The **server** listens, does the work (reads a database, runs logic)
+        and sends back a **response**: a status code like 200 or 404, plus
+        content such as HTML or JSON.
+
+
+      On the web this conversation uses **HTTP**. Servers never call the
+      browser out of the blue in plain HTTP; the client always asks first.
+
+
+      One server handles **many clients** at once, and clients can be
+      browsers, phone apps, other servers or command-line tools like curl.
+    tools: [curl]
+
+  - id: web.foundations.client-server#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Opening a product page
+    intro: >
+      You tap a product link in a shopping app's website.
+    steps:
+      - text: "The browser looks up shop.example's IP address with DNS."
+        state: "client knows where the server is"
+      - text: "It sends an HTTP request: GET /products/42."
+        state: "request in flight"
+      - text: "The server finds product 42 in its database and builds the page."
+        state: "server working"
+      - text: "It replies 200 OK with the HTML; the browser renders it."
+        state: "page shown ✓"
+    takeaway: >
+      One request, one response. A modern page repeats this dozens of times
+      for images, scripts and data.
+    see: [net.app.dns]
+
+  - id: web.foundations.client-server#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why split it this way
+    body: >
+      - **Central data**: the database lives on the server, so every user
+        sees the same orders and balances.
+
+      - **Security**: secrets, payment keys and business rules stay on the
+        server, where users can't tamper with them. Never trust the client.
+
+      - **Many clients, one backend**: a website, an iPhone app and an
+        Android app can share the same server.
+
+      - **Scaling**: add more servers behind a load balancer as users grow.
+
+
+      The cost: every action needs the network, so latency and failures must
+      be handled.
+    tools: [nginx]
+
+  - id: web.foundations.client-server#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Chrome DevTools Network panel** shows every request a page makes,
+        with status, size and timing.
+
+      - `curl` sends requests from the terminal, handy for testing APIs.
+
+      - **Postman** is a popular app for building and saving API requests.
+
+      - "Never trust the client": prices, permissions and validation must
+        be checked on the server, because anyone can edit browser code.
+
+      - **WebSockets** and server-sent events let servers push updates after
+        a client opens the connection.
+    tools: [chrome-devtools, curl, postman]
+
+  - id: web.foundations.client-server#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Client** asks with a request; **server** answers with a response.
+
+      - The client always **starts** the conversation in HTTP.
+
+      - Data, secrets and rules live on the **server**.
+
+      - **Never trust the client**; validate on the server.
+
+  # ───────────── RECALL ─────────────
+  - id: web.foundations.client-server#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the client-server model?
+    back: >
+      Clients (browsers, apps) **send requests**; a server **processes them
+      and sends responses**. The server holds shared data and logic.
+    deeper: >
+      On the web this runs over HTTP. One server serves many clients, and a
+      client can be a browser, a mobile app, another server or a tool like
+      curl.
+    teach: web.foundations.client-server#02
+
+  - id: web.foundations.client-server#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must prices and permissions be checked on the server?
+    back: >
+      Anyone can **change code running in their browser**. Only the server is
+      under your control, so it's the only place checks can be trusted.
+    deeper: >
+      Client-side checks are fine for fast feedback, but an attacker can skip
+      them and send any request directly with curl or DevTools.
+    teach: web.foundations.client-server#04
+
+  - id: web.foundations.client-server#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In plain HTTP, a server can start a conversation with a browser whenever it wants.
+    answer: false
+    explain: >
+      The client always sends the request first. Push needs techniques like
+      WebSockets, which the client still opens.
+    teach: web.foundations.client-server#02
+
+  - id: web.foundations.client-server#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A website, an iOS app and an Android app all show the same orders. What makes that possible?
+    options:
+      - "Each app stores orders on the phone"
+      - "They share one backend server and database"
+      - "They email each other"
+      - "The browser syncs them"
+    answer: 1
+    explain: >
+      All three are clients of the same server, which holds the central
+      data.
+    teach: web.foundations.client-server#04

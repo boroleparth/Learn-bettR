@@ -1,0 +1,195 @@
+concept: web.foundations.frontend-vs-backend
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Learn web development: front-end and server-side sections"
+  - "Stack Overflow Developer Survey 2024 — Developer type"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.foundations.frontend-vs-backend#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The shop floor and the warehouse
+    body: >
+      A shop has a front: the displays, the counter, the person who greets
+      you. Behind it is a warehouse with stock, accounts and deliveries.
+      Customers see only the front, but nothing works without the back.
+
+
+      Web apps split the same way: the **frontend** is what users see and
+      touch, the **backend** is what stores data and enforces rules. Job
+      listings say "frontend developer", "backend developer" or "full
+      stack", so you need to know what each one actually does.
+    tools: [react]
+
+  - id: web.foundations.frontend-vs-backend#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The frontend
+    body: >
+      The **frontend** (client side) runs in the user's **browser** or app.
+
+      - Built with **HTML** (structure), **CSS** (style) and **JavaScript**
+        (behaviour), usually with a framework like **React**, Angular or Vue.
+
+      - Handles layout, forms, animations, accessibility and calling APIs.
+
+      - Must work on many screens, browsers and slow networks.
+
+
+      Frontend code is **downloaded to the user**, so anyone can read it.
+      Never put secrets there.
+    tools: [javascript, react, angular, vue]
+
+  - id: web.foundations.frontend-vs-backend#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The backend
+    body: >
+      The **backend** (server side) runs on **servers** you control.
+
+      - Built with languages like **Java** (Spring), **Python** (Django,
+        FastAPI), **JavaScript** (Node.js, Express) or Go.
+
+      - Exposes **APIs**, talks to **databases**, checks logins and
+        permissions, processes payments, sends emails, runs background jobs.
+
+      - Must handle many users at once, stay secure and stay up.
+
+
+      **Full stack** developers work on both sides. **DevOps** and platform
+      engineers focus on running the infrastructure underneath.
+    tools: [java, spring, python, django, nodejs]
+
+  - id: web.foundations.frontend-vs-backend#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Who does what in "Add to cart"
+    intro: >
+      A user taps "Add to cart" on a product page.
+    steps:
+      - text: "Frontend: the button shows a spinner and sends a POST request to the cart API."
+        state: "frontend: waiting"
+      - text: "Backend: checks the user is logged in and the item is in stock."
+        state: "backend: validated"
+      - text: "Backend: saves the cart line in PostgreSQL and returns the new cart as JSON."
+        state: "backend: saved"
+      - text: "Frontend: updates the cart badge from 2 to 3 and hides the spinner."
+        state: "UI updated ✓"
+    takeaway: >
+      The frontend handled the **experience**; the backend handled the
+      **truth**: data and rules.
+    tools: [postgresql]
+
+  - id: web.foundations.frontend-vs-backend#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Frontend roles** test HTML, CSS, JavaScript, React and browser
+        behaviour.
+
+      - **Backend roles** test APIs, databases, caching, concurrency and
+        system design.
+
+      - **Full stack** is common at startups; larger companies specialise.
+
+      - The **API contract** (URLs, JSON shapes) is where the two sides meet;
+        teams agree on it early.
+
+      - Next.js and similar frameworks blur the line by running some code on
+        the server and some in the browser.
+    tools: [react, nextjs]
+
+  - id: web.foundations.frontend-vs-backend#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Frontend vs backend
+    columns: [Frontend, Backend]
+    rows:
+      - [Runs on, User's browser or app, Company servers]
+      - [Main tech, "HTML, CSS, JS, React", "Java, Python, Node.js, databases"]
+      - [Focus, Experience and interaction, "Data, rules, security"]
+      - [Code visible to users, "Yes", "No"]
+    takeaway: >
+      Secrets and business rules belong on the backend, because frontend code
+      is public.
+
+  - id: web.foundations.frontend-vs-backend#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Frontend**: in the browser; HTML, CSS, JS, frameworks.
+
+      - **Backend**: on servers; APIs, databases, auth, logic.
+
+      - **Full stack** = both; they meet at the **API**.
+
+      - Frontend code is public: **no secrets** there.
+
+  # ───────────── RECALL ─────────────
+  - id: web.foundations.frontend-vs-backend#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a backend do in a web app?
+    back: >
+      It runs on servers and handles **data, business rules and security**:
+      APIs, databases, login checks, payments and background jobs.
+    deeper: >
+      Common stacks are Java with Spring, Python with Django or FastAPI, and
+      Node.js with Express. The frontend calls the backend's APIs and shows
+      the results.
+    teach: web.foundations.frontend-vs-backend#03
+
+  - id: web.foundations.frontend-vs-backend#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can't an API key for a payment provider go in frontend code?
+    back: >
+      Frontend code is **downloaded to every user's browser**, so anyone can
+      read the key and misuse it.
+    deeper: >
+      Secrets stay on the backend. The frontend calls your backend, which
+      calls the payment provider with the secret key.
+    teach: web.foundations.frontend-vs-backend#02
+
+  - id: web.foundations.frontend-vs-backend#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Checking that an item is in stock is a frontend responsibility.
+    answer: false
+    explain: >
+      The frontend may show stock, but the backend must check it against the
+      database, since only it holds the truth.
+    teach: web.foundations.frontend-vs-backend#04
+
+  - id: web.foundations.frontend-vs-backend#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which task belongs to the frontend?
+    options:
+      - "Hashing passwords before storage"
+      - "Making a form usable with a keyboard and screen reader"
+      - "Running a nightly billing job"
+      - "Writing database migrations"
+    answer: 1
+    explain: >
+      Accessibility of the interface is frontend work; the others are
+      backend tasks.
+    teach: web.foundations.frontend-vs-backend#06

@@ -1,0 +1,188 @@
+concept: web.foundations.json-serialization
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format"
+  - "MDN Web Docs — Working with JSON; JSON.stringify(); JSON.parse()"
+  - "OWASP — Deserialization Cheat Sheet"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.foundations.json-serialization#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Sending an object down a wire
+    body: >
+      Your Python server has an order object in memory, with a customer, a
+      list of items and a total. A JavaScript app in a browser needs it. But
+      a network can only carry **text or bytes**, and the two languages don't
+      even share a memory format.
+
+
+      **Serialisation** turns the object into text that can travel; the other
+      side **deserialises** it back into its own objects. The most common
+      format on the web, by far, is **JSON**.
+    tools: [javascript, python]
+
+  - id: web.foundations.json-serialization#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What JSON looks like
+    body: >
+      **JSON** (JavaScript Object Notation) is a text format with only a few
+      types:
+
+      - **objects**: curly-brace sets of "key": value pairs; keys must be
+        double-quoted strings;
+
+      - **arrays**: square-bracket ordered lists;
+
+      - **strings** in double quotes, **numbers**, **true/false** and **null**.
+
+
+      An order might read: an object with "id": 88231, "paid": true, and
+      "items" holding an array of two item objects.
+
+
+      No comments, no dates, no trailing commas. Dates are usually sent as
+      ISO 8601 strings like "2026-12-10T14:30:00Z".
+    tools: [javascript]
+
+  - id: web.foundations.json-serialization#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An order's round trip
+    intro: >
+      A Python API sends an order to a React app.
+    steps:
+      - text: "The server has an Order object in memory, with a datetime field."
+        state: "Python object"
+      - text: "The framework serialises it to JSON text, turning the date into an ISO string."
+        state: "JSON text, 180 bytes"
+      - text: "It travels in an HTTP response with Content-Type application/json."
+        state: "on the wire"
+      - text: "The browser parses it with JSON.parse into a JavaScript object."
+        state: "JS object ✓"
+    takeaway: >
+      Neither side knows the other's language. JSON is the shared text in
+      between.
+    tools: [python, react, javascript]
+
+  - id: web.foundations.json-serialization#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Pitfalls and alternatives
+    body: >
+      - **Big numbers**: JavaScript numbers lose precision beyond about
+        9 quadrillion (2 to the power 53), so large IDs are often sent as
+        strings.
+
+      - **Money**: send amounts as integer paise or cents, not floats.
+
+      - **Dates**: agree on ISO strings with a timezone.
+
+      - **Untrusted input**: always validate parsed data; deserialising
+        language-native formats (like Python pickle or Java serialisation)
+        from users can let attackers run code.
+
+
+      Alternatives: **XML** (older, verbose, still in enterprise and SOAP),
+      **Protocol Buffers** (compact binary, used by gRPC), YAML for config.
+    tools: [grpc, java, python]
+
+  - id: web.foundations.json-serialization#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **REST APIs** almost all speak JSON.
+
+      - **Libraries**: Jackson in Spring, Pydantic in FastAPI, and the built-in
+        JSON object in JavaScript.
+
+      - **Validation**: Pydantic, Zod or JSON Schema check shapes at the
+        boundary.
+
+      - **jq** filters JSON in the terminal; browsers pretty-print it in
+        DevTools.
+
+      - Config files like package.json and tsconfig.json are JSON too.
+    tools: [spring, fastapi, javascript, npm, typescript]
+
+  - id: web.foundations.json-serialization#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Serialise** = object to text or bytes; **deserialise** = back.
+
+      - **JSON**: objects, arrays, strings, numbers, booleans, null.
+
+      - Watch **big numbers, money, dates**; validate input.
+
+      - Alternatives: **XML**, **Protocol Buffers**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.foundations.json-serialization#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is serialisation?
+    back: >
+      Converting an in-memory object into a **format that can be stored or
+      sent**, such as JSON text, so another program can rebuild it
+      (deserialisation).
+    deeper: >
+      It lets programs in different languages exchange data over a network.
+      JSON is the common web format; Protocol Buffers is a compact binary
+      alternative used by gRPC.
+    teach: web.foundations.json-serialization#01
+
+  - id: web.foundations.json-serialization#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are large numeric IDs often sent as strings in JSON?
+    back: >
+      JavaScript numbers lose **precision above 2 to the power 53**, so a big
+      ID could be silently changed when parsed.
+    deeper: >
+      Twitter famously added string versions of its tweet IDs for this
+      reason. Sending them as strings keeps every digit exact.
+    teach: web.foundations.json-serialization#04
+
+  - id: web.foundations.json-serialization#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: JSON has a built-in date type.
+    answer: false
+    explain: >
+      JSON has strings, numbers, booleans, null, arrays and objects only.
+      Dates are usually ISO 8601 strings.
+    teach: web.foundations.json-serialization#02
+
+  - id: web.foundations.json-serialization#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is valid JSON?
+    options:
+      - "Keys in single quotes"
+      - "Keys in double quotes, values like true and null"
+      - "Comments starting with //"
+      - "A trailing comma after the last item"
+    answer: 1
+    explain: >
+      JSON requires double-quoted keys and forbids comments and trailing
+      commas.
+    teach: web.foundations.json-serialization#02
