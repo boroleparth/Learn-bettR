@@ -1,0 +1,182 @@
+concept: dbms.relational.er-model
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chen — The Entity-Relationship Model: Toward a Unified View of Data (ACM TODS, 1976)"
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., ch. 6"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.relational.er-model#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Design before you create tables
+    body: >
+      "Design the database for a course platform" is a favourite interview
+      question. Jumping straight to tables leads to mistakes: a course with a
+      `student_name` column can only hold one student.
+
+
+      **ER modelling** (entity–relationship) is how you sketch the data first:
+      what *things* exist and how they *relate*, especially **how many** of
+      one connect to **how many** of another. Get that right and the tables
+      almost design themselves.
+
+  - id: dbms.relational.er-model#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Entities, attributes, relationships
+    body: >
+      - An **entity** is a kind of thing you store: Student, Course,
+        Teacher. Each becomes a **table**.
+
+      - **Attributes** describe it: a student's name and email. They become
+        **columns**.
+
+      - A **relationship** connects entities: a student *enrolls in* a
+        course; a teacher *teaches* a course.
+
+
+      **Cardinality** says how many on each side:
+
+      - **1:1** one user has one profile;
+
+      - **1:N** one teacher teaches many courses;
+
+      - **M:N** many students take many courses.
+
+  - id: dbms.relational.er-model#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Turning cardinality into tables
+    body: >
+      - **1:N:** put a **foreign key on the "many" side**. Each course row
+        stores `teacher_id`.
+
+      - **1:1:** put a foreign key on either side, marked `UNIQUE`, such as
+        `profiles.user_id`. Or merge the two tables.
+
+      - **M:N:** neither side can hold a single foreign key, so create a
+        **junction table** (also called a join or bridge table), such as
+        `enrollments`, with one row per student–course pair.
+
+
+      A junction table can carry its own attributes too, like the
+      enrollment date or grade.
+    see: [dbms.relational.foreign-keys]
+
+  - id: dbms.relational.er-model#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Modelling a course platform
+    intro: >
+      Requirements: teachers teach many courses; each course has one teacher;
+      students take many courses; courses have many students.
+    steps:
+      - text: "Entities: Teacher, Course, Student. Each gets a table with an id primary key."
+        state: "3 tables"
+      - text: "Teacher to Course is 1:N, so courses gets a teacher_id foreign key."
+        state: "courses.teacher_id → teachers"
+      - text: "Student to Course is M:N, so add a junction table enrollments."
+        state: "4 tables"
+      - text: "enrollments has student_id and course_id; the pair is its primary key. Add enrolled_on."
+        state: "one row per student per course"
+    takeaway: >
+      1:N becomes a foreign key on the many side; M:N becomes a junction
+      table. That rule solves most schema questions.
+
+  - id: dbms.relational.er-model#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Engineers sketch ER diagrams in tools like dbdiagram.io, draw.io or
+        Lucidchart before writing migrations.
+
+      - **ORMs** name the cardinalities directly: Django has `ForeignKey`,
+        `OneToOneField` and `ManyToManyField`, which creates the junction
+        table for you. Prisma and Hibernate have similar relations.
+
+      - Real examples: users ↔ roles, posts ↔ tags and orders ↔ products
+        are all M:N with a junction table.
+    tools: [django, prisma, hibernate]
+
+  - id: dbms.relational.er-model#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Entities** become tables; **attributes** become columns.
+
+      - Cardinality: **1:1, 1:N, M:N**.
+
+      - 1:N: foreign key on the **many** side.
+
+      - M:N: a **junction table** with both foreign keys.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.relational.er-model#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a junction table?
+    back: >
+      A table that represents a **many-to-many** relationship: each row links
+      one row of each side through **two foreign keys**, such as student_id
+      and course_id.
+    deeper: >
+      Neither students nor courses can hold a single foreign key for an M:N
+      link, so the pairs live in their own table. It can also store facts
+      about the pairing, like the enrollment date.
+    teach: dbms.relational.er-model#03
+
+  - id: dbms.relational.er-model#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: In a 1:N relationship, why does the foreign key go on the "many" side?
+    back: >
+      Each "many" row has exactly **one** parent, so one column holds it.
+      The "one" side would need a list of children, which breaks
+      one-value-per-cell.
+    deeper: >
+      Each course has one teacher, so courses.teacher_id works. A teacher has
+      many courses, so teachers.course_id couldn't hold them all.
+    teach: dbms.relational.er-model#03
+
+  - id: dbms.relational.er-model#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A many-to-many relationship can be stored by adding a foreign key to one of the two tables.
+    answer: false
+    explain: >
+      One foreign key column holds only one link per row. M:N needs a
+      separate junction table with a row per pair.
+    teach: dbms.relational.er-model#03
+
+  - id: dbms.relational.er-model#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Blog posts can have many tags, and each tag is used on many posts. How should you model it?
+    options:
+      - "Add tag_id to the posts table"
+      - "Add post_id to the tags table"
+      - "Create a post_tags table with post_id and tag_id"
+      - "Store tags as a comma-separated column on posts"
+    answer: 2
+    explain: >
+      Posts and tags are M:N, which needs a junction table. A single foreign
+      key on either side allows only one link; a comma list breaks the
+      one-value rule.
+    teach: dbms.relational.er-model#04

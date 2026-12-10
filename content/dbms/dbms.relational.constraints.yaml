@@ -1,0 +1,182 @@
+concept: dbms.relational.constraints
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 5.2 Default Values; 5.5 Constraints"
+  - "MySQL 8.0 Reference Manual — CHECK Constraints (enforced since 8.0.16)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.relational.constraints#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The bug that wrote negative prices
+    body: >
+      A rushed release ships a discount bug, and 300 products end up with
+      price = -50. Another script inserts users with no email. A third adds
+      the same email twice.
+
+
+      Each app was supposed to validate its input. One slipped. **Constraints**
+      are rules you declare on the table itself, so the database rejects bad
+      data **no matter which program sends it**. They are the last line of
+      defence.
+
+  - id: dbms.relational.constraints#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four everyday constraints
+    body: >
+      - `NOT NULL`: the column must always have a value. A user without an
+        email is rejected.
+
+      - `UNIQUE`: no two rows may share the value. A second account with the
+        same email is rejected.
+
+      - `CHECK`: a condition every row must satisfy, such as price ≥ 0 or
+        rating between 1 and 5.
+
+      - `DEFAULT`: the value used when an insert leaves the column out, such
+        as the current time for `created_at`.
+
+
+      Together with **primary** and **foreign keys**, these describe what
+      valid data looks like.
+    see: [dbms.relational.keys, dbms.relational.foreign-keys]
+
+  - id: dbms.relational.constraints#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Four inserts meet the rules
+    intro: >
+      A products table: name NOT NULL, sku UNIQUE, price CHECK ≥ 0, in_stock
+      DEFAULT true. Four inserts arrive.
+    steps:
+      - text: "Insert a pen, sku P-1, price 20, no in_stock given. All rules pass; in_stock is filled with true."
+        state: "1 row · default applied"
+      - text: "Insert a product with no name. NOT NULL fails."
+        state: "rejected · still 1 row"
+      - text: "Insert another product with sku P-1. UNIQUE fails."
+        state: "rejected · still 1 row"
+      - text: "Insert a mug priced -50. CHECK fails."
+        state: "rejected · still 1 row"
+    takeaway: >
+      Each bad insert fails with an error naming the broken constraint, so the
+      bug surfaces at once instead of corrupting data quietly.
+
+  - id: dbms.relational.constraints#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Details that trip people up
+    body: >
+      - `UNIQUE` **allows many NULLs** in PostgreSQL and MySQL, because NULL
+        means "unknown" and two unknowns aren't considered equal.
+        PostgreSQL 15 added `NULLS NOT DISTINCT` to change that.
+
+      - A `CHECK` passes when its condition is NULL, not just true. Add
+        `NOT NULL` too if the value must exist.
+
+      - `DEFAULT` only applies when the column is left out. Sending NULL
+        explicitly stores NULL.
+
+      - Adding a constraint to a big existing table checks every row, which
+        can take a while.
+    see: [dbms.sql.null-semantics]
+
+  - id: dbms.relational.constraints#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** enforces all four. **MySQL** ignored `CHECK` before
+        version 8.0.16; it enforces it now.
+
+      - A `UNIQUE` constraint is backed by a **unique index**, so it also
+        speeds up lookups on that column.
+
+      - Teams keep validation in the app for friendly error messages **and**
+        constraints in the database for safety.
+
+      - Constraint names show up in error messages and logs, so give them
+        clear names.
+    tools: [postgresql, mysql]
+
+  - id: dbms.relational.constraints#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - `NOT NULL`, `UNIQUE`, `CHECK`, `DEFAULT` are rules on the table.
+
+      - They protect data from **every** program, not just one.
+
+      - `UNIQUE` allows multiple NULLs by default.
+
+      - `DEFAULT` fills a column only when it's **left out** of the insert.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.relational.constraints#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a CHECK constraint do?
+    back: >
+      It enforces a **condition every row must satisfy**, such as price ≥ 0.
+      Inserts or updates that make it false are rejected.
+    deeper: >
+      A CHECK that evaluates to NULL passes, because it isn't false. So
+      "price ≥ 0" alone doesn't stop a missing price; add NOT NULL for that.
+    teach: dbms.relational.constraints#02
+
+  - id: dbms.relational.constraints#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why add constraints in the database if the app already validates input?
+    back: >
+      Many programs, scripts and people write to the same tables. Database
+      constraints apply to **all of them**, so one buggy path can't corrupt
+      the data.
+    deeper: >
+      App validation gives friendly messages; constraints are the safety net.
+      Migrations, admin scripts and other services all bypass your app's
+      checks but not the database's.
+    teach: dbms.relational.constraints#01
+
+  - id: dbms.relational.constraints#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A UNIQUE column in PostgreSQL can hold only one NULL by default.
+    answer: false
+    explain: >
+      By default it can hold **many** NULLs, since two unknown values aren't
+      considered equal. PostgreSQL 15+ can forbid this with `NULLS NOT
+      DISTINCT`.
+    teach: dbms.relational.constraints#04
+
+  - id: dbms.relational.constraints#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: created_at has DEFAULT now(). An insert explicitly sets created_at to NULL. What is stored?
+    options:
+      - "The current time"
+      - "NULL"
+      - "The insert is always rejected"
+      - "The time the table was created"
+    answer: 1
+    explain: >
+      DEFAULT only fills a column that's left out. An explicit NULL is stored
+      as NULL, unless the column is also NOT NULL, in which case it's
+      rejected.
+    teach: dbms.relational.constraints#04

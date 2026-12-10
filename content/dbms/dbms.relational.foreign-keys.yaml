@@ -1,0 +1,189 @@
+concept: dbms.relational.foreign-keys
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 5.5.5 Foreign Keys"
+  - "MySQL 8.0 Reference Manual — FOREIGN KEY Constraints"
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., 4.4 Integrity Constraints"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.relational.foreign-keys#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Orders that belong to nobody
+    body: >
+      A customer deletes their account. Their 12 orders still sit in the
+      orders table, each pointing at `customer_id = 501`, a customer who no
+      longer exists. Reports crash, invoices print blank names.
+
+
+      These are **orphan rows**. A **foreign key** tells the database how two
+      tables are linked, so it can refuse to create orphans in the first
+      place.
+
+  - id: dbms.relational.foreign-keys#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a foreign key is
+    body: >
+      A **foreign key** is a column in one table whose values must match a
+      key in another table.
+
+
+      `orders.customer_id` references `customers.id`. The orders table is the
+      **child**; customers is the **parent**.
+
+
+      The database then enforces **referential integrity**: every non-null
+      foreign key value must exist in the parent table.
+
+      - Inserting an order for customer 999, who doesn't exist, is
+        **rejected**.
+
+      - Deleting a customer who still has orders is **rejected**, unless you
+        chose another rule.
+    see: [dbms.relational.keys]
+
+  - id: dbms.relational.foreign-keys#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: "What happens on delete: you choose"
+    body: >
+      When a parent row is deleted, the foreign key's **ON DELETE** rule
+      decides what happens to its children:
+
+      - **RESTRICT / NO ACTION** (default): refuse the delete while children
+        exist.
+
+      - **CASCADE:** delete the children too.
+
+      - **SET NULL:** keep the children but blank their foreign key.
+
+      - **SET DEFAULT:** set it to the column's default value.
+
+
+      An **ON UPDATE** rule works the same way when the parent's key changes.
+      Pick per relationship: an order's line items should cascade; a
+      customer's invoices probably shouldn't.
+
+  - id: dbms.relational.foreign-keys#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Deleting a customer, three ways
+    intro: >
+      Customer 501 has 12 orders. orders.customer_id references
+      customers.id. Someone runs a delete on customer 501.
+    steps:
+      - text: "With RESTRICT, the database sees 12 child rows and refuses the delete with an error."
+        state: "customer kept · 12 orders kept"
+      - text: "With CASCADE, it deletes the customer and then all 12 orders automatically."
+        state: "customer gone · 0 orders"
+      - text: "With SET NULL, it deletes the customer and sets customer_id to NULL on the 12 orders."
+        state: "customer gone · 12 orders, no owner"
+      - text: "In every case, no order points at a customer who doesn't exist."
+        state: "no orphans ✓"
+    takeaway: >
+      The foreign key guarantees no orphans. The ON DELETE rule decides how:
+      block, delete along, or unlink.
+
+  - id: dbms.relational.foreign-keys#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** and **MySQL's InnoDB** enforce foreign keys;
+        declare them with `REFERENCES`.
+
+      - **SQLite** ignores them unless each connection turns on
+        `PRAGMA foreign_keys`.
+
+      - **PostgreSQL doesn't index the child column** for you; add an index
+        on `customer_id`, or joins and parent deletes get slow. MySQL creates
+        one automatically.
+
+      - Some very large systems skip foreign keys for write speed and
+        sharding, and check links in application code instead.
+    tools: [postgresql, mysql, sqlite]
+
+  - id: dbms.relational.foreign-keys#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **foreign key** column must match a key in a parent table.
+
+      - It enforces **referential integrity**: no orphan rows.
+
+      - **ON DELETE** chooses: RESTRICT (default), CASCADE, SET NULL or SET
+        DEFAULT.
+
+      - In PostgreSQL, **index the foreign key column** yourself.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.relational.foreign-keys#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is referential integrity?
+    back: >
+      The guarantee that every foreign key value **points to a row that
+      exists** in the parent table, so there are no orphan rows.
+    deeper: >
+      The database enforces it on every insert, update and delete. Inserting
+      an order for a missing customer fails; deleting a customer with orders
+      fails or cascades, depending on the ON DELETE rule.
+    teach: dbms.relational.foreign-keys#02
+
+  - id: dbms.relational.foreign-keys#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why declare a foreign key instead of just storing customer_id as a plain number?
+    back: >
+      The database then **rejects bad links**: orders for customers who don't
+      exist, or deletes that would leave orders orphaned. Every app gets the
+      check for free.
+    deeper: >
+      A plain number column trusts every program and every manual fix to get
+      it right. One bug or one careless delete creates orphans that break
+      reports and joins later.
+    teach: dbms.relational.foreign-keys#01
+
+  - id: dbms.relational.foreign-keys#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: By default, deleting a parent row automatically deletes its child rows.
+    answer: false
+    explain: >
+      The default is **NO ACTION / RESTRICT**: the delete is refused while
+      children exist. Cascading only happens if you declare `ON DELETE
+      CASCADE`.
+    teach: dbms.relational.foreign-keys#03
+
+  - id: dbms.relational.foreign-keys#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: "Deleting an order should also remove its order_items rows. Which ON DELETE rule fits order_items.order_id?"
+    options:
+      - "RESTRICT"
+      - "CASCADE"
+      - "SET NULL"
+      - "No foreign key at all"
+    answer: 1
+    explain: >
+      Line items make no sense without their order, so CASCADE deletes them
+      together. RESTRICT would block the delete; SET NULL would leave
+      ownerless line items.
+    teach: dbms.relational.foreign-keys#04

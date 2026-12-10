@@ -1,0 +1,181 @@
+concept: dbms.relational.keys
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., 2.3 Keys"
+  - "Date — An Introduction to Database Systems, 8th ed., ch. 9"
+  - "PostgreSQL documentation — 5.5.4 Primary Keys"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.relational.keys#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Which Rahul do you mean?
+    body: >
+      Your app has three users named Rahul Sharma. Support asks you to delete
+      "Rahul Sharma's account". Which one?
+
+
+      Names aren't unique, so they can't safely identify a row. Every table
+      needs some column, or set of columns, whose value is **different for
+      every row**. That's a **key**, and choosing it well is one of the first
+      things interviewers check in a schema design.
+
+  - id: dbms.relational.keys#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Super keys and candidate keys
+    body: >
+      A **super key** is any set of columns whose values together are unique
+      for every row. In a users table, {email} is one, and so is
+      {email, name}: adding columns to a unique set keeps it unique.
+
+
+      A **candidate key** is a **minimal** super key: remove any column and
+      it stops being unique. {email} is a candidate key; {email, name}
+      isn't, because `name` adds nothing.
+
+
+      A table can have several candidate keys, such as `email` and
+      `phone_number`, if both are unique.
+
+  - id: dbms.relational.keys#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The primary key
+    body: >
+      The **primary key** is the one candidate key you choose as the row's
+      official identifier. The database enforces two rules on it:
+
+      - **unique:** no two rows share it;
+
+      - **not null:** every row must have one.
+
+
+      A table has **at most one** primary key, though it can span several
+      columns (a **composite key**, such as {order_id, line_no}).
+
+
+      Candidate keys you didn't pick are **alternate keys**; you usually
+      protect them with a `UNIQUE` constraint.
+
+  - id: dbms.relational.keys#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Finding the keys of a table
+    intro: >
+      A users table has columns id, email, phone and name. Each user has a
+      unique id, email and phone; names repeat.
+    steps:
+      - text: "List unique column sets. {id}, {email}, {phone} are unique, and so is any set containing one of them."
+        state: "super keys: many"
+      - text: "Keep the minimal ones. {email, name} drops out because email alone is unique."
+        state: "candidate keys: id, email, phone"
+      - text: "Pick one as primary key. id is short, never changes and is never null."
+        state: "primary key: id"
+      - text: "Mark the others UNIQUE so duplicates are still rejected."
+        state: "alternate keys: email, phone"
+    takeaway: >
+      Super key ⊇ candidate key ⊇ the primary key you chose. Every primary
+      key is a candidate key, but not the other way round.
+
+  - id: dbms.relational.keys#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - In PostgreSQL and MySQL you declare `PRIMARY KEY` on a column; the
+        database builds a unique index on it automatically.
+
+      - Most tables use a generated `id` column as primary key, and add
+        `UNIQUE` on natural identifiers like email.
+
+      - In MySQL's InnoDB engine, the table's rows are physically stored in
+        primary key order.
+
+      - ORMs such as Django add an `id` primary key to every model unless
+        you choose one.
+    tools: [postgresql, mysql, django]
+    see: [dbms.relational.surrogate-natural-keys, dbms.indexing.clustered-vs-nonclustered]
+
+  - id: dbms.relational.keys#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Super key:** any column set that is unique per row.
+
+      - **Candidate key:** a minimal super key.
+
+      - **Primary key:** the chosen candidate key; unique and never null; one
+        per table.
+
+      - Other candidate keys become **alternate keys**, guarded by `UNIQUE`.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.relational.keys#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a candidate key?
+    back: >
+      A **minimal** set of columns that uniquely identifies every row:
+      remove any column and it's no longer unique.
+    deeper: >
+      Every candidate key is a super key, but {email, name} is a super key
+      that isn't a candidate key when email alone is unique. A table can have
+      several candidate keys; one becomes the primary key.
+    teach: dbms.relational.keys#02
+
+  - id: dbms.relational.keys#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does every table need a primary key?
+    back: >
+      So each row can be **identified exactly**, for updates, deletes and
+      links from other tables. It's guaranteed **unique and not null**.
+    deeper: >
+      Without one, "delete Rahul Sharma" could hit the wrong row, and other
+      tables couldn't point at a specific user. The primary key is also what
+      foreign keys usually reference.
+    teach: dbms.relational.keys#03
+
+  - id: dbms.relational.keys#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A table can have two primary keys, for example id and email.
+    answer: false
+    explain: >
+      A table has **one** primary key, which may span several columns.
+      Other unique columns like email are alternate keys, protected with
+      `UNIQUE`.
+    teach: dbms.relational.keys#03
+
+  - id: dbms.relational.keys#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a table where email is unique and names repeat, which set is a super key but NOT a candidate key?
+    options:
+      - "{email}"
+      - "{email, name}"
+      - "{name}"
+      - "{id}"
+    answer: 1
+    explain: >
+      {email, name} is unique, so it's a super key, but name is unneeded, so
+      it isn't minimal. {name} isn't unique at all; {email} and {id} are
+      candidate keys.
+    teach: dbms.relational.keys#04

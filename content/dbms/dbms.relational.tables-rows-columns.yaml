@@ -1,0 +1,184 @@
+concept: dbms.relational.tables-rows-columns
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Codd — A Relational Model of Data for Large Shared Data Banks (CACM, 1970)"
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., ch. 2"
+  - "PostgreSQL documentation — 5.1 Table Basics; 8 Data Types"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.relational.tables-rows-columns#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A spreadsheet with strict rules
+    body: >
+      Picture a spreadsheet of students: one row per student, columns for
+      name, email and year. Now imagine someone types "second" into the year
+      column, leaves the email blank, and adds the same student twice.
+
+
+      A spreadsheet shrugs. A **relational database** doesn't: it stores data
+      in tables that look like spreadsheets but follow **strict rules** about
+      what each column may hold. Those rules are what let millions of rows
+      stay trustworthy.
+
+  - id: dbms.relational.tables-rows-columns#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Tables, rows and columns
+    body: >
+      In the **relational model**, data lives in **tables** (formally,
+      *relations*).
+
+
+      - A **column** (an *attribute*) has a name and a **data type**, such as
+        `INTEGER`, `TEXT` or `DATE`. Every value in it must fit that type.
+
+      - A **row** (a *tuple*) is one record: one student, one order.
+
+      - The **schema** is the table's design: its name, columns and types,
+        fixed before data goes in.
+
+
+      The model was proposed by Edgar Codd at IBM in 1970, and almost every
+      SQL database still follows it.
+
+  - id: dbms.relational.tables-rows-columns#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Rules that make it relational
+    body: >
+      - **Each cell holds one value.** Not a list of phone numbers squeezed
+        into one cell.
+
+      - **Row order doesn't matter.** A table is a set of rows; if you want
+        them sorted, you ask with `ORDER BY`.
+
+      - **Rows are told apart by their values,** usually a key column such as
+        `id`, not by their position.
+
+      - **Tables link by shared values.** An order row stores a
+        `customer_id` that matches a customer row, instead of copying the
+        customer's details.
+    see: [dbms.relational.keys, dbms.relational.foreign-keys]
+
+  - id: dbms.relational.tables-rows-columns#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Designing a students table
+    intro: >
+      You need to store students for a course app. Build the table one
+      decision at a time.
+    steps:
+      - text: "Name the table students. Each row will be one student."
+        state: "table: students · 0 rows"
+      - text: "Add columns with types: id INTEGER, name TEXT, email TEXT, year INTEGER."
+        state: "schema: 4 typed columns"
+      - text: "Insert Asha, year 2. The database checks each value against its column type."
+        state: "1 row · all types valid ✓"
+      - text: "Someone tries year = 'second'. That isn't an integer, so the insert is rejected."
+        state: "insert refused · still 1 row"
+    takeaway: >
+      The schema is a contract: every row must fit it, so every program
+      reading the table can rely on what it finds.
+
+  - id: dbms.relational.tables-rows-columns#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - In **PostgreSQL** and **MySQL** you define tables with
+        `CREATE TABLE`, listing each column and its type.
+
+      - Tools like `psql` (`\d students`) or a GUI such as DBeaver show a
+        table's schema.
+
+      - **SQLite** is looser: by default it lets a column hold a value of
+        another type, unless you declare the table `STRICT`.
+
+      - ORMs such as Django or Prisma map each **class to a table** and each
+        **field to a column**.
+    tools: [postgresql, mysql, sqlite, django, prisma]
+
+  - id: dbms.relational.tables-rows-columns#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **table** (relation) holds rows of one kind of thing.
+
+      - A **column** has a name and a **type**; a **row** is one record.
+
+      - The **schema** is the table's fixed design.
+
+      - One value per cell; row order has no meaning; tables link by shared
+        values.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.relational.tables-rows-columns#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: In the relational model, what are a relation, a tuple and an attribute?
+    back: >
+      A **relation** is a table, a **tuple** is a row, and an **attribute**
+      is a column with a name and a data type.
+    deeper: >
+      These are the formal terms from Codd's 1970 paper. In daily work
+      everyone says table, row and column, but textbooks and interviewers
+      sometimes use the formal names.
+    teach: dbms.relational.tables-rows-columns#02
+
+  - id: dbms.relational.tables-rows-columns#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a relational table enforce a schema with column types?
+    back: >
+      So every row has the **same shape and valid values**. Bad data, such as
+      text in a number column, is rejected at the door instead of breaking
+      programs later.
+    deeper: >
+      Many apps and reports read the same table. If each had to defend
+      against wrong types, bugs would multiply. The schema makes the
+      guarantee once, in one place.
+    teach: dbms.relational.tables-rows-columns#04
+
+  - id: dbms.relational.tables-rows-columns#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Without ORDER BY, a SQL query returns rows in the order they were inserted.
+    answer: false
+    explain: >
+      A table is a **set**: row order has no meaning. Rows often come back in
+      insert order by luck, but that can change at any time. Use `ORDER BY`
+      when order matters.
+    teach: dbms.relational.tables-rows-columns#03
+
+  - id: dbms.relational.tables-rows-columns#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A student has three phone numbers. Which design follows the relational rules?
+    options:
+      - "Store all three, comma-separated, in one phones cell"
+      - "Add columns phone1, phone2, phone3 and hope three is enough"
+      - "Use a separate phones table, one row per number, with a student_id"
+      - "Store the newest number only"
+    answer: 2
+    explain: >
+      One value per cell, and tables link by shared values. A comma list
+      breaks the one-value rule; numbered columns cap the count and leave
+      blanks.
+    teach: dbms.relational.tables-rows-columns#03
