@@ -1,4 +1,4 @@
-// A tiny Markdown subset for card text: paragraphs, **bold**, `code`, and
+// A tiny Markdown subset for card text: paragraphs, **bold**, *italic*, `code`, and
 // "-" / "1." lists with nesting by indentation. Text is never parsed as HTML.
 import { Fragment, type ReactNode } from "react";
 
@@ -85,12 +85,13 @@ export function parseBlocks(src: string): Block[] {
 }
 
 export function Inline({ text }: { text: string }): ReactNode {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g);
   return (
     <>
       {parts.map((p, i) => {
         if (p.startsWith("**") && p.endsWith("**") && p.length > 4) return <strong key={i}>{p.slice(2, -2)}</strong>;
         if (p.startsWith("`") && p.endsWith("`") && p.length > 2) return <code key={i}>{p.slice(1, -1)}</code>;
+        if (p.startsWith("*") && p.endsWith("*") && p.length > 2) return <em key={i}>{p.slice(1, -1)}</em>;
         return <Fragment key={i}>{p}</Fragment>;
       })}
     </>

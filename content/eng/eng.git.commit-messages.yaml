@@ -1,0 +1,181 @@
+concept: eng.git.commit-messages
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chris Beams — How to Write a Git Commit Message, 2014"
+  - "Conventional Commits 1.0.0 — conventionalcommits.org"
+  - "Git documentation — git-commit (Discussion section)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.commit-messages#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"fix stuff\" at 2 a.m."
+    body: >
+      Production is down. You open the history of the payment code and find
+      commits titled "fix", "wip", "changes" and "asdf". Each touches 30
+      files. Nobody, including their authors, knows what they were for.
+
+
+      A commit history is a **logbook for future developers**, often you in
+      six months. Good commits and clear messages turn it from noise into the
+      fastest way to answer "why is the code like this?"
+
+  - id: eng.git.commit-messages#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What makes a good commit
+    body: >
+      - **One logical change** per commit: a bug fix, a rename, a feature
+        step. Not a whole day's work.
+
+      - **Builds and passes tests** on its own, so any commit can be checked
+        out or reverted safely.
+
+      - **No unrelated noise**: no stray debug prints or formatting changes
+        mixed in.
+
+
+      Small, focused commits make review easier, make `git revert` precise,
+      and let tools like `git bisect` pinpoint which commit broke something.
+    see: [eng.git.commits-snapshots]
+    tools: [git]
+
+  - id: eng.git.commit-messages#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Writing the message
+    body: >
+      The widely used convention:
+
+      - **Subject line**: about 50 characters, **imperative mood** ("Add",
+        "Fix", not "Added"), no full stop. Think: "If applied, this commit
+        will… add rate limiting to login".
+
+      - **Blank line**, then a **body** if needed: **why** the change was
+        made, and anything surprising. The diff already shows what changed.
+
+      - Reference the ticket, such as PAY-142.
+
+
+      Many teams use **Conventional Commits**: a type prefix like `feat:`,
+      `fix:` or `docs:`. Tools can then generate changelogs and choose the
+      next version number automatically.
+    tools: [git, jira]
+
+  - id: eng.git.commit-messages#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From vague to useful
+    intro: >
+      Your change makes login lock an account after 5 failed attempts.
+    steps:
+      - text: "First draft: \"fixed login stuff\". Says nothing about what or why."
+        state: "useless message"
+      - text: "Subject rewritten in the imperative: \"Lock account after 5 failed logins\"."
+        state: "clear subject"
+      - text: "Body added: \"Stops password-guessing attacks reported in SEC-88. Lock lasts 15 minutes.\""
+        state: "why explained"
+      - text: "With Conventional Commits the subject becomes \"feat: lock account after 5 failed logins\"."
+        state: "tool-friendly ✓"
+    takeaway: >
+      A reader now knows what changed, why, and where to read more, without
+      opening the diff.
+    tools: [git]
+
+  - id: eng.git.commit-messages#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - `git log --oneline` shows only subject lines, so the subject must
+        stand alone.
+
+      - `git blame` shows which commit last changed each line; good messages
+        explain it.
+
+      - **Squash merges** turn a PR into one commit; its message should
+        summarise the PR.
+
+      - **Release tools** read Conventional Commits to write changelogs and
+        pick versions under Semantic Versioning.
+
+      - Tidy your own branch's commits before review with interactive
+        rebase, but never on shared history.
+    tools: [git, github, semver]
+
+  - id: eng.git.commit-messages#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **One logical change** per commit, tests passing.
+
+      - Subject: **short, imperative**, no full stop.
+
+      - Body: explain **why**, not what.
+
+      - Conventional Commits: `feat:`, `fix:` prefixes for tooling.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.commit-messages#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the conventional format of a Git commit message?
+    back: >
+      A short **imperative subject** (about 50 characters), a blank line, then
+      a **body explaining why** the change was made.
+    deeper: >
+      Test the subject with "If applied, this commit will…". Many teams add
+      Conventional Commits prefixes such as feat: and fix:.
+    teach: eng.git.commit-messages#03
+
+  - id: eng.git.commit-messages#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should each commit hold one logical change?
+    back: >
+      It makes commits **easy to review, revert and search**: you can undo or
+      blame exactly one change.
+    deeper: >
+      Tools like git bisect rely on each commit building and passing tests to
+      find which commit introduced a bug.
+    teach: eng.git.commit-messages#02
+
+  - id: eng.git.commit-messages#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A commit message body should mainly list which lines of code changed.
+    answer: false
+    explain: >
+      The diff already shows what changed. The body should explain why, and
+      anything surprising.
+    teach: eng.git.commit-messages#03
+
+  - id: eng.git.commit-messages#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which subject line follows the convention best?
+    options:
+      - "Fixed bugs."
+      - "Add retry when payment API times out"
+      - "changes to payment"
+      - "I updated the payment service to retry stuff"
+    answer: 1
+    explain: >
+      It's short, imperative, specific and has no full stop.
+    teach: eng.git.commit-messages#04

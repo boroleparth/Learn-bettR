@@ -1,0 +1,187 @@
+concept: eng.git.gitignore-tags
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Git documentation — gitignore, git-tag"
+  - "Chacon & Straub — Pro Git, 2nd ed., ch. 2.2 and 2.6 (git-scm.com/book)"
+  - "Semantic Versioning 2.0.0 — semver.org"
+  - "github/gitignore — templates repository"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.gitignore-tags#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: What stays out, and what gets a name
+    body: >
+      Run `git status` in a fresh Node project and you might see 40,000
+      files from node_modules, a .env file with your database password, and
+      build output. None of that belongs in the repository.
+
+
+      And when you ship version 2.3.0, you want to find exactly that code
+      again in a year. Two small Git features handle this: **.gitignore**
+      keeps files out, and **tags** give important commits permanent names.
+
+  - id: eng.git.gitignore-tags#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: .gitignore
+    body: >
+      A `.gitignore` file lists **patterns of files Git should not track**:
+
+      - `node_modules/`, `venv/`: installed dependencies, recreated from
+        package files.
+
+      - `dist/`, `build/`: generated output.
+
+      - `.env`, `*.pem`: secrets and keys.
+
+      - `.DS_Store`, `.idea/`: OS and editor clutter.
+
+
+      It's committed, so the whole team shares it. GitHub keeps ready-made
+      templates per language.
+
+
+      **Catch**: it only affects **untracked** files. A file already committed
+      stays tracked until you remove it from the index with
+      `git rm --cached`.
+    tools: [git, github, npm]
+
+  - id: eng.git.gitignore-tags#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Tags
+    body: >
+      A **tag** is a **fixed name for one commit**, usually a release such as
+      v2.3.0. Unlike a branch, it **never moves**.
+
+      - **Lightweight** tag: just a name pointing at a commit.
+
+      - **Annotated** tag (`git tag -a`): also stores who made it, when, and
+        a message. Preferred for releases; can be signed.
+
+
+      Tags aren't pushed by default: push them with `git push origin v2.3.0`
+      or `git push --tags`.
+
+
+      Version numbers usually follow **Semantic Versioning**: MAJOR.MINOR.PATCH,
+      where MAJOR means breaking changes, MINOR new features, PATCH bug fixes.
+    tools: [git, semver]
+
+  - id: eng.git.gitignore-tags#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A leaked .env and a release
+    intro: >
+      A teammate committed .env last week. Today you also ship a release.
+    steps:
+      - text: "You add .env to .gitignore, but git status still shows it changing."
+        state: ".env still tracked"
+      - text: "You run git rm --cached .env and commit. The file stays on disk but leaves the repo."
+        state: ".env untracked"
+      - text: "Its secrets are still in old commits, so the team rotates the database password."
+        state: "secret rotated"
+      - text: "You tag the release commit: git tag -a v2.3.0, then push the tag."
+        state: "v2.3.0 tagged"
+      - text: "GitHub Actions sees the new tag and builds the release."
+        state: "release built ✓"
+    takeaway: >
+      .gitignore prevents future mistakes but doesn't undo past ones; tags
+      mark the exact code you shipped.
+    tools: [git, github-actions]
+
+  - id: eng.git.gitignore-tags#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub Releases** are built on tags, with release notes and
+        downloadable files.
+
+      - **CI pipelines** often deploy or publish packages when a version tag
+        is pushed.
+
+      - **Docker images** are commonly tagged with the same version as the
+        Git tag.
+
+      - **Secret scanning** on GitHub warns when keys are pushed, but
+        .gitignore is the first line of defence.
+    tools: [github, github-actions, docker]
+
+  - id: eng.git.gitignore-tags#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **.gitignore** keeps dependencies, builds and secrets out.
+
+      - It ignores only **untracked** files; use `git rm --cached`.
+
+      - A **tag** is a fixed name for a commit, usually a release.
+
+      - Use **annotated** tags and **SemVer** for releases.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.gitignore-tags#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a Git tag and a branch?
+    back: >
+      A **branch moves** forward with each new commit; a **tag stays fixed**
+      on one commit, usually marking a release.
+    deeper: >
+      Annotated tags also store the tagger, date and a message, and are
+      preferred for releases.
+    teach: eng.git.gitignore-tags#03
+
+  - id: eng.git.gitignore-tags#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why doesn't adding a committed file to .gitignore stop Git tracking it?
+    back: >
+      .gitignore only applies to **untracked** files. Already-tracked files
+      stay tracked until removed with **git rm --cached**.
+    deeper: >
+      If the file held secrets, they remain in history, so rotate them too.
+    teach: eng.git.gitignore-tags#02
+
+  - id: eng.git.gitignore-tags#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: git push sends your new tags to the remote automatically.
+    answer: false
+    explain: >
+      Tags must be pushed explicitly, for example with git push origin v2.3.0
+      or git push --tags.
+    teach: eng.git.gitignore-tags#03
+
+  - id: eng.git.gitignore-tags#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Under Semantic Versioning, which bump suits a breaking API change from 2.3.0?
+    options:
+      - "2.3.1"
+      - "2.4.0"
+      - "3.0.0"
+      - "2.3.0-b"
+    answer: 2
+    explain: >
+      Breaking changes bump MAJOR; new features bump MINOR; bug fixes bump
+      PATCH.
+    teach: eng.git.gitignore-tags#03

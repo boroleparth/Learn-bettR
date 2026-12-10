@@ -72,6 +72,7 @@ Key documents:
 ## 3. Rules for every session
 
 **Git**
+- `main` was created from the work branch on 2026-12-10 at the owner's request (for deploys). Work on the work branch; update `main` only when the owner asks.
 - Work only on branch **`claude/awesome-mendel-40dssg`**. Push with `git push -u origin claude/awesome-mendel-40dssg`.
 - **No pull requests** unless the owner asks.
 - **Commit after each topic.** End every commit message with exactly these two lines:
@@ -194,7 +195,7 @@ cards:
 
 **Syllabus v0.5:** 541 concepts in 12 domains. 50 are brief and 491 full; 499 appear in the main feed. Tiers: 201 core · 249 important · 91 good. The tool registry has 101 tools.
 
-**Packs drafted: 216 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
+**Packs drafted: 222 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
 
 | Domain | Concepts | Drafted | Notes |
 |---|---|---|---|
@@ -206,7 +207,7 @@ cards:
 | os | 46 | 1 | only the example pack `os.sync.semaphore` |
 | dbms | 52 | 1 | only the example pack `dbms.indexing.b-tree-index` |
 | web | 70 | 0 | |
-| eng (tools and practices) | 74 | 5 | eng.git 5 of 11: why-version-control, commits-snapshots, branches, remotes, merge-vs-rebase |
+| eng (tools and practices) | 74 | 11 | eng.git 11/11 ✅ |
 | sd (system design) | 48 | 0 | |
 | apti (aptitude tab) | 24 | 0 | |
 | interview (interview tab) | 18 | 0 | |
@@ -234,7 +235,7 @@ Next:
 
 ### 7.3 Then continue other domains
 
-- **Default:** curriculum order (see `python3 -m pipeline status`). Next up: finish **eng.git** (6 left: merge-conflicts, pull-requests, commit-messages, undoing, workflows, gitignore-tags), then the aptitude topics, then the rest of `eng`, `os`, `dbms`, `web` and `sd`.
+- **Default:** curriculum order (see `python3 -m pipeline status`). eng.git is done. Curriculum order puts the aptitude topics next, but the suggested job-value order below (rest of `eng`, then `web`, `dbms`, `os`, `sd`) is preferred unless the owner says otherwise.
 - **Ask the owner** which domain to do next if it isn't obvious. Suggested order for job value: `eng` (Git first), `web`, `dbms`, `os`, `sd`, then the `interview` and `apti` tabs.
 - **Before drafting `os`:** ask whether to trim further low-level OS items. This decision is still open.
 
@@ -257,4 +258,4 @@ Next:
    - **v0.3:** hardware topics removed.
    - **v0.4:** company-grade tuning and brief/full depth.
    - **v0.5:** agentic AI topic and two LLM concepts added.
-5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete).
+5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete) → eng.git (complete). The PWA step 2a was built in between.

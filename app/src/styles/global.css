@@ -119,6 +119,7 @@ code {
 .md li { margin: 0.3em 0; }
 .md li::marker { color: var(--accent); }
 .md strong { color: #fff; }
+.md em { font-style: italic; }
 .takeaway { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--card); border-radius: 0 10px 10px 0; }
 .answer { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
 .deeper, .explain { color: #d6d6e2; font-size: 0.95rem; }

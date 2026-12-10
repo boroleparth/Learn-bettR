@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseBlocks } from "./markdown";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Inline, parseBlocks } from "./markdown";
 
 describe("parseBlocks", () => {
   it("parses paragraphs, bullet lists with wrapped lines, and nested lists", () => {
@@ -31,5 +32,12 @@ describe("parseBlocks", () => {
     expect(parseBlocks("An LLM only produces text.\nYet agents act.\n")).toEqual([
       { type: "p", text: "An LLM only produces text. Yet agents act." },
     ]);
+  });
+});
+
+describe("Inline", () => {
+  it("renders bold, italic and code, leaving maths and code contents alone", () => {
+    const html = renderToStaticMarkup(Inline({ text: "**B** and *i* with `*.pem` and 5 * 3" }) as never);
+    expect(html).toBe("<strong>B</strong> and <em>i</em> with <code>*.pem</code> and 5 * 3");
   });
 });

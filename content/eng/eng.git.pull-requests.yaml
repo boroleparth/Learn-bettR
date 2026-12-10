@@ -1,0 +1,167 @@
+concept: eng.git.pull-requests
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "GitHub Docs — About pull requests; About protected branches"
+  - "Google Engineering Practices — Code Review Developer Guide"
+  - "GitLab Docs — Merge requests"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.pull-requests#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: How code actually reaches main
+    body: >
+      At most companies you can't just push to main. Your change goes through
+      a **pull request** (PR): a proposal that says "here's my branch, please
+      review it and merge it".
+
+
+      Before it lands, teammates read it, automated checks run the tests, and
+      someone approves. As a new developer, your PRs are how the team sees
+      your work, and reviewing others' PRs is how you learn the codebase.
+    tools: [github]
+
+  - id: eng.git.pull-requests#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a pull request is
+    body: >
+      A **pull request** asks to merge one branch, usually your feature
+      branch, into another, usually main. It bundles:
+
+      - the **diff**: every line added or removed;
+
+      - a **title and description**: what changed, why, and how to test it;
+
+      - **CI checks**: tests, linters and builds run automatically;
+
+      - **review**: comments on specific lines, then approve or request
+        changes.
+
+
+      New commits pushed to the branch **update the PR** automatically. GitLab
+      calls the same thing a **merge request**.
+
+
+      **Branch protection** can require passing checks and at least one
+      approval before anyone can merge.
+    tools: [github, github-actions]
+
+  - id: eng.git.pull-requests#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A pull request from start to merge
+    intro: >
+      You've fixed a bug where the cart total ignored discounts.
+    steps:
+      - text: "You push your branch fix/cart-discount and open a PR into main, linking the ticket."
+        state: "PR open"
+      - text: "CI runs: 412 tests pass, but the linter fails on an unused import. You fix it and push."
+        state: "checks green"
+      - text: "A reviewer asks for a test with a 100% discount. You add it and reply."
+        state: "changes requested → done"
+      - text: "The reviewer approves. Branch protection's rules are met."
+        state: "approved"
+      - text: "You squash and merge; the branch is deleted, and CI deploys main."
+        state: "merged ✓"
+    takeaway: >
+      The PR is a conversation with a checklist: code, tests, review, then
+      merge.
+    tools: [github, github-actions]
+
+  - id: eng.git.pull-requests#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Writing a PR reviewers love
+    body: >
+      - **Small**: a few hundred lines at most. Big PRs get slow, shallow
+        reviews.
+
+      - **One purpose** per PR: don't mix a refactor with a feature.
+
+      - **Clear description**: what, why, how you tested it, screenshots for
+        UI changes.
+
+      - **Review your own diff first**: catch debug prints and typos.
+
+      - **Draft PRs** share work early for feedback before it's ready.
+
+      - **Respond to every comment**: fix it, or explain politely why not.
+    tools: [github]
+    see: [eng.process.code-review]
+
+  - id: eng.git.pull-requests#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A PR proposes merging a **branch into main**.
+
+      - It bundles **diff, description, CI checks and review**.
+
+      - **Branch protection** requires checks and approvals.
+
+      - Keep PRs **small, focused and well described**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.pull-requests#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a pull request?
+    back: >
+      A request to **merge one branch into another**, with the diff, a
+      description, automated checks and code review in one place.
+    deeper: >
+      GitLab calls it a merge request. New commits on the branch update it
+      automatically.
+    teach: eng.git.pull-requests#02
+
+  - id: eng.git.pull-requests#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should pull requests be small?
+    back: >
+      Small PRs get **faster, more careful reviews** and are easier to test
+      and roll back. Huge PRs get skimmed.
+    deeper: >
+      Split big work into a series of focused PRs, each with one purpose.
+    teach: eng.git.pull-requests#04
+
+  - id: eng.git.pull-requests#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: To change an open pull request, you must close it and open a new one.
+    answer: false
+    explain: >
+      Pushing new commits to the same branch updates the open PR
+      automatically.
+    teach: eng.git.pull-requests#02
+
+  - id: eng.git.pull-requests#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does branch protection on main typically enforce?
+    options:
+      - "Faster pushes"
+      - "Passing checks and approvals before merging"
+      - "Automatic rebasing"
+      - "Deleting old branches"
+    answer: 1
+    explain: >
+      Protected branches block merges until required CI checks pass and
+      reviewers approve.
+    teach: eng.git.pull-requests#02

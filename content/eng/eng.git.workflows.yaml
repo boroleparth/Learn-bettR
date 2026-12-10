@@ -1,0 +1,176 @@
+concept: eng.git.workflows
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Vincent Driessen — A successful Git branching model, 2010 (and its 2020 note)"
+  - "GitHub Docs — GitHub flow"
+  - "trunkbaseddevelopment.com — Trunk-Based Development"
+  - "Forsgren, Humble & Kim — Accelerate, 2018"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.workflows#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Same tool, different team rules
+    body: >
+      At one company you branch off main, open a PR within a day and merge.
+      At another there are develop, release and hotfix branches, and a
+      release takes two weeks to prepare.
+
+
+      Both use Git. What differs is the **branching workflow**: the team's
+      agreement on which branches exist, how long they live and how code
+      reaches production. Interviewers often ask which one you'd choose, and
+      why.
+    see: [eng.git.pull-requests]
+
+  - id: eng.git.workflows#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three common workflows
+    body: >
+      - **Feature branches (GitHub flow)**: main is always deployable. Each
+        change gets a short branch and a PR, then merges and deploys.
+
+      - **Trunk-based development**: everyone merges into main (the trunk)
+        **at least daily**, in very small changes. Unfinished features hide
+        behind **feature flags**. Research in *Accelerate* links it to
+        high-performing teams.
+
+      - **GitFlow** (2010): long-lived **main** and **develop** branches,
+        plus feature, release and hotfix branches. Built for scheduled,
+        versioned releases; heavy for web apps that deploy continuously.
+    tools: [github]
+
+  - id: eng.git.workflows#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Shipping a big feature trunk-based
+    intro: >
+      A team builds a new checkout over three weeks without a long-lived branch.
+    steps:
+      - text: "They add a feature flag new_checkout, switched off in production."
+        state: "flag off"
+      - text: "Each day, small PRs merge to main: a form, an API endpoint, tests. Users see nothing."
+        state: "code in main, hidden"
+      - text: "Staff turn the flag on for themselves and test the real thing in production."
+        state: "flag on for staff"
+      - text: "They roll it out to 10% of users, watch errors, then 100%."
+        state: "gradual rollout"
+      - text: "The old checkout and the flag are deleted."
+        state: "cleaned up ✓"
+    takeaway: >
+      No giant merge at the end: the work was integrated every day, and
+      release became a switch instead of a deploy.
+
+  - id: eng.git.workflows#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Most web teams** use GitHub flow or trunk-based development with CI
+        deploying main.
+
+      - **Mobile apps and versioned products** (libraries, on-premise
+        software) often keep release branches, since old versions need
+        fixes.
+
+      - **Feature-flag tools** such as LaunchDarkly, or a simple config
+        table, control rollouts.
+
+      - **Long-lived branches** cause painful merges; whatever the workflow,
+        merge small and often.
+    tools: [github, github-actions]
+    see: [eng.cicd.ci-vs-cd]
+
+  - id: eng.git.workflows#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Which workflow fits?
+    columns: [GitHub flow / trunk-based, GitFlow]
+    rows:
+      - [Long-lived branches, Only main, "main, develop, releases"]
+      - [Branch lifetime, Hours to days, Days to weeks]
+      - [Release style, Continuous deploys, Scheduled versions]
+      - [Unfinished work, Feature flags, Feature branches]
+    takeaway: >
+      Deploying many times a day? Keep branches short. Shipping versions?
+      GitFlow-style release branches can help.
+
+  - id: eng.git.workflows#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A workflow is the team's **branching agreement**.
+
+      - **GitHub flow**: short branches + PRs into a deployable main.
+
+      - **Trunk-based**: merge daily; hide unfinished work with **flags**.
+
+      - **GitFlow**: develop + release branches, for scheduled versions.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.workflows#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is trunk-based development?
+    back: >
+      Everyone merges **small changes into main at least daily**, hiding
+      unfinished features behind **feature flags** instead of long-lived
+      branches.
+    deeper: >
+      It avoids big, painful merges and suits teams that deploy
+      continuously.
+    teach: eng.git.workflows#02
+
+  - id: eng.git.workflows#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do feature flags matter in trunk-based development?
+    back: >
+      They let **unfinished code live in main** without users seeing it, so
+      work integrates daily and release becomes switching the flag on.
+    deeper: >
+      Flags also allow gradual rollouts, such as 10% of users first, and
+      quick switch-offs if something breaks.
+    teach: eng.git.workflows#03
+
+  - id: eng.git.workflows#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: GitFlow is the best workflow for a web app that deploys many times a day.
+    answer: false
+    explain: >
+      GitFlow suits scheduled, versioned releases. Continuous web deploys fit
+      GitHub flow or trunk-based development better.
+    teach: eng.git.workflows#05
+
+  - id: eng.git.workflows#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which branches are long-lived in GitFlow?
+    options:
+      - "Only main"
+      - "main and develop"
+      - "Every feature branch"
+      - "None"
+    answer: 1
+    explain: >
+      GitFlow keeps main and develop permanently; feature, release and hotfix
+      branches come and go.
+    teach: eng.git.workflows#02

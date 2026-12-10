@@ -1,0 +1,194 @@
+concept: eng.git.undoing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chacon & Straub — Pro Git, 2nd ed., ch. 2.4 Undoing Things and 7.7 Reset Demystified (git-scm.com/book)"
+  - "Git documentation — git-restore, git-revert, git-reset, git-reflog"
+  - "Git 2.23 release notes (git switch and git restore), 2019"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.undoing#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"How do I undo that?\""
+    body: >
+      You committed a password by accident. Or a bad commit already went to
+      main and broke the checkout page. Or you just want to throw away an
+      hour of failed experiments.
+
+
+      Git can undo almost anything, but there are **several undo commands**,
+      and picking the wrong one can rewrite history your teammates rely on.
+      The key question is always: **has this change been shared yet?**
+
+  - id: eng.git.undoing#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three tools, three jobs
+    body: >
+      - `git restore`: undo **uncommitted** changes. Discard edits to a file,
+        or unstage it with `--staged`. Committed history is untouched.
+
+      - `git revert <commit>`: undo a commit by adding a **new commit that
+        does the opposite**. History is kept, so it's **safe on shared
+        branches** like main.
+
+      - `git reset`: move the current branch back to an earlier commit,
+        **rewriting history**. Use it only on commits nobody else has.
+
+
+      `git restore` and `git switch` (Git 2.23, 2019) split up the old,
+      overloaded `git checkout`.
+    tools: [git]
+
+  - id: eng.git.undoing#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three kinds of reset
+    body: >
+      `git reset` moves your branch pointer back. Its mode decides what
+      happens to the changes from the undone commits:
+
+      - `--soft`: changes stay **staged**. Handy to redo the last commit.
+
+      - `--mixed` (the default): changes stay in your files, **unstaged**.
+
+      - `--hard`: changes are **thrown away**. Uncommitted work is lost.
+
+
+      **Safety net**: `git reflog` lists everywhere HEAD has pointed recently,
+      so commits "lost" by a reset can usually be found and restored. Work
+      that was never committed can't.
+    tools: [git]
+
+  - id: eng.git.undoing#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A bad commit on main
+    intro: >
+      Commit a1b2c3d on main broke the checkout page. Teammates have already pulled it.
+    steps:
+      - text: "Option rejected: git reset would remove the commit from main and break everyone's copies."
+        state: "reset is unsafe here"
+      - text: "You run git revert a1b2c3d on a new branch."
+        state: "new undo commit created"
+      - text: "The new commit reverses exactly a1b2c3d's changes; history shows both."
+        state: "history kept"
+      - text: "You open a PR, CI passes, and it's merged. Checkout works again."
+        state: "fixed safely ✓"
+    takeaway: >
+      Shared history: **revert**. Private, unpushed history: **reset** is
+      fine.
+    tools: [git, github]
+
+  - id: eng.git.undoing#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Fix the last commit's message or add a forgotten file**:
+        `git commit --amend`, only if not pushed yet.
+
+      - **Park unfinished work**: `git stash` saves changes aside; `git stash
+        pop` brings them back.
+
+      - **Committed a secret?** Removing it in a new commit is not enough: it
+        stays in history. **Rotate the secret immediately**, then clean
+        history if needed.
+
+      - **GitHub** has a "Revert" button on merged pull requests.
+
+      - Before any `--hard`, check `git status`; when unsure, make a backup
+        branch first.
+    tools: [git, github]
+
+  - id: eng.git.undoing#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Which undo command?
+    columns: [Undoes, "Rewrites history?"]
+    rows:
+      - [git restore, Uncommitted changes, "No"]
+      - [git revert, A commit, "No: adds a commit"]
+      - [git reset, Commits since a point, "Yes"]
+      - [git commit --amend, The last commit, "Yes"]
+    takeaway: >
+      If it's shared, don't rewrite it: revert.
+
+  - id: eng.git.undoing#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - `restore` for **uncommitted** changes.
+
+      - `revert` for **shared** commits: adds an opposite commit.
+
+      - `reset` rewrites history: **private commits only**; `--hard` discards.
+
+      - `reflog` can recover commits after a bad reset.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.undoing#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does git revert do?
+    back: >
+      It creates a **new commit that reverses** an earlier commit's changes,
+      leaving history intact.
+    deeper: >
+      Because nothing is rewritten, it's the safe way to undo commits on
+      shared branches like main.
+    teach: eng.git.undoing#02
+
+  - id: eng.git.undoing#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why shouldn't you reset a commit that teammates have pulled?
+    back: >
+      Reset **rewrites history**. Teammates still have the old commits, so
+      histories diverge and work can be lost or duplicated.
+    deeper: >
+      Use git revert on shared branches; keep reset for your own unpushed
+      commits.
+    teach: eng.git.undoing#04
+
+  - id: eng.git.undoing#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If you commit an API key, deleting it in the next commit makes it safe.
+    answer: false
+    explain: >
+      The key is still in history. Rotate it immediately; cleaning history is
+      a second step.
+    teach: eng.git.undoing#05
+
+  - id: eng.git.undoing#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which git reset mode throws away the undone changes?
+    options:
+      - "--soft"
+      - "--mixed"
+      - "--hard"
+      - "--keep-all"
+    answer: 2
+    explain: >
+      --hard discards changes; --soft keeps them staged and --mixed keeps
+      them unstaged.
+    teach: eng.git.undoing#03

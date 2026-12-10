@@ -1,0 +1,189 @@
+concept: eng.git.merge-conflicts
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Chacon & Straub — Pro Git, 2nd ed., ch. 3.2 Basic Merge Conflicts (git-scm.com/book)"
+  - "GitHub Docs — Resolving a merge conflict on GitHub"
+  - "Git documentation — git-merge (How conflicts are presented)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.merge-conflicts#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two people, one line
+    body: >
+      You changed the login timeout to 30 minutes. Your teammate changed the
+      same line to 15 minutes. Both changes look valid. Which one wins?
+
+
+      Git won't guess. When two branches change **the same part of the same
+      file**, Git stops and asks a human to decide. That's a **merge
+      conflict**. It sounds scary, but it's routine: resolving one calmly is
+      an everyday skill, and a common "tell me about…" interview question.
+    see: [eng.git.merge-vs-rebase]
+
+  - id: eng.git.merge-conflicts#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: When and why conflicts happen
+    body: >
+      Git merges automatically whenever it can:
+
+      - Changes to **different files**: no problem.
+
+      - Changes to **different parts** of the same file: no problem.
+
+      - Changes to the **same lines**, or one side edits a file the other
+        deleted: **conflict**.
+
+
+      A conflict can appear during `git merge`, `git rebase`, `git pull` or
+      when GitHub tries to merge a pull request.
+
+
+      Git finishes everything it can, then pauses with the conflicted files
+      marked. Nothing is lost: until you finish, you can always back out with
+      `git merge --abort` or `git rebase --abort`.
+    tools: [git, github]
+
+  - id: eng.git.merge-conflicts#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Reading conflict markers
+    body: >
+      Git writes **both versions** into the file between markers:
+
+      - a line of `<<<<<<<` starts **your** side (the current branch, HEAD);
+
+      - a line of `=======` separates the two sides;
+
+      - a line of `>>>>>>>` ends **their** side (the branch being merged in).
+
+
+      To resolve, you edit the file to the **correct final version**: keep
+      yours, keep theirs, or combine both. Then **delete every marker**.
+
+
+      The right answer isn't always one side. If you added a log line and
+      they renamed the function, the correct result usually needs **both**
+      changes.
+    tools: [git]
+
+  - id: eng.git.merge-conflicts#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Resolving the timeout clash
+    intro: >
+      You merge main into your branch. config.js conflicts on the session timeout line.
+    steps:
+      - text: "git status lists config.js under \"both modified\"."
+        state: "1 file conflicted"
+      - text: "The file shows your 30 above the separator and main's 15 below it."
+        state: "both versions visible"
+      - text: "You ask your teammate: security wanted 15 minutes. You keep 15 and delete the markers."
+        state: "file edited"
+      - text: "You run the tests, then git add config.js to mark it resolved."
+        state: "conflict resolved"
+      - text: "git commit finishes the merge."
+        state: "merge complete ✓"
+    takeaway: >
+      Resolving is a decision about **intent**, not just text. When unsure,
+      ask the person who made the other change.
+    tools: [git]
+
+  - id: eng.git.merge-conflicts#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **VS Code** and JetBrains IDEs show conflicts with "Accept current",
+        "Accept incoming" and "Accept both" buttons, plus a 3-way merge view.
+
+      - **GitHub** can resolve simple conflicts in the browser.
+
+      - **Prevent them**: pull main often, keep branches short-lived, and
+        keep pull requests small.
+
+      - **Lock files** like package-lock.json conflict often; regenerate
+        them with the package manager instead of hand-editing.
+
+      - **Always run the tests** after resolving: a clean merge can still be
+        wrong.
+    tools: [git, github, npm]
+
+  - id: eng.git.merge-conflicts#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Conflict = both sides changed the **same lines**.
+
+      - Markers show **yours** and **theirs**; edit to the right result.
+
+      - Delete markers, **git add**, then commit or continue.
+
+      - Pull often and keep branches short to avoid them.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.merge-conflicts#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What causes a merge conflict in Git?
+    back: >
+      Two branches changed the **same lines of the same file** (or one edited
+      a file the other deleted), so Git can't decide which change to keep.
+    deeper: >
+      Changes to different files, or different parts of one file, merge
+      automatically.
+    teach: eng.git.merge-conflicts#02
+
+  - id: eng.git.merge-conflicts#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should you run the tests after resolving a conflict?
+    back: >
+      Resolving is a judgement call. A file with no markers can still combine
+      the two changes **incorrectly**.
+    deeper: >
+      Even conflict-free merges can break code when two changes interact, for
+      example a renamed function and a new caller of the old name.
+    teach: eng.git.merge-conflicts#05
+
+  - id: eng.git.merge-conflicts#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: When resolving a conflict, you must always pick either your version or theirs.
+    answer: false
+    explain: >
+      Often the correct result combines both changes. You edit the file to
+      whatever the final version should be.
+    teach: eng.git.merge-conflicts#03
+
+  - id: eng.git.merge-conflicts#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You've fixed the conflicted file and removed the markers. What tells Git it's resolved?
+    options:
+      - "Saving the file"
+      - "git add on the file"
+      - "git push"
+      - "git fetch"
+    answer: 1
+    explain: >
+      Staging the file marks the conflict resolved; then you commit, or run
+      git rebase --continue during a rebase.
+    teach: eng.git.merge-conflicts#04
