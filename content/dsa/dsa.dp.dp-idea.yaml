@@ -1,0 +1,156 @@
+concept: dsa.dp.dp-idea
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 14 (Dynamic programming)"
+  - "Bellman — Dynamic Programming, Princeton University Press, 1957"
+  - "Knuth & Plass — Breaking paragraphs into lines, Software: Practice and Experience 11(11), 1981"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.dp.dp-idea#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Stop solving the same problem twice
+    body: >
+      The obvious recursive way to compute the 50th Fibonacci number takes
+      billions of calls and can run for minutes. With one small change, it
+      takes 50 steps and finishes instantly.
+
+
+      The difference is **dynamic programming** (DP): noticing that a
+      recursion keeps solving the **same sub-problems** again and again, and
+      **remembering** each answer. DP powers spell checkers, diff tools,
+      route planners and line-breaking in typesetting.
+
+  - id: dsa.dp.dp-idea#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two signs a problem needs DP
+    body: >
+      **Dynamic programming** solves a problem by combining answers to smaller
+      sub-problems, computing each sub-problem **only once**. It applies when
+      both hold:
+
+      - **Overlapping sub-problems**: the same smaller question comes up many
+        times.
+
+      - **Optimal substructure**: the best answer is built from the best
+        answers to sub-problems.
+
+
+      The cost becomes roughly **number of distinct sub-problems × work per
+      sub-problem**, often turning exponential time into polynomial.
+
+
+      The hard part is defining the **state**: what one sub-problem means.
+
+  - id: dsa.dp.dp-idea#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Spotting the repeated work
+    intro: >
+      Fibonacci: fib(n) = fib(n − 1) + fib(n − 2). Watch plain recursion
+      compute fib(5).
+    steps:
+      - text: "fib(5) calls fib(4) and fib(3)."
+        state: "fib(3): 1 call so far"
+      - text: "fib(4) calls fib(3) and fib(2). So fib(3) is computed twice, each time from scratch."
+        state: "fib(3): 2 calls"
+      - text: "Lower down, fib(2) is computed 3 times. The repetition grows exponentially with n."
+        state: "~2ⁿ calls"
+      - text: "Store each result the first time. Now each fib(k) is computed once: just n steps."
+        state: "n calls ✓"
+    takeaway: >
+      Remembering sub-problem answers collapses an exponential recursion into
+      a linear one.
+
+  - id: dsa.dp.dp-idea#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: DP in real software
+    body: >
+      - **Spell checkers and fuzzy search** compute edit distance: the fewest
+        changes between two words.
+
+      - **Diff tools**, including Git's diffs, find what two files have in
+        common, a DP-style problem.
+
+      - **TeX** chooses line breaks for a whole paragraph with DP.
+
+      - **Bioinformatics** aligns DNA sequences.
+
+      - **Speech recognition** finds the most likely word sequence with the
+        Viterbi algorithm.
+    tools: [git]
+
+  - id: dsa.dp.dp-idea#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - DP = solve each **sub-problem once** and reuse it.
+
+      - Needs **overlapping sub-problems** and **optimal substructure**.
+
+      - Cost ≈ distinct sub-problems × work for each.
+
+      - The key skill is defining the **state**.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.dp.dp-idea#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What two properties make a problem suitable for dynamic programming?
+    back: >
+      **Overlapping sub-problems**, where the same smaller questions repeat,
+      and **optimal substructure**, where the best answer is built from best
+      sub-answers.
+    deeper: >
+      Divide and conquer also splits problems, but its sub-problems don't
+      overlap, so there's nothing worth remembering.
+    teach: dsa.dp.dp-idea#02
+
+  - id: dsa.dp.dp-idea#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is plain recursive Fibonacci so slow?
+    back: >
+      It recomputes the same values again and again: fib(3), fib(2) and so on
+      are each solved many times, giving about **2ⁿ** calls.
+    deeper: >
+      Storing each result the first time means every fib(k) is computed once,
+      reducing the work to n steps.
+    teach: dsa.dp.dp-idea#03
+
+  - id: dsa.dp.dp-idea#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Any recursive solution becomes faster if you add memoisation.
+    answer: false
+    explain: >
+      Memoisation only helps when sub-problems **repeat**. Merge sort's halves
+      never repeat, so caching them just wastes memory.
+    teach: dsa.dp.dp-idea#02
+
+  - id: dsa.dp.dp-idea#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A DP solution has n × m distinct states, and each takes O(1) work. What's its time complexity?
+    options: ["O(n + m)", "O(n × m)", "O(2ⁿ)", "O(n log m)"]
+    answer: 1
+    explain: >
+      DP cost is roughly distinct states times work per state: n × m × O(1).
+    teach: dsa.dp.dp-idea#02

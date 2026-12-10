@@ -1,0 +1,165 @@
+concept: dsa.dp.dp-vs-greedy
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 4, 14 and 15"
+  - "Kleinberg & Tardos — Algorithm Design, ch. 4–6"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.dp.dp-vs-greedy#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Which strategy fits this problem?
+    body: >
+      Three strategies all break a problem into smaller pieces: **divide and
+      conquer**, **greedy** and **dynamic programming**. In an interview, or
+      when designing a real feature, picking the wrong one means either a
+      wrong answer or a solution far too slow.
+
+
+      The good news: a few questions about the problem usually point straight
+      to the right strategy before you write any code.
+
+  - id: dsa.dp.dp-vs-greedy#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How the three differ
+    body: >
+      - **Divide and conquer**: split into **independent** parts that don't
+        overlap, solve each, combine. Example: merge sort.
+
+      - **Greedy**: make one **locally best** choice per step and never revisit
+        it. Fastest, but correct only when local best leads to global best.
+
+      - **Dynamic programming**: sub-problems **overlap**, and you must
+        consider **several choices** at each step, remembering every answer.
+
+
+      Rule of thumb: try greedy, hunt for a counterexample, and if you find
+      one, move to DP. If sub-problems never repeat, it's divide and conquer.
+    see: [dsa.recursion.divide-and-conquer]
+
+  - id: dsa.dp.dp-vs-greedy#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing a strategy, question by question
+    intro: >
+      Problem: fewest coins to make an amount, using any given set of coin
+      values.
+    steps:
+      - text: "Does a simple greedy rule always work? Try largest coin first."
+        state: "test greedy"
+      - text: "Counterexample: coins 1, 3, 4 for 6. Greedy uses 3 coins; 3 + 3 uses 2."
+        state: "greedy ✗"
+      - text: "Do sub-problems repeat? The best way to make 2 is needed again and again."
+        state: "overlapping ✓"
+      - text: "So use DP: best(a) = 1 + the smallest best(a − coin) over every coin."
+        state: "dynamic programming ✓"
+    takeaway: >
+      A counterexample rules out greedy, and repeated sub-problems point to
+      DP.
+
+  - id: dsa.dp.dp-vs-greedy#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: All three in real systems
+    body: >
+      - **Divide and conquer**: sorting libraries, and MapReduce-style jobs
+        that split data across machines and combine results.
+
+      - **Greedy**: Huffman coding in compression, Dijkstra routing, and
+        quick scheduling heuristics.
+
+      - **Dynamic programming**: edit distance in search, diffs in version
+        control, and query optimisers choosing join orders.
+
+      - Engineers sometimes accept a **greedy approximation** when exact DP
+        would be too slow.
+
+  - id: dsa.dp.dp-vs-greedy#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Three strategies side by side
+    columns: [Sub-problems, Choices per step, Example]
+    rows:
+      - [Divide and conquer, Independent, "One fixed split", Merge sort]
+      - [Greedy, One at a time, "One, never revisited", Interval scheduling]
+      - [Dynamic programming, Overlapping, "Several, compared", Edit distance]
+    takeaway: >
+      Overlapping sub-problems call for DP; independent ones for divide and
+      conquer; a provably safe choice for greedy.
+
+  - id: dsa.dp.dp-vs-greedy#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Divide and conquer**: independent sub-problems.
+
+      - **Greedy**: one safe choice per step, never undone.
+
+      - **DP**: overlapping sub-problems, several choices compared.
+
+      - Try greedy; one **counterexample** sends you to DP.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.dp.dp-vs-greedy#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What separates dynamic programming from divide and conquer?
+    back: >
+      In DP the sub-problems **overlap**, so answers are remembered and
+      reused. In divide and conquer they're **independent**, so nothing
+      repeats.
+    deeper: >
+      Merge sort's halves never share work, so caching is pointless. Edit
+      distance reuses the same prefix comparisons constantly, so caching is
+      essential.
+    teach: dsa.dp.dp-vs-greedy#02
+
+  - id: dsa.dp.dp-vs-greedy#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is greedy usually faster than DP when it works?
+    back: >
+      Greedy commits to **one** choice per step, while DP compares **several**
+      choices and stores every sub-answer.
+    deeper: >
+      Greedy is often a sort plus one pass, O(n log n), with little memory. DP
+      typically costs states × choices in time and stores a table.
+    teach: dsa.dp.dp-vs-greedy#02
+
+  - id: dsa.dp.dp-vs-greedy#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If greedy gives the right answer on a few test cases, it's correct for the problem.
+    answer: false
+    explain: >
+      Greedy can pass many cases and still fail on one counterexample. It needs
+      a proof that the greedy choice is always safe.
+    teach: dsa.dp.dp-vs-greedy#03
+
+  - id: dsa.dp.dp-vs-greedy#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Sub-problems repeat, and each step must compare several options. Which strategy fits?
+    options: ["Divide and conquer", "Greedy", "Dynamic programming", "Binary search"]
+    answer: 2
+    explain: >
+      Overlapping sub-problems plus several choices per step is the signature
+      of dynamic programming.
+    teach: dsa.dp.dp-vs-greedy#05

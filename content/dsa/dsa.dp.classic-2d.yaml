@@ -1,0 +1,155 @@
+concept: dsa.dp.classic-2d
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §14.4 (Longest common subsequence)"
+  - "Levenshtein — Binary codes capable of correcting deletions, insertions, and reversals, 1966"
+  - "Hunt & McIlroy — An algorithm for differential file comparison, Bell Labs CSTR 41, 1976"
+  - "Elasticsearch documentation — fuzzy query (Levenshtein edit distance)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.dp.classic-2d#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "Did you mean: algorithm?"
+    body: >
+      You type "algoritm" and the search box suggests "algorithm". To do
+      that, the system measures how many single-letter edits turn one word
+      into the other. Comparing two words, or two files in a diff, means
+      considering every prefix of one against every prefix of the other.
+
+
+      When the state needs **two numbers**, such as a position in each string
+      or a row and column, the DP table becomes a **grid**. That's **2D DP**,
+      behind edit distance, diffs and the knapsack problem.
+
+  - id: dsa.dp.classic-2d#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A grid of sub-answers
+    body: >
+      In 2D DP, **dp[i][j]** answers the question for two dimensions at once.
+      Each cell is built from neighbouring cells already filled in.
+
+      - **Edit distance**: dp[i][j] is the fewest edits turning the first i
+        letters of A into the first j of B. Matching letters cost nothing;
+        otherwise take 1 + the cheapest of insert, delete or replace.
+
+      - **Longest common subsequence**: the longest sequence both share, in
+        order. It's what diff tools build on.
+
+      - **0/1 knapsack**: dp[i][w] is the best value using the first i items
+        within weight w.
+
+
+      Cost is usually **rows × columns**, such as O(n × m).
+
+  - id: dsa.dp.classic-2d#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Counting grid paths
+    intro: >
+      A robot moves only right or down across a 3 × 3 grid. How many routes go
+      from top-left to bottom-right?
+    steps:
+      - text: "Every cell in the top row and left column has exactly 1 route: a straight line."
+        state: "edges all 1"
+      - text: "Any other cell is reached from above or from the left, so add those two counts."
+        state: "cell = up + left"
+      - text: "Middle cell: 1 + 1 = 2. The two cells next to it each get 1 + 2 = 3."
+        state: "2, then 3 and 3"
+      - text: "Bottom-right: 3 + 3 = 6 routes."
+        state: "answer 6 ✓"
+    takeaway: >
+      Each cell needs only its neighbours above and to the left, so filling
+      the grid row by row answers the whole problem.
+
+  - id: dsa.dp.classic-2d#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: 2D DP on the job
+    body: >
+      - **Fuzzy search**: Elasticsearch fuzzy queries match terms within a
+        small edit distance.
+
+      - **Spell checkers** suggest the closest dictionary words.
+
+      - **Diff tools**, including Git's, find the common lines between two
+        versions and show the rest as changes.
+
+      - **Bioinformatics** aligns DNA and protein sequences with grid DP.
+
+      - **Resource planning**: knapsack-style choices of features or
+        investments under a budget.
+    tools: [elasticsearch, git]
+
+  - id: dsa.dp.classic-2d#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - 2D DP: the state needs **two indices**, dp[i][j].
+
+      - Each cell builds from **neighbouring** cells already filled.
+
+      - Edit distance, LCS, knapsack and grid paths.
+
+      - Usually **O(n × m)** time; memory can often shrink to one row.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.dp.classic-2d#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does edit distance measure?
+    back: >
+      The fewest single-character **inserts, deletes or replacements** needed
+      to turn one string into another.
+    deeper: >
+      It's computed with a grid where dp[i][j] compares the first i letters of
+      one word with the first j of the other. It costs O(n × m).
+    teach: dsa.dp.classic-2d#02
+
+  - id: dsa.dp.classic-2d#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do string-comparison problems usually need a 2D table?
+    back: >
+      Each sub-problem compares a **prefix of one string** with a **prefix of
+      the other**, so the state needs two indices.
+    deeper: >
+      With lengths n and m there are n × m prefix pairs. Each cell takes
+      constant work, giving O(n × m) time.
+    teach: dsa.dp.classic-2d#02
+
+  - id: dsa.dp.classic-2d#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A 2D DP table always needs n × m memory.
+    answer: false
+    explain: >
+      When each row only reads the previous row, keep just two rows, cutting
+      memory to O(m).
+    teach: dsa.dp.classic-2d#05
+
+  - id: dsa.dp.classic-2d#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the edit distance between "cat" and "cut"?
+    options: ["0", "1", "2", "3"]
+    answer: 1
+    explain: >
+      Replace "a" with "u": one edit.
+    teach: dsa.dp.classic-2d#02

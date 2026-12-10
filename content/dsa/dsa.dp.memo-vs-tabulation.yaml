@@ -1,0 +1,152 @@
+concept: dsa.dp.memo-vs-tabulation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §14.3 (Elements of dynamic programming: memoization)"
+  - "Python documentation — functools.cache and functools.lru_cache"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.dp.memo-vs-tabulation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two ways to remember answers
+    body: >
+      You've spotted that a problem has repeated sub-problems. Now there's a
+      choice. Keep your natural recursive solution and add a **cache** in
+      front of it? Or rewrite it as a loop that **fills a table** from the
+      smallest case up?
+
+
+      Both are dynamic programming, they give the same answers, and both
+      appear in interviews and real code. They differ in readability, memory
+      use and the risk of a stack overflow.
+
+  - id: dsa.dp.memo-vs-tabulation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Top-down vs bottom-up
+    body: >
+      - **Memoisation (top-down)**: write the recursion as usual, but check a
+        **cache**, usually a hash map, before computing, and store results
+        after. It only solves sub-problems that are actually **needed**. But
+        deep recursion can overflow the stack.
+
+      - **Tabulation (bottom-up)**: fill an **array** from the base cases
+        upward in a loop, so every needed answer is ready before it's used.
+        No recursion, and often you can keep only the last few entries to save
+        memory.
+
+
+      Start with memoisation to get it right; switch to tabulation for speed
+      or deep inputs.
+    see: [dsa.hashing.hash-table]
+
+  - id: dsa.dp.memo-vs-tabulation#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fibonacci, bottom-up
+    intro: >
+      Compute fib(6) by filling a table from the smallest case up.
+    steps:
+      - text: "Base cases: fib(0) is 0 and fib(1) is 1."
+        state: "[0, 1]"
+      - text: "Each new entry is the sum of the previous two: fib(2) is 1, fib(3) is 2."
+        state: "[0, 1, 1, 2]"
+      - text: "Continue: fib(4) is 3, fib(5) is 5, fib(6) is 8."
+        state: "[0, 1, 1, 2, 3, 5, 8]"
+      - text: "Each step only reads the last two entries, so two variables could replace the table."
+        state: "O(1) memory possible"
+    takeaway: >
+      Bottom-up needs no recursion, and often only a small sliding window of
+      the table.
+
+  - id: dsa.dp.memo-vs-tabulation#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Python** gives memoisation in one line: the functools.cache
+        decorator.
+
+      - Python's recursion limit, about 1,000 calls, is a common reason to
+        convert deep memoised code to tabulation.
+
+      - **Caching layers** like Redis apply the same "remember answers" idea
+        to whole services.
+
+      - In interviews, explaining memo first, then optimising to a table with
+        less memory, is a strong pattern.
+    tools: [python]
+
+  - id: dsa.dp.memo-vs-tabulation#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Memoisation**: recursion plus a cache; computes only what's needed.
+
+      - **Tabulation**: loop filling a table from base cases up.
+
+      - Tabulation avoids **stack overflow** and can shrink memory.
+
+      - Same answers and usually the same time complexity.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.dp.memo-vs-tabulation#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between memoisation and tabulation?
+    back: >
+      **Memoisation** is top-down: recursion plus a cache. **Tabulation** is
+      bottom-up: a loop fills a table from the base cases up.
+    deeper: >
+      Both compute each sub-problem once. Memoisation is closer to the natural
+      recursive idea; tabulation avoids recursion and often uses less
+      memory.
+    teach: dsa.dp.memo-vs-tabulation#02
+
+  - id: dsa.dp.memo-vs-tabulation#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why switch from memoisation to tabulation for very large inputs?
+    back: >
+      Memoised recursion can go **thousands of calls deep** and overflow the
+      call stack. A loop has no such limit.
+    deeper: >
+      Tabulation also often lets you keep only the last few table entries,
+      turning O(n) memory into O(1), as with Fibonacci.
+    teach: dsa.dp.memo-vs-tabulation#03
+
+  - id: dsa.dp.memo-vs-tabulation#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Tabulation is always faster than memoisation because it skips recursion.
+    answer: false
+    explain: >
+      Usually the complexity is the same. Memoisation can even win when only a
+      few sub-problems are actually needed.
+    teach: dsa.dp.memo-vs-tabulation#02
+
+  - id: dsa.dp.memo-vs-tabulation#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which data structure usually stores results in top-down memoisation?
+    options: ["A stack", "A hash map or array cache", "A linked list", "A min-heap"]
+    answer: 1
+    explain: >
+      A cache keyed by the sub-problem gives O(1) lookups, so each answer is
+      found instead of recomputed.
+    teach: dsa.dp.memo-vs-tabulation#02

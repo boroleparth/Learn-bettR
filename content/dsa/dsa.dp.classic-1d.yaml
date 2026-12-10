@@ -1,0 +1,152 @@
+concept: dsa.dp.classic-1d
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §14.1 (Rod cutting) as the 1D DP template"
+  - "Skiena — The Algorithm Design Manual, 3rd ed., ch. 10 (Dynamic programming)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.dp.classic-1d#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One row of answers
+    body: >
+      Many DP problems move along a single line: steps on a staircase, days
+      in a price history, houses on a street. The answer for position i
+      depends only on the answers just before it.
+
+
+      These **1D DP** problems are the gateway to DP interviews. Once you can
+      write the rule linking position i to earlier positions, the code is a
+      short loop. Climbing stairs and house robber are the classic examples.
+
+  - id: dsa.dp.classic-1d#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: State, rule, base case
+    body: >
+      Every 1D DP has three parts:
+
+      - **State**: dp[i] means the answer for the first i items, or for
+        position i.
+
+      - **Rule** (recurrence): how dp[i] comes from earlier entries.
+
+      - **Base cases**: the smallest answers, known directly.
+
+
+      **Climbing stairs**, taking 1 or 2 steps at a time: ways(i) = ways(i − 1)
+      + ways(i − 2), because your last move was a 1-step or a 2-step.
+
+
+      **House robber**, where you can't rob two neighbours: best(i) =
+      max(best(i − 1), best(i − 2) + value of house i). **Skip** it, or **take**
+      it and skip its neighbour.
+
+  - id: dsa.dp.classic-1d#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: House robber, step by step
+    intro: >
+      Houses hold 2, 7, 9, 3 and 1. You can't rob two neighbours. What's the
+      most you can take?
+    steps:
+      - text: "House 1: best is 2. House 2: max(2, 7) = 7."
+        state: "best: 2, 7"
+      - text: "House 3: skip it (7) or take it (2 + 9 = 11). Best is 11."
+        state: "best: 2, 7, 11"
+      - text: "House 4: skip (11) or take (7 + 3 = 10). Best stays 11."
+        state: "best: 2, 7, 11, 11"
+      - text: "House 5: skip (11) or take (11 + 1 = 12). Best is 12: houses 1, 3 and 5."
+        state: "answer 12 ✓"
+    takeaway: >
+      Each step makes a simple choice using answers already computed, so the
+      whole thing is one O(n) pass.
+
+  - id: dsa.dp.classic-1d#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: 1D DP in practice
+    body: >
+      - **Scheduling with conflicts**: choose jobs or ads to maximise value
+        when neighbours can't both run, the house robber shape.
+
+      - **Stock trading**: the best profit by day i, buying and selling under
+        rules like cooldown days.
+
+      - **Text processing**: whether a string can be split into dictionary
+        words, used in search engines for joined-up queries.
+
+      - **Interviews**: climbing stairs, house robber, coin change, longest
+        increasing subsequence, decode ways.
+
+  - id: dsa.dp.classic-1d#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Define **dp[i]**, the **rule**, and the **base cases**.
+
+      - Stairs: ways(i) = ways(i − 1) + ways(i − 2).
+
+      - Robber: max(**skip** i, **take** i + best(i − 2)).
+
+      - Usually O(n) time, and O(1) memory if only recent entries matter.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.dp.classic-1d#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What three things define a 1D dynamic programming solution?
+    back: >
+      The **state**, what dp[i] means; the **rule** linking dp[i] to earlier
+      entries; and the **base cases**.
+    deeper: >
+      Once those are right, the code is a short loop from the base cases
+      upward. Most bugs come from an unclear definition of dp[i].
+    teach: dsa.dp.classic-1d#02
+
+  - id: dsa.dp.classic-1d#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: In house robber, why does the rule look back to best(i − 2) when taking house i?
+    back: >
+      Taking house i means you **can't take house i − 1**, so the best you can
+      add it to is the best total up to house i − 2.
+    deeper: >
+      The rule compares skipping house i, giving best(i − 1), with taking it,
+      giving best(i − 2) plus its value.
+    teach: dsa.dp.classic-1d#03
+
+  - id: dsa.dp.classic-1d#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In house robber, robbing every other house starting from the first is always optimal.
+    answer: false
+    explain: >
+      With 2, 9, 1, 1, 9, alternating from the first gives 2 + 1 + 9 = 12, but
+      taking 9 and 9 gives 18.
+    teach: dsa.dp.classic-1d#03
+
+  - id: dsa.dp.classic-1d#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You can climb 1 or 2 steps at a time. How many ways are there to climb 4 steps?
+    options: ["4", "5", "6", "8"]
+    answer: 1
+    explain: >
+      ways(1) = 1, ways(2) = 2, ways(3) = 3, ways(4) = 3 + 2 = 5.
+    teach: dsa.dp.classic-1d#02
