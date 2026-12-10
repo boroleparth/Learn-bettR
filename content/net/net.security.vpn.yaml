@@ -1,0 +1,154 @@
+concept: net.security.vpn
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Donenfeld — WireGuard: Next Generation Kernel Network Tunnel, NDSS 2017"
+  - "RFC 4301 — Security Architecture for the Internet Protocol (IPsec)"
+  - "AWS documentation — Site-to-Site VPN"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.security.vpn#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Working from home, inside the office network
+    body: >
+      You're at home, but your company's internal dashboards, staging
+      servers and databases only accept connections from inside its private
+      network. You turn on the company VPN and suddenly they all work, as if
+      you were at your office desk.
+
+
+      **VPNs** extend a private network securely across the public internet.
+      They connect remote staff, link offices to cloud networks, and are
+      widely misunderstood in consumer ads.
+
+  - id: net.security.vpn#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: An encrypted tunnel
+    body: >
+      A **VPN** creates an **encrypted tunnel**: your packets are wrapped
+      inside encrypted packets, sent across the internet, and unwrapped at
+      the VPN server, which forwards them into the private network.
+
+      - **Remote access VPN**: one person's device joins the company network.
+
+      - **Site-to-site VPN**: links two whole networks, such as an office and
+        a cloud network.
+
+      - Common protocols: **WireGuard**, **OpenVPN**, **IPsec**.
+
+
+      A consumer VPN hides traffic from your **local network**, but the VPN
+      provider can now see it: the trust just moves.
+
+  - id: net.security.vpn#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Reaching an internal service from home
+    intro: >
+      You open https://dashboard.internal from home with the company VPN on.
+    steps:
+      - text: "Your laptop sees the destination is a private company range, so it routes it into the VPN tunnel."
+        state: "route → tunnel"
+      - text: "The packet is encrypted and wrapped in a packet addressed to the VPN server."
+        state: "encrypted, wrapped"
+      - text: "It crosses the internet; your home network sees only encrypted traffic to the VPN server."
+        state: "contents hidden"
+      - text: "The VPN server unwraps it and forwards it to the dashboard on the private network."
+        state: "inside network ✓"
+    takeaway: >
+      The tunnel makes a remote device behave as if it were plugged into the
+      private network.
+
+  - id: net.security.vpn#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Company VPNs** give staff access to internal tools.
+
+      - **AWS Site-to-Site VPN** links an on-premises network to a cloud
+        network.
+
+      - **Mesh VPNs** built on WireGuard, such as Tailscale, connect devices
+        directly.
+
+      - **Zero-trust access** increasingly replaces "inside the VPN means
+        trusted" with per-app identity checks.
+
+      - **Overlapping IP ranges** often break VPN routing.
+    tools: [aws]
+
+  - id: net.security.vpn#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A VPN is an **encrypted tunnel** into another network.
+
+      - **Remote access** (a device) or **site-to-site** (two networks).
+
+      - WireGuard, OpenVPN, IPsec.
+
+      - Consumer VPNs move trust to the provider; they don't remove it.
+
+  # ───────────── RECALL ─────────────
+  - id: net.security.vpn#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a VPN do?
+    back: >
+      It creates an **encrypted tunnel** across the internet, so a device or
+      network can reach another **private network** as if directly
+      connected.
+    deeper: >
+      Packets are wrapped in encrypted packets to a VPN server, which unwraps
+      and forwards them inside the private network.
+    teach: net.security.vpn#02
+
+  - id: net.security.vpn#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do companies use site-to-site VPNs?
+    back: >
+      To link **whole networks**, such as an office and a cloud network,
+      securely over the internet without a private physical line.
+    deeper: >
+      Everything on one network can then reach the other using private
+      addresses, as long as their IP ranges don't overlap.
+    teach: net.security.vpn#02
+
+  - id: net.security.vpn#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A consumer VPN makes your browsing completely private from everyone.
+    answer: false
+    explain: >
+      It hides traffic from your local network and ISP, but the VPN provider
+      can see it instead.
+    teach: net.security.vpn#02
+
+  - id: net.security.vpn#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is a modern, lightweight VPN protocol?
+    options: ["FTP", "WireGuard", "SMTP", "ARP"]
+    answer: 1
+    explain: >
+      WireGuard is a simple, fast VPN protocol. OpenVPN and IPsec are older,
+      widely used alternatives.
+    teach: net.security.vpn#02

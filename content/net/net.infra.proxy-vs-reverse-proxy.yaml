@@ -1,0 +1,153 @@
+concept: net.infra.proxy-vs-reverse-proxy
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Nginx documentation — NGINX reverse proxy"
+  - "RFC 9110 — HTTP Semantics, §3.7 (Intermediaries: proxy, gateway)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.infra.proxy-vs-reverse-proxy#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The middleman in every architecture
+    body: >
+      Almost no production web app is reached directly. Requests hit
+      **Nginx** or a cloud gateway first, which handles HTTPS, caching and
+      routing, then passes them to the app. Meanwhile, some corporate
+      networks send all employees' web traffic through a proxy that filters
+      it.
+
+
+      Both are proxies, but they face opposite directions. Telling them apart
+      is a classic interview question, and the reverse proxy is part of
+      nearly every system design.
+    tools: [nginx]
+
+  - id: net.infra.proxy-vs-reverse-proxy#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Acting for clients vs for servers
+    body: >
+      - **Forward proxy**: sits in front of **clients**. Clients send requests
+        through it to the internet. Uses: filtering, logging, caching, hiding
+        the client's identity. The server sees the proxy, not the client.
+
+      - **Reverse proxy**: sits in front of **servers**. Clients think it **is**
+        the website. Uses: **TLS termination**, caching, compression,
+        **load balancing**, routing paths to different services, hiding
+        internal servers.
+
+
+      Rule of thumb: a forward proxy works for the **client**; a reverse
+      proxy works for the **server**.
+
+  - id: net.infra.proxy-vs-reverse-proxy#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A request through a reverse proxy
+    intro: >
+      Users visit https://shop.example.com, which runs Nginx in front of two
+      backend services.
+    steps:
+      - text: "The browser connects to Nginx, believing it's the website."
+        state: "client → Nginx"
+      - text: "Nginx handles the TLS handshake and decrypts the request."
+        state: "TLS terminated"
+      - text: "It routes by path: /api goes to the API service, everything else to the web frontend."
+        state: "/api → API · / → web"
+      - text: "It returns the backend's response, perhaps compressed or cached. Backends stay hidden."
+        state: "response via Nginx ✓"
+    takeaway: >
+      One reverse proxy gives clients a single entry point while hiding,
+      protecting and routing to many services.
+
+  - id: net.infra.proxy-vs-reverse-proxy#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Nginx**, HAProxy, Envoy and Traefik are common reverse proxies.
+
+      - **Kubernetes Ingress** controllers are reverse proxies for a cluster.
+
+      - **Cloudflare** acts as a reverse proxy in front of millions of sites.
+
+      - **X-Forwarded-For** headers pass the real client IP to apps behind a
+        proxy.
+
+      - **Corporate proxies** are forward proxies; misconfigured proxy
+        settings often break developer tools.
+    tools: [nginx, haproxy, kubernetes, cloudflare]
+
+  - id: net.infra.proxy-vs-reverse-proxy#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Forward proxy**: in front of **clients**, acts for them.
+
+      - **Reverse proxy**: in front of **servers**, acts for them.
+
+      - Reverse proxies do **TLS, caching, routing, load balancing**.
+
+      - Apps read the real client IP from X-Forwarded-For.
+
+  # ───────────── RECALL ─────────────
+  - id: net.infra.proxy-vs-reverse-proxy#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a forward proxy and a reverse proxy?
+    back: >
+      A **forward proxy** sits in front of **clients** and sends their
+      requests out. A **reverse proxy** sits in front of **servers** and
+      receives requests for them.
+    deeper: >
+      With a forward proxy, servers don't see the real client. With a reverse
+      proxy, clients don't see the real servers.
+    teach: net.infra.proxy-vs-reverse-proxy#02
+
+  - id: net.infra.proxy-vs-reverse-proxy#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why put a reverse proxy in front of an app?
+    back: >
+      It centralises **TLS, caching, compression and routing**, spreads load
+      across servers, and **hides internal services** from the internet.
+    deeper: >
+      Apps can then focus on business logic, and you can add or move backend
+      servers without clients noticing.
+    teach: net.infra.proxy-vs-reverse-proxy#03
+
+  - id: net.infra.proxy-vs-reverse-proxy#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Behind a reverse proxy, the app sees each user's real IP as the connection's source.
+    answer: false
+    explain: >
+      The connection comes from the proxy. The real client IP is passed in a
+      header such as X-Forwarded-For.
+    teach: net.infra.proxy-vs-reverse-proxy#04
+
+  - id: net.infra.proxy-vs-reverse-proxy#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A company routes all employee web browsing through one server that blocks certain sites. What is it?
+    options: ["A reverse proxy", "A forward proxy", "A CDN", "A DNS resolver"]
+    answer: 1
+    explain: >
+      It acts on behalf of the clients, the employees, so it's a forward
+      proxy.
+    teach: net.infra.proxy-vs-reverse-proxy#02

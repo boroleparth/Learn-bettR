@@ -1,0 +1,158 @@
+concept: net.security.firewalls
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS documentation — Security groups and network ACLs for your VPC"
+  - "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.security.firewalls#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The database open to the internet
+    body: >
+      Security researchers regularly scan the internet and find thousands of
+      databases reachable by anyone, some with no password. Often the only
+      mistake was a single firewall rule allowing traffic from everywhere.
+
+
+      Firewalls decide **which traffic may reach which machine and port**. In
+      the cloud you configure them yourself, as **security groups**, so
+      every developer deploying a service needs to get them right.
+    tools: [aws]
+
+  - id: net.security.firewalls#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Rules about who can talk to what
+    body: >
+      A **firewall** allows or blocks traffic using rules on **source,
+      destination, port and protocol**.
+
+      - **Default deny**: block everything, then allow only what's needed.
+
+      - **Stateful** firewalls track connections, so **replies** to allowed
+        outgoing traffic are let back in automatically.
+
+      - **AWS security groups** are stateful, attach to instances, and
+        contain **allow rules only**. Rules can reference **other security
+        groups**, not just IP ranges.
+
+      - **Network ACLs** are stateless rules at the subnet level.
+
+
+      Firewalls filter at L3 and L4; inspecting HTTP content needs a **web
+      application firewall**.
+
+  - id: net.security.firewalls#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Locking down a web app
+    intro: >
+      A web server and a PostgreSQL database in AWS. Design their security
+      groups.
+    steps:
+      - text: "Web group: allow port 443 from 0.0.0.0/0, so the whole internet can reach the site."
+        state: "web: 443 from anyone"
+      - text: "Web group: allow port 22 only from the office's IP range, not from everywhere."
+        state: "web: 22 from office only"
+      - text: "Database group: allow port 5432 only from the web group."
+        state: "db: 5432 from web group"
+      - text: "Everything else is denied by default. The database can't be reached from the internet."
+        state: "default deny ✓"
+    takeaway: >
+      Open only the ports each tier needs, to only the sources that need them.
+
+  - id: net.security.firewalls#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Cloud security groups** on AWS, and firewall rules on GCP and Azure.
+
+      - **Kubernetes network policies** restrict which pods can talk.
+
+      - **Linux** hosts use ufw, iptables or nftables.
+
+      - **Cloudflare's WAF** blocks malicious HTTP requests such as SQL
+        injection attempts.
+
+      - Infrastructure-as-code tools like **Terraform** keep firewall rules
+        reviewed in Git.
+    tools: [aws, kubernetes, linux, cloudflare, terraform]
+
+  - id: net.security.firewalls#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Firewalls filter by **source, destination, port, protocol**.
+
+      - **Default deny**; allow only what's needed.
+
+      - **Stateful**: replies come back automatically.
+
+      - Security groups can reference **other groups**.
+
+  # ───────────── RECALL ─────────────
+  - id: net.security.firewalls#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a stateful firewall do with reply traffic?
+    back: >
+      It **remembers** connections that were allowed out and automatically
+      lets their **replies back in**, without separate inbound rules.
+    deeper: >
+      AWS security groups are stateful. Network ACLs are stateless, so they
+      need explicit rules for both directions.
+    teach: net.security.firewalls#02
+
+  - id: net.security.firewalls#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why let a database accept traffic only from the app's security group?
+    back: >
+      Only the app servers need it. Referencing their **group** keeps the
+      rule correct even as instances and IPs change, and blocks everyone else.
+    deeper: >
+      This is least privilege at the network level: even with a leaked
+      password, outsiders can't reach the database.
+    teach: net.security.firewalls#03
+
+  - id: net.security.firewalls#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A network firewall rule on port 443 can block SQL injection attempts in HTTP requests.
+    answer: false
+    explain: >
+      Network firewalls only see addresses and ports. Inspecting request
+      content needs a web application firewall.
+    teach: net.security.firewalls#02
+
+  - id: net.security.firewalls#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What's the safest rule for SSH on a production server?
+    options:
+      - "Allow port 22 from 0.0.0.0/0"
+      - "Allow port 22 only from known admin IP ranges or a bastion"
+      - "Allow all ports from everywhere"
+      - "Disable the firewall"
+    answer: 1
+    explain: >
+      Restricting SSH to known sources removes constant login attempts from
+      the whole internet.
+    teach: net.security.firewalls#03

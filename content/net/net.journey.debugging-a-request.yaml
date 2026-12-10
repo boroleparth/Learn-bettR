@@ -1,0 +1,160 @@
+concept: net.journey.debugging-a-request
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "curl documentation — curl(1) verbose and timing options"
+  - "BIND documentation — dig(1)"
+  - "Chrome DevTools documentation — Network features reference"
+  - "Wireshark User's Guide"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.journey.debugging-a-request#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"The API is down\""
+    body: >
+      A message arrives: "the API is down". It might really be down. Or DNS
+      points to the wrong place, a firewall blocks the port, a certificate
+      expired, or the API answers with 500 errors.
+
+
+      Experienced engineers don't guess. They walk the request's journey
+      **step by step** with a few standard tools until one step fails. That
+      routine turns panicky incidents into five-minute fixes.
+
+  - id: net.journey.debugging-a-request#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Check each step in order
+    body: >
+      Follow the same order a request travels:
+
+      1. **DNS**: does the name resolve to the right IP? Use **dig** or
+         **nslookup**.
+
+      2. **Reachability**: can you reach the host? **ping** (if ICMP is
+         allowed) and **traceroute**.
+
+      3. **Port**: is it accepting connections? **curl** or **nc** to the
+         port. Refused or timing out?
+
+      4. **TLS**: is the certificate valid? **curl -v** or **openssl
+         s_client**.
+
+      5. **HTTP**: what status and body come back? **curl -v** and the
+         **DevTools Network tab**.
+
+
+      **Wireshark** captures raw packets when everything else looks fine.
+
+  - id: net.journey.debugging-a-request#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Debugging a failing API call
+    intro: >
+      Requests to api.example.com fail from your laptop.
+    steps:
+      - text: "dig api.example.com returns the correct IP. DNS is fine."
+        state: "DNS ✓"
+      - text: "curl to port 443 times out, rather than being refused."
+        state: "port: timeout ✗"
+      - text: "A timeout usually means traffic is silently dropped. Check the firewall: the security group lacks port 443."
+        state: "firewall rule missing"
+      - text: "Add the rule and retry: TLS succeeds and curl -v shows 200 OK."
+        state: "TLS ✓ · HTTP 200 ✓"
+    takeaway: >
+      Working through the steps in order shows exactly where a request stops,
+      and the kind of failure hints at the cause.
+
+  - id: net.journey.debugging-a-request#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Reading the clues
+    body: >
+      - **Name not resolved**: a DNS problem: a typo, a missing record or a
+        cached negative answer.
+
+      - **Connection refused**: the host is up but nothing listens on that
+        port.
+
+      - **Timeout**: a firewall, a routing problem, or the host is down.
+
+      - **Certificate error**: expired, wrong name, or missing intermediate.
+
+      - **4xx**: fix the request. **5xx**: look at server logs.
+
+      - **Works in curl, fails in the browser**: often CORS or cookies;
+        check DevTools.
+    tools: [curl, chrome-devtools, wireshark]
+
+  - id: net.journey.debugging-a-request#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Debug in order: **DNS → reachability → port → TLS → HTTP**.
+
+      - Tools: **dig**, ping, traceroute, **curl -v**, DevTools.
+
+      - **Refused** ≠ **timeout**: listener missing vs traffic dropped.
+
+      - Wireshark when you need the raw packets.
+
+  # ───────────── RECALL ─────────────
+  - id: net.journey.debugging-a-request#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: In what order should you check a failing request?
+    back: >
+      **DNS**, then **reachability**, then whether the **port** accepts
+      connections, then **TLS**, then the **HTTP** response.
+    deeper: >
+      It follows the request's own journey, so the first step that fails
+      tells you which layer and team to look at.
+    teach: net.journey.debugging-a-request#02
+
+  - id: net.journey.debugging-a-request#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does "connection refused" point somewhere different from "connection timed out"?
+    back: >
+      **Refused** means the host answered but nothing is listening. A
+      **timeout** means no answer at all, usually a firewall drop or an
+      unreachable host.
+    deeper: >
+      Refused sends you to the service: is it running, on the right port?
+      A timeout sends you to firewalls, routes and network access.
+    teach: net.journey.debugging-a-request#04
+
+  - id: net.journey.debugging-a-request#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If an API call works with curl, it must also work from browser JavaScript.
+    answer: false
+    explain: >
+      Browsers enforce rules curl doesn't, such as CORS and cookie
+      restrictions. Check the DevTools console and Network tab.
+    teach: net.journey.debugging-a-request#04
+
+  - id: net.journey.debugging-a-request#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which tool checks what IP address a domain name resolves to?
+    options: ["dig", "ping", "Wireshark", "Postman"]
+    answer: 0
+    explain: >
+      dig, or nslookup, queries DNS directly and shows the records returned.
+    teach: net.journey.debugging-a-request#02

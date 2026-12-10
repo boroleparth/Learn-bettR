@@ -1,0 +1,157 @@
+concept: net.journey.url-to-page
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §6.7 (A day in the life of a web page request)"
+  - "Grigorik — High Performance Browser Networking, O'Reilly"
+  - "web.dev — Critical rendering path"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.journey.url-to-page#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The most famous interview question
+    body: >
+      "What happens when you type a URL into the browser and press Enter?"
+      It's asked at every level because there's no wrong place to stop: a
+      good answer walks through DNS, TCP, TLS, HTTP, servers and rendering,
+      and goes deeper wherever the interviewer prods.
+
+
+      It's also the map you use in real debugging: when a page is slow or
+      broken, the problem lives at one of these steps.
+
+  - id: net.journey.url-to-page#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The steps in order
+    body: >
+      1. **Parse the URL**: scheme, host, path. Check the cache, and HSTS for
+         HTTPS.
+
+      2. **DNS**: turn the host name into an IP, via the browser, OS and
+         resolver caches.
+
+      3. **TCP handshake**: SYN, SYN-ACK, ACK. With HTTP/3, QUIC over UDP
+         instead.
+
+      4. **TLS handshake**: verify the certificate, agree a session key.
+
+      5. **HTTP request**: GET the path, with headers and cookies.
+
+      6. **Server side**: CDN or load balancer, then app server, database or
+         cache; a response is built.
+
+      7. **Render**: parse HTML, fetch CSS, JS and images, then lay out and
+         paint the page.
+
+  - id: net.journey.url-to-page#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Loading https://shop.example.com
+    intro: >
+      A first visit, nothing cached. Follow one request from Enter to pixels.
+    steps:
+      - text: "DNS: the resolver returns 203.0.113.10, the nearest CDN edge."
+        state: "IP found"
+      - text: "TCP then TLS: the browser connects to port 443, checks the certificate and agrees a key."
+        state: "secure connection"
+      - text: "HTTP: GET / with cookies. The CDN misses and forwards it to the load balancer."
+        state: "request in flight"
+      - text: "An app server queries the database, renders the page and returns 200 with HTML."
+        state: "200 OK · HTML"
+      - text: "The browser parses the HTML, finds CSS, scripts and images, and requests them too."
+        state: "more requests"
+      - text: "It builds the layout and paints the page. The user sees the shop."
+        state: "page rendered ✓"
+    takeaway: >
+      One Enter key triggers DNS, two handshakes, a chain of servers, and then
+      dozens more requests for the page's resources.
+
+  - id: net.journey.url-to-page#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Seeing each step for real
+    body: >
+      - **DevTools' Network tab** breaks each request's timing into DNS,
+        connection, TLS, waiting for the server, and download.
+
+      - **Lighthouse** scores how quickly the page renders.
+
+      - **CDNs** shortcut the server-side step for cached content.
+
+      - **Second visits** are faster: DNS, connections and files are often
+        cached or reused.
+    tools: [chrome-devtools, lighthouse, cloudflare]
+
+  - id: net.journey.url-to-page#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - URL → **DNS** → **TCP** → **TLS** → **HTTP**.
+
+      - Server side: CDN / load balancer → app → database.
+
+      - Browser: parse HTML, fetch sub-resources, **render**.
+
+      - Each step is a place where slowness or failure can occur.
+
+  # ───────────── RECALL ─────────────
+  - id: net.journey.url-to-page#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the main network steps before a browser receives a page?
+    back: >
+      **DNS** lookup, **TCP** handshake, **TLS** handshake, then the **HTTP**
+      request and response.
+    deeper: >
+      With HTTP/3, QUIC replaces TCP and combines connection and TLS setup.
+      Cached DNS and reused connections skip early steps on repeat visits.
+    teach: net.journey.url-to-page#02
+
+  - id: net.journey.url-to-page#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a page make many more requests after the HTML arrives?
+    back: >
+      The HTML **references** CSS, JavaScript, images and fonts, which the
+      browser discovers while parsing and must fetch before fully rendering.
+    deeper: >
+      That's why reducing and prioritising these resources, and caching them
+      on a CDN, has a big effect on load time.
+    teach: net.journey.url-to-page#03
+
+  - id: net.journey.url-to-page#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The TLS handshake happens before the DNS lookup.
+    answer: false
+    explain: >
+      The browser needs the server's IP from DNS before it can connect, so
+      DNS comes first, then TCP, then TLS.
+    teach: net.journey.url-to-page#02
+
+  - id: net.journey.url-to-page#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: DevTools shows a request spending most of its time in "waiting for server response". Where is the problem most likely?
+    options: ["DNS", "The TLS handshake", "Server-side processing", "Rendering"]
+    answer: 2
+    explain: >
+      That phase is the time the server took to produce the response, such
+      as slow app code or a slow database query.
+    teach: net.journey.url-to-page#04

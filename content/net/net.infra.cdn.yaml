@@ -1,0 +1,157 @@
+concept: net.infra.cdn
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cloudflare Learning Center — What is a CDN?"
+  - "RFC 9111 — HTTP Caching"
+  - "AWS documentation — Amazon CloudFront: how caching works"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.infra.cdn#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your server is too far away
+    body: >
+      Your server sits in Virginia. A user in Mumbai waits for every image,
+      script and stylesheet to cross the world, around 200 ms per round trip.
+      On launch day, a million users all ask your one server for the same
+      files.
+
+
+      A **content delivery network** (CDN) fixes both problems by keeping
+      copies of your content on servers around the world, close to users.
+      Nearly every large website uses one.
+    tools: [cloudflare]
+
+  - id: net.infra.cdn#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Cached copies at the edge
+    body: >
+      A **CDN** runs many **edge servers** (points of presence) worldwide.
+      Users are routed to the **nearest** one, often by DNS.
+
+      - **Cache hit**: the edge has a fresh copy and serves it immediately.
+
+      - **Cache miss**: the edge fetches it from your **origin** server,
+        stores it, then serves it.
+
+      - **Cache-Control** headers from your origin decide what's cached and
+        for how long.
+
+
+      Results: **lower latency**, far **less load** on the origin, and
+      protection from traffic spikes and DDoS. Updating content means
+      versioned file names or **purging** the cache.
+    see: [net.basics.bandwidth-latency]
+
+  - id: net.infra.cdn#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The first and second visitor
+    intro: >
+      Your origin is in Virginia. Two users in Mumbai request logo.png.
+    steps:
+      - text: "User 1 is routed to the Mumbai edge. It has no copy: a cache miss."
+        state: "miss"
+      - text: "The edge fetches logo.png from Virginia, stores it for its Cache-Control lifetime, and serves it."
+        state: "fetched + cached"
+      - text: "User 2 asks the Mumbai edge. It's a cache hit, served from nearby in a few milliseconds."
+        state: "hit · fast ✓"
+      - text: "Your origin served the file once, however many Mumbai users follow."
+        state: "origin load: 1 request"
+    takeaway: >
+      After the first request, nearby users get fast copies and your origin
+      barely notices them.
+
+  - id: net.infra.cdn#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Cloudflare**, **AWS CloudFront** and Akamai are major CDNs.
+
+      - **Vercel** and similar platforms put a CDN in front of every
+        deployment.
+
+      - **Build tools** add content hashes to file names, so new versions
+        never clash with cached old ones.
+
+      - **Cache-Control** mistakes cause users to see stale pages, or private
+        data to be cached publicly.
+    tools: [cloudflare, aws, vercel]
+
+  - id: net.infra.cdn#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A CDN caches content on **edge servers** near users.
+
+      - **Hit**: served from the edge. **Miss**: fetched from the **origin**.
+
+      - **Cache-Control** decides what's cached and for how long.
+
+      - Lower latency, less origin load, spike and DDoS protection.
+
+  # ───────────── RECALL ─────────────
+  - id: net.infra.cdn#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a CDN?
+    back: >
+      A network of **edge servers** worldwide that cache copies of a site's
+      content and serve users from the **nearest** location.
+    deeper: >
+      Misses are fetched from the origin and cached. Hits never touch it,
+      cutting both latency and origin load.
+    teach: net.infra.cdn#02
+
+  - id: net.infra.cdn#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do build tools put hashes in static file names?
+    back: >
+      Each new version gets a **new name**, so CDNs and browsers fetch it
+      fresh, while unchanged files stay cached for a long time.
+    deeper: >
+      Without this, you'd need short cache lifetimes or manual purges, and
+      users might mix old and new files.
+    teach: net.infra.cdn#04
+
+  - id: net.infra.cdn#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: It's safe for a CDN to cache any response, including personalised account pages.
+    answer: false
+    explain: >
+      Caching personalised responses can show one user's data to others. Mark
+      them private or no-store.
+    teach: net.infra.cdn#04
+
+  - id: net.infra.cdn#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: An edge server doesn't have a requested file. What happens?
+    options:
+      - "It returns 404"
+      - "It fetches the file from the origin, caches it and serves it"
+      - "It redirects the user to the origin permanently"
+      - "It waits for a manual upload"
+    answer: 1
+    explain: >
+      That's a cache miss. Later requests for the same file become hits.
+    teach: net.infra.cdn#03

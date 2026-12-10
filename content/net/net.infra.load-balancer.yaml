@@ -1,0 +1,172 @@
+concept: net.infra.load-balancer
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS documentation — Elastic Load Balancing: Application vs Network Load Balancer"
+  - "HAProxy documentation — Load balancing algorithms and health checks"
+  - "Nginx documentation — HTTP load balancing"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.infra.load-balancer#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One address, many servers
+    body: >
+      Your app outgrows one server, so you run five. Users still type one
+      address. Something must spread their requests across the five, and
+      quietly stop sending traffic to any that crash.
+
+
+      That's a **load balancer**, the first box in almost every system design
+      diagram. The key distinction engineers argue about is whether it works
+      at **layer 4** or **layer 7**.
+    tools: [aws-elb]
+
+  - id: net.infra.load-balancer#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Spreading traffic, at L4 or L7
+    body: >
+      A **load balancer** distributes incoming traffic across healthy servers.
+
+      - **Algorithms**: **round robin** takes turns; **least connections**
+        picks the least busy; **hashing** sends the same client to the same
+        server.
+
+      - **Health checks**: probe each server and remove failing ones
+        automatically.
+
+
+      Two kinds:
+
+      - **L4**: routes by **IP and port** without reading content. Very fast,
+        works for any TCP or UDP protocol.
+
+      - **L7**: reads **HTTP**, so it can route by path, host or header, and
+        handle TLS, cookies and retries.
+    see: [net.models.osi]
+
+  - id: net.infra.load-balancer#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Surviving a server crash
+    intro: >
+      An L7 load balancer uses round robin across three servers, with health
+      checks every 10 seconds.
+    steps:
+      - text: "Requests go to A, B, C, A, B, C, spreading load evenly."
+        state: "A · B · C"
+      - text: "Server B crashes. Its health check fails twice in a row."
+        state: "B unhealthy"
+      - text: "The load balancer removes B. Requests now alternate between A and C."
+        state: "A · C only"
+      - text: "B restarts and passes checks, so it rejoins the rotation. Users never noticed."
+        state: "A · B · C ✓"
+    takeaway: >
+      Health checks let a load balancer route around failures automatically.
+
+  - id: net.infra.load-balancer#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS** offers the Application Load Balancer (L7) and the Network
+        Load Balancer (L4).
+
+      - **Nginx** and **HAProxy** do both layers in self-managed setups.
+
+      - **Kubernetes Services** spread traffic across pods.
+
+      - **Sticky sessions** pin users to a server, a sign the app keeps state
+        it shouldn't.
+
+      - **Databases and gRPC** often need L4, or protocol-aware balancers.
+    tools: [aws-elb, nginx, haproxy, kubernetes]
+
+  - id: net.infra.load-balancer#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: L4 vs L7 load balancers
+    columns: [L4, L7]
+    rows:
+      - [Routes by, IP and port, "Path, host, headers"]
+      - [Reads content, "No", "Yes"]
+      - [Speed, Fastest, Slightly slower]
+      - [Protocols, Any TCP or UDP, HTTP and similar]
+      - [AWS example, Network LB, Application LB]
+    takeaway: >
+      Use L7 when routing depends on the request; L4 for raw speed or non-HTTP
+      traffic.
+
+  - id: net.infra.load-balancer#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Load balancers spread traffic across **healthy** servers.
+
+      - Round robin, least connections, hashing.
+
+      - **Health checks** remove failing servers.
+
+      - **L4**: IP and port. **L7**: reads HTTP.
+
+  # ───────────── RECALL ─────────────
+  - id: net.infra.load-balancer#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between an L4 and an L7 load balancer?
+    back: >
+      **L4** routes by IP address and port without reading content. **L7**
+      reads HTTP requests and can route by path, host or headers.
+    deeper: >
+      L4 is faster and protocol-agnostic. L7 enables smart routing, TLS
+      termination and per-request retries.
+    teach: net.infra.load-balancer#02
+
+  - id: net.infra.load-balancer#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do load balancers run health checks?
+    back: >
+      To **detect failing servers** and stop sending them traffic, so users
+      don't hit errors while a server is down.
+    deeper: >
+      When the server recovers and passes checks again, it rejoins the pool
+      automatically.
+    teach: net.infra.load-balancer#03
+
+  - id: net.infra.load-balancer#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An L4 load balancer can send /api requests to different servers than /images requests.
+    answer: false
+    explain: >
+      Paths are inside HTTP, which an L4 balancer doesn't read. Path routing
+      needs L7.
+    teach: net.infra.load-balancer#05
+
+  - id: net.infra.load-balancer#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which algorithm sends each new request to the server with the fewest active connections?
+    options: ["Round robin", "Least connections", "IP hashing", "Random"]
+    answer: 1
+    explain: >
+      Least connections favours less-busy servers, which helps when requests
+      vary a lot in duration.
+    teach: net.infra.load-balancer#02

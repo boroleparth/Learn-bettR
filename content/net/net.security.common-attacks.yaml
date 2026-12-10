@@ -1,0 +1,152 @@
+concept: net.security.common-attacks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 4987 — TCP SYN Flooding Attacks and Common Mitigations"
+  - "US-CERT TA14-017A — UDP-Based Amplification Attacks"
+  - "RFC 6797 — HTTP Strict Transport Security (HSTS)"
+  - "Cloudflare Learning Center — What is a DDoS attack?"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.security.common-attacks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Floods, eavesdroppers and impostors
+    body: >
+      A launch day traffic spike turns out to be millions of fake requests.
+      A café Wi-Fi network quietly intercepts logins. A forged packet claims
+      to come from someone it doesn't.
+
+
+      Three families of network attack come up constantly in security
+      reviews and interviews: **DDoS**, **man-in-the-middle** and
+      **spoofing**. For each, there's a standard defence developers are
+      expected to know.
+
+  - id: net.security.common-attacks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three attacks and their defences
+    body: >
+      - **DDoS** (distributed denial of service): many machines, often a
+        botnet, flood a target so real users can't get through. Floods can
+        hit bandwidth, connections (SYN floods) or the app (expensive HTTP
+        requests). **Defence**: CDNs and DDoS protection, rate limiting,
+        autoscaling.
+
+      - **Man-in-the-middle** (MITM): an attacker secretly relays and reads
+        or alters traffic. **Defence**: TLS with properly checked
+        certificates, and **HSTS**.
+
+      - **Spoofing**: faking an identity: a forged source IP, fake DNS
+        answers, ARP spoofing on a LAN, or forged email senders.
+        **Defence**: authentication, DNSSEC, SPF and DKIM.
+
+  - id: net.security.common-attacks#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An amplification DDoS
+    intro: >
+      Attackers want to flood a victim's server using other people's
+      machines.
+    steps:
+      - text: "They send small UDP queries to open servers, such as misconfigured DNS servers, with the victim's IP forged as sender."
+        state: "spoofed source"
+      - text: "Each server sends a much larger reply to the victim, many times the query's size."
+        state: "replies amplified"
+      - text: "Thousands of servers do this at once; the victim's link is saturated."
+        state: "victim flooded ✗"
+      - text: "A DDoS protection network absorbs and filters the flood before it reaches the server."
+        state: "filtered at edge ✓"
+    takeaway: >
+      Spoofing plus amplification lets attackers turn small traffic into
+      huge floods; absorbing them needs edge-scale capacity.
+
+  - id: net.security.common-attacks#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Cloudflare** and AWS Shield absorb DDoS traffic at the edge.
+
+      - **Rate limiting** at the API gateway blunts application-level floods.
+
+      - **HSTS** stops attackers downgrading users to plain HTTP.
+
+      - **Never disable certificate verification** in code to "fix" an error:
+        it invites MITM.
+
+      - **SPF, DKIM and DMARC** stop others sending email as your domain.
+    tools: [cloudflare, aws]
+
+  - id: net.security.common-attacks#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **DDoS**: overwhelm the target; defend with CDNs, rate limits.
+
+      - **MITM**: intercept traffic; defend with **TLS** and HSTS.
+
+      - **Spoofing**: fake identity; defend with authentication.
+
+      - Never turn off certificate checks.
+
+  # ───────────── RECALL ─────────────
+  - id: net.security.common-attacks#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a man-in-the-middle attack?
+    back: >
+      An attacker secretly sits **between two parties**, relaying their
+      traffic while reading or altering it.
+    deeper: >
+      TLS with verified certificates defeats it: the attacker can't present a
+      valid certificate for the real site.
+    teach: net.security.common-attacks#02
+
+  - id: net.security.common-attacks#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a DDoS hard to stop by blocking one IP address?
+    back: >
+      The traffic comes from **thousands of machines** at once, and sources
+      may be **spoofed**, so there's no single address to block.
+    deeper: >
+      Defences rely on huge edge networks that absorb traffic, plus filtering
+      and rate limiting based on patterns.
+    teach: net.security.common-attacks#03
+
+  - id: net.security.common-attacks#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Disabling TLS certificate verification is a safe quick fix for connection errors.
+    answer: false
+    explain: >
+      Without verification, anyone can impersonate the server, so you lose
+      protection against man-in-the-middle attacks.
+    teach: net.security.common-attacks#04
+
+  - id: net.security.common-attacks#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which defence stops a browser being downgraded from HTTPS to plain HTTP?
+    options: ["SPF", "HSTS", "DNS caching", "A larger TTL"]
+    answer: 1
+    explain: >
+      HSTS tells browsers to always use HTTPS for the site, so attackers
+      can't strip encryption.
+    teach: net.security.common-attacks#04
