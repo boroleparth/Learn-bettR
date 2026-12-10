@@ -250,7 +250,7 @@ Interleaving must never make it hard to go back:
 
 ## 7. Content pipeline
 
-Content volume is the main challenge. With teach-first packs the syllabus needs about **6,800 cards**: 485 main-feed concepts (527 including the Aptitude and Interview tabs), of which 50 first-year concepts get brief packs (~5 cards) and 435 get full packs (~15 cards). At ~1.5 h/day, a mix of lessons (~2–3 min each) and reviews works through very roughly 15–25 new concepts a day, so the first pass through the main feed takes about one to two months.
+Content volume is the main challenge. With teach-first packs the syllabus needs about **7,000 cards**: 499 main-feed concepts (541 including the Aptitude and Interview tabs), of which 50 first-year concepts get brief packs (~5 cards) and 449 get full packs (~15 cards). At ~1.5 h/day, a mix of lessons (~2–3 min each) and reviews works through very roughly 15–25 new concepts a day, so the first pass through the main feed takes about one to two months.
 
 The pipeline is built: [`pipeline/README.md`](../pipeline/README.md) (`python -m pipeline draft | review | approve | build`).
 

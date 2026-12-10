@@ -122,4 +122,9 @@ tools:
   - {id: openai-api, name: "OpenAI API", category: ai}
   - {id: claude-api, name: "Claude API (Anthropic)", category: ai}
   - {id: langchain, name: "LangChain", category: ai}
+  - {id: langgraph, name: "LangGraph", category: ai}
+  - {id: mcp, name: "Model Context Protocol (MCP)", category: ai}
+  - {id: a2a, name: "Agent2Agent protocol (A2A)", category: ai}
+  - {id: claude-code, name: "Claude Code", category: ai}
+  - {id: github-copilot, name: "GitHub Copilot", category: ai}
   - {id: pgvector, name: "pgvector", category: database}

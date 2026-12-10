@@ -3,7 +3,7 @@ domain:
   title: AI for Engineers
   feed: main
   order: 10
-  summary: What every software engineer is now expected to know about machine learning and LLMs — how they work at a high level and how to build with them safely. Engineering literacy, not ML research.
+  summary: What every software engineer is now expected to know about machine learning, LLMs and agentic AI — how they work, how to build with them, and how to use them safely. Engineering literacy, not ML research.
 
 topics:
   - id: ai.ml
@@ -22,7 +22,9 @@ topics:
     stage: 4
     concepts:
       - {id: ai.llm.what-is-llm, title: "What an LLM is: next-token prediction at scale", tier: important, prereqs: [ai.ml.neural-networks], aliases: [transformer, GPT]}
+      - {id: ai.llm.training-stages, title: "How LLMs are trained: pretraining, fine-tuning and RLHF", tier: important, prereqs: [ai.llm.what-is-llm], aliases: [instruction tuning, post-training]}
       - {id: ai.llm.tokens-context, title: "Tokens and the context window", tier: important, prereqs: [ai.llm.what-is-llm]}
+      - {id: ai.llm.reasoning-models, title: "Reasoning models: thinking before answering", tier: important, prereqs: [ai.llm.tokens-context], aliases: [chain of thought, extended thinking, test-time compute]}
       - {id: ai.llm.sampling, title: "Temperature and sampling", tier: good, prereqs: [ai.llm.what-is-llm]}
       - {id: ai.llm.hallucinations, title: "Hallucinations and why LLMs sound confident when wrong", tier: important, prereqs: [ai.llm.what-is-llm]}
       - {id: ai.llm.prompting, title: "Prompting: system prompts, examples and structure", tier: important, prereqs: [ai.llm.tokens-context], aliases: [few-shot, prompt engineering]}
@@ -38,7 +40,24 @@ topics:
       - {id: ai.apps.vector-databases, title: "Vector databases and similarity search", tier: important, prereqs: [ai.llm.embeddings, dbms.indexing.why-indexes], tools: [pgvector, postgresql]}
       - {id: ai.apps.rag, title: "Retrieval-augmented generation (RAG)", tier: important, prereqs: [ai.apps.vector-databases, ai.llm.hallucinations], tools: [langchain]}
       - {id: ai.apps.rag-vs-fine-tuning, title: "RAG vs fine-tuning vs prompting", tier: good, prereqs: [ai.apps.rag]}
-      - {id: ai.apps.agents-tools, title: "Agents and tool use", tier: good, prereqs: [ai.apps.structured-output]}
       - {id: ai.apps.evaluating, title: "Evaluating LLM features", tier: good, prereqs: [ai.apps.rag, ai.ml.metrics]}
       - {id: ai.apps.security-privacy, title: "AI security and privacy: prompt injection, data leakage", tier: important, prereqs: [ai.apps.llm-apis, web.security.owasp-top-10]}
-      - {id: ai.apps.coding-assistants, title: "Using AI coding assistants well and responsibly", tier: important, prereqs: [ai.llm.hallucinations, eng.process.code-review], aliases: [copilot, code review of AI code]}
+
+  - id: ai.agents
+    title: Agentic AI
+    stage: 4
+    concepts:
+      - {id: ai.agents.what-is-agent, title: "What an AI agent is: a model using tools in a loop", tier: important, prereqs: [ai.llm.prompting], aliases: [agentic AI, autonomous agent]}
+      - {id: ai.agents.tool-use, title: "How tool use works: the model asks, your code acts", tier: important, prereqs: [ai.agents.what-is-agent, ai.apps.structured-output], tools: [claude-api, openai-api], aliases: [function calling, tool calling]}
+      - {id: ai.agents.agent-loop, title: "The agent loop: reason, act, observe", tier: important, prereqs: [ai.agents.tool-use], aliases: [ReAct, agentic loop]}
+      - {id: ai.agents.workflows-vs-agents, title: "Workflows vs agents: how much autonomy to give", tier: important, prereqs: [ai.agents.agent-loop], aliases: [prompt chaining, routing, orchestrator-workers]}
+      - {id: ai.agents.context-engineering, title: "Context engineering: deciding what the model sees", tier: important, prereqs: [ai.agents.agent-loop, ai.llm.tokens-context], aliases: [context rot, compaction, AGENTS.md]}
+      - {id: ai.agents.memory, title: "Agent memory: short-term and long-term", tier: important, prereqs: [ai.agents.context-engineering, ai.apps.vector-databases], aliases: [persistent memory]}
+      - {id: ai.agents.planning, title: "Planning, task breakdown and self-correction", tier: good, prereqs: [ai.agents.agent-loop, ai.llm.reasoning-models], aliases: [reflection, to-do list]}
+      - {id: ai.agents.mcp, title: "Model Context Protocol (MCP): plugging tools into agents", tier: important, prereqs: [ai.agents.tool-use], tools: [mcp], aliases: [MCP server, MCP client]}
+      - {id: ai.agents.multi-agent, title: "Multi-agent systems and subagents", tier: good, prereqs: [ai.agents.workflows-vs-agents, ai.agents.context-engineering], tools: [a2a], aliases: [orchestrator, A2A]}
+      - {id: ai.agents.frameworks, title: "Agent frameworks vs plain API calls", tier: good, prereqs: [ai.agents.agent-loop], tools: [langgraph, langchain, claude-api]}
+      - {id: ai.agents.guardrails, title: "Guardrails, permissions and human-in-the-loop", tier: important, prereqs: [ai.agents.tool-use, ai.apps.security-privacy], aliases: [sandboxing, approval prompts]}
+      - {id: ai.agents.failure-modes, title: "Why agents fail: compounding errors, loops and cost", tier: important, prereqs: [ai.agents.agent-loop]}
+      - {id: ai.agents.evaluating-agents, title: "Evaluating and observing agents: traces and evals", tier: good, prereqs: [ai.agents.failure-modes, ai.apps.evaluating], tools: [opentelemetry]}
+      - {id: ai.agents.coding-agents, title: "Coding agents: how they work and using them responsibly", tier: important, prereqs: [ai.agents.guardrails, eng.process.code-review], tools: [claude-code, github-copilot], aliases: [copilot, AI pair programmer, code review of AI code]}

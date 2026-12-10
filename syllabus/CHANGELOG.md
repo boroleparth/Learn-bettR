@@ -1,5 +1,19 @@
 # Syllabus changelog
 
+## v0.5 — 2026-12-10 (agentic AI)
+
+The owner asked for AI and agentic AI to be covered properly: agentic AI is booming and they find it hard to understand. The `ai` domain goes from 22 to 36 concepts and is no longer marked proposed.
+
+**New topic `ai.agents` — Agentic AI (14):** what an agent is; how tool use works; the agent loop; workflows vs agents; context engineering; agent memory; planning and self-correction; Model Context Protocol (MCP); multi-agent systems and subagents; agent frameworks vs plain API calls; guardrails, permissions and human-in-the-loop; why agents fail; evaluating and observing agents; coding agents.
+
+**Moved:** `ai.apps.agents-tools` became `ai.agents.tool-use`; `ai.apps.coding-assistants` became `ai.agents.coding-agents` (now covering how coding agents work, not only using them responsibly).
+
+**Added to `ai.llm` (2):** how LLMs are trained (pretraining, fine-tuning, RLHF); reasoning models.
+
+**Tools added (5):** LangGraph, Model Context Protocol, Agent2Agent (A2A), Claude Code, GitHub Copilot.
+
+Totals: 541 concepts (499 main feed; 50 brief, 449 full). Tiers: 201 core · 249 important · 91 good.
+
 ## v0.4 — 2026-12-09 (company-grade tuning, pack depth)
 
 The owner said the syllabus read like a degree, not like what companies use, and that first-year material should be brief.

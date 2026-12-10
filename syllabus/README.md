@@ -1,10 +1,10 @@
-# Syllabus (v0.2)
+# Syllabus (v0.5)
 
 The syllabus is the **tree of everything Learn-bettR teaches**: domains, topics, optional subtopics and concepts, **in learning order**, with the metadata the app needs for ordering, search and filtering. Cards are written per concept in [`content/`](../content/) following [`docs/CARD-TEMPLATE.md`](../docs/CARD-TEMPLATE.md).
 
 Level: **fresher**. Depth and breadth grow later. Changes are logged in [`CHANGELOG.md`](CHANGELOG.md). Topics planned for later are in [`BACKLOG.md`](BACKLOG.md); a readable outline of the whole tree is in [`TREE.md`](TREE.md).
 
-**Size:** 527 concepts (485 in the main feed): 50 **brief** (first-year material) and 435 **full**.
+**Size:** 541 concepts (499 in the main feed): 50 **brief** (first-year material) and 449 **full**.
 
 | Domain | File | Concepts | Where it appears |
 |---|---|---|---|
@@ -17,12 +17,12 @@ Level: **fresher**. Depth and breadth grow later. Changes are logged in [`CHANGE
 | Web Development (frontend + backend) | [`web.yaml`](web.yaml) | 70 | Main feed |
 | Engineering Tools & Practices | [`eng.yaml`](eng.yaml) | 74 | Main feed |
 | System Design | [`sd.yaml`](sd.yaml) | 48 | Main feed |
-| AI for Engineers *(proposed)* | [`ai.yaml`](ai.yaml) | 22 | Main feed |
+| AI for Engineers (incl. agentic AI) | [`ai.yaml`](ai.yaml) | 36 | Main feed |
 | Aptitude & Reasoning | [`apti.yaml`](apti.yaml) | 24 | Own tab (secondary) |
 | Interview Prep | [`interview.yaml`](interview.yaml) | 18 | Own tab only |
-| Tool registry | [`tools.yaml`](tools.yaml) | 96 tools | — |
+| Tool registry | [`tools.yaml`](tools.yaml) | 101 tools | — |
 
-Tiers: 201 core · 238 important · 88 good.
+Tiers: 201 core · 249 important · 91 good.
 
 ---
 
