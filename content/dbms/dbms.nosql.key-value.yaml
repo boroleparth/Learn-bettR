@@ -1,0 +1,165 @@
+concept: dbms.nosql.key-value
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Redis documentation — Data types; Persistence (RDB and AOF); EXPIRE"
+  - "Amazon DynamoDB Developer Guide — Core components (partition key, sort key)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.nosql.key-value#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A giant, shared dictionary
+    body: >
+      Every time a logged-in user loads a page, the app must find their
+      session. That's millions of lookups a minute, always by the same thing:
+      the session id.
+
+
+      You don't need joins or complex queries for that, just "**give me the
+      value for this key**", as fast as possible. A **key-value store** is a
+      database built for exactly that: a giant, shared, networked dictionary.
+    see: [dsa.hashing.hash-table]
+
+  - id: dbms.nosql.key-value#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a key-value store is
+    body: >
+      A **key-value store** saves **values under unique keys**. The core
+      operations are tiny:
+
+      - **GET** key;
+
+      - **SET** key value;
+
+      - **DELETE** key.
+
+
+      The value is mostly **opaque** to the database, a blob it doesn't look
+      inside. So you can't ask "all values where city = Pune"; you can only
+      fetch by key.
+
+
+      Lookups are about **O(1)**, like a hash table, and the data is easy to
+      **shard** by key across machines.
+
+  - id: dbms.nosql.key-value#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Caching a profile in Redis
+    intro: >
+      Loading a user profile from PostgreSQL takes 30 ms. Cache it in Redis
+      with a 10-minute expiry.
+    steps:
+      - text: "Request 1: GET user:42 from Redis. Not found."
+        state: "cache miss"
+      - text: "Load the profile from PostgreSQL."
+        state: "30 ms"
+      - text: "SET user:42 to the profile with a 600-second expiry."
+        state: "cached · TTL 600 s"
+      - text: "Request 2: GET user:42. Found in memory."
+        state: "cache hit · under 1 ms ✓"
+      - text: "After 10 minutes the key expires, and the next request reloads it."
+        state: "fresh data again"
+    takeaway: >
+      Keys are named by convention (user:42), and expiry stops the cache from
+      serving stale data forever.
+
+  - id: dbms.nosql.key-value#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Redis** keeps data **in memory**, with optional saving to disk. It
+        also has richer values: lists, sets, sorted sets for leaderboards,
+        counters. Used for caches, sessions, rate limits, queues.
+
+      - **Memcached** is a simpler, memory-only cache.
+
+      - **DynamoDB** is AWS's managed key-value and document store: a
+        partition key, optionally a sort key, and single-digit millisecond
+        reads at any scale.
+
+      - Redis data can be lost on a crash if persistence is off: don't use it
+        as your only copy.
+    tools: [redis, memcached, dynamodb]
+
+  - id: dbms.nosql.key-value#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A key-value store maps **unique keys to values**.
+
+      - GET, SET, DELETE by key, about **O(1)**.
+
+      - **No queries by value**: design your keys for how you read.
+
+      - **Redis** for caches and sessions; **DynamoDB** for scale on AWS.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.nosql.key-value#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a key-value store?
+    back: >
+      A database that stores **values under unique keys** and is accessed
+      mainly by **GET, SET and DELETE on a key**, with about O(1) lookups.
+    deeper: >
+      The database usually doesn't look inside values, so you can't filter by
+      their contents. In exchange it's very fast and easy to shard. Redis
+      and DynamoDB are common examples.
+    teach: dbms.nosql.key-value#02
+
+  - id: dbms.nosql.key-value#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why set an expiry (TTL) on cached keys in Redis?
+    back: >
+      So cached data **refreshes** from the real database after a while,
+      instead of being served stale forever, and memory is freed.
+    deeper: >
+      A 10-minute TTL means a profile change shows up within 10 minutes.
+      Apps can also delete the key when the data changes, for faster
+      freshness.
+    teach: dbms.nosql.key-value#03
+
+  - id: dbms.nosql.key-value#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Redis always keeps your data safely on disk, so it's fine as the only copy of important data.
+    answer: false
+    explain: >
+      Redis works **in memory**. Persistence is optional and, depending on
+      settings, a crash can lose recent writes. Keep important data in a
+      durable database.
+    teach: dbms.nosql.key-value#04
+
+  - id: dbms.nosql.key-value#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which job suits a key-value store best?
+    options:
+      - "Monthly revenue per region"
+      - "Storing login sessions looked up by session id"
+      - "Finding friends of friends"
+      - "Joining orders with customers and products"
+    answer: 1
+    explain: >
+      Sessions are always fetched by one key, the perfect key-value pattern.
+      The others need aggregation, graph traversal or joins.
+    teach: dbms.nosql.key-value#02

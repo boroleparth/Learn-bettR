@@ -1,0 +1,182 @@
+concept: dbms.nosql.overview
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Sadalage & Fowler — NoSQL Distilled, ch. 1–2"
+  - "DeCandia et al. — Dynamo: Amazon's Highly Available Key-value Store (SOSP, 2007)"
+  - "Chang et al. — Bigtable: A Distributed Storage System for Structured Data (OSDI, 2006)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.nosql.overview#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When one server isn't enough
+    body: >
+      In the mid-2000s, Amazon, Google and Facebook hit walls with relational
+      databases. They had more data and traffic than **one machine** could
+      handle, and spreading joins and transactions across hundreds of
+      machines was very hard.
+
+
+      So they built new databases that gave up some relational features to
+      **scale out** easily. Amazon's Dynamo paper (2007) and Google's
+      Bigtable paper (2006) inspired a wave of them, grouped under the label
+      **NoSQL**.
+
+  - id: dbms.nosql.overview#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What NoSQL means
+    body: >
+      **NoSQL** is an umbrella term, usually read as "**not only SQL**", for
+      databases that don't use the relational table model.
+
+
+      Common traits:
+
+      - **Flexible schema:** records don't all need the same fields.
+
+      - **Horizontal scaling:** data is split across many machines
+        (**sharding**) by a key.
+
+      - **Data modelled for the query:** you store data the way it's read,
+        often denormalised, since joins are limited or absent.
+
+      - Often **weaker consistency** by default, for availability and speed.
+    see: [dbms.normalization.denormalization]
+
+  - id: dbms.nosql.overview#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four main families
+    body: >
+      - **Key-value:** look up a value by its key. Redis, DynamoDB.
+
+      - **Document:** store JSON-like documents with nested fields; query
+        inside them. MongoDB.
+
+      - **Wide-column:** rows grouped by a partition key, with many columns,
+        built for huge write volumes. Cassandra.
+
+      - **Graph:** nodes and relationships, for traversing connections. Neo4j.
+
+
+      Each is great at one access pattern and awkward at others.
+    see: [dbms.nosql.key-value, dbms.nosql.document, dbms.nosql.wide-column, dbms.nosql.graph]
+
+  - id: dbms.nosql.overview#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Scaling out by key
+    intro: >
+      A user-sessions store gets too big for one server. A NoSQL key-value
+      store spreads it across three.
+    steps:
+      - text: "Each session has a key, its session id."
+        state: "1 server · 300 GB · overloaded"
+      - text: "Hash each key to choose a shard: A, B or C."
+        state: "3 shards · ~100 GB each"
+      - text: "A lookup by session id hashes the key and goes straight to one shard."
+        state: "1 server touched ✓"
+      - text: "Need more capacity? Add servers and move some keys."
+        state: "scale out, not up"
+      - text: "But 'all sessions from Pune' must ask every shard."
+        state: "query by non-key: slow ✗"
+    takeaway: >
+      NoSQL scales beautifully for queries by key, and pays for it on
+      queries the data wasn't modelled for.
+
+  - id: dbms.nosql.overview#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Redis** for caching and sessions, **MongoDB** for flexible
+        documents, **DynamoDB** for massive key-based workloads on AWS,
+        **Cassandra** for heavy write streams.
+
+      - Most companies run **both**: PostgreSQL or MySQL as the main store,
+        plus NoSQL for specific jobs.
+
+      - The line has blurred: PostgreSQL stores JSON (`jsonb`), and MongoDB
+        supports multi-document transactions.
+    tools: [redis, mongodb, dynamodb, cassandra, postgresql]
+
+  - id: dbms.nosql.overview#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **NoSQL** = non-relational databases, "not only SQL".
+
+      - Built to **scale out** across many machines.
+
+      - Families: **key-value, document, wide-column, graph**.
+
+      - Model data **for the queries**; joins are limited.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.nosql.overview#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the four main families of NoSQL databases?
+    back: >
+      **Key-value** (Redis, DynamoDB), **document** (MongoDB),
+      **wide-column** (Cassandra) and **graph** (Neo4j).
+    deeper: >
+      Each is optimised for a particular access pattern: lookups by key,
+      nested documents, huge write volumes per partition, or traversing
+      relationships.
+    teach: dbms.nosql.overview#03
+
+  - id: dbms.nosql.overview#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why did NoSQL databases appear?
+    back: >
+      Big web companies outgrew **one database server**, and relational joins
+      and transactions were hard to spread across many machines. NoSQL traded
+      some features for **easy horizontal scaling**.
+    deeper: >
+      Amazon's Dynamo (2007) and Google's Bigtable (2006) papers inspired
+      DynamoDB, Cassandra, HBase and others.
+    teach: dbms.nosql.overview#01
+
+  - id: dbms.nosql.overview#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: NoSQL means the database can't be queried with any SQL-like language.
+    answer: false
+    explain: >
+      It usually means "not only SQL". Many NoSQL stores have query
+      languages, such as Cassandra's CQL, which looks a lot like SQL.
+    teach: dbms.nosql.overview#02
+
+  - id: dbms.nosql.overview#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A key-value store is sharded by session id. Which query is slow?
+    options:
+      - "Get the session with id s-91"
+      - "Delete the session with id s-91"
+      - "Find all sessions from users in Pune"
+      - "Update the session with id s-12"
+    answer: 2
+    explain: >
+      Lookups by key go to one shard. A query by any other field has to ask
+      every shard, because the data wasn't split by city.
+    teach: dbms.nosql.overview#04

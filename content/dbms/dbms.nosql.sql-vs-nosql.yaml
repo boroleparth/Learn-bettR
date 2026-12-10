@@ -1,0 +1,201 @@
+concept: dbms.nosql.sql-vs-nosql
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 2 (Relational Model Versus Document Model)"
+  - "Sadalage & Fowler — NoSQL Distilled, ch. 13 (Choosing Your Database)"
+  - "Amazon DynamoDB Developer Guide — NoSQL design (know your access patterns)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.nosql.sql-vs-nosql#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The question every design round asks
+    body: >
+      "Which database would you use, and why?" comes up in nearly every
+      system design interview. "MongoDB, because it scales" is a weak answer;
+      so is "PostgreSQL, because it's what I know."
+
+
+      A strong answer starts from the **data and its access patterns**: how
+      structured it is, how it's queried, how consistent it must be, and how
+      big it will get. Then the choice mostly makes itself.
+    see: [dbms.nosql.overview]
+
+  - id: dbms.nosql.sql-vs-nosql#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: When relational (SQL) fits
+    body: >
+      Choose a relational database when:
+
+      - data is **structured** and related: users, orders, payments;
+
+      - you need **ad-hoc queries**, joins and reporting you can't fully
+        predict;
+
+      - **strong consistency** and multi-row **ACID transactions** matter,
+        such as money or stock;
+
+      - the size fits one primary server plus replicas, which today covers
+        terabytes and most companies.
+
+
+      It's the **default** choice for most new systems.
+    see: [dbms.transactions.acid]
+
+  - id: dbms.nosql.sql-vs-nosql#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: When NoSQL fits
+    body: >
+      Choose a NoSQL store when one of these dominates:
+
+      - **Massive scale or write volume** beyond one server, read by a
+        known key: Cassandra, DynamoDB.
+
+      - **Simple key lookups** at very low latency, such as caching and
+        sessions: Redis.
+
+      - **Varied, nested documents** read as a whole: MongoDB.
+
+      - **Deep relationship traversal**: Neo4j.
+
+
+      The price: you must know your **access patterns up front**, and you
+      often give up joins and some consistency.
+
+  - id: dbms.nosql.sql-vs-nosql#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing for a food-delivery app
+    intro: >
+      Pick a store for each part of a food-delivery app, from its access
+      pattern.
+    steps:
+      - text: "Orders and payments: related, need transactions and reports."
+        state: "PostgreSQL"
+      - text: "User sessions and rate limits: key lookups, sub-millisecond."
+        state: "Redis"
+      - text: "Rider GPS pings: huge write stream, read per rider by time."
+        state: "Cassandra or DynamoDB"
+      - text: "Restaurant menus: nested, varied, read whole. PostgreSQL jsonb is enough."
+        state: "PostgreSQL (jsonb)"
+    takeaway: >
+      Real systems mix stores, each matched to one access pattern. That's
+      called **polyglot persistence**.
+
+  - id: dbms.nosql.sql-vs-nosql#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Most startups begin with **PostgreSQL** and add **Redis**, adding
+        others only when a measured need appears.
+
+      - **DynamoDB** shines when access patterns are known and stable; it's
+        painful when product needs keep changing.
+
+      - Relational databases also scale far: read replicas, partitioning,
+        and distributed SQL such as CockroachDB, Google Spanner and Aurora.
+
+      - In interviews, name the **access pattern** and the **trade-off**, not
+        just the product.
+    tools: [postgresql, redis, dynamodb, cassandra, mongodb]
+
+  - id: dbms.nosql.sql-vs-nosql#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Relational vs NoSQL
+    columns: [Relational, NoSQL]
+    rows:
+      - [Schema, "Fixed, enforced", "Flexible"]
+      - [Queries, "Ad hoc, joins", "Planned per access pattern"]
+      - [Transactions, "Strong, multi-row ACID", "Often limited or tunable"]
+      - [Scaling, "Up, plus replicas", "Out across many nodes"]
+    takeaway: >
+      SQL is the flexible default; NoSQL wins for a specific, dominant access
+      pattern at scale.
+
+  - id: dbms.nosql.sql-vs-nosql#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Start from **access patterns**, consistency needs and scale.
+
+      - **Relational** is the default: joins, ad-hoc queries, ACID.
+
+      - **NoSQL** for huge key-based scale, caching, documents or graphs.
+
+      - Real systems mix them: **polyglot persistence**.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.nosql.sql-vs-nosql#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is polyglot persistence?
+    back: >
+      Using **several kinds of database** in one system, each chosen for the
+      access pattern it serves best, such as PostgreSQL for orders and Redis
+      for sessions.
+    deeper: >
+      It gives each part the right tool, at the cost of running and syncing
+      more systems. Most teams add stores only when a clear need appears.
+    teach: dbms.nosql.sql-vs-nosql#04
+
+  - id: dbms.nosql.sql-vs-nosql#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a relational database the usual default for a new product?
+    back: >
+      Requirements change, and relational databases handle **unplanned
+      queries**, joins and **ACID transactions** well, while scaling far
+      enough for most companies.
+    deeper: >
+      NoSQL designs like DynamoDB require knowing access patterns up front.
+      Early products rarely know them, so flexibility matters more than
+      extreme scale.
+    teach: dbms.nosql.sql-vs-nosql#02
+
+  - id: dbms.nosql.sql-vs-nosql#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Relational databases can't scale, so any large system must use NoSQL.
+    answer: false
+    explain: >
+      Relational databases scale far with replicas and partitioning, and
+      distributed SQL like Spanner and CockroachDB scales out. Choose by access
+      pattern, not by myth.
+    teach: dbms.nosql.sql-vs-nosql#05
+
+  - id: dbms.nosql.sql-vs-nosql#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A payments service moves money between accounts and must never lose or double-count it. Which store fits best?
+    options:
+      - "Redis"
+      - "PostgreSQL"
+      - "Cassandra with consistency ONE"
+      - "A graph database"
+    answer: 1
+    explain: >
+      Money needs multi-row ACID transactions and strong consistency, a
+      relational strength. Redis can lose recent writes; consistency ONE can
+      read stale data.
+    teach: dbms.nosql.sql-vs-nosql#02

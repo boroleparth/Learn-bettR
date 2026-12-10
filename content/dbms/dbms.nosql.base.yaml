@@ -1,0 +1,196 @@
+concept: dbms.nosql.base
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pritchett — BASE: An ACID Alternative (ACM Queue, 2008)"
+  - "Vogels — Eventually Consistent (Communications of the ACM, 2009)"
+  - "Amazon DynamoDB Developer Guide — Read consistency (eventually vs strongly consistent reads)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.nosql.base#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your like that hasn't appeared yet
+    body: >
+      You like a post. Your friend, on the other side of the world, refreshes
+      and doesn't see it yet. A second later, they do.
+
+
+      That isn't a bug. The like was written to one copy of the data, and the
+      other copies caught up a moment later. Many large systems **choose**
+      this behaviour on purpose, and the name for that design is **BASE**,
+      built around **eventual consistency**.
+    see: [dbms.transactions.acid]
+
+  - id: dbms.nosql.base#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What BASE stands for
+    body: >
+      **BASE** is a playful contrast to ACID:
+
+      - **Basically Available:** the system keeps answering, even if some
+        nodes are down or cut off.
+
+      - **Soft state:** the data on each replica may be changing as updates
+        spread, even without new writes.
+
+      - **Eventual consistency:** if writes stop, all replicas will
+        **eventually** agree on the same value.
+
+
+      In short: stay up and fast now; agree a little later.
+
+  - id: dbms.nosql.base#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why give up immediate consistency?
+    body: >
+      Data copied across machines and regions has a hard trade-off. When the
+      network between replicas fails (a **partition**), a system must choose
+      to either:
+
+      - **refuse** some requests until replicas can agree (stay
+        **consistent**), or
+
+      - **keep answering** from whatever copy is reachable (stay
+        **available**), risking stale reads.
+
+
+      This is the **CAP theorem**'s core idea. BASE systems choose
+      availability. Even with no failure, waiting for distant replicas adds
+      latency, so many choose eventual consistency for speed too.
+
+  - id: dbms.nosql.base#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A write spreading to replicas
+    intro: >
+      A profile is stored on 3 replicas: Mumbai, Frankfurt and Virginia. A
+      user changes their display name in Mumbai.
+    steps:
+      - text: "Mumbai saves the new name and replies \"done\" at once."
+        state: "Mumbai: new · others: old"
+      - text: "A friend in Virginia reads the profile."
+        state: "sees the old name (stale)"
+      - text: "The update reaches Frankfurt, then Virginia, within about 200 ms."
+        state: "replicas converging"
+      - text: "All three hold the new name."
+        state: "consistent ✓"
+    takeaway: >
+      The write was fast and always accepted; the price was a short window
+      where readers could see old data.
+
+  - id: dbms.nosql.base#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **DynamoDB** reads are **eventually consistent** by default; you can
+        ask for a strongly consistent read at double the read cost.
+
+      - **Cassandra** lets each query choose: ONE replica for speed, QUORUM
+        for a majority.
+
+      - Good fits: likes, view counts, feeds, product catalogues.
+
+      - Poor fits: bank balances, stock levels, anything where a stale read
+        causes real damage.
+
+      - Apps handle the gap with tricks like showing your own write
+        immediately (read-your-writes).
+    tools: [dynamodb, cassandra]
+
+  - id: dbms.nosql.base#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: ACID vs BASE
+    columns: [ACID, BASE]
+    rows:
+      - [Priority, "Correctness now", "Availability and speed"]
+      - [After a write, "All reads see it", "Reads may be stale briefly"]
+      - [During failures, "May refuse requests", "Keeps answering"]
+      - [Typical home, "Relational databases", "Distributed NoSQL"]
+    takeaway: >
+      ACID is pessimistic about correctness; BASE is optimistic that things
+      will settle.
+
+  - id: dbms.nosql.base#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **BASE:** Basically Available, Soft state, Eventual consistency.
+
+      - Replicas may **disagree briefly**, then converge.
+
+      - Chosen for **availability and low latency** across machines.
+
+      - Fine for likes and feeds; not for balances.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.nosql.base#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is eventual consistency?
+    back: >
+      A guarantee that if no new writes happen, **all replicas will
+      eventually hold the same value**. Until then, some reads may return
+      **stale** data.
+    deeper: >
+      It's the "E" in BASE. The window is usually milliseconds to seconds.
+      DynamoDB reads and Cassandra at consistency ONE behave this way.
+    teach: dbms.nosql.base#02
+
+  - id: dbms.nosql.base#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do some distributed databases choose eventual consistency?
+    back: >
+      To stay **available** when replicas can't reach each other, and to
+      answer **fast** without waiting for distant replicas to agree.
+    deeper: >
+      The CAP theorem says that during a network partition a system must
+      choose consistency or availability. BASE systems pick availability and
+      accept brief staleness.
+    teach: dbms.nosql.base#03
+
+  - id: dbms.nosql.base#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Eventual consistency means data may be lost permanently.
+    answer: false
+    explain: >
+      Writes aren't lost; they just take time to reach every replica. Reads in
+      that window may be stale, but replicas converge.
+    teach: dbms.nosql.base#04
+
+  - id: dbms.nosql.base#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which feature can most safely use eventual consistency?
+    options:
+      - "A bank account balance"
+      - "Seats left on a flight"
+      - "The like count on a post"
+      - "A wallet's remaining credit"
+    answer: 2
+    explain: >
+      A like count that's a second out of date harms no one. Balances, seats
+      and credit can be oversold or overspent on a stale read.
+    teach: dbms.nosql.base#05

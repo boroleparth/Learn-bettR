@@ -1,0 +1,177 @@
+concept: dbms.nosql.document
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MongoDB Manual — Documents (BSON, 16 MB limit); Data Modeling (embedding vs references)"
+  - "MongoDB Manual — Transactions (multi-document, since 4.0)"
+  - "PostgreSQL documentation — 8.14 JSON Types (jsonb)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.nosql.document#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Store it the way you use it
+    body: >
+      A product page needs the product, its 5 images, 12 variants and their
+      specs. In a relational database that's 4 tables and a join every time
+      the page loads.
+
+
+      But the app treats it as **one thing**, a product, sent as one JSON
+      object to the browser. A **document database** lets you store it
+      exactly like that: one self-contained document, read in one go.
+
+  - id: dbms.nosql.document#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a document database is
+    body: >
+      A **document database** stores data as **documents**: JSON-like
+      records with fields, nested objects and arrays. MongoDB stores them as
+      **BSON**, a binary form of JSON.
+
+      - Documents live in **collections**, roughly like tables.
+
+      - **Flexible schema:** two documents in a collection can have different
+        fields.
+
+      - Unlike key-value stores, the database **understands the fields**: you
+        can query and index inside documents, such as variants.color =
+        "red".
+    see: [dbms.nosql.overview]
+
+  - id: dbms.nosql.document#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Embed or reference?
+    body: >
+      The key design choice:
+
+      - **Embed** related data inside the document, such as a product's
+        variants. One read gets everything. Best when the data is **owned**
+        by the parent and **bounded** in size.
+
+      - **Reference** other documents by id, like foreign keys, such as an
+        order pointing to a customer. Best when data is **shared** or
+        **grows without limit**.
+
+
+      MongoDB documents are capped at **16 MB**, so an ever-growing array,
+      like every comment on a viral post, should be its own collection.
+
+  - id: dbms.nosql.document#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Modelling a product page
+    intro: >
+      A product has images, variants and reviews. Choose embed or reference
+      for each.
+    steps:
+      - text: "Images: owned by the product, about 5. Embed as an array."
+        state: "product.images: embedded"
+      - text: "Variants: owned, about 12, always shown. Embed."
+        state: "product.variants: embedded"
+      - text: "Reviews: could reach 50,000 and are paged separately. Store in their own collection with product_id."
+        state: "reviews: referenced"
+      - text: "Loading the page reads one product document, plus one query for the first 10 reviews."
+        state: "2 reads, no joins ✓"
+    takeaway: >
+      Embed what's owned and small; reference what's shared or unbounded.
+
+  - id: dbms.nosql.document#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **MongoDB** is the best-known document database, often with
+        Mongoose in Node apps.
+
+      - It has supported **multi-document ACID transactions** since 4.0
+        (2018), so "MongoDB has no transactions" is outdated.
+
+      - Firestore and Couchbase are other document stores.
+
+      - **PostgreSQL's jsonb** type, with GIN indexes, gives document-style
+        storage inside a relational database. Many teams use that instead.
+    tools: [mongodb, postgresql]
+
+  - id: dbms.nosql.document#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A document database stores **JSON-like documents** in collections.
+
+      - **Flexible schema**; you can query and index nested fields.
+
+      - **Embed** owned, bounded data; **reference** shared or unbounded
+        data.
+
+      - MongoDB: 16 MB per document; multi-document transactions since 4.0.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.nosql.document#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a document database?
+    back: >
+      A database that stores **JSON-like documents**, with nested objects and
+      arrays, in collections, and can **query and index fields inside** them.
+    deeper: >
+      MongoDB is the main example. Documents in a collection can have
+      different fields, and related data is often embedded so one read
+      returns everything a page needs.
+    teach: dbms.nosql.document#02
+
+  - id: dbms.nosql.document#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why shouldn't you embed every comment inside a blog post document?
+    back: >
+      Comments **grow without limit**. The document would keep growing,
+      every read would load all comments, and it could hit MongoDB's **16 MB**
+      document cap.
+    deeper: >
+      Put comments in their own collection with a post_id, and page through
+      them. Embed only data that's owned and bounded, like a few images.
+    teach: dbms.nosql.document#03
+
+  - id: dbms.nosql.document#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: MongoDB cannot run a transaction that spans multiple documents.
+    answer: false
+    explain: >
+      MongoDB has supported multi-document ACID transactions since version
+      4.0 (2018). Good document design still reduces how often you need them.
+    teach: dbms.nosql.document#05
+
+  - id: dbms.nosql.document#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a document database, how should an order store its customer, who has many orders?
+    options:
+      - "Embed the full customer in every order"
+      - "Reference the customer by id"
+      - "Embed every order inside the customer"
+      - "Store the customer as a comma-separated string"
+    answer: 1
+    explain: >
+      The customer is shared across many orders, so reference it. Embedding
+      copies it everywhere; embedding all orders in the customer grows
+      without limit.
+    teach: dbms.nosql.document#03

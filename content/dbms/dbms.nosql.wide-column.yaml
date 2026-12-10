@@ -1,0 +1,164 @@
+concept: dbms.nosql.wide-column
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Apache Cassandra documentation — Data modeling; Partition and clustering keys; Tunable consistency"
+  - "Lakshman & Malik — Cassandra: A Decentralized Structured Storage System (2010)"
+  - "Chang et al. — Bigtable: A Distributed Storage System for Structured Data (OSDI, 2006)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.nosql.wide-column#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A million writes a second
+    body: >
+      A fleet of 2 million delivery scooters reports its GPS position every
+      few seconds. That's hundreds of thousands of writes a second, forever,
+      and the main read is "this scooter's recent positions".
+
+
+      A single relational server can't keep up, and you don't need joins.
+      **Wide-column stores** like Cassandra were built for this: huge write
+      volumes, spread over many machines, read by a known key.
+
+  - id: dbms.nosql.wide-column#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Partitions and clustering
+    body: >
+      Data in a wide-column store looks like tables, but is organised by
+      two kinds of key:
+
+      - The **partition key** decides **which machine** stores the data. All
+        rows with the same partition key, such as scooter_id, live together.
+
+      - The **clustering key** decides the **sort order inside** the
+        partition, such as timestamp descending.
+
+
+      So "the latest 100 positions of scooter 77" goes to one machine and
+      reads one sorted slice: very fast.
+
+
+      Rows in a partition can have different columns; a partition can hold
+      many rows, which is where "wide" comes from.
+
+  - id: dbms.nosql.wide-column#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Writing and reading positions
+    intro: >
+      Table positions: partition key scooter_id, clustering key time
+      (newest first). Cassandra cluster of 12 nodes.
+    steps:
+      - text: "Scooter 77 sends a position. Hash 77 to pick its nodes."
+        state: "nodes 4, 5, 6 (3 replicas)"
+      - text: "Each node appends the write to a log and an in-memory table; no read needed first."
+        state: "write done in ~1 ms"
+      - text: "Later, the app asks for scooter 77's last 100 positions."
+        state: "query by partition key"
+      - text: "One node reads the partition's first 100 rows, already sorted by time."
+        state: "1 partition · sorted slice ✓"
+      - text: "Asking for every scooter in Pune would need every node."
+        state: "not modelled → full scan ✗"
+    takeaway: >
+      You design one table per query: the partition key is what you look up
+      by, the clustering key is how you want it sorted.
+
+  - id: dbms.nosql.wide-column#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Apache Cassandra** powers messaging, IoT and activity feeds at
+        companies like Netflix and Apple. Queries use **CQL**, which looks
+        like SQL but has no joins.
+
+      - **ScyllaDB** is a Cassandra-compatible rewrite in C++; **HBase** and
+        Google **Bigtable** are related designs.
+
+      - Consistency is **tunable** per query: ONE replica for speed, QUORUM
+        for a majority.
+
+      - Data is often **duplicated** into several tables, one per query.
+    tools: [cassandra]
+
+  - id: dbms.nosql.wide-column#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Partition key:** which machine holds the data.
+
+      - **Clustering key:** sort order within a partition.
+
+      - Built for **huge write volumes** across many nodes.
+
+      - Model **one table per query**; no joins.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.nosql.wide-column#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: In Cassandra, what do the partition key and clustering key do?
+    back: >
+      The **partition key** decides **which nodes** store a row. The
+      **clustering key** decides the **sort order** of rows within that
+      partition.
+    deeper: >
+      With partition key scooter_id and clustering key time descending, all
+      of one scooter's positions sit together, newest first, so "latest 100"
+      is one quick sorted read.
+    teach: dbms.nosql.wide-column#02
+
+  - id: dbms.nosql.wide-column#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do Cassandra users often store the same data in several tables?
+    back: >
+      Queries must go **by partition key**, and there are no joins. Each
+      access pattern needs a table keyed the right way, so data is duplicated
+      per query.
+    deeper: >
+      Writes are cheap in Cassandra, so writing the same event to two or
+      three tables is an accepted trade for fast reads.
+    teach: dbms.nosql.wide-column#03
+
+  - id: dbms.nosql.wide-column#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Because CQL looks like SQL, Cassandra supports joins between tables.
+    answer: false
+    explain: >
+      CQL borrows SQL's syntax, but Cassandra has **no joins**. Data is
+      modelled so each query reads one table, usually one partition.
+    teach: dbms.nosql.wide-column#04
+
+  - id: dbms.nosql.wide-column#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A chat app reads "the latest 50 messages in a conversation". Which key design fits Cassandra best?
+    options:
+      - "Partition by message id"
+      - "Partition by conversation id, cluster by sent time descending"
+      - "Partition by sent time"
+      - "Partition by user's city"
+    answer: 1
+    explain: >
+      All messages of a conversation then sit in one partition, newest
+      first, so the read is one sorted slice. Partitioning by message id
+      scatters them.
+    teach: dbms.nosql.wide-column#02

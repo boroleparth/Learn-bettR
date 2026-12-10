@@ -1,0 +1,177 @@
+concept: dbms.nosql.graph
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Neo4j documentation — Graph database concepts; Cypher manual"
+  - "Robinson, Webber & Eifrem — Graph Databases, 2nd ed. (O'Reilly), ch. 1–2"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.nosql.graph#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Friends of friends of friends
+    body: >
+      "People you may know" means: find my friends' friends who aren't
+      already my friends. One more level, friends of friends of friends, and
+      in SQL you're writing **self-joins** on a huge friendships table, each
+      level multiplying the work.
+
+
+      When the **connections** are the point of the data, a **graph
+      database** stores them directly, so following a link is as cheap as
+      reading a field.
+    see: [dsa.graphs.graph-basics]
+
+  - id: dbms.nosql.graph#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Nodes, relationships, properties
+    body: >
+      A **graph database** stores:
+
+      - **nodes:** things, like a Person or a Product;
+
+      - **relationships:** named, directed links between nodes, like
+        FOLLOWS or BOUGHT;
+
+      - **properties** on both: a person's name, the date a purchase
+        happened.
+
+
+      Each node keeps **direct pointers** to its relationships
+      (*index-free adjacency*). Going from a person to their friends doesn't
+      search an index; it follows the pointers. So a traversal's cost depends
+      on how much of the graph you **visit**, not on the total size.
+
+  - id: dbms.nosql.graph#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Suggesting people you may know
+    intro: >
+      Asha has 200 friends; each has about 200 friends. Find friends of
+      friends who aren't already Asha's friends.
+    steps:
+      - text: "Start at Asha's node."
+        state: "visited: 1"
+      - text: "Follow her FRIEND relationships."
+        state: "visited: ~200"
+      - text: "From each friend, follow their FRIEND relationships."
+        state: "visited: ~40,000"
+      - text: "Remove Asha and her existing friends; count how many paths reach each person."
+        state: "candidates ranked by mutual friends"
+      - text: "Return the top 10."
+        state: "10 suggestions ✓"
+    takeaway: >
+      The work grew with the friends visited, not with the billions of
+      relationships in the whole network.
+
+  - id: dbms.nosql.graph#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Neo4j** is the best-known graph database; its query language
+        **Cypher** draws patterns like (a)-[:FRIEND]->(b) in text.
+
+      - **Amazon Neptune** is a managed graph database on AWS.
+
+      - Common uses: **fraud detection** (rings of accounts sharing devices),
+        **recommendations**, access-control graphs, and knowledge graphs for
+        AI apps.
+
+      - For simple, shallow relationships, a relational database is usually
+        enough.
+    tools: [neo4j, aws]
+
+  - id: dbms.nosql.graph#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Multi-hop queries, relational vs graph
+    columns: [Relational, Graph]
+    rows:
+      - [Links stored as, "Foreign keys in rows", "Direct relationship pointers"]
+      - [Each extra hop, "Another join", "Follow more pointers"]
+      - [Cost grows with, "Table sizes", "Nodes visited"]
+      - [Best for, "Records and aggregates", "Deep, many-hop connections"]
+    takeaway: >
+      The more hops a question needs, the more a graph database pulls ahead.
+
+  - id: dbms.nosql.graph#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Graph databases store **nodes, relationships and properties**.
+
+      - Relationships are **direct pointers**: traversal is cheap.
+
+      - Cost depends on the part of the graph **visited**.
+
+      - **Neo4j** and Cypher; used for fraud, recommendations, networks.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.nosql.graph#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a graph database store?
+    back: >
+      **Nodes** (things), **relationships** (named, directed links between
+      them) and **properties** on both.
+    deeper: >
+      In Neo4j, a Person node might have a FRIEND relationship to another
+      Person, with a since property on the relationship. Queries describe
+      patterns of nodes and links to follow.
+    teach: dbms.nosql.graph#02
+
+  - id: dbms.nosql.graph#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are graph databases faster for friends-of-friends queries?
+    back: >
+      Each node holds **direct pointers** to its relationships, so each hop
+      just follows links. In SQL, each hop is another **join** over a large
+      table.
+    deeper: >
+      This is called index-free adjacency. The query's cost tracks how many
+      nodes it visits, not the total size of the network.
+    teach: dbms.nosql.graph#02
+
+  - id: dbms.nosql.graph#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Any data with relationships, like orders and customers, is best stored in a graph database.
+    answer: false
+    explain: >
+      Relational databases handle shallow relationships well. Graph databases
+      pay off when questions need **many hops** through connections.
+    teach: dbms.nosql.graph#04
+
+  - id: dbms.nosql.graph#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which problem suits a graph database best?
+    options:
+      - "Monthly sales totals by region"
+      - "Caching user sessions"
+      - "Finding rings of accounts linked through shared devices and cards"
+      - "Storing product images"
+    answer: 2
+    explain: >
+      Fraud rings are found by following chains of connections, many hops
+      deep: a graph traversal. The others are aggregation, key lookup or
+      blob storage.
+    teach: dbms.nosql.graph#04
