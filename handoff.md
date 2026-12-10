@@ -55,6 +55,7 @@ Key documents:
 - **Prototype first:** step 2a is the full feed with no backend; accounts and sync come in 2b.
 
 **Content**
+- **OS scope (2026-12-10):** keep all 46 OS concepts as full packs; don't trim further.
 - **Teach first, then test.** Each pack has a **Learn** phase (a short lesson) followed by a **Recall** phase (questions). Learn-phase words must outnumber Recall words. Every recall card links to the learn card that teaches it.
 - **Company-grade, not degree-like.** Teach what working developers use, and tie concepts to real industry tools (AWS, Nginx, PostgreSQL, Redis, Git, Docker, Kubernetes, Cloudflare, DevTools…).
 - **Depth:** anything taught before the 2nd year of a CS degree gets a **brief** pack (1–3 learn + 2–4 recall cards). Everything else gets a **full** lesson. The syllabus marks it as `depth: brief`; the default is full.
@@ -195,7 +196,7 @@ cards:
 
 **Syllabus v0.5:** 541 concepts in 12 domains. 50 are brief and 491 full; 499 appear in the main feed. Tiers: 201 core · 249 important · 91 good. The tool registry has 101 tools.
 
-**Packs drafted: 273 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
+**Packs drafted: 299 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
 
 | Domain | Concepts | Drafted | Notes |
 |---|---|---|---|
@@ -207,7 +208,7 @@ cards:
 | os | 46 | 1 | only the example pack `os.sync.semaphore` |
 | dbms | 52 | **52** ✅ | basics 2, relational 6, sql 13, normalisation 3, transactions 9, indexing 8, apps 4, nosql 7 |
 | web | 70 | 0 | |
-| eng (tools and practices) | 74 | 11 | eng.git 11/11 ✅ |
+| eng (tools and practices) | 74 | 37 | git 11 ✅, linux 11 ✅, containers 8 ✅, cicd 7 ✅ |
 | sd (system design) | 48 | 0 | |
 | apti (aptitude tab) | 24 | 0 | |
 | interview (interview tab) | 18 | 0 | |
@@ -237,7 +238,7 @@ Next:
 
 - **Default:** curriculum order (see `python3 -m pipeline status`). eng.git and all of dbms are done. Curriculum order puts the aptitude topics next, but the suggested job-value order below (rest of `eng`, then `web`, `os`, `sd`; `dbms` is done) is preferred unless the owner says otherwise.
 - **Ask the owner** which domain to do next if it isn't obvious. Suggested order for job value: `eng` (Git first), `web`, `dbms`, `os`, `sd`, then the `interview` and `apti` tabs.
-- **Before drafting `os`:** ask whether to trim further low-level OS items. This decision is still open.
+- **OS scope (decided 2026-12-10):** keep all 46 OS concepts as full packs; no further trimming.
 
 ### 7.4 Waiting on the owner
 
