@@ -1,0 +1,164 @@
+concept: oop.patterns.creational.singleton
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Singleton"
+  - "Bloch — Effective Java, 3rd ed., Item 3 (Enforce the singleton property with a private constructor or an enum type)"
+  - "Spring Framework documentation — Bean scopes (singleton is the default)"
+  - "Java SE API docs — java.lang.Runtime.getRuntime()"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.creational.singleton#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Only one of these should ever exist
+    body: >
+      Some things should exist exactly once in a running application: the
+      loaded configuration, a connection pool, a metrics registry. Creating a
+      second connection pool by accident could double the connections to the
+      database; reloading configuration in every class wastes time.
+
+
+      The **Singleton** pattern guarantees one instance. It's also the most
+      criticised pattern in the book, and interviewers love asking why, so
+      it's worth knowing both sides.
+
+  - id: oop.patterns.creational.singleton#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: One instance, one access point
+    body: >
+      A **Singleton** class ensures there is only **one instance** and gives a
+      single way to reach it. The classic recipe: a private constructor, so no
+      one else can create it, plus a static method that returns the one
+      instance.
+
+
+      Its problems:
+
+      - It's **global state** in disguise: any code can reach it, hiding
+        dependencies.
+
+      - It's **hard to test**: tests can't easily swap in a fake.
+
+      - **Lazy creation** must be thread-safe, or two threads may create two.
+
+
+      Today the usual approach is to let a **DI container** create one
+      instance and inject it, getting "only one" without the static access.
+    see: [oop.relations.dependency-injection]
+
+  - id: oop.patterns.creational.singleton#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From hand-made singleton to injected instance
+    intro: >
+      Many classes need the app's configuration, loaded from a file.
+    steps:
+      - text: "Make AppConfig a classic singleton: private constructor, a static instance, and a getInstance method."
+        state: "one instance · global access"
+      - text: "Two threads call getInstance at the same moment during start-up and briefly create two configs."
+        state: "race: 2 instances"
+      - text: "Tests want a fake config, but every class reaches the global one directly."
+        state: "can't swap in tests"
+      - text: "Modern fix: create one AppConfig at start-up and inject it where needed; the container keeps a single instance."
+        state: "1 instance · injected · testable"
+    takeaway: >
+      Keep "only one instance" but drop the global access point: let setup
+      code or a container create it and pass it in.
+
+  - id: oop.patterns.creational.singleton#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Singletons in real code
+    body: >
+      - **Spring** beans are singletons by default: one instance per
+        container, injected everywhere, with no static access needed.
+
+      - **Java's** Runtime class is a classic singleton.
+
+      - In Java, an **enum with one value** is the simplest thread-safe hand
+        written singleton.
+
+      - **Python modules** are loaded once per process, so module-level
+        objects naturally act as singletons.
+    tools: [spring, java, python]
+
+  - id: oop.patterns.creational.singleton#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Singleton: **exactly one instance** with one access point.
+
+      - Downsides: hidden **global state**, **hard to test**, thread-safe
+        creation needed.
+
+      - Prefer **one instance created by DI** and injected.
+
+      - Spring beans are singletons by default.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.creational.singleton#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Singleton pattern do?
+    back: >
+      Ensures a class has **only one instance** and provides a single global
+      way to access it.
+    deeper: >
+      The classic version uses a private constructor and a static method
+      returning the instance. It suits things like configuration or
+      connection pools, which must not be duplicated.
+    teach: oop.patterns.creational.singleton#02
+
+  - id: oop.patterns.creational.singleton#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is the classic Singleton often called an anti-pattern?
+    back: >
+      It's **global state**: it hides dependencies and makes code **hard to
+      test**, since tests can't easily replace it with a fake.
+    deeper: >
+      Any class can grab the singleton without declaring it, so dependencies
+      are invisible. Creating one instance and injecting it keeps the
+      "only one" guarantee without those costs.
+    teach: oop.patterns.creational.singleton#03
+
+  - id: oop.patterns.creational.singleton#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Spring's singleton beans are built with the classic static getInstance method.
+    answer: false
+    explain: >
+      The **container** creates one instance and injects it. The classes
+      themselves are ordinary, which is why they're easy to test.
+    teach: oop.patterns.creational.singleton#04
+
+  - id: oop.patterns.creational.singleton#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A lazily created singleton occasionally ends up with two instances at start-up. What's the likely cause?
+    options:
+      - "The constructor is private"
+      - "Two threads created it at the same time without synchronisation"
+      - "The garbage collector duplicated it"
+      - "The class has too many methods"
+    answer: 1
+    explain: >
+      Both threads saw "no instance yet" and each created one. Thread-safe
+      creation, an enum singleton or container-managed instances prevent it.
+    teach: oop.patterns.creational.singleton#03

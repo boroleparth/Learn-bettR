@@ -1,0 +1,157 @@
+concept: oop.patterns.intro.what-are-patterns
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma, Helm, Johnson & Vlissides — Design Patterns: Elements of Reusable Object-Oriented Software (1994), ch. 1"
+  - "Freeman & Robson — Head First Design Patterns, 2nd ed., ch. 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.intro.what-are-patterns#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Design in one word
+    body: >
+      In a code review someone writes "let's use a factory here", and the
+      whole team instantly knows the shape of the change. In an interview, a
+      low-level design question about a parking lot or a notification system
+      is really asking whether you know a handful of standard solutions.
+
+
+      Experienced developers don't invent every design from scratch. They
+      recognise recurring problems and reach for named, proven solutions:
+      **design patterns**.
+
+  - id: oop.patterns.intro.what-are-patterns#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Named solutions to recurring problems
+    body: >
+      A **design pattern** is a reusable solution to a common design problem,
+      with a name, a description of when it applies, and its trade-offs. It's
+      a template for a design, not code to paste.
+
+
+      The classic catalogue is the 1994 "Gang of Four" (GoF) book, with 23
+      patterns in three groups:
+
+      - **Creational**: how objects get created (Singleton, Factory, Builder).
+
+      - **Structural**: how objects are combined (Adapter, Decorator, Facade,
+        Proxy).
+
+      - **Behavioural**: how objects communicate and share work (Observer,
+        Strategy, Iterator, Command).
+
+  - id: oop.patterns.intro.what-are-patterns#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From a problem to a pattern
+    intro: >
+      A new requirement: when an order ships, email the customer, update
+      analytics and adjust inventory.
+    steps:
+      - text: "Describe the problem: one event, several independent reactions, and more will be added later."
+        state: "1 event · many listeners"
+      - text: "Recognise it: this is a known problem with a known solution, the Observer pattern."
+        state: "pattern: Observer"
+      - text: "Apply it: each reaction subscribes to an order-shipped event; shipping just announces it."
+        state: "shipping knows no listeners"
+      - text: "In the pull request, the word Observer explains the whole design to reviewers."
+        state: "shared vocabulary"
+    takeaway: >
+      Patterns turn experience into vocabulary: recognise the problem, apply
+      the known shape, name it so others understand.
+
+  - id: oop.patterns.intro.what-are-patterns#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Patterns you already use
+    body: >
+      - **Java I/O** stacks Decorators; **Spring** creates beans as
+        Singletons and builds proxies around them.
+
+      - **Browser events** and Node.js's event emitters are the Observer
+        pattern.
+
+      - **Low-level design interviews** expect you to apply a few patterns
+        naturally.
+
+      - **Overuse** is a known trap: wrapping simple code in patterns it
+        doesn't need makes it harder to read. Use a pattern when its problem
+        is really present.
+    tools: [java, spring, javascript]
+
+  - id: oop.patterns.intro.what-are-patterns#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A design pattern is a **named, reusable solution** to a recurring
+        design problem.
+
+      - Three GoF groups: **creational**, **structural**, **behavioural**.
+
+      - Patterns give teams a **shared vocabulary**.
+
+      - Apply one only when its **problem is actually present**.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.intro.what-are-patterns#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a design pattern?
+    back: >
+      A **named, reusable solution** to a commonly occurring design problem,
+      described as a template rather than ready-made code.
+    deeper: >
+      Each pattern comes with when to use it and its trade-offs. The Gang of
+      Four book catalogued 23 of them, grouped as creational, structural and
+      behavioural.
+    teach: oop.patterns.intro.what-are-patterns#02
+
+  - id: oop.patterns.intro.what-are-patterns#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are design patterns useful to a team?
+    back: >
+      They reuse **proven solutions** instead of reinventing them, and give a
+      **shared vocabulary**: one word describes a whole design.
+    deeper: >
+      Saying "this is a Strategy" in a review tells everyone how the parts
+      fit, what can be swapped and where to add new behaviour, without a long
+      explanation.
+    teach: oop.patterns.intro.what-are-patterns#03
+
+  - id: oop.patterns.intro.what-are-patterns#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Good code uses as many design patterns as possible.
+    answer: false
+    explain: >
+      Patterns add structure that's only worth it when their problem exists.
+      Applied everywhere, they make simple code needlessly complex.
+    teach: oop.patterns.intro.what-are-patterns#04
+
+  - id: oop.patterns.intro.what-are-patterns#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Builder, Factory and Singleton belong to which group of patterns?
+    options: ["Structural", "Behavioural", "Creational", "Architectural"]
+    answer: 2
+    explain: >
+      All three are about how objects get created. Structural patterns combine
+      objects; behavioural ones organise how objects interact.
+    teach: oop.patterns.intro.what-are-patterns#02

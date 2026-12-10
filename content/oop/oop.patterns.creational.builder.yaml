@@ -1,0 +1,164 @@
+concept: oop.patterns.creational.builder
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Builder"
+  - "Bloch — Effective Java, 3rd ed., Item 2 (Consider a builder when faced with many constructor parameters)"
+  - "Java SE API docs — java.net.http.HttpRequest.newBuilder"
+  - "Project Lombok documentation — @Builder"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.creational.builder#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Which true was which?
+    body: >
+      Creating an HTTP request object takes nine constructor arguments: a
+      URL, a method, two timeouts, three true/false flags and two maps. Every
+      call site is a row of values nobody can read.
+
+
+      One day someone swaps two of the true/false flags. It compiles, it
+      runs, and requests stop following redirects in production.
+
+
+      For objects with many optional settings, the **Builder** pattern makes
+      construction readable and safe.
+
+  - id: oop.patterns.creational.builder#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Build it step by named step
+    body: >
+      A **Builder** constructs a complex object **step by step**, with a
+      clearly named method for each setting, then a final **build** step that
+      checks the combination and creates the object.
+
+
+      It solves the **telescoping constructor** problem, where many
+      constructors take more and more parameters in an order that's easy to
+      get wrong.
+
+
+      Benefits:
+
+      - call sites **read like a sentence**;
+
+      - optional settings can simply be skipped;
+
+      - **validation** happens once, in build;
+
+      - the finished object can be **immutable**.
+
+  - id: oop.patterns.creational.builder#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building an HTTP request
+    intro: >
+      The request has one required setting (the URL) and many optional ones.
+    steps:
+      - text: "Start the builder with the required URL."
+        state: "builder · url set"
+      - text: "Add only what you need, each by name: method POST, a body, a 10-second timeout, one header."
+        state: "named steps · rest default"
+      - text: "Call build. It checks the combination, for example that a POST has a body."
+        state: "validated in build"
+      - text: "It returns an immutable request object, safe to reuse and share."
+        state: "immutable result"
+    takeaway: >
+      Named steps make every setting visible at the call site, and build
+      guarantees the object is valid.
+
+  - id: oop.patterns.creational.builder#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Builders you'll meet
+    body: >
+      - **Java's HTTP client** creates requests with a builder, starting from
+        a newBuilder method.
+
+      - **Lombok's @Builder** annotation generates a builder for a class
+        automatically.
+
+      - **Test data builders** create objects for tests with sensible
+        defaults, overriding only what each test cares about.
+
+      - **Query builders** in ORMs construct SQL step by step.
+    tools: [java]
+
+  - id: oop.patterns.creational.builder#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A Builder creates complex objects **step by named step**.
+
+      - It fixes **telescoping constructors** and swapped arguments.
+
+      - **build** validates and often returns an **immutable** object.
+
+      - Use it when there are **many optional settings**.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.creational.builder#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Builder pattern do?
+    back: >
+      It builds a complex object **step by step** through named methods for
+      each setting, then creates and validates it in a final build call.
+    deeper: >
+      The result is usually immutable, and the builder handles defaults for
+      anything you skip. Call sites become self-explanatory.
+    teach: oop.patterns.creational.builder#02
+
+  - id: oop.patterns.creational.builder#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: What problem does a builder solve compared with a constructor that has many parameters?
+    back: >
+      Long parameter lists are **unreadable** and easy to get in the **wrong
+      order**, especially several true/false or number values in a row.
+    deeper: >
+      Swapped arguments of the same type compile fine and fail silently. A
+      builder names every value at the call site, so mistakes are visible in
+      review.
+    teach: oop.patterns.creational.builder#01
+
+  - id: oop.patterns.creational.builder#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A builder is worth adding even for a class with two required fields and nothing optional.
+    answer: false
+    explain: >
+      For a few required values, a plain constructor is simpler. Builders pay
+      off with **many optional settings**.
+    teach: oop.patterns.creational.builder#02
+
+  - id: oop.patterns.creational.builder#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Pizza class has a required size and twelve optional toppings and settings. Which approach is clearest?
+    options:
+      - "One constructor with thirteen parameters"
+      - "A builder with a named method for each option"
+      - "Public fields set one by one after creation"
+      - "A singleton pizza"
+    answer: 1
+    explain: >
+      A builder keeps calls readable and lets the object be validated and
+      immutable. Public fields allow half-built, invalid pizzas.
+    teach: oop.patterns.creational.builder#03

@@ -1,0 +1,164 @@
+concept: oop.patterns.creational.factory
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Factory Method"
+  - "Bloch — Effective Java, 3rd ed., Item 1 (Consider static factory methods instead of constructors)"
+  - "Java SE API docs — java.util.List.of, java.sql.DriverManager.getConnection"
+  - "Python documentation — logging.getLogger"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.creational.factory#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Object creation scattered everywhere
+    body: >
+      Users choose how they want to be notified: email, SMS or push. Across
+      the codebase, a dozen places check the user's choice and create the
+      right notifier class themselves.
+
+
+      When the product adds WhatsApp, every one of those places must be found
+      and edited, and one is always missed.
+
+
+      The code doesn't really care **which** notifier it gets; it just needs
+      **one that works**. A **factory** takes that decision off its hands.
+
+  - id: oop.patterns.creational.factory#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Let something else decide what to create
+    body: >
+      The **Factory** idea: callers ask for an object by **what they need**,
+      and a factory decides **which concrete class** to create and how to set
+      it up. Callers get back an interface.
+
+
+      Common forms:
+
+      - a **static factory method**, such as a create method that picks the
+        class from a parameter;
+
+      - a **factory class** responsible for building a family of objects;
+
+      - the GoF **Factory Method**, where subclasses decide which class to
+        create.
+
+
+      Creation logic lives in one place, so adding a new type changes the
+      factory, not its callers.
+
+  - id: oop.patterns.creational.factory#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Centralising notifier creation
+    intro: >
+      A dozen places create EmailNotifier, SmsNotifier or PushNotifier based
+      on user preference.
+    steps:
+      - text: "Create a NotifierFactory with one method: create a notifier for a given channel."
+        state: "creation in 1 place"
+      - text: "The factory returns the Notifier interface, never a concrete class name."
+        state: "callers see an interface"
+      - text: "Replace the dozen if/else blocks with a call to the factory."
+        state: "callers simplified"
+      - text: "WhatsApp arrives: add one class and one line in the factory. Callers don't change."
+        state: "+1 class · callers untouched"
+    takeaway: >
+      When creation logic is chosen by data and repeated, move it into one
+      factory.
+
+  - id: oop.patterns.creational.factory#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Factories in real libraries
+    body: >
+      - **Java**: List.of and similar methods are static factories; JDBC's
+        DriverManager returns a connection from whichever database driver
+        matches the URL.
+
+      - **Python**: logging.getLogger returns the logger for a name, creating
+        it only once.
+
+      - **Spring** is a large factory: its bean factory decides how every
+        object is created and wired.
+
+      - **Interviews**: notification systems and payment providers are classic
+        factory questions.
+    tools: [java, python, spring]
+
+  - id: oop.patterns.creational.factory#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A factory **chooses and builds** the right concrete class.
+
+      - Callers depend on an **interface**, not concrete classes.
+
+      - Creation logic lives in **one place**; new types don't touch callers.
+
+      - Static factory methods count too, such as List.of.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.creational.factory#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Factory pattern do?
+    back: >
+      It moves object creation into a **factory** that decides which
+      **concrete class** to build, so callers just ask for what they need and
+      get an interface back.
+    deeper: >
+      The choice can depend on input, configuration or environment. Because it
+      happens in one place, changing or adding implementations never touches
+      the code that uses them.
+    teach: oop.patterns.creational.factory#02
+
+  - id: oop.patterns.creational.factory#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is scattered "if this type, create that class" code a problem?
+    back: >
+      Every new type means finding and editing **every** creation site, and
+      missing one causes bugs. Callers are also tied to concrete classes.
+    deeper: >
+      Centralising creation in a factory turns many edits into one, and keeps
+      callers working against an interface, in line with the open/closed
+      principle.
+    teach: oop.patterns.creational.factory#01
+
+  - id: oop.patterns.creational.factory#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A factory must always be a separate class.
+    answer: false
+    explain: >
+      A **static factory method**, such as List.of in Java, is also a factory:
+      it decides what to create without exposing a constructor.
+    teach: oop.patterns.creational.factory#04
+
+  - id: oop.patterns.creational.factory#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: An app must create a different storage client (local disk, S3 or Azure) depending on configuration. Which pattern fits best?
+    options: ["Singleton", "Factory", "Iterator", "Observer"]
+    answer: 1
+    explain: >
+      Choosing which concrete class to create based on configuration is
+      exactly a factory's job; callers just receive a storage client.
+    teach: oop.patterns.creational.factory#02
