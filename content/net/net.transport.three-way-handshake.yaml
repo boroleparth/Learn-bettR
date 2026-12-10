@@ -1,0 +1,158 @@
+concept: net.transport.three-way-handshake
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9293 — Transmission Control Protocol (connection establishment and termination)"
+  - "RFC 4987 — TCP SYN Flooding Attacks and Common Mitigations"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.transport.three-way-handshake#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Hello, hello back, great
+    body: >
+      Before a single byte of your web page moves, your browser and the
+      server exchange three tiny messages. It costs a full round trip, which
+      is why connection reuse matters so much for performance.
+
+
+      This **three-way handshake** is one of the most asked networking
+      interview questions, and it explains errors like "connection refused",
+      "connection timed out" and attacks like SYN floods.
+
+  - id: net.transport.three-way-handshake#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: SYN, SYN-ACK, ACK
+    body: >
+      To open a TCP connection:
+
+      1. **SYN**: the client says "let's connect", with its starting sequence
+         number.
+
+      2. **SYN-ACK**: the server acknowledges it and sends its own starting
+         sequence number.
+
+      3. **ACK**: the client acknowledges the server's number. Data can flow.
+
+
+      Both sides now agree on sequence numbers. It costs **one round trip**
+      before data.
+
+
+      **Closing** uses FIN messages from each side, each acknowledged. The
+      side that closes first waits in **TIME_WAIT** briefly, so late packets
+      don't confuse a new connection.
+
+  - id: net.transport.three-way-handshake#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Opening a connection, and what goes wrong
+    intro: >
+      A browser connects to a server 50 ms away on port 443.
+    steps:
+      - text: "The client sends SYN with sequence number 1000."
+        state: "SYN seq 1000"
+      - text: "The server replies SYN-ACK: \"got 1000, mine starts at 5000.\""
+        state: "SYN-ACK seq 5000 ack 1001"
+      - text: "The client sends ACK 5001. After about 100 ms, the connection is open."
+        state: "ACK 5001 · open ✓"
+      - text: "If nothing listens on the port, the server answers RST: connection refused. No answer at all means a timeout."
+        state: "RST refused · silence timeout"
+    takeaway: >
+      Refused means the host answered but nothing listens on that port. Timed
+      out usually means a firewall or an unreachable host.
+
+  - id: net.transport.three-way-handshake#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: The handshake on the job
+    body: >
+      - **Keep-alive and connection pools** in HTTP clients and database
+        drivers avoid paying the handshake on every request.
+
+      - **SYN flood** attacks send masses of SYNs to exhaust server memory.
+        SYN cookies and services like Cloudflare defend against them.
+
+      - **TLS** adds its own handshake on top, which is why HTTPS setup costs
+        extra round trips.
+
+      - **Wireshark** shows SYN, SYN-ACK and ACK at the start of every
+        capture.
+    tools: [wireshark, cloudflare]
+
+  - id: net.transport.three-way-handshake#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Open: **SYN → SYN-ACK → ACK**, one round trip.
+
+      - Both sides exchange starting **sequence numbers**.
+
+      - Close: **FIN** from each side; then **TIME_WAIT**.
+
+      - RST = refused; no reply = timeout.
+
+  # ───────────── RECALL ─────────────
+  - id: net.transport.three-way-handshake#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three messages of the TCP handshake?
+    back: >
+      **SYN** from the client, **SYN-ACK** from the server, then **ACK** from
+      the client. After that, data can flow.
+    deeper: >
+      The exchange lets both sides choose and confirm their starting sequence
+      numbers. It costs one round trip before any data.
+    teach: net.transport.three-way-handshake#02
+
+  - id: net.transport.three-way-handshake#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do HTTP clients and database drivers reuse connections?
+    back: >
+      Every new TCP connection costs a **handshake round trip**, plus more for
+      TLS. Reusing an open connection skips that delay.
+    deeper: >
+      With a server 100 ms away, a fresh HTTPS connection can add 200 ms or
+      more before the first byte of the request.
+    teach: net.transport.three-way-handshake#03
+
+  - id: net.transport.three-way-handshake#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: "\"Connection refused\" usually means a firewall silently dropped the request."
+    answer: false
+    explain: >
+      Refused means the host replied with RST because nothing listens on that
+      port. Silent dropping causes a timeout instead.
+    teach: net.transport.three-way-handshake#03
+
+  - id: net.transport.three-way-handshake#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does a SYN flood attack try to exhaust?
+    options:
+      - "The server's disk space"
+      - "The server's memory for half-open connections"
+      - "The client's bandwidth"
+      - "The DNS cache"
+    answer: 1
+    explain: >
+      Each SYN makes the server store a half-open connection. Floods fill that
+      table so real clients can't connect.
+    teach: net.transport.three-way-handshake#04

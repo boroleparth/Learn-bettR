@@ -1,0 +1,158 @@
+concept: net.transport.tcp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9293 — Transmission Control Protocol (TCP)"
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §3.5"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.transport.tcp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The internet loses packets all the time
+    body: >
+      Packets get dropped by busy routers, arrive out of order after taking
+      different paths, or get duplicated. Yet when you download a file or
+      load a web page, every byte arrives correct and in order.
+
+
+      That guarantee comes from **TCP**. HTTP, SSH, database connections and
+      email all rely on it, so understanding what it promises, and what it
+      costs, explains a lot about how backends behave.
+
+  - id: net.transport.tcp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A reliable, ordered byte stream
+    body: >
+      **TCP** gives two programs a **connection** carrying a **reliable,
+      ordered stream of bytes**.
+
+      - **Sequence numbers** label every byte, so the receiver can put data
+        back **in order** and spot gaps.
+
+      - **Acknowledgements** (ACKs) confirm what arrived. Anything not
+        acknowledged in time is **retransmitted**.
+
+      - **Checksums** detect corrupted data.
+
+      - **Flow and congestion control** stop it overwhelming the receiver or
+        the network.
+
+
+      The cost: a setup handshake, extra headers, and **head-of-line
+      blocking**, where one lost packet holds up everything behind it.
+
+  - id: net.transport.tcp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Recovering a lost packet
+    intro: >
+      A server sends three segments: bytes 1–100, 101–200 and 201–300. The
+      second is lost.
+    steps:
+      - text: "Bytes 1–100 arrive. The client ACKs: next expected byte is 101."
+        state: "ACK 101"
+      - text: "Bytes 201–300 arrive, but 101–200 are missing. The client holds them and ACKs 101 again."
+        state: "gap · ACK 101 again"
+      - text: "Seeing repeated ACKs, or a timeout, the server resends bytes 101–200."
+        state: "retransmit 101–200"
+      - text: "Now everything is present. The app receives bytes 1–300, in order."
+        state: "ACK 301 · in order ✓"
+    takeaway: >
+      The app never sees the loss, only a short delay while TCP fills the
+      gap.
+
+  - id: net.transport.tcp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: TCP on the job
+    body: >
+      - **HTTP/1.1 and HTTP/2**, SSH, and database protocols such as
+        PostgreSQL's all run over TCP.
+
+      - **Connection pools** in backends reuse TCP connections because
+        opening new ones costs round trips.
+
+      - **Timeouts and resets**: "connection reset by peer" means the other
+        side abruptly closed the TCP connection.
+
+      - **HTTP/3** moved to QUIC over UDP largely to escape TCP's
+        head-of-line blocking.
+    tools: [postgresql]
+
+  - id: net.transport.tcp#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - TCP: **connection-based**, **reliable**, **ordered** byte stream.
+
+      - **Sequence numbers + ACKs + retransmission**.
+
+      - Costs: handshake, overhead, **head-of-line blocking**.
+
+      - Under HTTP/1.1 and 2, SSH and databases.
+
+  # ───────────── RECALL ─────────────
+  - id: net.transport.tcp#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does TCP guarantee?
+    back: >
+      That bytes arrive **reliably**, **in order** and **without
+      corruption**, over a connection between two programs.
+    deeper: >
+      It uses sequence numbers to order data, acknowledgements and
+      retransmission to recover losses, and checksums to detect corruption.
+    teach: net.transport.tcp#02
+
+  - id: net.transport.tcp#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can one lost packet slow down a whole TCP connection?
+    back: >
+      TCP delivers bytes **strictly in order**, so data that arrives after the
+      gap must wait until the lost packet is resent. This is **head-of-line
+      blocking**.
+    deeper: >
+      It's a key reason HTTP/3 uses QUIC, which keeps separate streams
+      independent so one loss doesn't stall the others.
+    teach: net.transport.tcp#03
+
+  - id: net.transport.tcp#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: TCP preserves message boundaries, so each send arrives as one separate read.
+    answer: false
+    explain: >
+      TCP is a **byte stream**: sends can be merged or split. Apps must mark
+      where their own messages start and end.
+    teach: net.transport.tcp#02
+
+  - id: net.transport.tcp#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: How does a TCP sender know a segment was lost?
+    options:
+      - "The router sends an error"
+      - "No acknowledgement arrives in time, or duplicate ACKs arrive"
+      - "The receiver closes the connection"
+      - "The checksum fails at the sender"
+    answer: 1
+    explain: >
+      Missing or repeated ACKs signal a gap, and the sender retransmits.
+    teach: net.transport.tcp#03

@@ -1,0 +1,155 @@
+concept: net.transport.sockets
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Stevens, Fenner & Rudoff — UNIX Network Programming, vol. 1, 3rd ed., ch. 4 (Elementary TCP sockets)"
+  - "Linux man pages — socket(2), bind(2), listen(2), accept(2)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.transport.sockets#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Where your code meets the network
+    body: >
+      Your web framework says "listening on port 8080". Your database driver
+      says "connection pool: 10 connections". Production logs say "too many
+      open files". Under all of these sits one operating-system concept: the
+      **socket**.
+
+
+      Every network library, from HTTP clients to database drivers, is built
+      on sockets. Knowing what they are explains connection limits, port
+      errors and how one server handles thousands of clients.
+
+  - id: net.transport.sockets#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: An endpoint you read and write
+    body: >
+      A **socket** is an OS object representing one end of a network
+      conversation. Your program reads and writes it much like a file, and on
+      Unix it **is** a file descriptor.
+
+      - A **listening socket** waits on an IP and port for new connections.
+
+      - Each accepted client gets its **own connected socket**.
+
+      - A TCP connection is identified by four values: **client IP, client
+        port, server IP, server port**.
+
+
+      So one server port can hold thousands of connections, each a separate
+      socket, limited mainly by the OS's **open file limit**.
+    see: [os.storage.file-descriptors]
+
+  - id: net.transport.sockets#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A server's socket lifecycle
+    intro: >
+      A web server starts and two clients connect.
+    steps:
+      - text: "The server creates a socket and binds it to port 8080."
+        state: "socket bound :8080"
+      - text: "It starts listening. The OS now queues incoming connection handshakes."
+        state: "listening"
+      - text: "It accepts client A, getting a new socket just for A. Then B gets another."
+        state: "listener + A + B"
+      - text: "Each client socket is read, written and closed separately. The listener keeps waiting."
+        state: "3 sockets open"
+    takeaway: >
+      One listening socket hands out a new connected socket per client, which
+      is how one port serves many clients.
+
+  - id: net.transport.sockets#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Sockets on the job
+    body: >
+      - **"Too many open files"**: each socket uses a file descriptor; raise
+        the limit or close leaked connections.
+
+      - **Connection pools** keep sockets open to databases to avoid repeated
+        setup.
+
+      - **Node.js and Nginx** handle thousands of sockets in one thread by
+        asking the OS which ones are ready, with epoll on Linux.
+
+      - Tools like **ss** and **netstat** list open sockets and their states.
+    tools: [linux, nodejs, nginx]
+
+  - id: net.transport.sockets#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **socket** is one end of a connection, read and written like a file.
+
+      - **Listening** socket waits; each client gets its **own** socket.
+
+      - A TCP connection = client IP + port + server IP + port.
+
+      - Each uses a **file descriptor**: watch the limit.
+
+  # ───────────── RECALL ─────────────
+  - id: net.transport.sockets#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a socket?
+    back: >
+      An operating-system object for **one end** of a network conversation,
+      which a program reads and writes much like a file.
+    deeper: >
+      On Unix systems a socket is a file descriptor. Servers have one
+      listening socket plus one connected socket per client.
+    teach: net.transport.sockets#02
+
+  - id: net.transport.sockets#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can thousands of clients connect to the same server port?
+    back: >
+      Each connection is identified by **both ends**: client IP and port plus
+      server IP and port. Different clients make different combinations.
+    deeper: >
+      The server accepts each into its own socket. The real limit is usually
+      the number of file descriptors and memory, not the port.
+    teach: net.transport.sockets#03
+
+  - id: net.transport.sockets#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A server needs a separate port for every connected client.
+    answer: false
+    explain: >
+      All clients connect to the same port. Each gets its own socket,
+      distinguished by the client's IP and port.
+    teach: net.transport.sockets#03
+
+  - id: net.transport.sockets#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A busy server logs "too many open files". What's a likely cause?
+    options:
+      - "The disk is full"
+      - "Too many sockets are open, such as leaked connections"
+      - "DNS is failing"
+      - "The port is already in use"
+    answer: 1
+    explain: >
+      Each socket uses a file descriptor. Leaks or heavy load can hit the
+      process's limit.
+    teach: net.transport.sockets#04

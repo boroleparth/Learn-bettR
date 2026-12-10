@@ -1,0 +1,163 @@
+concept: net.transport.tcp-vs-udp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9293 — TCP; RFC 768 — UDP"
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §3.3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.transport.tcp-vs-udp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Which one would you choose?
+    body: >
+      "Would you use TCP or UDP for a chat app? A multiplayer game? A file
+      upload? A stock-price feed?" Interviewers love this question because
+      it isn't about memorising facts: it tests whether you understand what
+      each protocol trades away.
+
+
+      The right answer always comes from one question: does this app need
+      **every byte, in order**, or does it need **fresh data, fast**?
+
+  - id: net.transport.tcp-vs-udp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Reliability vs speed and control
+    body: >
+      **Choose TCP** when data must be **complete and correct**: web pages,
+      APIs, file transfers, database queries, chat history, payments. You
+      accept handshake delay and stalls on loss.
+
+
+      **Choose UDP** when **timeliness beats completeness**, or when you want
+      to design your own reliability: live audio and video, games, quick
+      lookups like DNS, high-rate telemetry.
+
+
+      In practice, most app developers use TCP through HTTP. UDP mostly shows
+      up through specialised protocols like **WebRTC** and **QUIC**.
+
+  - id: net.transport.tcp-vs-udp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing for a multiplayer game
+    intro: >
+      A game sends player positions 30 times a second, plus chat messages and
+      purchases.
+    steps:
+      - text: "Positions: a lost update is replaced 33 ms later by a newer one. Waiting would only add lag."
+        state: "positions → UDP"
+      - text: "Chat: every message must arrive, in order."
+        state: "chat → reliable"
+      - text: "Purchases: losing one means lost money or angry players."
+        state: "purchases → reliable"
+      - text: "Many games use UDP for movement, with reliability added only where needed, or TCP for the rest."
+        state: "mix per data type ✓"
+    takeaway: >
+      Choose per type of data, not per app: real-time state on UDP, important
+      events reliably.
+
+  - id: net.transport.tcp-vs-udp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Who uses what
+    body: >
+      - **TCP**: HTTP/1.1 and HTTP/2, SSH, PostgreSQL and MySQL, SMTP email,
+        Kafka.
+
+      - **UDP**: DNS, DHCP, WebRTC calls, game state, VoIP, StatsD metrics.
+
+      - **QUIC**, under HTTP/3, takes the middle path: reliable streams built
+        on UDP, so it gets TCP's guarantees without its head-of-line
+        blocking.
+    tools: [kafka]
+
+  - id: net.transport.tcp-vs-udp#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: TCP vs UDP
+    columns: [TCP, UDP]
+    rows:
+      - [Connection, Handshake first, None]
+      - [Delivery, Guaranteed, Best effort]
+      - [Order, Preserved, Not preserved]
+      - [Data unit, Byte stream, Separate datagrams]
+      - [Typical use, "Web, APIs, files", "Calls, games, DNS"]
+    takeaway: >
+      TCP when every byte matters; UDP when fresh data or low delay matters
+      more.
+
+  - id: net.transport.tcp-vs-udp#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **TCP**: complete, ordered, reliable; slower to start, stalls on loss.
+
+      - **UDP**: fast, minimal; loss and reordering possible.
+
+      - Choose by asking: **every byte**, or **fresh data**?
+
+      - Real apps often mix both per type of data.
+
+  # ───────────── RECALL ─────────────
+  - id: net.transport.tcp-vs-udp#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: When should you choose UDP over TCP?
+    back: >
+      When **timeliness matters more than completeness**, such as live calls
+      and game updates, or for tiny exchanges like DNS where a handshake is
+      wasteful.
+    deeper: >
+      UDP also suits protocols that build their own tailored reliability,
+      such as QUIC.
+    teach: net.transport.tcp-vs-udp#02
+
+  - id: net.transport.tcp-vs-udp#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do payment APIs run over TCP rather than UDP?
+    back: >
+      Every byte of a payment request must arrive **complete and in order**.
+      A lost or reordered piece could corrupt the transaction.
+    deeper: >
+      APIs use HTTP, which relies on TCP or QUIC's reliable streams. The small
+      handshake cost is worth the guarantee.
+    teach: net.transport.tcp-vs-udp#02
+
+  - id: net.transport.tcp-vs-udp#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: UDP is always the better choice for performance.
+    answer: false
+    explain: >
+      If the app needs every byte, it must rebuild reliability on top of UDP,
+      which is hard. TCP is often simpler and fast enough.
+    teach: net.transport.tcp-vs-udp#05
+
+  - id: net.transport.tcp-vs-udp#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which data in a multiplayer game suits UDP best?
+    options: ["In-game purchases", "Chat messages", "Player positions sent 30 times a second", "Account login"]
+    answer: 2
+    explain: >
+      A lost position is replaced by a newer one moments later, so resending
+      it would only add lag.
+    teach: net.transport.tcp-vs-udp#03

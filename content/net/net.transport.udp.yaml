@@ -1,0 +1,156 @@
+concept: net.transport.udp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 768 — User Datagram Protocol"
+  - "RFC 9000 — QUIC: A UDP-Based Multiplexed and Secure Transport"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.transport.udp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When late data is useless
+    body: >
+      In a video call, a sound packet that arrives half a second late is
+      worthless: the moment has passed. Waiting for TCP to resend it would
+      freeze the call for everyone.
+
+
+      Some apps would rather **skip** lost data than wait for it. They use
+      **UDP**: a bare-bones protocol that just sends packets and hopes. DNS,
+      games, live streams, voice calls and HTTP/3 are all built on it.
+
+  - id: net.transport.udp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Send and forget
+    body: >
+      **UDP** sends independent messages called **datagrams**, with almost
+      nothing added:
+
+      - **No connection**: no handshake; the first packet carries data.
+
+      - **No guarantees**: datagrams may be lost, duplicated or arrive out of
+        order.
+
+      - **Message boundaries kept**: each send arrives as one whole datagram,
+        or not at all.
+
+      - **Tiny header**: just 8 bytes, with ports, length and a checksum.
+
+
+      Apps that need some reliability build **exactly what they need** on
+      top, as QUIC does.
+
+  - id: net.transport.udp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A DNS lookup over UDP
+    intro: >
+      Your laptop asks a DNS resolver for example.com's address.
+    steps:
+      - text: "No handshake: the laptop sends one datagram with the question to port 53."
+        state: "1 datagram out"
+      - text: "The resolver sends one datagram back with the answer."
+        state: "1 datagram back"
+      - text: "Done in one round trip. TCP would need an extra round trip just to connect."
+        state: "1 RTT total"
+      - text: "If the reply is lost, the laptop simply asks again after a short timeout."
+        state: "app-level retry"
+    takeaway: >
+      For small question-and-answer exchanges, UDP is faster, and a simple
+      retry covers the rare loss.
+
+  - id: net.transport.udp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: UDP on the job
+    body: >
+      - **DNS** queries, usually over UDP port 53.
+
+      - **Video calls and voice**: WebRTC sends media over UDP.
+
+      - **Online games** send frequent position updates where only the latest
+        matters.
+
+      - **HTTP/3** runs on **QUIC**, which builds its own reliability and
+        encryption on UDP.
+
+      - **Metrics** pipelines such as StatsD fire-and-forget over UDP.
+
+  - id: net.transport.udp#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - UDP: **connectionless**, no delivery or order guarantees.
+
+      - Keeps **message boundaries**; 8-byte header.
+
+      - No handshake: **lower latency**.
+
+      - DNS, calls, games, streaming and **QUIC/HTTP/3**.
+
+  # ───────────── RECALL ─────────────
+  - id: net.transport.udp#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does UDP provide, and what doesn't it?
+    back: >
+      It delivers individual **datagrams** to a port, with a checksum. It does
+      **not** guarantee delivery, order or deduplication, and has no
+      connection.
+    deeper: >
+      That minimalism makes it fast and flexible. Apps add only the
+      reliability they need, or none at all.
+    teach: net.transport.udp#02
+
+  - id: net.transport.udp#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do video calls use UDP instead of TCP?
+    back: >
+      Late audio or video is useless. TCP would **stall** to resend lost
+      packets; UDP lets the app **skip** them and keep playing.
+    deeper: >
+      A small glitch is better than a frozen call. Real-time apps prefer
+      fresh data over complete data.
+    teach: net.transport.udp#01
+
+  - id: net.transport.udp#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Because UDP is unreliable, nothing built on it can be reliable.
+    answer: false
+    explain: >
+      Apps can add their own reliability. QUIC, under HTTP/3, provides
+      reliable, encrypted streams on top of UDP.
+    teach: net.transport.udp#02
+
+  - id: net.transport.udp#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Why is DNS usually sent over UDP?
+    options:
+      - "UDP encrypts the query"
+      - "A small query and reply fit in single datagrams, avoiding a handshake"
+      - "UDP guarantees delivery"
+      - "TCP can't use port 53"
+    answer: 1
+    explain: >
+      One datagram each way finishes in one round trip. DNS can still fall
+      back to TCP for large replies.
+    teach: net.transport.udp#03

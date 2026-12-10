@@ -1,0 +1,156 @@
+concept: net.transport.flow-congestion
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 5681 — TCP Congestion Control"
+  - "RFC 9438 — CUBIC for Fast and Long-Distance Networks"
+  - "Cardwell et al. — BBR: Congestion-Based Congestion Control, ACM Queue 14(5), 2016"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.transport.flow-congestion#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why downloads start slowly
+    body: >
+      A large download often starts slow, then speeds up over the first
+      second. A new connection doesn't know how fast the receiver can take
+      data, or how busy the network is, so TCP **probes** carefully.
+
+
+      Without these controls, fast senders would flood slow receivers, and
+      everyone sharing a busy link would collapse together. In the 1980s that
+      actually happened on the early internet.
+
+  - id: net.transport.flow-congestion#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two speed limits
+    body: >
+      - **Flow control** protects the **receiver**. It advertises a **receive
+        window**: how much more data it can buffer right now. The sender
+        never exceeds it.
+
+      - **Congestion control** protects the **network**. The sender keeps a
+        **congestion window** that limits data in flight.
+
+        - **Slow start**: begin small and roughly **double** each round trip.
+
+        - On **loss**, which signals congestion, cut the window sharply, then
+          grow slowly.
+
+
+      The sender obeys whichever window is **smaller**. Modern Linux uses
+      CUBIC by default; Google's **BBR** estimates bandwidth instead of waiting
+      for loss.
+
+  - id: net.transport.flow-congestion#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Slow start, then a loss
+    intro: >
+      A new connection starts sending 10 segments per round trip.
+    steps:
+      - text: "Round trip 1: 10 segments, all acknowledged. The window doubles."
+        state: "window 10 → 20"
+      - text: "Round trips 2 and 3: still no loss, so it doubles again and again."
+        state: "20 → 40 → 80"
+      - text: "At 80, a router's queue overflows and a packet is lost."
+        state: "loss at 80"
+      - text: "The sender cuts its window, here roughly in half, then grows it slowly from there."
+        state: "≈40, then gradual growth"
+    takeaway: >
+      TCP keeps probing for available capacity and backs off when loss shows
+      the network is full.
+
+  - id: net.transport.flow-congestion#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Short connections** never leave slow start, which is one reason
+        connection reuse and CDNs speed things up.
+
+      - **Linux** lets operators choose the congestion algorithm, and many
+        large sites enable **BBR**.
+
+      - **Slow consumers**: when a client reads slowly, its receive window
+        fills and the server's writes stall, which can tie up server
+        resources.
+
+      - **Packet loss** on mobile networks shrinks throughput far more than
+        its percentage suggests.
+    tools: [linux]
+
+  - id: net.transport.flow-congestion#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Flow control**: protect the **receiver** via its receive window.
+
+      - **Congestion control**: protect the **network** via the congestion
+        window.
+
+      - **Slow start** doubles; **loss** cuts the window.
+
+      - The sender uses the **smaller** of the two windows.
+
+  # ───────────── RECALL ─────────────
+  - id: net.transport.flow-congestion#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between flow control and congestion control?
+    back: >
+      **Flow control** stops the sender overwhelming the **receiver**.
+      **Congestion control** stops it overwhelming the **network** between
+      them.
+    deeper: >
+      The receiver advertises a receive window; the sender maintains its own
+      congestion window. It may only have the smaller amount in flight.
+    teach: net.transport.flow-congestion#02
+
+  - id: net.transport.flow-congestion#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a new TCP connection start sending slowly?
+    back: >
+      It doesn't know the network's capacity yet, so **slow start** begins
+      small and doubles each round trip until loss signals the limit.
+    deeper: >
+      This makes short transfers slower than the link allows, so reusing warm
+      connections helps performance.
+    teach: net.transport.flow-congestion#03
+
+  - id: net.transport.flow-congestion#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: "\"Slow start\" means a TCP connection's sending rate grows slowly and steadily."
+    answer: false
+    explain: >
+      Despite the name, it grows **exponentially**, roughly doubling every
+      round trip. It just starts from a small window.
+    teach: net.transport.flow-congestion#03
+
+  - id: net.transport.flow-congestion#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does classic TCP congestion control treat as the main sign of congestion?
+    options: ["A full receive window", "Packet loss", "A DNS timeout", "A new connection"]
+    answer: 1
+    explain: >
+      Loss suggests router queues are overflowing, so the sender cuts its
+      window. BBR instead models bandwidth and delay.
+    teach: net.transport.flow-congestion#02

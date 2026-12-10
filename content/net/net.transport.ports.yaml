@@ -1,0 +1,149 @@
+concept: net.transport.ports
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "IANA — Service Name and Transport Protocol Port Number Registry"
+  - "RFC 6335 — IANA procedures for port numbers (system, user and dynamic ranges)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.transport.ports#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One machine, many services
+    body: >
+      A single server runs a website, an SSH login, a PostgreSQL database
+      and Redis, all on one IP address. When a packet arrives, how does the
+      machine know which program it's for?
+
+
+      The answer is the **port number**. You meet them constantly:
+      localhost:3000 for your dev server, port 22 for SSH, "address already
+      in use" when two programs fight over the same one.
+
+  - id: net.transport.ports#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Ports pick the program
+    body: >
+      A **port** is a 16-bit number, from **0 to 65535**, that identifies a
+      program on a machine. The IP finds the **machine**; the port finds the
+      **program**.
+
+      - **Well-known ports**, 0 to 1023: standard services. On Linux, binding
+        them usually needs admin rights.
+
+      - **Registered ports**, 1024 to 49151: common apps such as databases.
+
+      - **Ephemeral ports**: picked temporarily for the **client** side of
+        each outgoing connection.
+
+
+      Only **one program** can listen on a given port and protocol at a time.
+
+  - id: net.transport.ports#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two connections to one server
+    intro: >
+      Your laptop opens a web page and an SSH session to the same server,
+      203.0.113.10.
+    steps:
+      - text: "The browser connects to port 443. The OS picks a temporary client port, 51544."
+        state: "51544 → 443"
+      - text: "The SSH client connects to port 22, from another temporary port, 51545."
+        state: "51545 → 22"
+      - text: "The server hands port-443 traffic to its web server and port-22 traffic to SSH."
+        state: "443 → web · 22 → SSH"
+      - text: "Replies go back to 51544 or 51545, so the laptop knows which app each is for."
+        state: "both apps served ✓"
+    takeaway: >
+      IP plus port, on both ends, keeps every conversation separate.
+
+  - id: net.transport.ports#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Ports you'll see daily
+    body: >
+      - **22** SSH, **53** DNS, **80** HTTP, **443** HTTPS.
+
+      - **5432** PostgreSQL, **3306** MySQL, **6379** Redis, **27017**
+        MongoDB.
+
+      - Dev servers: **3000**, **5173** for Vite, **8080**.
+
+      - **Docker** maps ports with the -p flag, such as host 8080 to
+        container 80.
+
+      - **Firewalls and security groups** allow or block traffic by port.
+    tools: [docker, postgresql, redis]
+
+  - id: net.transport.ports#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Port: **0–65535**; IP finds the machine, port finds the **program**.
+
+      - Well-known: 0–1023, such as 22, 80 and 443.
+
+      - Clients use temporary **ephemeral ports**.
+
+      - One listener per port: else "**address already in use**".
+
+  # ───────────── RECALL ─────────────
+  - id: net.transport.ports#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a port number for?
+    back: >
+      It identifies which **program** on a machine should receive the data.
+      The IP address only identifies the machine.
+    deeper: >
+      Ports are 16-bit numbers. Servers listen on fixed ports like 443;
+      clients use a temporary ephemeral port for each outgoing connection.
+    teach: net.transport.ports#02
+
+  - id: net.transport.ports#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does starting a server sometimes fail with "address already in use"?
+    back: >
+      Another program, often an old copy of the same server, is **already
+      listening** on that port. Only one can listen at a time.
+    deeper: >
+      Stop the old process or pick another port. Tools like lsof or netstat
+      show which process holds it.
+    teach: net.transport.ports#02
+
+  - id: net.transport.ports#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A client's connection uses the same port number on both ends, such as 443 to 443.
+    answer: false
+    explain: >
+      Only the server side uses 443. The client uses a temporary ephemeral
+      port chosen by its operating system.
+    teach: net.transport.ports#03
+
+  - id: net.transport.ports#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which port does HTTPS use by default?
+    options: ["22", "80", "443", "5432"]
+    answer: 2
+    explain: >
+      443 is HTTPS. 80 is plain HTTP, 22 is SSH and 5432 is PostgreSQL.
+    teach: net.transport.ports#04
