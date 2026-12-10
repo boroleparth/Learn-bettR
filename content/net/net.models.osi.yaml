@@ -1,0 +1,155 @@
+concept: net.models.osi
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "ISO/IEC 7498-1 — Open Systems Interconnection: Basic Reference Model"
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §1.5.1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.models.osi#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"Is it L4 or L7?\""
+    body: >
+      In a design review someone says, "put an L7 load balancer in front, and
+      an L4 one for the database." In an incident channel: "it's not L3,
+      ping works, so it's higher up."
+
+
+      Those numbers come from the **OSI model**, a seven-layer reference for
+      describing networks. Real traffic doesn't use all seven layers exactly,
+      but the numbering is the shared vocabulary engineers use to say
+      **where** something happens.
+
+  - id: net.models.osi#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Seven layers, bottom to top
+    body: >
+      1. **Physical**: bits as signals on cables or radio.
+
+      2. **Data link**: delivery within one local network; MAC addresses,
+         Ethernet, switches.
+
+      3. **Network**: delivery across networks; IP addresses, routers.
+
+      4. **Transport**: delivery to a program; ports, TCP, UDP.
+
+      5. **Session** and 6. **Presentation**: managing conversations and data
+         formats such as encryption. In practice these merge into apps and TLS.
+
+      7. **Application**: the protocols apps speak: HTTP, DNS, SMTP.
+
+
+      The ones you'll hear daily are **L2, L3, L4 and L7**.
+
+  - id: net.models.osi#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Locating a problem by layer
+    intro: >
+      Users can't load your website. Work up the layers to find where it
+      breaks.
+    steps:
+      - text: "L1–L2: is the server's network link up? The cloud console shows it running and connected."
+        state: "L1–L2 ✓"
+      - text: "L3: can you reach its IP? ping replies, so routing works."
+        state: "L3 ✓"
+      - text: "L4: is port 443 open? The connection times out: a firewall rule is blocking it."
+        state: "L4 ✗ found it"
+      - text: "Fix the rule, then check L7: the site returns HTTP 200."
+        state: "L7 ✓ resolved"
+    takeaway: >
+      Layers give a checklist: confirm each one works before moving up, and
+      the failure shows itself.
+
+  - id: net.models.osi#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: OSI vocabulary on the job
+    body: >
+      - **L4 load balancers** route by IP and port; **L7** ones read HTTP
+        paths and headers, as in AWS's Network vs Application Load
+        Balancers.
+
+      - **Switches** are L2 devices; **routers** are L3.
+
+      - **Cloud firewalls** and security groups mostly filter at L3 and L4.
+
+      - **Web application firewalls**, such as Cloudflare's, inspect L7
+        traffic.
+
+      - **Wireshark** labels each packet by layer.
+    tools: [aws-elb, cloudflare, wireshark]
+
+  - id: net.models.osi#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - OSI: **7 layers** from physical (L1) to application (L7).
+
+      - **L2** link and MAC, **L3** IP, **L4** TCP/UDP and ports, **L7** HTTP.
+
+      - L5 and L6 rarely matter in practice.
+
+      - Layer numbers describe **where** a device or problem sits.
+
+  # ───────────── RECALL ─────────────
+  - id: net.models.osi#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do OSI layers 3, 4 and 7 handle?
+    back: >
+      **L3**: routing between networks with IP. **L4**: delivery to programs
+      with TCP or UDP and ports. **L7**: application protocols like HTTP.
+    deeper: >
+      These are the layers engineers mention most, for example when choosing
+      between an L4 and an L7 load balancer.
+    teach: net.models.osi#02
+
+  - id: net.models.osi#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is the OSI model still used if real networks don't follow it exactly?
+    back: >
+      It gives a **shared vocabulary** for where things happen, so "L4" or
+      "L7" instantly tells colleagues what a device or problem involves.
+    deeper: >
+      Real traffic follows the simpler TCP/IP model, but OSI layer numbers
+      remain standard in product names, docs and incident discussions.
+    teach: net.models.osi#01
+
+  - id: net.models.osi#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If ping to a server works, its website must be reachable.
+    answer: false
+    explain: >
+      Ping only proves **L3** reachability. A blocked port at L4 or an app
+      error at L7 can still break the site.
+    teach: net.models.osi#03
+
+  - id: net.models.osi#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A load balancer routes requests based on their URL path. Which layer does it work at?
+    options: ["Layer 2", "Layer 3", "Layer 4", "Layer 7"]
+    answer: 3
+    explain: >
+      URL paths are part of HTTP, an application protocol, so it must read
+      layer 7.
+    teach: net.models.osi#04

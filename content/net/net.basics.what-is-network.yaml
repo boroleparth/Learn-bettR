@@ -1,0 +1,61 @@
+concept: net.basics.what-is-network
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., ch. 1"
+  - "Tanenbaum & Wetherall — Computer Networks, 5th ed., ch. 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.basics.what-is-network#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Hosts, links, switches and routers
+    body: >
+      A **network** is a set of devices that can send data to each other.
+
+      - **Hosts**: the endpoints that run apps, such as laptops, phones and
+        servers.
+
+      - **Links**: the paths between them: cables, Wi-Fi, fibre.
+
+      - **Switch**: connects devices **within one local network** (LAN),
+        forwarding data to the right device.
+
+      - **Router**: connects **different networks** together and picks the
+        path between them. The internet is a huge network of networks joined
+        by routers.
+
+
+      Data travels in small chunks called **packets**, each finding its own
+      way to the destination.
+
+  # ───────────── RECALL ─────────────
+  - id: net.basics.what-is-network#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a switch and a router?
+    back: >
+      A **switch** connects devices inside one local network. A **router**
+      connects separate networks and chooses paths between them.
+    deeper: >
+      Your home Wi-Fi box usually does both: it switches traffic between your
+      devices and routes it out to your internet provider's network.
+    teach: net.basics.what-is-network#01
+
+  - id: net.basics.what-is-network#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which device connects your home network to your internet provider's network?
+    options: ["A switch", "A router", "A host", "A cable"]
+    answer: 1
+    explain: >
+      Joining two different networks is a router's job. Switches only connect
+      devices within the same local network.
+    teach: net.basics.what-is-network#01

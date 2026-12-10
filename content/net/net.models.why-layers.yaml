@@ -1,0 +1,153 @@
+concept: net.models.why-layers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §1.5 (Protocol layers)"
+  - "RFC 1122 — Requirements for Internet Hosts: Communication Layers"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.models.why-layers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your app doesn't care about Wi-Fi
+    body: >
+      Your web app works the same over home Wi-Fi, mobile data, office
+      Ethernet or a satellite link. You never wrote code for radio signals or
+      fibre optics, and you didn't need to.
+
+
+      That's possible because networking is built in **layers**. Each layer
+      solves one problem and hides its details from the layers above. You
+      write HTTP; something below handles delivery; something below that
+      handles the physical link.
+
+  - id: net.models.why-layers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Each layer does one job
+    body: >
+      A layered design splits networking into stacked responsibilities:
+
+      - **Application**: what the data means, such as HTTP or DNS.
+
+      - **Transport**: getting data to the right **program**, reliably if
+        needed, using TCP or UDP.
+
+      - **Network**: getting packets to the right **machine** across many
+        networks, using IP.
+
+      - **Link**: moving bits over one physical hop, such as Ethernet or
+        Wi-Fi.
+
+
+      Each layer only uses the layer below it and serves the layer above, so
+      one layer can be **swapped** without touching the others.
+
+  - id: net.models.why-layers#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Sending a message down the stack
+    intro: >
+      Your app sends "GET /home" to a server. Follow what each layer adds.
+    steps:
+      - text: "Application: the app writes an HTTP request. It knows nothing about cables."
+        state: "HTTP request"
+      - text: "Transport: TCP adds port numbers and sequence numbers so it reaches the right program in order."
+        state: "+ TCP header"
+      - text: "Network: IP adds source and destination addresses so routers can forward it."
+        state: "+ IP header"
+      - text: "Link: Wi-Fi or Ethernet adds local hardware addresses and sends the bits."
+        state: "+ link header → sent"
+    takeaway: >
+      Each layer wraps the data from above with its own information, and the
+      receiver unwraps it in reverse order.
+
+  - id: net.models.why-layers#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Layers in everyday engineering
+    body: >
+      - Engineers say "**L4** load balancer" or "**L7** firewall rule",
+        naming the layer it works at.
+
+      - **HTTP/3** swapped TCP for QUIC at the transport layer, and web apps
+        kept working unchanged.
+
+      - **Debugging** goes layer by layer: is the link up? Can I reach the IP?
+        Is the port open? Does HTTP return an error?
+
+      - **Wireshark** shows each captured packet split into its layers.
+    tools: [wireshark]
+
+  - id: net.models.why-layers#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Networking is split into **layers**, each with one job.
+
+      - Application → transport → network → link.
+
+      - Each layer hides its details, so layers can be **swapped**.
+
+      - Layer numbers, like L4 and L7, are everyday engineering vocabulary.
+
+  # ───────────── RECALL ─────────────
+  - id: net.models.why-layers#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the transport layer do, compared with the network layer?
+    back: >
+      The **network** layer gets packets to the right **machine**. The
+      **transport** layer gets data to the right **program** on it, reliably
+      if needed.
+    deeper: >
+      IP addresses identify machines; port numbers identify programs. TCP and
+      UDP are transport protocols; IP is the network protocol.
+    teach: net.models.why-layers#02
+
+  - id: net.models.why-layers#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are networks built in layers?
+    back: >
+      Each layer solves **one problem** and hides its details, so layers can
+      be developed, debugged and **replaced independently**.
+    deeper: >
+      That's why your app works over Wi-Fi or mobile data unchanged, and why
+      HTTP/3 could swap TCP for QUIC without rewriting websites.
+    teach: net.models.why-layers#01
+
+  - id: net.models.why-layers#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A web app must be rewritten to run over mobile data instead of Wi-Fi.
+    answer: false
+    explain: >
+      The link layer changes, but the layers above hide that. The app's HTTP
+      code works the same either way.
+    teach: net.models.why-layers#01
+
+  - id: net.models.why-layers#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which layer adds the source and destination IP addresses?
+    options: ["Application", "Transport", "Network", "Link"]
+    answer: 2
+    explain: >
+      The network layer, using IP, addresses machines so routers can forward
+      packets across networks.
+    teach: net.models.why-layers#03

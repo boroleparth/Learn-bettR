@@ -1,0 +1,165 @@
+concept: net.models.tcp-ip
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 1122 — Requirements for Internet Hosts: Communication Layers"
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §1.5"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.models.tcp-ip#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The model the internet actually runs on
+    body: >
+      OSI has seven layers, but when you capture real traffic you won't find
+      a session layer or a presentation layer. The internet was built on a
+      simpler, more practical design, named after its two most important
+      protocols: **TCP/IP**.
+
+
+      Knowing how the two models line up lets you read real packets, real
+      documentation and real error messages without getting stuck on layers
+      that don't exist in practice.
+
+  - id: net.models.tcp-ip#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Four practical layers
+    body: >
+      The **TCP/IP model** has four layers:
+
+      - **Application**: HTTP, DNS, SSH, SMTP. Covers OSI layers 5 to 7.
+
+      - **Transport**: TCP and UDP. OSI layer 4.
+
+      - **Internet**: IP, which addresses and routes packets. OSI layer 3.
+
+      - **Link**: Ethernet, Wi-Fi. OSI layers 1 and 2.
+
+
+      Things like encryption, which OSI puts in its own layer, are handled by
+      the application or by **TLS**, which sits between the application and
+      TCP.
+    see: [net.models.osi]
+
+  - id: net.models.tcp-ip#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Mapping a real request
+    intro: >
+      Loading https://example.com. Place each protocol in its TCP/IP layer.
+    steps:
+      - text: "DNS looks up example.com's address, and HTTP fetches the page: application layer."
+        state: "Application: DNS, HTTP"
+      - text: "TLS encrypts the HTTP traffic, sitting just above TCP."
+        state: "TLS between app and TCP"
+      - text: "TCP carries the HTTPS data; DNS usually rides on UDP: transport layer."
+        state: "Transport: TCP, UDP"
+      - text: "IP addresses each packet; Wi-Fi carries it to your router."
+        state: "Internet: IP · Link: Wi-Fi"
+    takeaway: >
+      Every real protocol fits one of four layers. OSI's extra layers mostly
+      fold into the application.
+
+  - id: net.models.tcp-ip#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: TCP/IP on the job
+    body: >
+      - **Every operating system** ships a TCP/IP stack; your code reaches it
+        through sockets.
+
+      - **Wireshark** decodes captured packets into link, IP, TCP or UDP, and
+        application sections.
+
+      - **Cloud networking** settings for subnets, routes and security groups
+        are all internet- and transport-layer concepts.
+
+      - Interviewers often ask you to compare OSI and TCP/IP.
+    tools: [wireshark]
+
+  - id: net.models.tcp-ip#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: OSI vs TCP/IP
+    columns: [OSI layers, Example protocols]
+    rows:
+      - [Application, "5, 6, 7", "HTTP, DNS, SSH"]
+      - [Transport, "4", "TCP, UDP"]
+      - [Internet, "3", "IP, ICMP"]
+      - [Link, "1, 2", "Ethernet, Wi-Fi"]
+    takeaway: >
+      TCP/IP is what runs; OSI numbers are how people talk about it.
+
+  - id: net.models.tcp-ip#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - TCP/IP: **application, transport, internet, link**.
+
+      - It's what the internet **actually** uses.
+
+      - Application covers OSI 5–7; link covers OSI 1–2.
+
+      - **TLS** sits between the application and TCP.
+
+  # ───────────── RECALL ─────────────
+  - id: net.models.tcp-ip#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the four layers of the TCP/IP model?
+    back: >
+      **Application** (HTTP, DNS), **transport** (TCP, UDP), **internet**
+      (IP) and **link** (Ethernet, Wi-Fi).
+    deeper: >
+      It's the model real internet traffic follows. OSI's session and
+      presentation layers fold into the application layer.
+    teach: net.models.tcp-ip#02
+
+  - id: net.models.tcp-ip#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does TCP/IP have fewer layers than OSI?
+    back: >
+      It was designed around **working protocols**, and the session and
+      presentation jobs were simply left to applications.
+    deeper: >
+      OSI was a committee-designed reference; TCP/IP grew from the protocols
+      the internet actually ran, which is why it won in practice.
+    teach: net.models.tcp-ip#01
+
+  - id: net.models.tcp-ip#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In the TCP/IP model, TLS encryption has its own dedicated layer.
+    answer: false
+    explain: >
+      TCP/IP has no such layer. TLS runs between the application and TCP, and
+      is usually counted as part of the application side.
+    teach: net.models.tcp-ip#02
+
+  - id: net.models.tcp-ip#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which TCP/IP layer does IP belong to?
+    options: ["Application", "Transport", "Internet", "Link"]
+    answer: 2
+    explain: >
+      IP addresses and routes packets between networks: the internet layer,
+      matching OSI layer 3.
+    teach: net.models.tcp-ip#05

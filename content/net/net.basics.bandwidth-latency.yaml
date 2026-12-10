@@ -1,0 +1,157 @@
+concept: net.basics.bandwidth-latency
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §1.4 (Delay, loss and throughput)"
+  - "Grigorik — High Performance Browser Networking, O'Reilly, ch. 1 (Primer on latency and bandwidth)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.basics.bandwidth-latency#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A faster plan didn't fix the lag
+    body: >
+      A team upgrades their office internet from 100 to 1,000 megabits per
+      second. Downloads get much quicker, but their video calls still lag and
+      their web app still feels sluggish.
+
+
+      That's because "fast internet" means two different things. **How much**
+      data can flow at once is one property; **how long** each bit takes to
+      arrive is another. Most web apps are limited by the second, and no
+      bigger plan fixes it.
+
+  - id: net.basics.bandwidth-latency#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Four numbers that describe a connection
+    body: >
+      - **Bandwidth**: the **maximum** data rate a link can carry, such as
+        1 Gbps. The width of the pipe.
+
+      - **Latency**: the **time** for data to get from A to B, in
+        milliseconds. Often quoted as **round-trip time** (RTT): there and
+        back.
+
+      - **Throughput**: the rate you **actually** achieve, always at or below
+        bandwidth, reduced by congestion, loss and protocol overhead.
+
+      - **Jitter**: how much latency **varies** from packet to packet. It
+        ruins calls and games more than steady latency does.
+
+
+      Latency has a hard floor: light in fibre crosses about 200 km per
+      millisecond, so distance always costs time.
+
+  - id: net.basics.bandwidth-latency#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Why latency dominates page loads
+    intro: >
+      A page needs 4 sequential round trips to a server 80 ms away. Compare
+      two upgrades.
+    steps:
+      - text: "Each round trip costs 80 ms, so 4 of them take 320 ms before the page arrives."
+        state: "4 × 80 ms = 320 ms"
+      - text: "The page is only 100 KB. On a 100 Mbps link, sending it takes about 8 ms."
+        state: "transfer ≈ 8 ms"
+      - text: "Ten times the bandwidth saves about 7 ms. Total still around 320 ms."
+        state: "bandwidth ×10: ~1% faster"
+      - text: "A server 10 ms away instead: 4 × 10 = 40 ms. The page loads about 7 times faster."
+        state: "closer server: ~7× faster"
+    takeaway: >
+      For many small requests, cutting round trips or distance beats buying
+      bandwidth.
+
+  - id: net.basics.bandwidth-latency#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where engineers fight latency
+    body: >
+      - **CDNs** such as Cloudflare place copies of content near users to cut
+        distance.
+
+      - **HTTP/2 and HTTP/3** reduce the number of round trips per page.
+
+      - **Monitoring dashboards** track latency percentiles, like p50 and p99,
+        not just averages.
+
+      - **Cloud regions**: teams deploy close to their users, because a
+        cross-ocean round trip costs 100 ms or more.
+
+      - **Video calls** use jitter buffers to smooth out uneven arrival.
+    tools: [cloudflare]
+
+  - id: net.basics.bandwidth-latency#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Bandwidth**: maximum rate. **Throughput**: rate you actually get.
+
+      - **Latency**: time to arrive; **RTT** is there and back.
+
+      - **Jitter**: variation in latency; bad for real-time apps.
+
+      - Many small requests are **latency-bound**: cut round trips and
+        distance.
+
+  # ───────────── RECALL ─────────────
+  - id: net.basics.bandwidth-latency#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between bandwidth and latency?
+    back: >
+      **Bandwidth** is how much data can flow per second. **Latency** is how
+      long each piece of data takes to arrive.
+    deeper: >
+      A wide pipe can still be long. Downloading a big file depends mostly on
+      bandwidth; loading a page made of many small requests depends mostly on
+      latency.
+    teach: net.basics.bandwidth-latency#02
+
+  - id: net.basics.bandwidth-latency#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why doesn't more bandwidth always make web apps faster?
+    back: >
+      Web pages make many **small, sequential** requests. Their time is
+      dominated by **round trips**, which bandwidth doesn't shorten.
+    deeper: >
+      Reducing round trips, as HTTP/2 and caching do, or moving servers
+      closer, as CDNs do, helps far more than a bigger pipe.
+    teach: net.basics.bandwidth-latency#03
+
+  - id: net.basics.bandwidth-latency#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With enough engineering, latency between two continents can be reduced to almost zero.
+    answer: false
+    explain: >
+      Signals can't beat the speed of light in fibre, about 200 km per
+      millisecond. Distance sets a hard minimum on latency.
+    teach: net.basics.bandwidth-latency#02
+
+  - id: net.basics.bandwidth-latency#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Video calls stutter even though average latency is fine. Which property is most likely the problem?
+    options: ["Bandwidth", "Jitter", "Throughput", "Packet size"]
+    answer: 1
+    explain: >
+      Jitter, meaning uneven delay between packets, causes stutters in
+      real-time audio and video even when the average is low.
+    teach: net.basics.bandwidth-latency#02

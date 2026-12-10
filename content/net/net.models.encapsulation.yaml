@@ -1,0 +1,156 @@
+concept: net.models.encapsulation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §1.5.2 (Encapsulation)"
+  - "RFC 791 — Internet Protocol; RFC 9293 — Transmission Control Protocol"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.models.encapsulation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Envelopes inside envelopes
+    body: >
+      Imagine posting a letter inside an envelope addressed to a department,
+      which goes inside a bigger envelope addressed to a building, which goes
+      inside a courier's bag labelled for the next depot. Each handler only
+      reads its own label.
+
+
+      Network data travels exactly like this. Each layer wraps the data with
+      its own **header**, and each device reads only the header it needs.
+      This is **encapsulation**, and it's what you see when you open a packet
+      capture.
+
+  - id: net.models.encapsulation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Each layer adds a header
+    body: >
+      As data goes **down** the stack, each layer adds a header; going **up**
+      on the receiver, each layer strips its own.
+
+
+      The wrapped unit has a different name at each layer:
+
+      - Transport: a **segment** (TCP) or **datagram** (UDP), with ports.
+
+      - Internet: a **packet**, with IP addresses.
+
+      - Link: a **frame**, with MAC addresses.
+
+
+      Routers read up to the IP header; switches only read the frame header.
+      Each hop **replaces the frame**, but the packet inside travels end to
+      end.
+
+  - id: net.models.encapsulation#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Wrapping and unwrapping a request
+    intro: >
+      A browser sends an HTTP request to a server across two routers.
+    steps:
+      - text: "TCP wraps the HTTP data in a segment with source and destination ports."
+        state: "segment = TCP + HTTP"
+      - text: "IP wraps the segment in a packet with source and destination IPs."
+        state: "packet = IP + segment"
+      - text: "Wi-Fi wraps the packet in a frame addressed to the router's MAC address."
+        state: "frame = link + packet"
+      - text: "Each router strips the frame, reads the IP, then re-wraps it in a new frame for the next hop."
+        state: "new frame each hop"
+    takeaway: >
+      IP addresses stay the same end to end; link-layer addresses change on
+      every hop.
+
+  - id: net.models.encapsulation#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Encapsulation on the job
+    body: >
+      - **Wireshark** shows each captured frame as nested layers you can
+        expand.
+
+      - **MTU** problems: headers take space, so a packet plus its headers
+        may exceed the largest frame a link allows, around 1,500 bytes on
+        Ethernet.
+
+      - **VPNs and tunnels** wrap whole packets inside other packets, more
+        encapsulation.
+
+      - **Container and cloud networks** often encapsulate traffic to carry it
+        between hosts.
+    tools: [wireshark]
+
+  - id: net.models.encapsulation#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Each layer **adds a header** going down, strips it going up.
+
+      - **Segment** (TCP) → **packet** (IP) → **frame** (link).
+
+      - IP addresses stay end to end; **frames change every hop**.
+
+      - Headers add size, which matters for **MTU** limits.
+
+  # ───────────── RECALL ─────────────
+  - id: net.models.encapsulation#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are a segment, a packet and a frame?
+    back: >
+      The data unit at each layer: a TCP **segment** holds ports, an IP
+      **packet** holds IP addresses, and a link-layer **frame** holds MAC
+      addresses.
+    deeper: >
+      Each wraps the one above: a frame contains a packet, which contains a
+      segment, which contains the application data.
+    teach: net.models.encapsulation#02
+
+  - id: net.models.encapsulation#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a router rebuild the frame at every hop?
+    back: >
+      Frames are addressed only to the **next device on the local link**. To
+      reach the next hop, the router must wrap the packet in a new frame.
+    deeper: >
+      The IP packet inside keeps its source and destination addresses for the
+      whole journey; only the outer wrapping changes.
+    teach: net.models.encapsulation#03
+
+  - id: net.models.encapsulation#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A packet's destination MAC address stays the same all the way to the server.
+    answer: false
+    explain: >
+      MAC addresses only cover one link, so they change at every hop. The
+      **IP** address is what stays constant.
+    teach: net.models.encapsulation#03
+
+  - id: net.models.encapsulation#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which header does a router read to decide where to forward data next?
+    options: ["The TCP header", "The IP header", "The HTTP header", "Only the frame header"]
+    answer: 1
+    explain: >
+      Routers work at layer 3: they read the destination IP to pick the next
+      hop.
+    teach: net.models.encapsulation#02
