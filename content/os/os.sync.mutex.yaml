@@ -1,0 +1,174 @@
+concept: os.sync.mutex
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 28 (Locks)"
+  - "Linux man pages — pthread_mutex_lock(3)"
+  - "Java SE API docs — java.util.concurrent.locks.ReentrantLock"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.mutex#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The bathroom key at the petrol station
+    body: >
+      At a petrol station there's one bathroom and **one key** on a big
+      wooden paddle. Take the key, use the room, bring the key back. If the
+      key's gone, you wait. Simple, and it works.
+
+
+      A **mutex** (mutual exclusion lock) is that key for code. A thread
+      **locks** it before entering a critical section and **unlocks** it when
+      leaving. Anyone else who tries meanwhile waits.
+    tools: [java, python]
+    see: [os.sync.critical-section]
+
+  - id: os.sync.mutex#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How a mutex behaves
+    body: >
+      - **lock** (acquire): if free, take it and continue; if held, wait.
+
+      - **unlock** (release): free it and wake a waiting thread.
+
+      - **Ownership**: only the thread that locked it should unlock it.
+
+
+      Waiting threads are usually **put to sleep** by the OS, so they don't
+      burn CPU. Internally, a mutex uses an atomic instruction for the fast,
+      uncontended path and asks the kernel to sleep only when it must
+      (Linux **futex**).
+    tools: [linux, c]
+    see: [os.sync.atomic-operations]
+
+  - id: os.sync.mutex#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Using locks safely
+    body: >
+      - **Always release**, even on errors: use try/finally, Python's with
+        statement, or Java's synchronized.
+
+      - **Keep the locked region short**; never hold a lock during slow I/O.
+
+      - **One lock per piece of shared state**, and acquire multiple locks in
+        a **consistent order** to avoid deadlock.
+
+      - **Reentrant** locks let the same thread lock again without blocking
+        itself; plain mutexes don't.
+    tools: [java, python]
+    see: [os.deadlock.deadlock]
+
+  - id: os.sync.mutex#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing the lost-update counter
+    intro: >
+      Two threads each add one to a shared counter 1,000,000 times, now with a mutex around the increment.
+    steps:
+      - text: "Thread A locks the mutex and increments."
+        state: "A holds lock"
+      - text: "Thread B tries to lock; it's held, so B sleeps."
+        state: "B waiting"
+      - text: "A unlocks; the OS wakes B, which locks and increments."
+        state: "B holds lock"
+      - text: "After both finish, the counter reads exactly 2,000,000."
+        state: "no lost updates ✓"
+    takeaway: >
+      Correctness costs some speed: increments now happen one at a time.
+    tools: [java]
+
+  - id: os.sync.mutex#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java**: synchronized blocks and ReentrantLock.
+
+      - **Python**: threading.Lock used in a with block.
+
+      - **Go**: sync.Mutex, with defer to unlock.
+
+      - **C/C++**: pthread mutexes and std::mutex with lock_guard.
+
+      - **Lock contention** shows up in profilers as threads blocked or
+        waiting; fixes include finer-grained locks or lock-free designs.
+    tools: [java, python, go, cpp]
+
+  - id: os.sync.mutex#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Mutex = **one holder at a time**.
+
+      - **lock** → critical section → **unlock**.
+
+      - Waiters **sleep**; only the **owner** unlocks.
+
+      - Always release (finally / with); keep it **short**; consistent order.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.mutex#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a mutex?
+    back: >
+      A lock that lets **only one thread at a time** hold it, used to protect
+      a critical section; others wait until it's released.
+    deeper: >
+      It has an owner: the thread that locked it must unlock it. Waiting
+      threads usually sleep rather than spin.
+    teach: os.sync.mutex#02
+
+  - id: os.sync.mutex#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why release locks in a finally block or with statement?
+    back: >
+      If an **exception** skips the unlock, the lock stays held forever and
+      every other thread **hangs**.
+    deeper: >
+      Language constructs like synchronized, Python's with, Go's defer and
+      C++ lock_guard release automatically on every exit path.
+    teach: os.sync.mutex#03
+
+  - id: os.sync.mutex#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A thread can safely lock the same plain (non-reentrant) mutex twice.
+    answer: false
+    explain: >
+      The second lock waits for itself and deadlocks. Reentrant locks allow
+      this.
+    teach: os.sync.mutex#03
+
+  - id: os.sync.mutex#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A thread holds a lock while making a 2-second HTTP call. What's the main problem?
+    options:
+      - "The lock becomes reentrant"
+      - "Other threads needing the lock stall for 2 seconds"
+      - "The HTTP call fails"
+      - "Memory is leaked"
+    answer: 1
+    explain: >
+      Slow work inside a critical section blocks everyone else. Do I/O
+      outside the lock.
+    teach: os.sync.mutex#03

@@ -1,0 +1,201 @@
+concept: os.sync.thread-safety
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Goetz et al. — Java Concurrency in Practice, ch. 2–5"
+  - "Java SE API docs — java.util.concurrent (ConcurrentHashMap)"
+  - "Python docs — queue, threading"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.thread-safety#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The HashMap that froze a server
+    body: >
+      A team shared one Java HashMap across request threads as a cache. It
+      worked for weeks. Then, under peak load, CPUs hit 100% and requests
+      hung: two threads had resized the map at the same time and corrupted
+      its internal structure into an endless loop.
+
+
+      HashMap isn't **thread-safe**. Knowing what is, and how to make your own
+      code safe, is a daily skill for backend engineers.
+    tools: [java]
+    see: [os.sync.race-condition]
+
+  - id: os.sync.thread-safety#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What thread-safe means
+    body: >
+      Code is **thread-safe** if it behaves correctly when called from
+      multiple threads at once, **without extra coordination by the caller**.
+
+
+      The danger needs all three of:
+
+
+      - **shared** state,
+
+      - **mutable** state,
+
+      - **concurrent** access.
+
+
+      Remove any one and the problem disappears. That gives three strategies:
+      **don't share**, **don't mutate**, or **synchronise**.
+    tools: [java]
+
+  - id: os.sync.thread-safety#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Strategies, simplest first
+    body: >
+      - **Confinement**: keep data local to one thread (locals, per-request
+        objects, ThreadLocal).
+
+      - **Immutability**: objects that never change after creation are safe
+        to share freely.
+
+      - **Concurrent collections**: ConcurrentHashMap, thread-safe queues;
+        tested and fast.
+
+      - **Atomics** for single counters and flags.
+
+      - **Locks** around compound actions.
+
+
+      Watch for **compound actions**: "check if key exists, then put" is
+      unsafe even on a thread-safe map; use atomic methods like putIfAbsent.
+    tools: [java, python]
+    see: [cs.langs.mutability, os.sync.atomic-operations]
+
+  - id: os.sync.thread-safety#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing a shared cache
+    intro: >
+      A Spring service shares a HashMap cache across request threads and sometimes hangs.
+    steps:
+      - text: "Identify state that's shared, mutable and accessed concurrently: the map."
+        state: "risk found"
+      - text: "Replace HashMap with ConcurrentHashMap."
+        state: "safe single operations"
+      - text: "Replace the check-then-put with computeIfAbsent."
+        state: "compound action atomic ✓"
+      - text: "Make cached values immutable records."
+        state: "safe to share ✓"
+    takeaway: >
+      Pick the simplest tool that removes one of: sharing, mutation or
+      unsynchronised access.
+    tools: [java, spring]
+
+  - id: os.sync.thread-safety#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Spring beans** are singletons shared by all request threads: keep
+        them stateless.
+
+      - **Java**: ConcurrentHashMap, CopyOnWriteArrayList, BlockingQueue.
+
+      - **Python**: queue.Queue is thread-safe; plain dicts rely on the GIL
+        for single operations only.
+
+      - **SimpleDateFormat** in Java is a famous non-thread-safe class;
+        DateTimeFormatter is immutable and safe.
+
+      - **Docs** often state "this class is not thread-safe": read them.
+    tools: [spring, java, python]
+
+  - id: os.sync.thread-safety#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Ways to achieve thread safety
+    columns: [Removes, Cost]
+    rows:
+      - [Confinement, Sharing, Design discipline]
+      - [Immutability, Mutation, New objects per change]
+      - [Concurrent collections, Unsafe access, Small overhead]
+      - [Locks, Unsafe access, Contention and deadlock risk]
+    takeaway: >
+      Prefer not sharing or not mutating; lock only when you must.
+
+  - id: os.sync.thread-safety#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Danger needs **shared + mutable + concurrent**.
+
+      - Fix: **confine**, **make immutable**, or **synchronise**.
+
+      - Use **concurrent collections** over hand-rolled locking.
+
+      - **Compound actions** need atomic methods or locks.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.thread-safety#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does it mean for a class to be thread-safe?
+    back: >
+      It behaves **correctly when used from multiple threads at once**,
+      without the caller adding any synchronisation.
+    deeper: >
+      Thread-safe classes protect their own state, using immutability,
+      internal locks or atomic operations.
+    teach: os.sync.thread-safety#02
+
+  - id: os.sync.thread-safety#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are immutable objects automatically thread-safe?
+    back: >
+      Their state **never changes** after construction, so no thread can see
+      a half-updated value or overwrite another's change.
+    deeper: >
+      Threads can share them without locks. "Changing" one creates a new
+      object, which costs some allocation.
+    teach: os.sync.thread-safety#03
+
+  - id: os.sync.thread-safety#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Using ConcurrentHashMap makes "check if key exists, then put" safe.
+    answer: false
+    explain: >
+      Each call is safe, but two calls together aren't atomic. Use
+      putIfAbsent or computeIfAbsent.
+    teach: os.sync.thread-safety#03
+
+  - id: os.sync.thread-safety#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Spring singleton service stores the current user in a field. What's the problem?
+    options:
+      - "Fields are slower than locals"
+      - "Concurrent requests overwrite each other's user"
+      - "Spring forbids fields"
+      - "It uses too much memory"
+    answer: 1
+    explain: >
+      The singleton is shared by all request threads; per-request data must
+      stay local.
+    teach: os.sync.thread-safety#05

@@ -1,0 +1,181 @@
+concept: os.sync.critical-section
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §6.2–6.3"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 28"
+  - "Dijkstra — Solution of a Problem in Concurrent Programming Control (1965)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.critical-section#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One person in the fitting room
+    body: >
+      A shop has one fitting room. Rules everyone understands: only one
+      person inside at a time; if it's empty, someone waiting should get in;
+      and nobody should wait forever while others keep cutting the queue.
+
+
+      Code has fitting rooms too: stretches that touch shared data and must
+      not overlap. These are **critical sections**, and the rules for
+      guarding them are the heart of synchronisation.
+    tools: [java]
+    see: [os.sync.race-condition]
+
+  - id: os.sync.critical-section#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The critical section
+    body: >
+      A **critical section** is a piece of code that accesses **shared
+      resources** and must not run in more than one thread at a time.
+
+
+      Code around it is structured as:
+
+
+      - **entry section**: ask permission to enter (acquire a lock);
+
+      - **critical section**: do the shared work;
+
+      - **exit section**: signal that you've left (release);
+
+      - **remainder**: everything else.
+    tools: [java]
+
+  - id: os.sync.critical-section#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three requirements
+    body: >
+      A correct solution must guarantee:
+
+
+      - **Mutual exclusion**: at most one thread inside at a time.
+
+      - **Progress**: if nobody is inside and some want in, one of them gets
+        in; the decision can't be postponed forever.
+
+      - **Bounded waiting**: there's a limit on how many times others can
+        enter before a waiting thread gets its turn (no **starvation**).
+
+
+      Early software-only solutions like **Peterson's algorithm** meet these
+      for two threads; modern systems use hardware atomics and OS locks.
+    tools: [c]
+    see: [os.sync.mutex]
+
+  - id: os.sync.critical-section#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Guarding a bank transfer
+    intro: >
+      Two threads both try to withdraw from the same account at once.
+    steps:
+      - text: "Thread A runs the entry section and acquires the account's lock."
+        state: "A inside"
+      - text: "Thread B reaches the entry section; the lock is taken, so it waits."
+        state: "B waiting"
+      - text: "A checks the balance, subtracts, writes it, then releases the lock."
+        state: "A leaves"
+      - text: "B enters, sees the updated balance and proceeds correctly."
+        state: "no lost update ✓"
+    takeaway: >
+      Only the code touching shared state needs guarding; keep it short.
+    tools: [java]
+
+  - id: os.sync.critical-section#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java synchronized blocks** and **Python with-lock blocks** mark
+        critical sections.
+
+      - **Databases** treat row updates in a transaction as critical sections
+        using row locks.
+
+      - **Keep critical sections small**: slow I/O inside a lock blocks
+        everyone else.
+
+      - **Distributed locks** (Redis, ZooKeeper) extend the idea across
+        machines, with extra pitfalls.
+    tools: [java, python, postgresql, redis]
+
+  - id: os.sync.critical-section#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Critical section = code touching **shared state**.
+
+      - Pattern: **entry → critical → exit → remainder**.
+
+      - Requirements: **mutual exclusion, progress, bounded waiting**.
+
+      - Keep it **short**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.critical-section#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a critical section?
+    back: >
+      A section of code that **accesses shared resources** and must be
+      executed by **only one thread at a time**.
+    deeper: >
+      It's wrapped by an entry section (acquire) and exit section (release),
+      usually with a lock.
+    teach: os.sync.critical-section#02
+
+  - id: os.sync.critical-section#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why isn't mutual exclusion alone enough for a correct solution?
+    back: >
+      A solution could block everyone forever or starve a thread; it also
+      needs **progress** and **bounded waiting**.
+    deeper: >
+      Progress stops endless postponement when the section is free. Bounded
+      waiting caps how often others can jump ahead of a waiting thread.
+    teach: os.sync.critical-section#03
+
+  - id: os.sync.critical-section#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: It's best to make the critical section as large as possible to be safe.
+    answer: false
+    explain: >
+      Large sections serialise threads and kill concurrency. Guard only the
+      shared-state access.
+    teach: os.sync.critical-section#05
+
+  - id: os.sync.critical-section#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which requirement ensures a waiting thread eventually gets its turn?
+    options:
+      - "Mutual exclusion"
+      - "Progress"
+      - "Bounded waiting"
+      - "Atomicity"
+    answer: 2
+    explain: >
+      Bounded waiting limits how many others can enter first, preventing
+      starvation.
+    teach: os.sync.critical-section#03

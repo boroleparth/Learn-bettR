@@ -1,0 +1,201 @@
+concept: os.sync.producer-consumer
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §7.1.1 (Bounded-buffer problem)"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 30–31"
+  - "Java SE API docs — java.util.concurrent.ArrayBlockingQueue"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.producer-consumer#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The sushi conveyor belt
+    body: >
+      At a sushi bar, chefs place plates on a conveyor; diners take them off.
+      If the belt is full, chefs must pause. If it's empty, diners wait. Chefs
+      and diners never talk directly, and each side works at its own pace.
+
+
+      That's the **producer–consumer** (bounded buffer) problem: one of the
+      most common patterns in real systems, from logging pipelines to Kafka.
+    tools: [kafka]
+    see: [os.sync.semaphore]
+
+  - id: os.sync.producer-consumer#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The problem
+    body: >
+      - **Producers** create items and put them in a shared **buffer** of
+        fixed size N.
+
+      - **Consumers** take items out and process them.
+
+
+      Three rules must hold:
+
+
+      - producers **wait when the buffer is full**;
+
+      - consumers **wait when it's empty**;
+
+      - only one thread **modifies the buffer** at a time.
+
+
+      Getting all three right without busy-waiting or deadlock is the
+      challenge.
+    tools: [java]
+
+  - id: os.sync.producer-consumer#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The classic semaphore solution
+    body: >
+      Use three synchronisation objects:
+
+
+      - **empty**: a counting semaphore starting at **N**, the free slots;
+
+      - **full**: a counting semaphore starting at **0**, the filled slots;
+
+      - **mutex**: protects the buffer itself.
+
+
+      A producer waits on empty, locks, inserts, unlocks, signals full. A
+      consumer waits on full, locks, removes, unlocks, signals empty.
+
+
+      Order matters: **waiting on a semaphore while holding the mutex causes
+      deadlock**.
+    tools: [java, c]
+    see: [os.sync.mutex-vs-semaphore]
+
+  - id: os.sync.producer-consumer#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A buffer of size 2
+    intro: >
+      empty = 2, full = 0. A fast producer and a slow consumer.
+    steps:
+      - text: "Producer adds item 1, then item 2."
+        state: "empty 0, full 2"
+      - text: "Producer tries item 3; waits on empty, which is 0."
+        state: "producer asleep"
+      - text: "Consumer takes item 1 and signals empty."
+        state: "empty 1, full 1"
+      - text: "Producer wakes and inserts item 3."
+        state: "empty 0, full 2 ✓"
+    takeaway: >
+      The semaphores count slots so neither side over- or under-runs the
+      buffer.
+    tools: [java]
+
+  - id: os.sync.producer-consumer#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java BlockingQueue** and **Python queue.Queue** implement bounded
+        buffers.
+
+      - **Go channels** with a buffer size are producer–consumer built in.
+
+      - **Kafka and RabbitMQ** apply the pattern across machines.
+
+      - **Backpressure**: a full buffer slows producers, protecting the
+        system from overload.
+
+      - **Logging libraries** buffer log lines for a background writer
+        thread.
+    tools: [java, python, go, kafka, rabbitmq]
+
+  - id: os.sync.producer-consumer#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Bounded vs unbounded buffer
+    columns: [Bounded, Unbounded]
+    rows:
+      - [Producer when busy, Blocks, Keeps adding]
+      - [Memory, Capped, Can grow without limit]
+      - [Backpressure, Built in, None]
+    takeaway: >
+      Bounded buffers turn overload into waiting instead of out-of-memory.
+
+  - id: os.sync.producer-consumer#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Producers add, consumers remove, via a **bounded buffer**.
+
+      - Semaphores: **empty = N**, **full = 0**, plus a **mutex**.
+
+      - Wait on a semaphore **before** taking the mutex.
+
+      - Real-world: BlockingQueue, Go channels, Kafka; gives **backpressure**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.producer-consumer#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the producer–consumer problem?
+    back: >
+      Coordinating threads that **add items** to and **remove items** from a
+      **shared, fixed-size buffer**, so nobody overflows, underflows or
+      corrupts it.
+    deeper: >
+      Producers wait when full, consumers wait when empty, and buffer access
+      is mutually exclusive. It's also called the bounded-buffer problem.
+    teach: os.sync.producer-consumer#02
+
+  - id: os.sync.producer-consumer#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does the classic solution need two counting semaphores and a mutex?
+    back: >
+      **empty** counts free slots, **full** counts filled items, and the
+      **mutex** stops two threads editing the buffer at once.
+    deeper: >
+      The semaphores handle waiting when full or empty. The mutex handles
+      mutual exclusion. Each tool does one job.
+    teach: os.sync.producer-consumer#03
+
+  - id: os.sync.producer-consumer#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A producer can safely wait on the "empty" semaphore while holding the buffer mutex.
+    answer: false
+    explain: >
+      If the buffer is full, it sleeps holding the mutex, so no consumer can
+      free a slot: deadlock.
+    teach: os.sync.producer-consumer#03
+
+  - id: os.sync.producer-consumer#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What should the "full" semaphore start at for an initially empty buffer of size 10?
+    options:
+      - "10"
+      - "1"
+      - "0"
+      - "-1"
+    answer: 2
+    explain: >
+      full counts items available to consume, and there are none yet.
+    teach: os.sync.producer-consumer#03

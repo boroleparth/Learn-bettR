@@ -1,0 +1,194 @@
+concept: os.sync.monitors-condvars
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 30 (Condition Variables)"
+  - "Java Language Specification — §17.2 Wait Sets and Notification"
+  - "Python docs — threading.Condition"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.monitors-condvars#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Checking an empty fridge every second
+    body: >
+      A worker thread waits for jobs in a shared queue. Naively, it locks,
+      checks, unlocks, and repeats, thousands of times a second, burning CPU
+      while the queue is empty. Like opening the fridge every second to see
+      if someone bought milk.
+
+
+      Better: go to sleep and have whoever adds a job **wake you**. That's a
+      **condition variable**: a place to wait for a condition to become true,
+      safely paired with a lock.
+    tools: [java, python]
+    see: [os.sync.mutex]
+
+  - id: os.sync.monitors-condvars#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Condition variables
+    body: >
+      A **condition variable** is always used **with a mutex**:
+
+
+      - **wait**: atomically **release the mutex and sleep**; when woken,
+        **reacquire** the mutex before returning.
+
+      - **signal** (notify): wake **one** waiting thread.
+
+      - **broadcast** (notify all): wake **all** waiters.
+
+
+      Releasing and sleeping must be atomic; otherwise a signal could arrive
+      in the gap and be lost forever.
+    tools: [java, python, c]
+
+  - id: os.sync.monitors-condvars#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Monitors and the while loop rule
+    body: >
+      A **monitor** bundles shared data, a lock, and condition variables into
+      one object, so every method runs with the lock held. Java's
+      **synchronized** methods with **wait** and **notify** form a monitor.
+
+
+      The golden rule: **always wait inside a while loop** that rechecks the
+      condition, never an if. Reasons:
+
+
+      - another thread may grab the item first after you're woken;
+
+      - **spurious wakeups** can happen with no signal at all.
+    tools: [java]
+
+  - id: os.sync.monitors-condvars#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A worker waits for a job
+    intro: >
+      A worker and a producer share a queue, a mutex and a condition variable "not empty".
+    steps:
+      - text: "The worker locks, sees the queue is empty, and calls wait."
+        state: "lock released, worker asleep"
+      - text: "The producer locks, adds a job, signals 'not empty', unlocks."
+        state: "worker woken"
+      - text: "The worker reacquires the lock, rechecks the loop: queue has a job."
+        state: "condition true ✓"
+      - text: "It removes the job, unlocks, and processes it."
+        state: "no busy waiting ✓"
+    takeaway: >
+      Sleep while the condition is false; recheck under the lock when woken.
+    tools: [java]
+
+  - id: os.sync.monitors-condvars#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java**: wait, notify and notifyAll on any object, or Condition from
+        ReentrantLock.
+
+      - **Python**: threading.Condition.
+
+      - **C++**: std::condition_variable.
+
+      - **Blocking queues** (Java's BlockingQueue, Python's queue.Queue) wrap
+        all this for you; prefer them over hand-rolled condition variables.
+
+      - **Classic bugs**: using if instead of while, signalling without
+        holding the lock, lost wakeups.
+    tools: [java, python, cpp]
+
+  - id: os.sync.monitors-condvars#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Busy waiting vs condition variable
+    columns: [Busy waiting, Condition variable]
+    rows:
+      - [CPU while waiting, High, Near zero]
+      - [Wake-up, Next poll, When signalled]
+      - [Needs a lock, Usually, Always]
+    takeaway: >
+      Condition variables let threads sleep until there's something to do.
+
+  - id: os.sync.monitors-condvars#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Condition variable: **wait** for a condition, paired with a **mutex**.
+
+      - wait **releases the lock and sleeps** atomically.
+
+      - **signal** wakes one; **broadcast** wakes all.
+
+      - Always wait in a **while loop**.
+
+      - Monitor = data + lock + conditions.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.monitors-condvars#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does wait on a condition variable do?
+    back: >
+      Atomically **releases the associated mutex and sleeps**; when woken, it
+      **reacquires** the mutex before returning.
+    deeper: >
+      The atomic release-and-sleep prevents a lost wakeup, where a signal
+      arrives between unlocking and sleeping.
+    teach: os.sync.monitors-condvars#02
+
+  - id: os.sync.monitors-condvars#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must you wait inside a while loop, not an if?
+    back: >
+      After waking, the condition may **no longer be true**: another thread
+      may have acted first, or the wakeup was **spurious**.
+    deeper: >
+      The loop rechecks the condition under the lock and waits again if
+      needed. This is required by Java, POSIX and Python semantics.
+    teach: os.sync.monitors-condvars#03
+
+  - id: os.sync.monitors-condvars#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A thread woken from wait can assume the condition it waited for is true.
+    answer: false
+    explain: >
+      Another thread may have consumed it, or the wakeup was spurious.
+      Recheck in a loop.
+    teach: os.sync.monitors-condvars#03
+
+  - id: os.sync.monitors-condvars#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In Java, what's the simplest safe way to hand jobs from producers to worker threads?
+    options:
+      - "A busy-wait loop on an ArrayList"
+      - "A BlockingQueue"
+      - "Thread.sleep polling"
+      - "A static boolean flag"
+    answer: 1
+    explain: >
+      BlockingQueue already uses locks and conditions to block until items
+      or space are available.
+    teach: os.sync.monitors-condvars#05

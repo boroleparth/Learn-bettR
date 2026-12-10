@@ -1,0 +1,186 @@
+concept: os.sync.race-condition
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 26–28"
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §6.1"
+  - "Goetz et al. — Java Concurrency in Practice, ch. 2"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.race-condition#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two buyers, one ticket
+    body: >
+      A concert has one seat left. Two fans click "Buy" at the same moment.
+      Both requests check "is the seat free?", both see yes, both charge the
+      card, both get a ticket. One seat, two owners.
+
+
+      Nothing crashed, and each request was correct on its own. The bug only
+      appears when they **interleave** in an unlucky order. That's a **race
+      condition**, and it's one of the hardest bugs to reproduce.
+    tools: [postgresql]
+    see: [os.threads.concurrency-vs-parallelism]
+
+  - id: os.sync.race-condition#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a race condition is
+    body: >
+      A **race condition** happens when the result depends on the **timing or
+      order** of concurrent operations on **shared data**, and some orders
+      give wrong results.
+
+
+      Ingredients:
+
+
+      - **shared, mutable state** (a counter, a seat, a balance);
+
+      - **at least one writer**;
+
+      - **no coordination** between the accessors.
+
+
+      Common patterns: **check-then-act** ("if free, then book") and
+      **read-modify-write** ("read count, add one, write back").
+    tools: [java]
+
+  - id: os.sync.race-condition#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why "count plus one" isn't one step
+    body: >
+      Incrementing a shared counter looks like one operation, but the CPU does
+      three:
+
+
+      - **load** the value from memory into a register,
+
+      - **add** one,
+
+      - **store** it back.
+
+
+      A context switch can happen between any of them. If two threads both
+      load 5 before either stores, both write 6: **one increment is lost**.
+      Run a million increments on two threads and you'll often end with well
+      under two million.
+    tools: [java, c]
+    see: [os.sync.atomic-operations]
+
+  - id: os.sync.race-condition#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A lost update
+    intro: >
+      A shared counter is 5. Threads A and B each add one.
+    steps:
+      - text: "A loads 5 into its register."
+        state: "A: 5, memory: 5"
+      - text: "Context switch. B loads 5, adds one, stores 6."
+        state: "memory: 6"
+      - text: "A resumes, adds one to its stale 5, stores 6."
+        state: "memory: 6"
+      - text: "Two increments happened, but the counter went up by one."
+        state: "expected 7 ✗"
+    takeaway: >
+      The bug lives in the gap between reading and writing.
+    tools: [java]
+
+  - id: os.sync.race-condition#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Double-booking and overselling** in e-commerce and ticketing.
+
+      - **Bank balance** updates from two requests at once.
+
+      - **Lazy initialisation**: two threads both create "the one" instance.
+
+      - **Fixes**: locks, atomic operations, database transactions with
+        row locks, unique constraints, or avoiding shared state.
+
+      - **Tools**: Go's race detector and ThreadSanitizer find them in tests.
+    tools: [postgresql, go, java]
+    see: [os.sync.mutex]
+
+  - id: os.sync.race-condition#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Race = result depends on **unlucky interleaving**.
+
+      - Needs **shared mutable state** + a writer + no coordination.
+
+      - Watch for **check-then-act** and **read-modify-write**.
+
+      - "count plus one" is **load, add, store**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.race-condition#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a race condition?
+    back: >
+      A bug where the outcome depends on the **timing of concurrent
+      operations** on shared data, and some interleavings give wrong results.
+    deeper: >
+      It requires shared mutable state, at least one writer and no
+      synchronisation. Races are often intermittent and vanish under a
+      debugger.
+    teach: os.sync.race-condition#02
+
+  - id: os.sync.race-condition#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can two threads incrementing a counter lose updates?
+    back: >
+      Incrementing is **load, add, store**; a switch between load and store
+      lets both read the **same old value** and write the same result.
+    deeper: >
+      Fix with a lock around the update or an atomic increment, which does
+      all three steps as one indivisible operation.
+    teach: os.sync.race-condition#03
+
+  - id: os.sync.race-condition#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If a concurrent test passes 100 times in a row, the code has no race conditions.
+    answer: false
+    explain: >
+      Races depend on rare timing. They may appear only under production load
+      or on other hardware.
+    teach: os.sync.race-condition#05
+
+  - id: os.sync.race-condition#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: '"If the username is free, create the account." Two signups race. Which pattern is this?'
+    options:
+      - "Read-only access"
+      - "Check-then-act"
+      - "Immutable data"
+      - "Message passing"
+    answer: 1
+    explain: >
+      Both can pass the check before either acts. A unique constraint or lock
+      fixes it.
+    teach: os.sync.race-condition#02

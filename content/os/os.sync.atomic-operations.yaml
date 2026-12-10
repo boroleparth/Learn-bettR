@@ -1,0 +1,198 @@
+concept: os.sync.atomic-operations
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Java SE API docs — java.util.concurrent.atomic"
+  - "Herlihy, Shavit — The Art of Multiprocessor Programming, ch. 5"
+  - "C++ reference — std::atomic"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.atomic-operations#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A counter without a lock
+    body: >
+      A web server counts requests across 64 threads. Wrapping every
+      increment in a lock works, but threads now queue up just to add one to
+      a number.
+
+
+      Modern CPUs offer a shortcut: **atomic instructions** that read, change
+      and write a value as **one indivisible step**. No other core can see
+      a half-done update. Java's AtomicLong or Go's atomic package give you
+      these directly.
+    tools: [java, go]
+    see: [os.sync.race-condition]
+
+  - id: os.sync.atomic-operations#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What "atomic" means
+    body: >
+      An **atomic operation** happens **all at once or not at all** from the
+      point of view of other threads.
+
+
+      Hardware provides:
+
+
+      - **atomic load and store** of a word;
+
+      - **fetch-and-add**: add and return the old value;
+
+      - **test-and-set**: set a flag and return what it was;
+
+      - **compare-and-swap (CAS)**: the most general building block.
+
+
+      Locks themselves are built on these instructions.
+    tools: [c, cpp, java]
+
+  - id: os.sync.atomic-operations#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Compare-and-swap
+    body: >
+      **CAS** takes three things: a memory location, an **expected** value
+      and a **new** value. Atomically:
+
+
+      - if the location still holds the expected value, write the new one
+        and report success;
+
+      - otherwise, change nothing and report failure.
+
+
+      Lock-free code uses a **retry loop**: read the current value, compute
+      the new one, try CAS, and if another thread got in first, read again
+      and retry. Under heavy contention, those retries can waste CPU.
+    tools: [java, cpp]
+
+  - id: os.sync.atomic-operations#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two threads, one CAS race
+    intro: >
+      A counter holds 10. Threads A and B both want to add one using CAS.
+    steps:
+      - text: "A and B both read 10 and compute 11."
+        state: "both expect 10"
+      - text: "A's CAS (expect 10, set 11) succeeds."
+        state: "counter = 11"
+      - text: "B's CAS (expect 10, set 11) fails: the value is now 11."
+        state: "B retries"
+      - text: "B rereads 11, computes 12, and its CAS succeeds."
+        state: "counter = 12 ✓"
+    takeaway: >
+      CAS detects interference and retries instead of locking.
+    tools: [java]
+
+  - id: os.sync.atomic-operations#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java**: AtomicInteger, AtomicLong, LongAdder for high-contention
+        counters; ConcurrentHashMap uses CAS internally.
+
+      - **Go**: the sync/atomic package.
+
+      - **Databases** use the same idea as **optimistic locking**: update only
+        where the version column still matches.
+
+      - **Redis** INCR is atomic on the server.
+
+      - **ABA problem**: a value changes and changes back, fooling CAS; version
+        counters fix it.
+    tools: [java, go, postgresql, redis]
+
+  - id: os.sync.atomic-operations#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Lock vs atomic CAS
+    columns: [Lock, Atomic CAS]
+    rows:
+      - [Waiting threads, Sleep or spin, Retry]
+      - [Scope, Any block of code, One memory word]
+      - [Deadlock risk, "Yes", "No"]
+      - [Best for, Multi-step updates, Counters and flags]
+    takeaway: >
+      Atomics for single values; locks when several fields must change
+      together.
+
+  - id: os.sync.atomic-operations#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Atomic = **indivisible** to other threads.
+
+      - Hardware: fetch-and-add, test-and-set, **CAS**.
+
+      - CAS: write only if value is still as **expected**; else retry.
+
+      - Great for **counters and flags**; locks for bigger updates.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.atomic-operations#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does compare-and-swap do?
+    back: >
+      Atomically, it writes a new value to a location **only if** it still
+      holds the **expected** value, and reports whether it succeeded.
+    deeper: >
+      It's the building block of lock-free data structures and of locks
+      themselves. Callers usually loop: read, compute, CAS, retry on failure.
+    teach: os.sync.atomic-operations#03
+
+  - id: os.sync.atomic-operations#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use an atomic counter instead of a locked counter?
+    back: >
+      It's **faster**: one hardware instruction, no lock to acquire, no
+      threads put to sleep, and no deadlock risk.
+    deeper: >
+      Under very heavy contention, even atomics slow down. Java's LongAdder
+      spreads updates across cells and sums them on read.
+    teach: os.sync.atomic-operations#06
+
+  - id: os.sync.atomic-operations#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Making each of two related fields atomic keeps them consistent with each other.
+    answer: false
+    explain: >
+      Each update is atomic alone, but another thread can see one changed and
+      not the other. Use a lock.
+    teach: os.sync.atomic-operations#06
+
+  - id: os.sync.atomic-operations#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A CAS expecting 10 finds the value is 11. What happens?
+    options:
+      - "It writes anyway"
+      - "It fails and changes nothing"
+      - "It blocks until the value is 10"
+      - "It throws a deadlock error"
+    answer: 1
+    explain: >
+      CAS only writes when the expected value matches; the caller can retry.
+    teach: os.sync.atomic-operations#03

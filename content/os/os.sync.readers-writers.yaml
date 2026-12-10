@@ -1,0 +1,193 @@
+concept: os.sync.readers-writers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §7.1.2 (Readers–writers problem)"
+  - "Java SE API docs — ReentrantReadWriteLock, StampedLock"
+  - "Linux man pages — pthread_rwlock_rdlock(3)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.readers-writers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A thousand readers, one occasional writer
+    body: >
+      An app caches its configuration in memory. Every request reads it,
+      thousands of times a second. Once an hour, an admin updates it.
+
+
+      With a plain mutex, every reader waits for every other reader, even
+      though **reading together is perfectly safe**. Only the rare writer
+      needs everyone else out of the way. A **read-write lock** lets readers
+      share and gives writers exclusive access.
+    tools: [java]
+    see: [os.sync.mutex]
+
+  - id: os.sync.readers-writers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Read-write locks
+    body: >
+      A **read-write lock** has two modes:
+
+
+      - **Read (shared) lock**: any number of readers may hold it at once.
+
+      - **Write (exclusive) lock**: only one writer, and **no readers**.
+
+
+      Readers block only while a writer holds or is about to take the lock.
+      This boosts throughput when reads **vastly outnumber** writes and reads
+      take meaningful time.
+    tools: [java, linux]
+
+  - id: os.sync.readers-writers#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The starvation trade-off
+    body: >
+      The classic **readers–writers problem** asks who gets priority:
+
+
+      - **Reader preference**: new readers join while others read. With a
+        steady stream of readers, the **writer starves**.
+
+      - **Writer preference**: once a writer waits, new readers queue behind
+        it. Writers progress, but readers may wait longer.
+
+      - **Fair** locks serve in arrival order.
+
+
+      Most library locks favour writers or fairness to avoid writer
+      starvation.
+    tools: [java]
+    see: [os.deadlock.livelock-starvation]
+
+  - id: os.sync.readers-writers#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A writer arrives mid-read
+    intro: >
+      A writer-preferring read-write lock guards a cache. Readers R1 and R2 hold read locks.
+    steps:
+      - text: "Writer W requests the write lock; it must wait for R1 and R2."
+        state: "W waiting"
+      - text: "Reader R3 arrives; because a writer waits, R3 queues behind W."
+        state: "R3 waiting"
+      - text: "R1 and R2 finish; W gets exclusive access and updates the cache."
+        state: "W writing"
+      - text: "W releases; R3 (and other queued readers) read together."
+        state: "readers share again ✓"
+    takeaway: >
+      Writer preference stops endless readers from starving updates.
+    tools: [java]
+
+  - id: os.sync.readers-writers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java**: ReentrantReadWriteLock, and StampedLock with optimistic
+        reads.
+
+      - **Go**: sync.RWMutex.
+
+      - **Databases** use shared and exclusive locks on rows and tables.
+
+      - **MVCC** in PostgreSQL avoids most reader–writer blocking by giving
+        readers a snapshot.
+
+      - **Caveat**: for tiny critical sections, a read-write lock's extra
+        bookkeeping can make it slower than a plain mutex.
+    tools: [java, go, postgresql]
+
+  - id: os.sync.readers-writers#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Mutex vs read-write lock
+    columns: [Mutex, Read-write lock]
+    rows:
+      - [Concurrent readers, "No", "Yes"]
+      - [Writers, Exclusive, Exclusive]
+      - [Overhead, Lower, Higher]
+      - [Best for, Mixed or short access, Read-heavy longer access]
+    takeaway: >
+      Use read-write locks only when reads dominate and are not trivial.
+
+  - id: os.sync.readers-writers#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Many readers** or **one writer**, never both.
+
+      - Reader preference can **starve writers**.
+
+      - Writer preference or fairness fixes it.
+
+      - Worth it for **read-heavy** data; otherwise a mutex is simpler.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.readers-writers#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a read-write lock allow?
+    back: >
+      **Many readers at once**, or **one writer alone**, but never readers and
+      a writer together.
+    deeper: >
+      Readers take a shared lock; writers take an exclusive one. It improves
+      throughput for read-heavy shared data.
+    teach: os.sync.readers-writers#02
+
+  - id: os.sync.readers-writers#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a reader-preferring lock starve writers?
+    back: >
+      New readers keep joining while others still read, so the read count
+      **never drops to zero** and the writer never gets in.
+    deeper: >
+      Writer-preferring locks make new readers queue behind a waiting writer.
+      Fair locks serve requests in order.
+    teach: os.sync.readers-writers#03
+
+  - id: os.sync.readers-writers#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A read-write lock is always faster than a mutex.
+    answer: false
+    explain: >
+      It has more bookkeeping. With short critical sections or many writes, a
+      mutex can win.
+    teach: os.sync.readers-writers#06
+
+  - id: os.sync.readers-writers#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two threads hold read locks. A third wants the write lock. What happens?
+    options:
+      - "It writes immediately"
+      - "It waits until both readers release"
+      - "The readers are killed"
+      - "It gets a shared lock instead"
+    answer: 1
+    explain: >
+      Writers need exclusive access, so they wait for current readers to
+      finish.
+    teach: os.sync.readers-writers#02

@@ -1,0 +1,194 @@
+concept: os.sync.spinlock
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 28 (Spin locks, two-phase locks)"
+  - "Linux kernel documentation — Unreliable Guide to Locking"
+  - "Drepper — Futexes Are Tricky"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.spinlock#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Wait at the door, or take a nap?
+    body: >
+      You need the printer, but someone's using it. If they'll be done in two
+      seconds, you just stand there. If it's a 300-page job, you go back to
+      your desk and ask to be called.
+
+
+      Locks face the same choice. A **spinlock** stands at the door, checking
+      again and again. A **sleeping lock** (like a typical mutex) asks the OS
+      to put the thread to sleep and wake it later. Which is better depends
+      on how long the wait will be.
+    tools: [linux]
+    see: [os.sync.mutex]
+
+  - id: os.sync.spinlock#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Spinlocks
+    body: >
+      A **spinlock** loops on an atomic test-and-set or CAS until the lock is
+      free (**busy waiting**).
+
+
+      - **Pro**: no context switch, so very low latency when the wait is a
+        few hundred nanoseconds.
+
+      - **Con**: the waiting thread **burns CPU** doing nothing useful.
+
+      - **Disaster case**: on one core, if the holder is descheduled, the
+        spinner spins for a whole time slice.
+
+
+      They suit short critical sections on **multi-core** machines, and
+      kernel code that can't sleep.
+    tools: [linux, c]
+    see: [os.sync.atomic-operations]
+
+  - id: os.sync.spinlock#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Sleeping locks and the hybrid
+    body: >
+      A **sleeping lock** puts waiters on a queue and **blocks** them.
+
+
+      - **Pro**: waiting costs no CPU.
+
+      - **Con**: sleeping and waking means **two context switches**, several
+        microseconds.
+
+
+      Most real mutexes are **hybrids** (two-phase locks): **spin briefly**
+      in case the lock frees quickly, then **sleep**. Linux futexes, Java's
+      locks and glibc pthread mutexes all work like this.
+    tools: [linux, java]
+    see: [os.process.context-switch]
+
+  - id: os.sync.spinlock#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A hybrid lock under two loads
+    intro: >
+      A lock spins up to about 1 µs, then sleeps.
+    steps:
+      - text: "Case 1: the holder releases after 200 ns."
+        state: "waiter still spinning"
+      - text: "The waiter grabs the lock without ever sleeping."
+        state: "fast path ✓"
+      - text: "Case 2: the holder does 5 ms of work."
+        state: "spin limit reached"
+      - text: "The waiter sleeps; the OS wakes it when the lock is released."
+        state: "no CPU wasted ✓"
+    takeaway: >
+      Spin for short waits, sleep for long ones; hybrids get both.
+    tools: [linux]
+
+  - id: os.sync.spinlock#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **The Linux kernel** uses spinlocks heavily, especially in interrupt
+        handlers that can't sleep.
+
+      - **User-space apps** rarely need raw spinlocks; standard mutexes
+        already spin briefly.
+
+      - **High-frequency trading and game engines** sometimes spin on
+        dedicated cores for lowest latency.
+
+      - **Profilers** show spinning as high CPU with little progress.
+    tools: [linux]
+
+  - id: os.sync.spinlock#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Spinlock vs sleeping lock
+    columns: [Spinlock, Sleeping lock]
+    rows:
+      - [Waiting thread, Loops on CPU, Blocked by OS]
+      - [Best wait length, Very short, Long]
+      - [Context switches, None, Two per wait]
+      - [On one core, Wasteful, Fine]
+    takeaway: >
+      Spinning trades CPU for latency; only worth it if the wait is tiny.
+
+  - id: os.sync.spinlock#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Spinlock: **busy-wait**; fast for short waits, burns CPU.
+
+      - Sleeping lock: **block**; no CPU, but context switches.
+
+      - Real mutexes: **spin briefly, then sleep**.
+
+      - Spinlocks need **multiple cores**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.spinlock#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a spinlock?
+    back: >
+      A lock where a waiting thread **repeatedly checks** (busy-waits) until
+      the lock is free, instead of sleeping.
+    deeper: >
+      It uses atomic instructions like test-and-set. It avoids context
+      switches but wastes CPU while waiting.
+    teach: os.sync.spinlock#02
+
+  - id: os.sync.spinlock#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are spinlocks a bad idea on a single-core machine?
+    back: >
+      The lock holder can't run while the spinner holds the only core, so
+      spinning **can't succeed** until the spinner's time slice ends.
+    deeper: >
+      All that spinning is pure waste. On multi-core systems the holder runs
+      on another core and may release the lock quickly.
+    teach: os.sync.spinlock#02
+
+  - id: os.sync.spinlock#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Spinlocks are always faster than sleeping locks.
+    answer: false
+    explain: >
+      For long waits they waste CPU that other threads could use; sleeping is
+      better.
+    teach: os.sync.spinlock#06
+
+  - id: os.sync.spinlock#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: How do most modern mutex implementations handle waiting?
+    options:
+      - "Always spin"
+      - "Always sleep immediately"
+      - "Spin briefly, then sleep"
+      - "Restart the thread"
+    answer: 2
+    explain: >
+      Hybrid two-phase locks capture quick releases and avoid long spinning.
+    teach: os.sync.spinlock#03

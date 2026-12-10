@@ -1,0 +1,190 @@
+concept: os.sync.mutex-vs-semaphore
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §6.5–6.6"
+  - "Downey — The Little Book of Semaphores"
+  - "Java SE API docs — Semaphore, ReentrantLock"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.sync.mutex-vs-semaphore#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: '"Isn''t a mutex just a semaphore of 1?"'
+    body: >
+      Interviewers love this one. A binary semaphore with a count of 1 does
+      let only one thread in, just like a mutex. So are they the same thing?
+
+
+      Not quite. A mutex is a **lock with an owner**, built for protecting a
+      critical section. A semaphore is a **counter of permits** that **any**
+      thread can raise, built for limiting access and **signalling** between
+      threads. Using one where you need the other causes subtle bugs.
+    tools: [java]
+    see: [os.sync.mutex, os.sync.semaphore]
+
+  - id: os.sync.mutex-vs-semaphore#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Ownership is the key difference
+    body: >
+      - A **mutex** has an **owner**: the thread that locked it must unlock
+        it. That enables features like **reentrancy**, **priority
+        inheritance** and error checks for unlocking by the wrong thread.
+
+      - A **semaphore** has **no owner**: one thread can wait and a
+        **different** thread can signal. That's exactly what makes it useful
+        for **signalling** ("data is ready") and **counting** ("3 connections
+        free").
+    tools: [java, linux]
+
+  - id: os.sync.mutex-vs-semaphore#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: When to use which
+    body: >
+      Use a **mutex** to:
+
+
+      - protect shared data so only one thread changes it at a time.
+
+
+      Use a **counting semaphore** to:
+
+
+      - cap concurrency, such as at most 10 simultaneous downloads or
+        database connections.
+
+
+      Use a **semaphore for signalling** to:
+
+
+      - let one thread tell another that an event happened, as in
+        producer–consumer.
+    tools: [java, python]
+    see: [os.sync.producer-consumer]
+
+  - id: os.sync.mutex-vs-semaphore#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two jobs, two tools
+    intro: >
+      A scraper must update a shared results map and must never run more than 5 HTTP requests at once.
+    steps:
+      - text: "Create a semaphore with 5 permits for the HTTP limit."
+        state: "permits: 5"
+      - text: "Each worker acquires a permit before fetching and releases it after."
+        state: "≤ 5 in flight ✓"
+      - text: "Create a mutex for the results map."
+        state: "one writer at a time"
+      - text: "Workers lock the mutex only while inserting their result."
+        state: "map consistent ✓"
+    takeaway: >
+      Semaphore limits how many; mutex protects what.
+    tools: [python]
+
+  - id: os.sync.mutex-vs-semaphore#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Connection pools** are counting semaphores at heart.
+
+      - **asyncio.Semaphore** limits concurrent tasks in Python crawlers.
+
+      - **Java's Semaphore** throttles access to rate-limited APIs.
+
+      - **Priority inversion**: the Mars Pathfinder lander kept resetting in
+        1997 until engineers enabled priority inheritance on a mutex.
+    tools: [python, java]
+
+  - id: os.sync.mutex-vs-semaphore#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Mutex vs semaphore
+    columns: [Mutex, Semaphore]
+    rows:
+      - [Value, Locked or unlocked, Count of permits]
+      - [Owner, Locking thread, None]
+      - [Who releases, Same thread only, Any thread]
+      - [Main use, Protect shared data, Limit or signal]
+    takeaway: >
+      Ownership makes mutexes safer for locking; its absence makes semaphores
+      good for signalling.
+
+  - id: os.sync.mutex-vs-semaphore#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Mutex: **owned** lock for a critical section.
+
+      - Semaphore: **counter**, no owner, any thread can signal.
+
+      - Mutex = **protect**; semaphore = **limit** or **signal**.
+
+      - A binary semaphore is **not** a drop-in mutex.
+
+  # ───────────── RECALL ─────────────
+  - id: os.sync.mutex-vs-semaphore#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the key difference between a mutex and a semaphore?
+    back: >
+      A mutex has an **owner** (only the locking thread unlocks it); a
+      semaphore is a **permit counter** that **any thread** can signal.
+    deeper: >
+      Ownership enables reentrancy and priority inheritance. Lack of
+      ownership lets semaphores signal events between threads.
+    teach: os.sync.mutex-vs-semaphore#02
+
+  - id: os.sync.mutex-vs-semaphore#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a semaphore, not a mutex, used to signal "data ready" between threads?
+    back: >
+      The **producer** signals and the **consumer** waits: different threads.
+      A mutex must be unlocked by the thread that locked it.
+    deeper: >
+      Semaphores carry no ownership, so one thread's signal can wake another
+      thread's wait. Condition variables are another common tool for this.
+    teach: os.sync.mutex-vs-semaphore#03
+
+  - id: os.sync.mutex-vs-semaphore#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A binary semaphore and a mutex are interchangeable in every situation.
+    answer: false
+    explain: >
+      The semaphore has no owner, so no reentrancy, no priority inheritance
+      and no wrong-thread checks.
+    teach: os.sync.mutex-vs-semaphore#02
+
+  - id: os.sync.mutex-vs-semaphore#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You must allow at most 10 threads to use a licensed library at once. Which tool?
+    options:
+      - "A mutex"
+      - "A counting semaphore with 10 permits"
+      - "A spinlock"
+      - "An atomic flag"
+    answer: 1
+    explain: >
+      A counting semaphore admits up to N holders and makes the rest wait.
+    teach: os.sync.mutex-vs-semaphore#03
