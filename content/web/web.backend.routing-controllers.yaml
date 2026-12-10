@@ -1,0 +1,190 @@
+concept: web.backend.routing-controllers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Express docs — Routing"
+  - "Spring Framework docs — Annotated Controllers (@RestController, @GetMapping, @PathVariable)"
+  - "FastAPI docs — Path parameters; Query parameters"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.routing-controllers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The building's reception desk
+    body: >
+      A big office has one reception desk. You say "I'm here for accounts" and
+      they send you to floor 3. "Deliveries" go to the back door.
+
+
+      A backend gets thousands of requests like `GET /products/42` and
+      `POST /orders`. **Routing** is its reception desk: it looks at each
+      request's method and path and sends it to the right piece of code, a
+      **controller** or **handler**. It's the first thing you write in any
+      backend framework.
+    tools: [express, spring]
+
+  - id: web.backend.routing-controllers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Routes
+    body: >
+      A **route** matches an **HTTP method** plus a **path pattern** to a
+      handler function:
+
+      - GET /products → list products;
+
+      - GET /products/:id → one product; `:id` is a **path parameter**;
+
+      - POST /products → create one.
+
+
+      Extra inputs come from:
+
+      - **query parameters** after the question mark: ?page=2&sort=price;
+
+      - the **request body**, usually JSON, for POST and PUT;
+
+      - **headers**, like Authorization.
+
+
+      The same path with different methods goes to different handlers.
+    tools: [express]
+    see: [net.app.http-methods]
+
+  - id: web.backend.routing-controllers#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Controllers
+    body: >
+      A **controller** groups related handlers, such as all product routes.
+      Each handler:
+
+      - reads inputs (path, query, body);
+
+      - calls the code that does the real work;
+
+      - returns a **response**: status code, headers and body.
+
+
+      In **Spring**, a class marked as a REST controller has methods mapped
+      to routes with annotations like GetMapping. In **Express**, you register
+      functions on a router. In **FastAPI**, decorators on functions declare
+      the route, and type hints parse parameters.
+
+
+      Keep controllers **thin**: business logic belongs in services.
+    tools: [spring, express, fastapi]
+
+  - id: web.backend.routing-controllers#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Routing GET /products/42?currency=INR
+    intro: >
+      A Spring Boot app has a ProductController with several mapped methods.
+    steps:
+      - text: "The router matches method GET and pattern /products/{id}."
+        state: "handler: getProduct"
+      - text: "It extracts id = 42 from the path and currency = INR from the query."
+        state: "inputs parsed"
+      - text: "The handler calls productService.find(42, INR)."
+        state: "logic in service"
+      - text: "It returns the product; Spring serialises it to JSON with status 200."
+        state: "200 OK + JSON ✓"
+    takeaway: >
+      Router picks the handler; the handler translates HTTP to a service call
+      and back.
+    tools: [spring]
+
+  - id: web.backend.routing-controllers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Route order** matters in Express: a pattern like /products/:id
+        registered before /products/new will catch "new" as an id.
+
+      - **404** is returned when no route matches; **405** when the path
+        exists but not for that method.
+
+      - **Typed parameters**: FastAPI and Spring convert "42" to a number and
+        reject "abc" with a 4xx error automatically.
+
+      - **Route listing** commands help: Spring Boot Actuator's mappings,
+        Django's URL configs.
+    tools: [express, fastapi, spring, django]
+
+  - id: web.backend.routing-controllers#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **route** = HTTP method + path pattern → handler.
+
+      - Inputs: **path params, query params, body, headers**.
+
+      - **Controllers** group handlers; keep them **thin**.
+
+      - No match → **404**; wrong method → **405**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.routing-controllers#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a path parameter and a query parameter?
+    back: >
+      A **path parameter** is part of the path, like 42 in /products/42. A
+      **query parameter** comes after the question mark, like ?page=2.
+    deeper: >
+      Path parameters usually identify a resource; query parameters usually
+      filter, sort or paginate. Frameworks parse both and can convert types.
+    teach: web.backend.routing-controllers#02
+
+  - id: web.backend.routing-controllers#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep controllers thin?
+    back: >
+      Business logic in a **service layer** can be reused and unit tested
+      without HTTP; controllers just translate requests and responses.
+    deeper: >
+      Fat controllers mix HTTP details with rules, making code hard to test
+      and duplicate across endpoints.
+    teach: web.backend.routing-controllers#03
+
+  - id: web.backend.routing-controllers#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: GET /orders and POST /orders must be handled by the same function.
+    answer: false
+    explain: >
+      Routes match method and path together, so each method can map to its
+      own handler.
+    teach: web.backend.routing-controllers#02
+
+  - id: web.backend.routing-controllers#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A client sends DELETE /products, but only GET and POST are defined for that path. Which status fits?
+    options:
+      - "404 Not Found"
+      - "405 Method Not Allowed"
+      - "500 Internal Server Error"
+      - "200 OK"
+    answer: 1
+    explain: >
+      The path exists but not for that method, so 405 is correct.
+    teach: web.backend.routing-controllers#05

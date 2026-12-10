@@ -1,0 +1,178 @@
+concept: web.backend.background-jobs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Celery documentation — Introduction; Tasks; Periodic tasks"
+  - "BullMQ docs — What is BullMQ; Sidekiq wiki — Best practices"
+  - "man 5 crontab"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.background-jobs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Don't make the user wait
+    body: >
+      A user uploads a 200 MB video. Transcoding it takes 4 minutes. If the
+      upload request waits for that, the browser times out and the server ties
+      up a worker the whole time.
+
+
+      Instead, the backend saves the upload, replies "processing" in under a
+      second, and hands the slow work to a **background job**. Background jobs
+      and **scheduled jobs** (cron) do all the work that shouldn't happen
+      inside a user's request.
+    tools: [redis]
+
+  - id: web.backend.background-jobs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Queues and workers
+    body: >
+      - The web app **enqueues** a job: a small message like "transcode video
+        991" placed in a **queue** (Redis, RabbitMQ, SQS).
+
+      - Separate **worker** processes take jobs from the queue and run them.
+
+      - Failed jobs are **retried**, often with growing delays (backoff); jobs
+        that keep failing go to a **dead-letter queue** for inspection.
+
+
+      Because a job may run **more than once** (a retry after a crash), jobs
+      should be **idempotent**: running twice has the same effect as once.
+    tools: [redis, rabbitmq, aws-sqs]
+
+  - id: web.backend.background-jobs#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Scheduled jobs (cron)
+    body: >
+      Some work runs on a **schedule**, not in response to a user: nightly
+      reports, cleaning expired sessions, monthly invoices.
+
+
+      **cron** is the classic Unix scheduler. A cron expression has five
+      fields: minute, hour, day of month, month and day of week. "0 2 * * *"
+      means every day at 02:00.
+
+
+      In apps, schedulers like **Celery beat**, Spring's Scheduled
+      annotation, Kubernetes CronJobs or cloud schedulers trigger jobs. With
+      several servers, make sure a job runs **once**, not once per server.
+    tools: [linux, spring, kubernetes]
+
+  - id: web.backend.background-jobs#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Processing a video upload
+    intro: >
+      A Django app uses Celery with Redis as the queue.
+    steps:
+      - text: "The upload request saves the file to S3 and enqueues transcode(991)."
+        state: "response: 202 Accepted"
+      - text: "A Celery worker picks up the job and starts transcoding."
+        state: "status: processing"
+      - text: "The worker crashes halfway. The job wasn't acknowledged, so it's redelivered."
+        state: "retry 1"
+      - text: "The second attempt overwrites partial output and finishes; status becomes ready."
+        state: "done, idempotent ✓"
+    takeaway: >
+      The user waited one second, the crash cost nothing, and the retry was
+      safe because the job was idempotent.
+    tools: [django, redis, aws-s3]
+
+  - id: web.backend.background-jobs#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Tools**: Celery (Python), BullMQ (Node.js), Sidekiq (Ruby), Spring
+        with RabbitMQ or Kafka, AWS SQS with Lambda.
+
+      - **Typical jobs**: emails, PDFs, image processing, webhooks out, data
+        imports, AI calls.
+
+      - **Monitor queue length**: a growing backlog means workers can't keep
+        up.
+
+      - **Pass IDs, not big objects**, in job messages; load fresh data in the
+        worker.
+
+      - **202 Accepted** is the right status for "queued for later".
+    tools: [redis, rabbitmq, aws-sqs, kafka, aws-lambda]
+
+  - id: web.backend.background-jobs#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Slow work goes to **background jobs** via a **queue**.
+
+      - **Workers** process jobs, with **retries** and dead-letter queues.
+
+      - Jobs must be **idempotent**.
+
+      - **cron** and schedulers run periodic jobs; ensure they run once.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.background-jobs#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a background job queue?
+    back: >
+      A system where the app **enqueues tasks** and separate **worker
+      processes** run them later, outside the user's request.
+    deeper: >
+      Queues like Redis, RabbitMQ or SQS hold the jobs. Workers retry
+      failures with backoff and move repeated failures to a dead-letter queue.
+    teach: web.backend.background-jobs#02
+
+  - id: web.backend.background-jobs#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must background jobs be idempotent?
+    back: >
+      Jobs can run **more than once** after crashes or retries, so repeating
+      one must not cause double effects like two charges or two emails.
+    deeper: >
+      Use unique job IDs, check whether work is already done, or use upserts
+      so a second run changes nothing.
+    teach: web.backend.background-jobs#02
+
+  - id: web.backend.background-jobs#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A cron job defined on each of 4 app servers runs the nightly report once.
+    answer: false
+    explain: >
+      It runs on every server, four times. Use a single scheduler or a lock so
+      it runs once.
+    teach: web.backend.background-jobs#03
+
+  - id: web.backend.background-jobs#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does the cron expression "0 2 * * *" mean?
+    options:
+      - "Every 2 minutes"
+      - "Every day at 02:00"
+      - "At minute 2 of every hour"
+      - "Every 2 days"
+    answer: 1
+    explain: >
+      Fields are minute, hour, day of month, month, day of week: minute 0 of
+      hour 2, every day.
+    teach: web.backend.background-jobs#03

@@ -1,0 +1,183 @@
+concept: web.backend.validation-errors
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 9457 — Problem Details for HTTP APIs"
+  - "FastAPI docs — Request body validation (Pydantic); Spring docs — Bean Validation"
+  - "OWASP — Input Validation Cheat Sheet; Error Handling Cheat Sheet"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.validation-errors#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Quantity minus five
+    body: >
+      Someone sends an order with quantity -5 and the refund logic pays them.
+      Another request has no email field, and the server answers with a
+      500 error and a stack trace showing your database password.
+
+
+      Good APIs **validate every input** at the door and answer bad requests
+      with **clear, safe error responses**: the right status code and a
+      message the client can act on, never internals.
+    tools: [fastapi, spring]
+
+  - id: web.backend.validation-errors#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Validate at the boundary
+    body: >
+      Check input as soon as it enters, before any logic runs:
+
+      - **Type and shape**: is quantity a number, is email present?
+
+      - **Ranges and formats**: quantity from 1 to 100, a valid date.
+
+      - **Business rules**: the coupon exists and hasn't expired.
+
+
+      Prefer **allow-lists** (what is valid) over block-lists. Reject with a
+      **4xx** status, usually **400 Bad Request** or **422 Unprocessable
+      Content**.
+
+
+      Frameworks make this declarative: **Pydantic** models in FastAPI, **Bean
+      Validation** annotations in Spring, **Zod** in Node.js.
+    tools: [fastapi, spring, nodejs]
+
+  - id: web.backend.validation-errors#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Good error responses
+    body: >
+      A good error response has:
+
+      - the **right status**: 400/422 invalid input, 401 not logged in, 403
+        not allowed, 404 not found, 409 conflict, 500 our fault;
+
+      - a **consistent JSON body**: a machine-readable code, a human message,
+        and field-level details;
+
+      - **no internals**: no stack traces, SQL or file paths to clients. Log
+        them on the server with a request ID instead.
+
+
+      **RFC 9457 Problem Details** is a standard JSON format for errors, with
+      type, title, status and detail fields.
+    tools: [fastapi]
+
+  - id: web.backend.validation-errors#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A bad order request
+    intro: >
+      A client posts an order with quantity -5 and no email to a FastAPI endpoint.
+    steps:
+      - text: "Pydantic checks the body against the Order model before the handler runs."
+        state: "2 problems found"
+      - text: "FastAPI returns 422 listing quantity (must be ≥ 1) and email (required)."
+        state: "client knows what to fix"
+      - text: "The client fixes both; a later bug raises an exception in the service."
+        state: "unexpected error"
+      - text: "An error handler logs the trace with request ID ab12 and returns 500 with just that ID."
+        state: "safe 500, debuggable ✓"
+    takeaway: >
+      Clients get actionable 4xx details for their mistakes and a safe 500
+      for ours.
+    tools: [fastapi]
+
+  - id: web.backend.validation-errors#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Validate on the backend even if the frontend does**: anyone can call
+        your API directly.
+
+      - **Global exception handlers**: Spring's ControllerAdvice, FastAPI
+        exception handlers, Express error middleware keep responses
+        consistent.
+
+      - **Don't leak existence**: login errors say "invalid email or password",
+        not which one was wrong.
+
+      - **Debug mode off** in production: Django and Flask debug pages expose
+        secrets.
+    tools: [spring, fastapi, express, django]
+
+  - id: web.backend.validation-errors#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Validate all input at the boundary**, on the server.
+
+      - Use **allow-lists**; reject with **400 or 422**.
+
+      - Consistent JSON errors with the **right status**.
+
+      - **Never leak internals**; log with a request ID.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.validation-errors#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What should a good API error response contain?
+    back: >
+      The **correct status code**, a **consistent JSON body** with a code and
+      human message (plus field details), and **no internal details**.
+    deeper: >
+      RFC 9457 Problem Details is a standard format. Stack traces and SQL
+      belong in server logs, linked by a request ID.
+    teach: web.backend.validation-errors#03
+
+  - id: web.backend.validation-errors#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must the backend validate input even when the frontend already does?
+    back: >
+      Clients can be **bypassed**: anyone can send requests straight to the
+      API with any data.
+    deeper: >
+      Frontend validation is for user experience; backend validation is for
+      correctness and security.
+    teach: web.backend.validation-errors#05
+
+  - id: web.backend.validation-errors#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Returning the full stack trace in a 500 response helps clients and is safe.
+    answer: false
+    explain: >
+      Traces reveal code paths, libraries and sometimes secrets. Log them
+      server-side and return a request ID.
+    teach: web.backend.validation-errors#03
+
+  - id: web.backend.validation-errors#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A request's JSON has quantity set to "ten" instead of a number. Which status fits?
+    options:
+      - "200 OK"
+      - "400 Bad Request or 422 Unprocessable Content"
+      - "500 Internal Server Error"
+      - "404 Not Found"
+    answer: 1
+    explain: >
+      The client sent invalid input, which is a 4xx error, not a server
+      failure.
+    teach: web.backend.validation-errors#02

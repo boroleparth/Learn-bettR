@@ -1,0 +1,186 @@
+concept: web.backend.web-vs-app-server
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "NGINX docs — Beginner's Guide; Reverse proxy; Serving static content"
+  - "Gunicorn docs — Deploying Gunicorn (behind Nginx)"
+  - "Apache Tomcat documentation — Introduction"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.web-vs-app-server#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two servers in front of your code
+    body: >
+      Deploy a Django or Spring app properly and you usually end up with
+      **two** servers: Nginx in front, and something like Gunicorn or Tomcat
+      behind it running your code. Why not just one?
+
+
+      They do different jobs. A **web server** is a fast, tough front door
+      for HTTP traffic. An **application server** runs your code. Knowing
+      the split explains most deployment diagrams and many "502 Bad Gateway"
+      errors.
+    tools: [nginx]
+    see: [net.infra.proxy-vs-reverse-proxy]
+
+  - id: web.backend.web-vs-app-server#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Web server
+    body: >
+      A **web server** like **Nginx**, Apache httpd or Caddy:
+
+      - serves **static files** (HTML, CSS, images) extremely fast;
+
+      - terminates **TLS** (HTTPS);
+
+      - acts as a **reverse proxy**: forwards dynamic requests to app
+        servers, and can load-balance across several;
+
+      - handles thousands of slow client connections, compression, caching,
+        rate limits.
+
+
+      It doesn't run your business logic.
+    tools: [nginx]
+
+  - id: web.backend.web-vs-app-server#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Application server
+    body: >
+      An **application server** runs your code and turns HTTP requests into
+      calls to it:
+
+      - **Python**: Gunicorn or uWSGI (WSGI apps like Django), Uvicorn (ASGI
+        apps like FastAPI).
+
+      - **Java**: Tomcat, Jetty or Undertow, often embedded inside a Spring
+        Boot jar.
+
+      - **Node.js**: your app itself listens on a port.
+
+
+      It focuses on running logic, talking to databases and returning
+      responses, and usually listens only on a private port behind the web
+      server.
+    tools: [django, fastapi, spring, nodejs]
+
+  - id: web.backend.web-vs-app-server#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A request through both
+    intro: >
+      A Django site runs behind Nginx on one server.
+    steps:
+      - text: "A browser requests /static/logo.png over HTTPS. Nginx decrypts TLS."
+        state: "Nginx: TLS done"
+      - text: "Nginx finds logo.png on disk and returns it directly."
+        state: "static: served by Nginx"
+      - text: "Next, /orders arrives. Nginx proxies it to Gunicorn on port 8000."
+        state: "dynamic: forwarded"
+      - text: "Gunicorn's worker runs the Django view, queries the database and returns HTML."
+        state: "response via Nginx ✓"
+    takeaway: >
+      Nginx handled TLS and static files; the app server spent its time only
+      on real application work.
+    tools: [nginx, django]
+
+  - id: web.backend.web-vs-app-server#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **502 Bad Gateway** from Nginx usually means the app server behind it
+        is down or crashed; **504** means it took too long.
+
+      - **Cloud setups** often replace Nginx with a managed load balancer (AWS
+        ALB) plus a CDN.
+
+      - **Kubernetes** uses an ingress controller, often Nginx-based, as the
+        front door.
+
+      - **Static assets** are often moved entirely to a CDN.
+
+      - Spring Boot's embedded Tomcat means one jar runs as its own app
+        server.
+    tools: [nginx, aws-elb, kubernetes, spring]
+
+  - id: web.backend.web-vs-app-server#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Web server** (Nginx): static files, TLS, reverse proxy.
+
+      - **App server** (Gunicorn, Uvicorn, Tomcat): runs your code.
+
+      - Web server **forwards dynamic requests** to the app server.
+
+      - **502** = app server unreachable; **504** = too slow.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.web-vs-app-server#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a web server and an application server?
+    back: >
+      A **web server** (Nginx) handles HTTP connections, TLS, static files and
+      proxying. An **application server** (Gunicorn, Tomcat) runs your app's
+      code.
+    deeper: >
+      The web server sits in front and forwards dynamic requests to the app
+      server, which usually listens only on a private port.
+    teach: web.backend.web-vs-app-server#03
+
+  - id: web.backend.web-vs-app-server#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why put Nginx in front of an app server?
+    back: >
+      It serves static files and TLS **far more efficiently**, absorbs slow
+      clients, and can **load-balance** across app servers.
+    deeper: >
+      This frees the app server's limited workers to spend time only on
+      application logic.
+    teach: web.backend.web-vs-app-server#04
+
+  - id: web.backend.web-vs-app-server#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A 502 Bad Gateway error means Nginx itself has crashed.
+    answer: false
+    explain: >
+      Nginx is answering; it couldn't get a valid response from the app
+      server behind it.
+    teach: web.backend.web-vs-app-server#05
+
+  - id: web.backend.web-vs-app-server#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which runs a FastAPI application?
+    options:
+      - "Nginx"
+      - "Uvicorn"
+      - "Tomcat"
+      - "Cloudflare"
+    answer: 1
+    explain: >
+      Uvicorn is an ASGI application server for Python async frameworks like
+      FastAPI.
+    teach: web.backend.web-vs-app-server#03

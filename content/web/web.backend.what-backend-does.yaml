@@ -1,0 +1,164 @@
+concept: web.backend.what-backend-does
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Server-side website programming: Introduction"
+  - "Martin Kleppmann — Designing Data-Intensive Applications, ch. 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.what-backend-does#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: What happens after you tap Pay
+    body: >
+      You tap "Pay" in a food app. In under two seconds: your identity is
+      checked, the restaurant's menu prices are confirmed, a card is charged,
+      an order is saved, the restaurant's tablet pings, a delivery partner is
+      assigned and a receipt email is queued.
+
+
+      You saw a spinner and a tick. Everything else happened on the
+      **backend**: the code and services that hold the data, enforce the
+      rules and talk to the outside world. It's where most software jobs
+      live.
+    tools: [nodejs, spring]
+
+  - id: web.backend.what-backend-does#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The backend's jobs
+    body: >
+      - **Expose APIs**: endpoints that clients call over HTTP.
+
+      - **Authenticate and authorise**: who is this, and are they allowed?
+
+      - **Validate input**: never trust what clients send.
+
+      - **Business logic**: prices, discounts, stock, rules.
+
+      - **Store and query data**: databases, caches, file storage.
+
+      - **Integrate**: payment providers, email, SMS, maps.
+
+      - **Background work**: emails, reports, retries, scheduled jobs.
+
+      - **Stay up**: handle many users at once, log, monitor, recover.
+    tools: [postgresql, redis]
+
+  - id: web.backend.what-backend-does#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Handling POST /orders
+    intro: >
+      The app sends the cart and a payment token to the backend.
+    steps:
+      - text: "Auth: the session cookie identifies user 512; they may place orders."
+        state: "who: user 512 ✓"
+      - text: "Validation and logic: items exist, prices come from the database, not the client."
+        state: "total: ₹640 (server's figure)"
+      - text: "The payment provider's API charges the card; the order row is saved in one transaction."
+        state: "paid + saved"
+      - text: "A message to the queue triggers the receipt email and restaurant ping later."
+        state: "background work queued"
+      - text: "Response 201 Created with the order ID."
+        state: "client shows ✓"
+    takeaway: >
+      One request touched auth, rules, a database, a third-party API and a
+      queue. That's typical backend work.
+    tools: [postgresql, kafka]
+
+  - id: web.backend.what-backend-does#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Stacks**: Java/Spring Boot (banks, large Indian IT firms), Node.js,
+        Python (Django, FastAPI), Go, .NET.
+
+      - **Common pieces**: PostgreSQL or MySQL, Redis cache, a queue like
+        Kafka or RabbitMQ, object storage like S3.
+
+      - **Day-to-day tasks**: add an endpoint, write a migration, fix a slow
+        query, handle a webhook, write tests.
+
+      - **Monoliths vs microservices**: one deployable app, or many small
+        services; most teams start with a monolith.
+    tools: [spring, nodejs, django, fastapi, redis]
+
+  - id: web.backend.what-backend-does#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - The backend owns **data, rules and integrations**.
+
+      - It exposes **APIs**, checks **auth**, **validates** input.
+
+      - It talks to **databases, caches, queues, third parties**.
+
+      - It must be **secure, reliable and scalable**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.what-backend-does#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Name the main responsibilities of a web backend.
+    back: >
+      Exposing **APIs**, **authentication and authorisation**, **validation**,
+      **business logic**, **data storage**, **third-party integrations** and
+      **background jobs**.
+    deeper: >
+      It also has to stay available and fast under load, with logging and
+      monitoring. The frontend shows results; the backend is the source of
+      truth.
+    teach: web.backend.what-backend-does#02
+
+  - id: web.backend.what-backend-does#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does the backend recompute an order's total instead of trusting the client's?
+    back: >
+      Clients can be **tampered with**; only the server's prices and rules can
+      be trusted.
+    deeper: >
+      An attacker could send a total of 1 rupee. The backend looks up real
+      prices and applies discounts itself.
+    teach: web.backend.what-backend-does#03
+
+  - id: web.backend.what-backend-does#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If the frontend validates a form, the backend doesn't need to.
+    answer: false
+    explain: >
+      Anyone can call the API directly, skipping the frontend. The backend
+      must always validate.
+    teach: web.backend.what-backend-does#02
+
+  - id: web.backend.what-backend-does#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Sending a receipt email after an order is best done how?
+    options:
+      - "Inside the request, before responding"
+      - "As a background job via a queue"
+      - "By the frontend"
+      - "Never"
+    answer: 1
+    explain: >
+      Background jobs keep the response fast and can retry if the email
+      service is down.
+    teach: web.backend.what-backend-does#03

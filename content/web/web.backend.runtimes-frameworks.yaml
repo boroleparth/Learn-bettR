@@ -1,0 +1,180 @@
+concept: web.backend.runtimes-frameworks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Node.js docs — About Node.js; Spring Boot reference documentation"
+  - "Django docs — Design philosophies; FastAPI docs — Features"
+  - "Stack Overflow Developer Survey 2024 — Web frameworks and technologies"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.runtimes-frameworks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Nobody writes HTTP by hand
+    body: >
+      You could write a backend from scratch: open a socket, parse raw HTTP
+      text, match URLs, read JSON, handle errors. It would take weeks and be
+      full of security holes.
+
+
+      Instead, you pick a **runtime** (what runs your code, like the JVM or
+      Node.js) and a **framework** (Spring Boot, Express, Django, FastAPI)
+      that handles the plumbing. Job listings are often framework-first, so
+      it helps to know what each is known for.
+    tools: [nodejs, spring, django, fastapi]
+
+  - id: web.backend.runtimes-frameworks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Runtimes and frameworks
+    body: >
+      - A **runtime** executes your language: the **JVM** for Java and
+        Kotlin, **Node.js** (V8) for JavaScript and TypeScript, CPython for
+        Python, the Go runtime.
+
+      - A **framework** gives structure: routing, request parsing,
+        validation, database access, security, testing helpers.
+
+      - **Minimal** frameworks (Express, Flask, FastAPI) give a small core;
+        you choose the rest.
+
+      - **Batteries-included** frameworks (Django, Spring Boot, Rails) bundle
+        ORM, auth, admin and conventions.
+    tools: [java, jvm, nodejs, python, go]
+
+  - id: web.backend.runtimes-frameworks#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The popular choices
+    body: >
+      - **Spring Boot** (Java): huge in banks, enterprises and Indian IT
+        services; dependency injection, strong ecosystem.
+
+      - **Express** and **NestJS** (Node.js): one language across front and
+        back end; non-blocking I/O suits many connections.
+
+      - **Django** (Python): ORM, admin panel and auth built in; fast to build
+        with.
+
+      - **FastAPI** (Python): modern, async, automatic validation and API docs
+        from type hints; popular for AI and ML services.
+
+      - **Go** (net/http, Gin): small, fast binaries; common in
+        infrastructure.
+    tools: [spring, express, nodejs, django, fastapi]
+
+  - id: web.backend.runtimes-frameworks#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Picking a stack for a project
+    intro: >
+      A small team is building a booking API that will also serve an ML price model.
+    steps:
+      - text: "The ML model is in Python, so Python avoids a second language."
+        state: "language: Python"
+      - text: "They need typed request validation and auto-generated docs."
+        state: "candidate: FastAPI"
+      - text: "Django would add an admin panel, but they don't need one."
+        state: "Django: not needed"
+      - text: "They pick FastAPI with SQLAlchemy and PostgreSQL."
+        state: "stack chosen ✓"
+    takeaway: >
+      Choose by team skills, ecosystem and project needs, not by hype.
+    tools: [fastapi, sqlalchemy, postgresql]
+
+  - id: web.backend.runtimes-frameworks#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Learn one deeply**: Spring Boot or Node.js/Express are the most
+        common fresher interview stacks in India.
+
+      - **Concepts transfer**: routing, middleware, ORM and dependency
+        injection look similar across frameworks.
+
+      - **Performance** differences rarely matter early; database queries
+        usually dominate.
+
+      - **Hiring** often decides: teams choose stacks they can staff.
+    tools: [spring, express]
+
+  - id: web.backend.runtimes-frameworks#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Runtime** runs the language (JVM, Node.js, CPython).
+
+      - **Framework** handles routing, parsing, validation, data access.
+
+      - **Minimal** (Express, FastAPI) vs **batteries-included** (Django,
+        Spring Boot).
+
+      - Choose by **team, ecosystem, needs**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.runtimes-frameworks#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a runtime and a framework?
+    back: >
+      A **runtime** executes code in a language (JVM, Node.js). A
+      **framework** is a library structure on top that handles routing,
+      parsing, validation and more.
+    deeper: >
+      Express runs on the Node.js runtime; Spring Boot runs on the JVM.
+      Frameworks save you from writing HTTP plumbing and common security
+      pieces yourself.
+    teach: web.backend.runtimes-frameworks#02
+
+  - id: web.backend.runtimes-frameworks#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might a team choose a batteries-included framework like Django?
+    back: >
+      It ships **ORM, auth, admin and conventions** built in, so common
+      features are fast to build and consistent.
+    deeper: >
+      The trade-off is less flexibility than a minimal framework, where you
+      choose each piece yourself.
+    teach: web.backend.runtimes-frameworks#02
+
+  - id: web.backend.runtimes-frameworks#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Choosing the fastest framework in benchmarks is the most important backend decision.
+    answer: false
+    explain: >
+      Database and network time usually dominate. Team skills and ecosystem
+      matter more.
+    teach: web.backend.runtimes-frameworks#05
+
+  - id: web.backend.runtimes-frameworks#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which framework runs on the JVM?
+    options:
+      - "Express"
+      - "Spring Boot"
+      - "FastAPI"
+      - "Django"
+    answer: 1
+    explain: >
+      Spring Boot is Java (JVM). Express is Node.js; FastAPI and Django are
+      Python.
+    teach: web.backend.runtimes-frameworks#03

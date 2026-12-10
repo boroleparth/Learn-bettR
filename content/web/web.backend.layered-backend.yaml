@@ -1,0 +1,162 @@
+concept: web.backend.layered-backend
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — Patterns of Enterprise Application Architecture (2002): Service Layer, Repository"
+  - "Spring Framework docs — @Controller, @Service, @Repository stereotypes"
+  - "Martin Fowler — PresentationDomainDataLayering (martinfowler.com/bliki)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.layered-backend#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Everything in one function
+    body: >
+      A beginner's endpoint does it all in one place: parse JSON, check the
+      discount rules, write raw SQL, call the payment API, format the reply.
+      It works, until you need the same discount rule in a nightly job, or
+      want to test it without a database, or switch databases.
+
+
+      Most backends split code into **layers**: **controller**, **service**
+      and **repository**. Each has one job, and changes in one rarely ripple
+      into the others.
+    tools: [spring]
+    see: [oop.patterns.architectural.mvc]
+
+  - id: web.backend.layered-backend#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three layers
+    body: >
+      - **Controller** (web layer): speaks HTTP. Parses input, calls a
+        service, turns the result into a response and status code. No
+        business rules.
+
+      - **Service** (business layer): the **rules**: pricing, permissions,
+        workflows, transactions. Knows nothing about HTTP.
+
+      - **Repository** (data layer): **reads and writes data**: queries,
+        ORM calls. Knows nothing about business rules.
+
+
+      Dependencies point **one way**: controller → service → repository.
+      Data often moves between layers as **DTOs** (data transfer objects).
+    tools: [spring]
+
+  - id: web.backend.layered-backend#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Applying a coupon, layer by layer
+    intro: >
+      POST /orders/7/coupon with code FEST20 arrives at a Spring Boot app.
+    steps:
+      - text: "Controller: reads order 7 and FEST20, calls orderService.applyCoupon."
+        state: "HTTP → method call"
+      - text: "Service: checks the coupon is valid, unused and the order is over ₹500."
+        state: "rules enforced"
+      - text: "Repository: loads the order and saves the new total in one transaction."
+        state: "data saved"
+      - text: "Controller: returns 200 with the updated order as JSON."
+        state: "response ✓"
+    takeaway: >
+      The coupon rule lives only in the service, so a nightly job or a test
+      can call it without HTTP or a real database.
+    tools: [spring]
+
+  - id: web.backend.layered-backend#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Spring** marks classes as Controller, Service and Repository, and
+        **dependency injection** wires them together.
+
+      - **Testing**: unit-test services with a fake repository; test
+        controllers with a mocked service.
+
+      - **Django** calls this views, services (by convention) and models;
+        NestJS has controllers, providers and repositories.
+
+      - **Don't over-layer** tiny apps: a pass-through service that only
+        calls the repository adds little.
+
+      - **Clean/hexagonal architecture** takes the idea further, keeping the
+        core free of frameworks.
+    tools: [spring, django]
+
+  - id: web.backend.layered-backend#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Controller**: HTTP in and out.
+
+      - **Service**: business rules and transactions.
+
+      - **Repository**: data access.
+
+      - Dependencies flow **one way**; layers are testable alone.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.layered-backend#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does each layer do in a controller-service-repository backend?
+    back: >
+      **Controller**: handles HTTP. **Service**: applies business rules.
+      **Repository**: reads and writes data.
+    deeper: >
+      Calls flow controller to service to repository. Each layer can change
+      or be tested independently; DTOs often carry data between them.
+    teach: web.backend.layered-backend#02
+
+  - id: web.backend.layered-backend#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep business rules out of controllers?
+    back: >
+      So the rules can be **reused** by other entry points (jobs, queues) and
+      **tested without HTTP**.
+    deeper: >
+      Rules buried in a controller must be duplicated elsewhere or tested
+      through slow HTTP tests.
+    teach: web.backend.layered-backend#03
+
+  - id: web.backend.layered-backend#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A repository should decide whether a customer qualifies for a discount.
+    answer: false
+    explain: >
+      That's a business rule, which belongs in the service. Repositories only
+      access data.
+    teach: web.backend.layered-backend#02
+
+  - id: web.backend.layered-backend#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where should code that maps an exception to a 404 response live?
+    options:
+      - "Repository"
+      - "Service"
+      - "Controller or web error handler"
+      - "Database"
+    answer: 2
+    explain: >
+      HTTP status codes are web-layer concerns; services shouldn't know about
+      HTTP.
+    teach: web.backend.layered-backend#02

@@ -1,0 +1,187 @@
+concept: web.backend.config-env
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "The Twelve-Factor App (12factor.net) — I. Codebase; III. Config; X. Dev/prod parity"
+  - "Spring Boot docs — Externalized Configuration"
+  - "Pydantic Settings docs"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.config-env#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One build, many environments
+    body: >
+      Your backend runs on your laptop, in CI, on staging and in production.
+      Each needs a different database URL, different API keys, different log
+      levels. If those values live in the code, every environment needs a
+      different build, and secrets end up in Git.
+
+
+      The **Twelve-Factor App**, a guide written by Heroku engineers in 2011,
+      sets the rule most teams follow: **keep config in the environment**,
+      separate from code.
+    tools: [github]
+    see: [eng.linux.env-vars]
+
+  - id: web.backend.config-env#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What counts as config
+    body: >
+      **Config** is anything that **varies between deploys**:
+
+      - database and cache URLs;
+
+      - credentials and API keys;
+
+      - external service endpoints;
+
+      - feature flags and log levels.
+
+
+      Not config: things that are the same everywhere, like your routes or
+      business rules. They belong in code.
+
+
+      Twelve-Factor test: could you **open-source the code right now** without
+      leaking any credentials? If yes, config is properly separated.
+    tools: [github]
+
+  - id: web.backend.config-env#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Loading config at startup
+    intro: >
+      A FastAPI service uses Pydantic Settings to load its config.
+    steps:
+      - text: "A Settings class declares database_url, stripe_key and log_level with types."
+        state: "config schema defined"
+      - text: "Locally, values come from a git-ignored .env file."
+        state: "dev: local DB"
+      - text: "In production, Kubernetes injects the same names as env vars from a Secret."
+        state: "prod: prod DB"
+      - text: "A missing stripe_key fails startup with a clear error, not a crash hours later."
+        state: "fail fast ✓"
+    takeaway: >
+      Typed, validated config from the environment: one image, many
+      environments, and mistakes caught at startup.
+    tools: [fastapi, kubernetes]
+
+  - id: web.backend.config-env#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Other twelve-factor ideas
+    body: >
+      The guide's other factors shape modern backends too:
+
+      - **One codebase**, many deploys.
+
+      - **Explicit dependencies** in a manifest and lockfile.
+
+      - **Stateless processes**: keep sessions and files in backing services,
+        so any instance can serve any request.
+
+      - **Backing services** (database, cache, queue) are attached resources,
+        swappable by changing a URL.
+
+      - **Logs as streams** to stdout.
+
+      - **Dev/prod parity**: keep environments similar.
+    tools: [docker]
+
+  - id: web.backend.config-env#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Spring Boot** reads application.yml, profiles and env vars, with env
+        vars overriding files.
+
+      - **Node.js**: dotenv locally; the platform sets env vars in production.
+
+      - **Secrets** go to a manager (AWS Secrets Manager, Vault, Kubernetes
+        Secrets), injected as env vars or files.
+
+      - **Commit a .env.example** listing variable names without values, so
+        teammates know what to set.
+
+      - **Validate config at startup** and fail fast.
+    tools: [spring, nodejs, aws, kubernetes]
+
+  - id: web.backend.config-env#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Config = what **varies between deploys**.
+
+      - Keep it in the **environment**, not code; secrets out of Git.
+
+      - **Validate config at startup**; fail fast.
+
+      - Twelve-factor: stateless processes, logs to stdout, parity.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.config-env#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Twelve-Factor App say about config?
+    back: >
+      Store config, anything that varies between deploys, in **environment
+      variables**, strictly separate from code.
+    deeper: >
+      The test: you could open-source the codebase without exposing any
+      credentials. One build then runs in every environment.
+    teach: web.backend.config-env#02
+
+  - id: web.backend.config-env#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why validate configuration at startup?
+    back: >
+      A missing or malformed value **fails immediately** with a clear error,
+      instead of crashing later in the middle of user requests.
+    deeper: >
+      Typed settings classes (Pydantic Settings, Spring's ConfigurationProperties)
+      check every variable when the app boots.
+    teach: web.backend.config-env#03
+
+  - id: web.backend.config-env#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Business rules like "free shipping over ₹500" should be stored as environment variables.
+    answer: false
+    explain: >
+      Config is what varies between deploys. A rule that's the same
+      everywhere belongs in code (or a database if staff edit it).
+    teach: web.backend.config-env#02
+
+  - id: web.backend.config-env#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: How do teammates learn which env vars a project needs, without seeing real secrets?
+    options:
+      - "Commit the real .env file"
+      - "Commit a .env.example with names but no values"
+      - "Hard-code defaults for everything"
+      - "Ask in chat each time"
+    answer: 1
+    explain: >
+      A template file documents the variables while real values stay out of
+      Git.
+    teach: web.backend.config-env#05

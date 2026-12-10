@@ -1,0 +1,167 @@
+concept: web.backend.middleware
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Express docs — Using middleware; Writing middleware"
+  - "Django docs — Middleware"
+  - "Spring Security reference — Servlet filter chain"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.backend.middleware#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Airport security for requests
+    body: >
+      Before you board a plane, you pass check-in, ID check, security and
+      boarding-pass scan, in order. Each checkpoint does one job, and any of
+      them can stop you.
+
+
+      Backends do the same for every request: log it, check the login, parse
+      the JSON, enforce rate limits, and only then run your route handler.
+      Those reusable checkpoints are called **middleware**, and every
+      framework has them.
+    tools: [express]
+
+  - id: web.backend.middleware#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A chain of functions
+    body: >
+      **Middleware** is a function that sits **between the incoming request
+      and your handler**. Each one can:
+
+      - read or change the **request** (attach the logged-in user, parse the
+        body);
+
+      - **stop** the chain early and respond itself (401 Unauthorized, 429 Too
+        Many Requests);
+
+      - **pass control** to the next middleware;
+
+      - run code **after** the handler, on the way back out (add headers, log
+        the response time).
+
+
+      They run **in the order they're registered**, so order matters.
+    tools: [express]
+
+  - id: web.backend.middleware#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One request through the chain
+    intro: >
+      An Express API registers logger, JSON parser, auth and rate limiter, then routes.
+    steps:
+      - text: "Logger records POST /orders and the start time, then calls next."
+        state: "logged"
+      - text: "The JSON parser reads the body into an object, then calls next."
+        state: "body parsed"
+      - text: "Auth verifies the token and attaches user 512 to the request."
+        state: "user attached"
+      - text: "The rate limiter sees 3 requests this minute, under the limit of 60, and calls next."
+        state: "allowed"
+      - text: "The handler creates the order; on the way out the logger records 201 in 84 ms."
+        state: "201 Created ✓"
+    takeaway: >
+      The handler only did its real job. Logging, parsing, auth and limits
+      were shared middleware.
+    tools: [express]
+
+  - id: web.backend.middleware#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Common middleware**: CORS, body parsing, compression, sessions,
+        auth, rate limiting, request IDs, security headers (Helmet in
+        Express).
+
+      - **Error-handling middleware** catches exceptions and returns a clean
+        JSON error.
+
+      - **Spring** uses servlet **filters** and interceptors; Spring Security
+        is a filter chain.
+
+      - **Django** and **FastAPI** have middleware classes and functions.
+
+      - **Order bugs**: auth placed after the route, or a body parser after
+        a handler that needs the body.
+    tools: [express, spring, django, fastapi]
+
+  - id: web.backend.middleware#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Middleware runs **between request and handler**.
+
+      - It can modify the request, **short-circuit** with a response, or pass
+        on.
+
+      - Runs **in registration order**; order matters.
+
+      - Used for **logging, parsing, auth, CORS, rate limits, errors**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.backend.middleware#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is middleware in a web framework?
+    back: >
+      A function in a **chain that every request passes through** before (and
+      after) the route handler, used for shared concerns.
+    deeper: >
+      Middleware can modify the request, respond early (like 401 or 429) or
+      pass control on. Logging, auth, CORS, parsing and error handling are
+      typical uses.
+    teach: web.backend.middleware#02
+
+  - id: web.backend.middleware#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why implement authentication as middleware instead of in each handler?
+    back: >
+      It's written **once** and applied to every protected route, so no
+      handler can forget it.
+    deeper: >
+      Handlers then simply read the user that the middleware attached to the
+      request.
+    teach: web.backend.middleware#03
+
+  - id: web.backend.middleware#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The order in which middleware is registered doesn't matter.
+    answer: false
+    explain: >
+      Middleware runs in order. Auth registered after a route won't protect
+      it.
+    teach: web.backend.middleware#02
+
+  - id: web.backend.middleware#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A client exceeds 60 requests a minute. What should rate-limiting middleware do?
+    options:
+      - "Pass the request on anyway"
+      - "Respond 429 Too Many Requests without calling the handler"
+      - "Crash the server"
+      - "Respond 200 with no body"
+    answer: 1
+    explain: >
+      Middleware can short-circuit the chain and respond directly.
+    teach: web.backend.middleware#02
