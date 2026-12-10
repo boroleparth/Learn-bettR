@@ -1,0 +1,204 @@
+concept: dbms.transactions.optimistic-pessimistic
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — SELECT (The Locking Clause: FOR UPDATE)"
+  - "Hibernate ORM User Guide — Locking (optimistic @Version, pessimistic)"
+  - "Kung & Robinson — On Optimistic Methods for Concurrency Control (ACM TODS, 1981)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.optimistic-pessimistic#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two editors, one document
+    body: >
+      Two support agents open the same customer record. Both edit the
+      address and press Save. The second save silently wipes out the first.
+
+
+      There are two ways to stop this. Be **pessimistic**: lock the record
+      when the first agent opens it, so the second must wait. Or be
+      **optimistic**: let both edit, but at save time **check** whether
+      someone else changed it first. Every app that handles concurrent edits
+      picks one.
+    see: [dbms.transactions.read-phenomena]
+
+  - id: dbms.transactions.optimistic-pessimistic#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Pessimistic concurrency control
+    body: >
+      **Pessimistic** control assumes conflicts are **likely**, so it
+      **locks first**.
+
+
+      `SELECT … FOR UPDATE` reads rows and takes **exclusive locks** on them
+      at once. Any other transaction that tries to lock or update those rows
+      waits until you commit.
+
+
+      - Conflicts can't happen: the second transaction simply waits.
+
+      - But waiting costs throughput, and locks held too long, or taken in
+        different orders, can cause **deadlocks**.
+
+
+      Good for short transactions on **hot rows**: stock counts, seat
+      bookings, account balances.
+    see: [dbms.transactions.locking]
+
+  - id: dbms.transactions.optimistic-pessimistic#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Optimistic concurrency control
+    body: >
+      **Optimistic** control assumes conflicts are **rare**, so it takes **no
+      locks** and checks at write time.
+
+
+      Each row has a **version** column. You read the row with its version,
+      say 7. When saving, you update only if the version is **still 7**, and
+      set it to 8.
+
+      - If 1 row is updated: no one interfered. Done.
+
+      - If 0 rows are updated: someone saved first. **Reload and retry**, or
+        tell the user.
+
+
+      No waiting and no lock-holding, which suits long user edits and
+      web forms.
+
+  - id: dbms.transactions.optimistic-pessimistic#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The two agents, optimistically
+    intro: >
+      Customer 7 has version 3. Agents A and B both open the record.
+    steps:
+      - text: "A and B both load the record."
+        state: "A: v3 · B: v3"
+      - text: "A saves: update where version is 3, and set version to 4. One row changes."
+        state: "saved · row now v4 ✓"
+      - text: "B saves: update where version is 3. The row is now v4, so zero rows change."
+        state: "0 rows · conflict detected"
+      - text: "B's app reloads the record and shows B the new address."
+        state: "B: v4 · nothing lost ✓"
+    takeaway: >
+      The version check turns a silent overwrite into a visible conflict that
+      the app can handle.
+
+  - id: dbms.transactions.optimistic-pessimistic#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Hibernate/JPA**: add a field marked `@Version` and every update
+        checks it, throwing an exception on conflict.
+
+      - **Pessimistic**: `SELECT … FOR UPDATE` in PostgreSQL and MySQL;
+        `SKIP LOCKED` lets job-queue workers grab rows others haven't
+        locked.
+
+      - **REST APIs** do optimistic control with HTTP **ETag** and
+        **If-Match** headers.
+
+      - Rule of thumb: optimistic when conflicts are rare; pessimistic when
+        many users fight over the same rows.
+    tools: [hibernate, postgresql, mysql]
+
+  - id: dbms.transactions.optimistic-pessimistic#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Pessimistic vs optimistic
+    columns: [Pessimistic, Optimistic]
+    rows:
+      - [Assumes conflicts are, "Likely", "Rare"]
+      - [Mechanism, "Lock first (FOR UPDATE)", "Version check on save"]
+      - [On conflict, "Others wait", "Loser retries"]
+      - [Best for, "Hot rows, short transactions", "Long edits, rare clashes"]
+    takeaway: >
+      Pessimistic pays in waiting; optimistic pays in retries. Pick by how
+      often conflicts really happen.
+
+  - id: dbms.transactions.optimistic-pessimistic#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Pessimistic:** lock first with `SELECT … FOR UPDATE`.
+
+      - **Optimistic:** no locks; a **version column** detects conflicts.
+
+      - Optimistic update touching **0 rows** means someone saved first.
+
+      - Optimistic for rare conflicts; pessimistic for hot rows.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.optimistic-pessimistic#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does optimistic locking with a version column work?
+    back: >
+      Read the row with its version. Save only **if the version is
+      unchanged**, incrementing it. If no row was updated, someone else saved
+      first: reload and retry.
+    deeper: >
+      It takes no locks, so nobody waits. Hibernate's @Version and HTTP's
+      ETag with If-Match follow the same idea.
+    teach: dbms.transactions.optimistic-pessimistic#03
+
+  - id: dbms.transactions.optimistic-pessimistic#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is optimistic locking a good fit for web forms?
+    back: >
+      Users may keep a form open for minutes. Holding a **database lock**
+      that long would block everyone; optimistic control holds nothing and
+      only checks on save.
+    deeper: >
+      Conflicts between two people editing the same record at once are rare,
+      so the occasional retry costs far less than constant waiting.
+    teach: dbms.transactions.optimistic-pessimistic#06
+
+  - id: dbms.transactions.optimistic-pessimistic#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Optimistic locking prevents conflicts from happening in the first place.
+    answer: false
+    explain: >
+      It **detects** them at save time, after they happen, so the losing
+      transaction can retry. Pessimistic locking is what prevents them, by
+      making others wait.
+    teach: dbms.transactions.optimistic-pessimistic#03
+
+  - id: dbms.transactions.optimistic-pessimistic#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A concert sells 500 seats; thousands of buyers hit the same seat rows in seconds. Which approach fits best?
+    options:
+      - "Optimistic locking with a version column"
+      - "Pessimistic locking with SELECT FOR UPDATE"
+      - "No concurrency control"
+      - "Raise every transaction to Read Uncommitted"
+    answer: 1
+    explain: >
+      With many buyers fighting for the same rows, optimistic checks would
+      fail and retry constantly. Short pessimistic locks make buyers queue
+      instead.
+    teach: dbms.transactions.optimistic-pessimistic#02

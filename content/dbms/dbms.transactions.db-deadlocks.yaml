@@ -1,0 +1,185 @@
+concept: dbms.transactions.db-deadlocks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 13.3.4 Deadlocks; deadlock_timeout"
+  - "MySQL 8.0 Reference Manual — Deadlocks in InnoDB; How to Minimize and Handle Deadlocks"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.db-deadlocks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two transfers, stuck forever
+    body: >
+      At the same instant, Asha sends money to Ben and Ben sends money to
+      Asha. Each transaction locks the sender's row first, then the
+      receiver's. Each now waits for a row the other holds. Neither can ever
+      finish.
+
+
+      This is a **deadlock**, the same idea as in operating systems, but
+      databases handle it differently: they **detect** it and **kill one
+      transaction**. Your code must be ready for that.
+    see: [os.deadlock.deadlock]
+
+  - id: dbms.transactions.db-deadlocks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How databases handle deadlocks
+    body: >
+      A **deadlock** is a cycle of transactions, each waiting for a lock held
+      by the next.
+
+
+      Databases don't try to prevent every deadlock. Instead:
+
+      - A **detector** looks for cycles in the "who waits for whom" graph.
+        PostgreSQL checks after a transaction has waited
+        `deadlock_timeout`, 1 second by default; InnoDB checks immediately.
+
+      - It picks a **victim** and **rolls it back**, releasing its locks.
+
+      - The other transaction continues.
+
+
+      The victim gets an error, such as "deadlock detected". The app should
+      **retry** it.
+
+  - id: dbms.transactions.db-deadlocks#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The transfer deadlock, frame by frame
+    intro: >
+      T1 moves money from Asha to Ben. T2 moves money from Ben to Asha. Each
+      updates the sender first.
+    steps:
+      - text: "T1 updates Asha's row and locks it."
+        state: "T1 holds Asha"
+      - text: "T2 updates Ben's row and locks it."
+        state: "T1: Asha · T2: Ben"
+      - text: "T1 tries to update Ben; it waits for T2."
+        state: "T1 → waits for T2"
+      - text: "T2 tries to update Asha; it waits for T1. A cycle!"
+        state: "T1 ⇄ T2 · deadlock"
+      - text: "The detector rolls back T2. T1 finishes; T2 is retried and succeeds."
+        state: "both transfers done ✓"
+    takeaway: >
+      If both had locked rows in the same order, say lower account id first,
+      the cycle could never form.
+
+  - id: dbms.transactions.db-deadlocks#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Making deadlocks rare
+    body: >
+      - **Lock in a consistent order:** always update rows by ascending id,
+        for example. No cycle can form.
+
+      - **Keep transactions short:** fewer locks held for less time.
+
+      - **Lock what you need up front,** such as with one SELECT FOR UPDATE
+        over all rows.
+
+      - **Index your filters:** an UPDATE without a usable index may lock
+        far more rows than intended, especially in InnoDB.
+
+
+      You can't remove deadlocks entirely under load, so always **retry**
+      deadlock errors.
+
+  - id: dbms.transactions.db-deadlocks#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** logs "deadlock detected" with both queries in the
+        server log.
+
+      - **MySQL** shows the latest one in `SHOW ENGINE INNODB STATUS`.
+
+      - Frameworks like Spring can retry automatically on deadlock errors.
+
+      - Deadlocks often appear only under production load, such as during a
+        sale, and are a frequent "tell me about a bug" interview story.
+    tools: [postgresql, mysql, spring]
+
+  - id: dbms.transactions.db-deadlocks#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A deadlock is a **cycle** of transactions waiting on each other's
+        locks.
+
+      - Databases **detect** it and **roll back a victim**.
+
+      - The app must **retry** the victim.
+
+      - Prevent most of them by **locking in a consistent order**.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.db-deadlocks#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does a database resolve a deadlock?
+    back: >
+      It **detects** the cycle of waiting transactions, chooses a **victim**
+      and **rolls it back**, releasing its locks so the others can finish.
+    deeper: >
+      PostgreSQL checks for cycles after a wait of deadlock_timeout, 1 second
+      by default. The victim's client gets an error and should retry the
+      whole transaction.
+    teach: dbms.transactions.db-deadlocks#02
+
+  - id: dbms.transactions.db-deadlocks#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does locking rows in a consistent order prevent deadlocks?
+    back: >
+      A deadlock needs a **cycle**: A waits for B while B waits for A. If
+      everyone locks in the same order, no one can hold a "later" row while
+      waiting for an "earlier" one.
+    deeper: >
+      For transfers, lock the lower account id first, whichever is the
+      sender. Both transactions then queue for the same first row instead of
+      crossing.
+    teach: dbms.transactions.db-deadlocks#03
+
+  - id: dbms.transactions.db-deadlocks#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: When a database detects a deadlock, both transactions are rolled back.
+    answer: false
+    explain: >
+      Only **one** victim is rolled back. That releases its locks, and the
+      other transaction carries on and commits.
+    teach: dbms.transactions.db-deadlocks#02
+
+  - id: dbms.transactions.db-deadlocks#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your app occasionally gets "deadlock detected" errors during busy sales. What is the first thing it should do?
+    options:
+      - "Ignore the error"
+      - "Retry the failed transaction"
+      - "Restart the database"
+      - "Switch to Read Uncommitted"
+    answer: 1
+    explain: >
+      The victim was rolled back cleanly, so retrying is safe and usually
+      succeeds. Then reduce deadlocks by locking in a consistent order.
+    teach: dbms.transactions.db-deadlocks#04

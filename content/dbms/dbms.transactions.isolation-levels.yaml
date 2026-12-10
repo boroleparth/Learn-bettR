@@ -1,0 +1,182 @@
+concept: dbms.transactions.isolation-levels
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 13.2 Transaction Isolation (Read Committed default; SSI for Serializable)"
+  - "MySQL 8.0 Reference Manual — Transaction Isolation Levels (InnoDB default REPEATABLE READ)"
+  - "Berenson et al. — A Critique of ANSI SQL Isolation Levels (SIGMOD, 1995)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.isolation-levels#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A dial between safe and fast
+    body: >
+      Perfect isolation, every transaction acting as if it were alone, is
+      possible but costs speed: more waiting, more retries.
+
+
+      So databases give you a **dial**. Turn it down and transactions run
+      faster but may see glitches like non-repeatable reads. Turn it up and
+      they're safer but slower. The settings on that dial are the four
+      **isolation levels**, and knowing your database's default can explain
+      some puzzling bugs.
+    see: [dbms.transactions.read-phenomena]
+
+  - id: dbms.transactions.isolation-levels#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four standard levels
+    body: >
+      From weakest to strongest, as defined in the SQL standard:
+
+      - **Read Uncommitted:** may see others' **uncommitted** changes (dirty
+        reads).
+
+      - **Read Committed:** only sees **committed** data, but each statement
+        may see newer commits, so re-reads can change.
+
+      - **Repeatable Read:** rows you've read **won't change** for the rest
+        of the transaction. The standard still allows phantoms.
+
+      - **Serializable:** the result is as if transactions ran **one after
+        another**. No anomalies at all.
+
+
+      Set it per transaction, for example with `SET TRANSACTION ISOLATION
+      LEVEL`.
+
+  - id: dbms.transactions.isolation-levels#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One re-read, three levels
+    intro: >
+      T1 reads Asha's balance (5,000), does some work, and reads it again.
+      Meanwhile T2 changes it to 2,000 and commits.
+    steps:
+      - text: "Read Uncommitted: T1 could even see 2,000 before T2 commits."
+        state: "dirty read possible"
+      - text: "Read Committed: T1's second read sees 2,000, because T2 committed."
+        state: "5,000 then 2,000"
+      - text: "Repeatable Read: T1 keeps seeing the snapshot it started with."
+        state: "5,000 then 5,000"
+      - text: "Serializable: same as Repeatable Read here; and if T1 had also written, one transaction might be aborted to keep order."
+        state: "5,000 · conflicts → retry"
+    takeaway: >
+      Higher levels give each transaction a more stable view, at the cost of
+      waiting or retrying.
+
+  - id: dbms.transactions.isolation-levels#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Defaults differ by database
+    body: >
+      - **PostgreSQL** defaults to **Read Committed**. Its Repeatable Read
+        also prevents phantoms, and its Serializable uses **SSI**, which may
+        abort a transaction with a serialization error: your code must
+        **retry**.
+
+      - **MySQL InnoDB** defaults to **Repeatable Read**.
+
+      - **Oracle** and **SQL Server** default to Read Committed.
+
+      - Most apps run at the default and fix specific races with locks or
+        atomic updates, rather than raising the level everywhere.
+    tools: [postgresql, mysql]
+    see: [dbms.transactions.mvcc]
+
+  - id: dbms.transactions.isolation-levels#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Which anomalies each level prevents (SQL standard)
+    columns: [Dirty read, Non-repeatable, Phantom]
+    rows:
+      - [Read Uncommitted, "Possible", "Possible", "Possible"]
+      - [Read Committed, "Prevented", "Possible", "Possible"]
+      - [Repeatable Read, "Prevented", "Prevented", "Possible"]
+      - [Serializable, "Prevented", "Prevented", "Prevented"]
+    takeaway: >
+      Each level up removes one more anomaly. Real databases often prevent
+      more than the standard requires.
+
+  - id: dbms.transactions.isolation-levels#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Four levels: **Read Uncommitted, Read Committed, Repeatable Read,
+        Serializable**.
+
+      - Higher = fewer anomalies, more waiting or retries.
+
+      - Defaults: PostgreSQL **Read Committed**; MySQL InnoDB **Repeatable
+        Read**.
+
+      - Serializable can abort transactions: **retry** them.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.isolation-levels#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Read Committed isolation level guarantee?
+    back: >
+      You only ever see **committed** data, so no dirty reads. But each
+      statement sees the latest commits, so reading the same row twice can
+      give different values.
+    deeper: >
+      It's the default in PostgreSQL, Oracle and SQL Server. Non-repeatable
+      reads and phantoms are still possible.
+    teach: dbms.transactions.isolation-levels#02
+
+  - id: dbms.transactions.isolation-levels#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why don't databases run every transaction at Serializable?
+    back: >
+      Serializable costs **performance**: more waiting, and more
+      transactions aborted and retried under contention. Most workloads are
+      fine at a weaker default.
+    deeper: >
+      Teams usually keep the default and protect specific races, like stock
+      counts, with atomic updates or row locks, raising the level only where
+      needed.
+    teach: dbms.transactions.isolation-levels#01
+
+  - id: dbms.transactions.isolation-levels#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: PostgreSQL and MySQL InnoDB both default to the Repeatable Read isolation level.
+    answer: false
+    explain: >
+      PostgreSQL defaults to **Read Committed**. MySQL InnoDB defaults to
+      **Repeatable Read**. Code moved between them can behave differently.
+    teach: dbms.transactions.isolation-levels#04
+
+  - id: dbms.transactions.isolation-levels#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is the weakest level that stops a transaction seeing a row's value change between two reads?
+    options:
+      - "Read Uncommitted"
+      - "Read Committed"
+      - "Repeatable Read"
+      - "Serializable"
+    answer: 2
+    explain: >
+      Repeatable Read prevents non-repeatable reads. Read Committed allows
+      them, since each statement sees the latest commits.
+    teach: dbms.transactions.isolation-levels#05

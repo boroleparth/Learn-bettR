@@ -1,0 +1,175 @@
+concept: dbms.transactions.read-phenomena
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Berenson et al. — A Critique of ANSI SQL Isolation Levels (SIGMOD, 1995)"
+  - "PostgreSQL documentation — 13.2 Transaction Isolation (phenomena table)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 7 (Weak Isolation Levels)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.read-phenomena#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When transactions see each other
+    body: >
+      Two transactions run at the same moment on the same rows. Without
+      enough isolation, one can see the other's **half-finished** work, or
+      the data can change **under its feet** mid-transaction.
+
+
+      These glitches have names: **dirty reads, non-repeatable reads,
+      phantoms** and **lost updates**. Isolation levels are defined by which
+      of them they allow, so you need to know them first.
+    see: [dbms.transactions.acid]
+
+  - id: dbms.transactions.read-phenomena#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Dirty and non-repeatable reads
+    body: >
+      - **Dirty read:** T1 reads data that T2 has changed but **not yet
+        committed**. If T2 rolls back, T1 acted on data that never existed.
+
+      - **Non-repeatable read:** T1 reads a row, T2 **updates and commits**
+        it, and T1 reads the same row again and gets a **different value**.
+        Same question, two answers, inside one transaction.
+
+  - id: dbms.transactions.read-phenomena#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Phantoms and lost updates
+    body: >
+      - **Phantom read:** T1 runs a query for **a set of rows** ("orders
+        over 1,000"). T2 **inserts** a new matching row and commits. T1 runs
+        the same query and a new row has **appeared**.
+
+      - **Lost update:** T1 and T2 both read a value, both compute a new
+        value from it, and both write. The second write **overwrites** the
+        first, and one change silently disappears.
+
+
+      Non-repeatable reads are about **changed** rows; phantoms are about
+      **new or removed** rows in a range.
+
+  - id: dbms.transactions.read-phenomena#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A lost update, step by step
+    intro: >
+      A product has stock = 10. Two checkouts each sell 1, using "read stock,
+      subtract 1 in the app, write it back".
+    steps:
+      - text: "T1 reads stock."
+        state: "T1 sees 10"
+      - text: "T2 reads stock before T1 writes."
+        state: "T2 sees 10"
+      - text: "T1 writes 10 − 1 and commits."
+        state: "stock: 9"
+      - text: "T2 writes its own 10 − 1 and commits."
+        state: "stock: 9 · should be 8 ✗"
+      - text: "Fix: let the database do the arithmetic in one UPDATE, or lock the row while reading."
+        state: "stock: 8 ✓"
+    takeaway: >
+      Read-modify-write in the app is the classic source of lost updates. An
+      atomic "stock = stock − 1" avoids it.
+    see: [dbms.transactions.optimistic-pessimistic]
+
+  - id: dbms.transactions.read-phenomena#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** never allows dirty reads, even if you ask for Read
+        Uncommitted.
+
+      - **Lost updates** are the most common real bug: counters, stock levels
+        and balances updated by "read, then write".
+
+      - An UPDATE that computes from the current value, such as
+        `stock = stock - 1`, is safe because the database locks the row
+        while doing it.
+
+      - Phantoms matter for rules like "at most 3 bookings per room":
+        two transactions can each count 2, then both insert.
+    tools: [postgresql]
+
+  - id: dbms.transactions.read-phenomena#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Dirty read:** seeing uncommitted changes.
+
+      - **Non-repeatable read:** the same row changes between reads.
+
+      - **Phantom:** new rows appear in a repeated range query.
+
+      - **Lost update:** two read-modify-writes; one overwrites the other.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.read-phenomena#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a dirty read?
+    back: >
+      Reading data that another transaction has changed but **not
+      committed**. If that transaction rolls back, you've used data that
+      never really existed.
+    deeper: >
+      It's the weakest guarantee to give up. Almost no one allows it: Read
+      Committed, the default in PostgreSQL and many others, already forbids
+      it.
+    teach: dbms.transactions.read-phenomena#02
+
+  - id: dbms.transactions.read-phenomena#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does "read stock, subtract in the app, write back" lose updates?
+    back: >
+      Two transactions can read the **same old value**, each compute from it,
+      and the later write **overwrites** the earlier one.
+    deeper: >
+      Both read 10 and both write 9, so one sale vanishes. Doing the
+      arithmetic in the UPDATE itself, or locking the row with SELECT FOR
+      UPDATE, prevents it.
+    teach: dbms.transactions.read-phenomena#04
+
+  - id: dbms.transactions.read-phenomena#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A phantom read and a non-repeatable read are the same thing.
+    answer: false
+    explain: >
+      A non-repeatable read is an **existing row** changing between reads.
+      A phantom is **new rows** appearing (or vanishing) in a repeated range
+      query.
+    teach: dbms.transactions.read-phenomena#03
+
+  - id: dbms.transactions.read-phenomena#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: T1 counts orders over 1,000 twice. Between counts, T2 inserts one such order and commits. T1 gets 40, then 41. What is this?
+    options:
+      - "Dirty read"
+      - "Phantom read"
+      - "Lost update"
+      - "Deadlock"
+    answer: 1
+    explain: >
+      A new matching row appeared in a repeated range query: a phantom. It
+      isn't dirty, because T2 had committed.
+    teach: dbms.transactions.read-phenomena#03

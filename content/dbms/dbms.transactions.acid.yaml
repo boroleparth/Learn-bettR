@@ -1,0 +1,175 @@
+concept: dbms.transactions.acid
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Haerder & Reuter — Principles of Transaction-Oriented Database Recovery (ACM Computing Surveys, 1983)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 7 (The Meaning of ACID)"
+  - "PostgreSQL documentation — 13 Concurrency Control; 30.3 Write-Ahead Logging"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.acid#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Four promises a database makes
+    body: >
+      When you press "Pay" on a banking app, you trust that: the money won't
+      half-move; your balance won't go negative against the rules; another
+      payment at the same moment won't mix with yours; and once it says
+      "done", a power cut won't erase it.
+
+
+      Those four promises have a name: **ACID**. It's the most asked
+      database interview question, and every relational database is built
+      around it.
+
+  - id: dbms.transactions.acid#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Atomicity and consistency
+    body: >
+      - **Atomicity:** a transaction is **all or nothing**. If any part
+        fails, every change is undone. The transfer never half-happens.
+
+      - **Consistency:** a transaction takes the database from one **valid
+        state** to another. Constraints, such as balance ≥ 0, foreign keys
+        and UNIQUE, hold before and after. A transaction that would break
+        one is rejected.
+
+
+      Note: consistency also depends on the app. The database enforces the
+      rules you declared; it can't know rules you didn't.
+    see: [dbms.relational.constraints]
+
+  - id: dbms.transactions.acid#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Isolation and durability
+    body: >
+      - **Isolation:** transactions running at the same time don't interfere.
+        Ideally each behaves as if it ran **alone**. In practice, databases
+        offer **isolation levels** that trade some isolation for speed.
+
+      - **Durability:** once a transaction **commits**, its changes survive
+        crashes and power cuts. Databases achieve this by writing changes to
+        a log on disk (**write-ahead log**) before saying "committed".
+    see: [dbms.transactions.isolation-levels, dbms.transactions.wal-recovery]
+
+  - id: dbms.transactions.acid#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: ACID during one payment
+    intro: >
+      Asha pays ₹3,000 from a balance of ₹5,000. A rule says balance ≥ 0. At
+      the same moment, another ₹4,000 payment from her account starts.
+    steps:
+      - text: "Atomicity: debit Asha and credit the shop are one unit."
+        state: "both or neither"
+      - text: "Isolation: the second payment waits or sees only committed data, not the half-done first."
+        state: "no mixing"
+      - text: "First commits: Asha 2,000. The second now tries 2,000 − 4,000."
+        state: "would be −2,000"
+      - text: "Consistency: the balance ≥ 0 rule rejects it; it rolls back."
+        state: "Asha 2,000 ✓"
+      - text: "Durability: power fails a second later; on restart the first payment is still there."
+        state: "committed = permanent ✓"
+    takeaway: >
+      Each letter guards against a different failure: partial work, broken
+      rules, interference and crashes.
+
+  - id: dbms.transactions.acid#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** and **MySQL's InnoDB** engine are fully ACID. MySQL's
+        old MyISAM engine was not, one reason InnoDB became the default.
+
+      - Isolation is where defaults differ: PostgreSQL uses **Read
+        Committed**; MySQL InnoDB uses **Repeatable Read**.
+
+      - Many NoSQL stores relax some ACID guarantees for scale, though
+        MongoDB has supported multi-document ACID transactions since 4.0.
+
+      - Durability can be tuned: PostgreSQL's synchronous_commit off trades a
+        tiny risk of losing recent commits for speed.
+    tools: [postgresql, mysql, mongodb]
+    see: [dbms.nosql.base]
+
+  - id: dbms.transactions.acid#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Atomicity:** all or nothing.
+
+      - **Consistency:** valid state to valid state; rules hold.
+
+      - **Isolation:** concurrent transactions don't interfere.
+
+      - **Durability:** committed means it survives crashes.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.acid#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do the four letters of ACID stand for?
+    back: >
+      **Atomicity** (all or nothing), **Consistency** (rules always hold),
+      **Isolation** (concurrent transactions don't interfere), **Durability**
+      (committed data survives crashes).
+    deeper: >
+      Each guards against a different failure: a crash halfway, invalid data,
+      two users colliding, and losing data after the user was told it was
+      saved.
+    teach: dbms.transactions.acid#02
+
+  - id: dbms.transactions.acid#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: How does a database guarantee durability?
+    back: >
+      It writes the changes to a **log on disk** before reporting the commit
+      as done. After a crash, it replays the log to restore committed work.
+    deeper: >
+      This is the write-ahead log (WAL). Writing a sequential log is fast;
+      the actual table pages can be updated later.
+    teach: dbms.transactions.acid#03
+
+  - id: dbms.transactions.acid#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Isolation in ACID always means transactions behave exactly as if they ran one at a time.
+    answer: false
+    explain: >
+      That's only the strictest level, Serializable. Databases default to
+      weaker **isolation levels**, like Read Committed, for speed.
+    teach: dbms.transactions.acid#03
+
+  - id: dbms.transactions.acid#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: The app says "Payment saved", then the server loses power. After restart the payment is missing. Which property failed?
+    options:
+      - "Atomicity"
+      - "Consistency"
+      - "Isolation"
+      - "Durability"
+    answer: 3
+    explain: >
+      Durability promises that committed changes survive crashes. Atomicity
+      is about partial transactions, which this wasn't: it had committed.
+    teach: dbms.transactions.acid#04

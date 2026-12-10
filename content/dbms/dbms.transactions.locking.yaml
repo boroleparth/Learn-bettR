@@ -1,0 +1,180 @@
+concept: dbms.transactions.locking
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 13.3 Explicit Locking (table-level and row-level locks)"
+  - "MySQL 8.0 Reference Manual — InnoDB Locking (shared and exclusive locks)"
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., ch. 18 (lock-based protocols, granularity)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.locking#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Many readers, one writer
+    body: >
+      A library book can be read by many people standing around it at once,
+      but only one person may write notes in it, and nobody should read
+      while the notes are half written.
+
+
+      Databases protect rows the same way, with **locks**. Knowing which
+      lock is taken, and on how much data, explains why some queries wait,
+      why a migration froze the site, and how deadlocks happen.
+    see: [os.sync.mutex]
+
+  - id: dbms.transactions.locking#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Shared and exclusive locks
+    body: >
+      - A **shared lock (S)** is for reading. **Many** transactions can hold
+        shared locks on the same row at once.
+
+      - An **exclusive lock (X)** is for writing. Only **one** transaction
+        can hold it, and no one else can hold any lock on that row
+        meanwhile.
+
+
+      So: S + S is fine; S + X or X + X must **wait**.
+
+
+      Locks are normally held until the transaction **commits or rolls
+      back**, not just until the statement ends. That's why long
+      transactions block others.
+
+  - id: dbms.transactions.locking#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Row locks vs table locks
+    body: >
+      Locks also differ in **granularity**: how much data one lock covers.
+
+      - **Row-level locks** cover single rows. Two users updating different
+        rows don't block each other: high **concurrency**, but more locks to
+        track.
+
+      - **Table-level locks** cover the whole table. Simple and cheap to
+        manage, but everyone touching the table waits.
+
+
+      Modern engines like **InnoDB** and **PostgreSQL** lock **rows** for
+      normal writes. Some operations, such as many ALTER TABLE changes, take
+      strong **table** locks.
+
+  - id: dbms.transactions.locking#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Three transactions, one row
+    intro: >
+      Order 42 exists. T1 and T2 read it; T3 wants to update it.
+    steps:
+      - text: "T1 locks order 42 for reading with a shared lock."
+        state: "S: T1"
+      - text: "T2 also asks for a shared lock. Compatible, granted."
+        state: "S: T1, T2"
+      - text: "T3 asks for an exclusive lock to update. Conflicts with S; T3 waits."
+        state: "S: T1, T2 · waiting: T3"
+      - text: "T1 and T2 commit; their locks are released."
+        state: "no locks"
+      - text: "T3 gets the exclusive lock, updates, and commits."
+        state: "X: T3 → released"
+    takeaway: >
+      Readers share; a writer waits for all of them, then has the row to
+      itself. In MVCC databases, plain reads usually skip locks entirely.
+    see: [dbms.transactions.mvcc]
+
+  - id: dbms.transactions.locking#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - In **PostgreSQL**, plain SELECTs take no row locks thanks to MVCC.
+        `SELECT … FOR SHARE` and `FOR UPDATE` lock rows explicitly.
+
+      - UPDATE and DELETE take **exclusive row locks** automatically.
+
+      - A migration's ALTER TABLE can take an **exclusive table lock** and
+        block all traffic; teams set a `lock_timeout` so it fails fast
+        instead.
+
+      - `pg_locks` in PostgreSQL and `performance_schema.data_locks` in
+        MySQL show who holds what.
+    tools: [postgresql, mysql]
+
+  - id: dbms.transactions.locking#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Shared (S):** many readers together.
+
+      - **Exclusive (X):** one writer, nobody else.
+
+      - Locks are held until **commit or rollback**.
+
+      - **Row locks** allow more concurrency; **table locks** block everyone.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.locking#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between a shared lock and an exclusive lock?
+    back: >
+      A **shared** lock is for reading; many transactions can hold it
+      together. An **exclusive** lock is for writing; only one transaction
+      can hold it, and it blocks all others.
+    deeper: >
+      Shared plus shared is compatible. Shared plus exclusive, or exclusive
+      plus exclusive, means someone waits.
+    teach: dbms.transactions.locking#02
+
+  - id: dbms.transactions.locking#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do modern databases prefer row-level locks to table-level locks?
+    back: >
+      Row locks let transactions that touch **different rows** run at the
+      same time. A table lock would make all of them wait.
+    deeper: >
+      The cost is tracking more locks. Some engines escalate many row locks
+      into a table lock to save memory; InnoDB and PostgreSQL don't.
+    teach: dbms.transactions.locking#03
+
+  - id: dbms.transactions.locking#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A row lock taken by an UPDATE is released as soon as that UPDATE statement finishes.
+    answer: false
+    explain: >
+      It's held until the whole **transaction** commits or rolls back. A long
+      transaction keeps blocking others on that row.
+    teach: dbms.transactions.locking#02
+
+  - id: dbms.transactions.locking#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: T1 holds a shared lock on a row. Which request must wait?
+    options:
+      - "T2 asks for a shared lock"
+      - "T2 asks for an exclusive lock"
+      - "T1 reads the row again"
+      - "T2 reads a different row"
+    answer: 1
+    explain: >
+      Exclusive conflicts with any existing lock held by another transaction.
+      Another shared lock is compatible, and a different row isn't affected.
+    teach: dbms.transactions.locking#04

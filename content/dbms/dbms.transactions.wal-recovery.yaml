@@ -1,0 +1,165 @@
+concept: dbms.transactions.wal-recovery
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 30.3 Write-Ahead Logging (WAL); 30.5 WAL Configuration (checkpoints)"
+  - "Mohan et al. — ARIES: A Transaction Recovery Method (ACM TODS, 1992)"
+  - "PostgreSQL documentation — 26.2 Log-Shipping Standby Servers; 26.3 Continuous Archiving and PITR"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.wal-recovery#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Committed, then the power died
+    body: >
+      The database tells your app "committed". A millisecond later the server
+      loses power. The changed table pages were still in memory, not yet on
+      disk.
+
+
+      Yet when it restarts, your data is there. How? Before saying
+      "committed", the database wrote a short note to a **log** on disk:
+      "transaction 812 changed row 42 to X." This **write-ahead log** is the
+      secret behind durability, crash recovery, replicas and backups.
+    see: [dbms.transactions.acid]
+
+  - id: dbms.transactions.wal-recovery#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The write-ahead rule
+    body: >
+      **Write-ahead logging (WAL)** follows one rule: **record a change in the
+      log, on disk, before the changed data page is written to disk.**
+
+
+      - The log is **append-only** and written **sequentially**, which is
+        fast.
+
+      - At COMMIT, the database only needs to **flush the log**, not the
+        scattered table pages.
+
+      - Table pages are written later, in the background, in bulk.
+
+
+      Periodic **checkpoints** flush all changed pages, so recovery only has
+      to replay the log from the last checkpoint.
+
+  - id: dbms.transactions.wal-recovery#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Crash and recovery
+    intro: >
+      Checkpoint at 10:00. T1 commits at 10:01; T2 is still running at
+      10:02 when the power fails. Neither's pages reached the table files.
+    steps:
+      - text: "10:01: T1's changes and its COMMIT are flushed to the WAL; the app is told \"committed\"."
+        state: "WAL: T1 + commit · pages in memory"
+      - text: "10:02: T2 has written some changes to the WAL, but no commit."
+        state: "WAL: T2, no commit"
+      - text: "Power fails. Memory is lost; the WAL on disk survives."
+        state: "table files: as of 10:00"
+      - text: "Restart: the database replays the WAL from the 10:00 checkpoint."
+        state: "T1 reapplied ✓"
+      - text: "T2 never committed, so its changes are treated as rolled back."
+        state: "T2 discarded ✓"
+    takeaway: >
+      Committed work is redone from the log; uncommitted work is not kept.
+      That's atomicity and durability, delivered by one file.
+
+  - id: dbms.transactions.wal-recovery#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: WAL beyond crash recovery
+    body: >
+      - **Replication:** PostgreSQL streams its WAL to replicas, which replay
+        it to stay in sync. MySQL's replicas use its **binlog** similarly,
+        while InnoDB's **redo log** handles crash recovery.
+
+      - **Point-in-time recovery:** a base backup plus archived WAL lets you
+        restore to, say, 14:59, just before a bad DELETE.
+
+      - **Change data capture:** tools like Debezium read the WAL to stream
+        changes into Kafka.
+
+      - Managed services such as AWS RDS use this for automated backups.
+    tools: [postgresql, mysql, kafka, aws-rds]
+
+  - id: dbms.transactions.wal-recovery#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **WAL rule:** log the change on disk **before** the data page.
+
+      - COMMIT = **log flushed**; pages are written later.
+
+      - After a crash: **redo** committed changes, discard uncommitted ones.
+
+      - Checkpoints limit how much log must be replayed.
+
+      - The same log powers **replicas, backups and CDC**.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.wal-recovery#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is write-ahead logging?
+    back: >
+      Recording every change in an **append-only log on disk before** the
+      changed data pages are written. A commit is durable once its log
+      records are flushed.
+    deeper: >
+      After a crash, the database replays the log from the last checkpoint:
+      committed transactions are redone, uncommitted ones are discarded.
+    teach: dbms.transactions.wal-recovery#02
+
+  - id: dbms.transactions.wal-recovery#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is flushing the log at commit faster than flushing the changed table pages?
+    back: >
+      The log is written **sequentially** in one place. Table pages are
+      **scattered** across files, needing many separate writes.
+    deeper: >
+      One transaction may touch rows on dozens of pages plus their indexes.
+      Its log records sit together at the end of one file, so one flush
+      covers them all.
+    teach: dbms.transactions.wal-recovery#02
+
+  - id: dbms.transactions.wal-recovery#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A database must write all of a transaction's changed table pages to disk before it can report the commit.
+    answer: false
+    explain: >
+      Only the **log** must be on disk. Pages can be written later, because
+      the log can redo them after a crash.
+    teach: dbms.transactions.wal-recovery#03
+
+  - id: dbms.transactions.wal-recovery#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Someone ran a bad DELETE at 15:00. Which WAL-based feature lets you restore the database to 14:59?
+    options:
+      - "Checkpoints"
+      - "Point-in-time recovery"
+      - "Autocommit"
+      - "MVCC"
+    answer: 1
+    explain: >
+      Point-in-time recovery restores a base backup and replays archived WAL
+      up to a chosen moment. Checkpoints only shorten crash recovery.
+    teach: dbms.transactions.wal-recovery#04

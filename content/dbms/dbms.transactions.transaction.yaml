@@ -1,0 +1,181 @@
+concept: dbms.transactions.transaction
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 3.4 Transactions; BEGIN, COMMIT, ROLLBACK, SAVEPOINT"
+  - "MySQL 8.0 Reference Manual — START TRANSACTION, COMMIT, and ROLLBACK (autocommit)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.transaction#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The transfer that half happened
+    body: >
+      Asha sends ₹5,000 to Ben. The app runs two updates: subtract 5,000 from
+      Asha, add 5,000 to Ben. Between the two, the server crashes.
+
+
+      Asha has lost ₹5,000. Ben never got it. The money has simply vanished.
+
+
+      Some groups of changes must happen **all together or not at all**. A
+      **transaction** is how you tell the database that.
+
+  - id: dbms.transactions.transaction#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a transaction is
+    body: >
+      A **transaction** is a group of statements the database treats as **one
+      unit of work**.
+
+      - `BEGIN` starts it.
+
+      - `COMMIT` makes **all** its changes permanent and visible to others.
+
+      - `ROLLBACK` **undoes all** of them, as if none ran.
+
+
+      If the connection dies or the server crashes before COMMIT, the
+      database rolls the transaction back automatically.
+
+
+      Until it commits, other sessions don't see its changes (at the usual
+      isolation levels).
+    see: [dbms.transactions.acid]
+
+  - id: dbms.transactions.transaction#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The transfer, done safely
+    intro: >
+      Asha has 10,000; Ben has 2,000. Move 5,000 inside a transaction, and
+      watch a crash halfway.
+    steps:
+      - text: "BEGIN starts the transaction."
+        state: "Asha 10,000 · Ben 2,000"
+      - text: "Subtract 5,000 from Asha. Only this transaction sees the change."
+        state: "inside: Asha 5,000 (uncommitted)"
+      - text: "The server crashes before Ben's update or COMMIT."
+        state: "transaction incomplete"
+      - text: "On restart, the database undoes the uncommitted change."
+        state: "Asha 10,000 · Ben 2,000 ✓"
+      - text: "Retried: both updates succeed, then COMMIT."
+        state: "Asha 5,000 · Ben 7,000 ✓"
+    takeaway: >
+      Either both balances change or neither does. Money is never lost
+      halfway.
+
+  - id: dbms.transactions.transaction#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Autocommit and savepoints
+    body: >
+      - **Autocommit:** without BEGIN, most databases, including PostgreSQL
+        and MySQL by default, wrap **each statement** in its own transaction
+        and commit it immediately. Two separate UPDATEs are then two separate
+        transactions, which is how the transfer bug happens.
+
+      - **Savepoints:** inside a transaction, `SAVEPOINT` marks a point you
+        can roll back to without abandoning the whole transaction.
+
+      - **Keep transactions short.** An open transaction holds locks and
+        resources; one left open for minutes can block other users.
+
+  - id: dbms.transactions.transaction#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Frameworks wrap transactions for you: Spring's `@Transactional`,
+        Django's `transaction.atomic`, Prisma's `$transaction`.
+
+      - An exception inside them triggers a **rollback**; normal completion
+        **commits**.
+
+      - Avoid slow work, such as calling a payment API, **inside** a
+        transaction: locks stay held while you wait.
+
+      - In `psql`, a statement that errors inside a transaction aborts it;
+        you must ROLLBACK before continuing.
+    tools: [spring, django, prisma, postgresql]
+
+  - id: dbms.transactions.transaction#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **transaction** groups statements into one all-or-nothing unit.
+
+      - **BEGIN**, **COMMIT**, **ROLLBACK**.
+
+      - A crash before COMMIT means an automatic rollback.
+
+      - **Autocommit** makes each statement its own transaction.
+
+      - Keep transactions **short**.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.transaction#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a database transaction?
+    back: >
+      A group of statements treated as **one unit**: either **all** changes
+      are committed, or **none** are, via rollback.
+    deeper: >
+      BEGIN starts it, COMMIT saves everything, ROLLBACK undoes everything. A
+      crash before COMMIT is treated as a rollback, so half-done work never
+      survives.
+    teach: dbms.transactions.transaction#02
+
+  - id: dbms.transactions.transaction#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should a money transfer's two updates be in one transaction?
+    back: >
+      So a crash between them can't leave money **debited but not
+      credited**. Both updates commit together or neither does.
+    deeper: >
+      With autocommit, each UPDATE commits on its own, so a crash in between
+      makes money vanish. BEGIN and COMMIT around both makes them one unit.
+    teach: dbms.transactions.transaction#03
+
+  - id: dbms.transactions.transaction#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With autocommit on, two UPDATE statements sent one after the other form a single transaction.
+    answer: false
+    explain: >
+      Autocommit wraps **each** statement in its own transaction and commits
+      it at once. You need BEGIN and COMMIT to group them.
+    teach: dbms.transactions.transaction#04
+
+  - id: dbms.transactions.transaction#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Inside a transaction, a checkout calls a payment API that takes 20 seconds. What's the main problem?
+    options:
+      - "The transaction can't be committed"
+      - "Locks are held for 20 seconds, blocking other requests"
+      - "The payment will be charged twice"
+      - "Autocommit turns off permanently"
+    answer: 1
+    explain: >
+      Open transactions keep their locks until they end. Slow external calls
+      belong outside the transaction, to keep it short.
+    teach: dbms.transactions.transaction#05

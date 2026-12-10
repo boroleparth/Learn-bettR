@@ -1,0 +1,176 @@
+concept: dbms.transactions.mvcc
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 13.1 Introduction (MVCC); 25.1 Routine Vacuuming"
+  - "MySQL 8.0 Reference Manual — InnoDB Multi-Versioning (undo logs, purge)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 7 (Snapshot Isolation)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.transactions.mvcc#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Readers that never wait
+    body: >
+      A 10-minute report reads the orders table while customers keep placing
+      orders. With plain shared and exclusive locks, either the report blocks
+      every checkout, or checkouts block the report.
+
+
+      Modern databases avoid this by keeping **several versions** of a row.
+      Writers create new versions; readers keep reading the version that was
+      current when they started. In PostgreSQL's words: **readers don't block
+      writers, and writers don't block readers**.
+
+  - id: dbms.transactions.mvcc#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What MVCC is
+    body: >
+      **MVCC** (multi-version concurrency control) means an UPDATE doesn't
+      overwrite a row in place. It writes a **new version** and marks which
+      transactions may see which version.
+
+
+      Each transaction reads from a **snapshot**: the set of transactions
+      that had committed when it started (or, at Read Committed, when each
+      statement started). It sees exactly the versions those transactions
+      wrote, and ignores newer ones.
+
+
+      Writers still lock rows **against other writers**; two updates to one
+      row still queue.
+    see: [dbms.transactions.isolation-levels]
+
+  - id: dbms.transactions.mvcc#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two versions of one row
+    intro: >
+      Product 9 has price 100 (version A). A report starts a Repeatable Read
+      transaction; then an admin changes the price.
+    steps:
+      - text: "The report takes its snapshot and reads product 9."
+        state: "report sees v.A: 100"
+      - text: "The admin updates the price to 120. A new version B is written; A is kept."
+        state: "A: 100 · B: 120 (uncommitted)"
+      - text: "The admin commits. New transactions now see version B."
+        state: "new readers: 120"
+      - text: "The report reads product 9 again. Its snapshot predates B, so it still sees A."
+        state: "report: 100 · no waiting ✓"
+      - text: "Once no transaction needs version A, the database cleans it up."
+        state: "only B remains"
+    takeaway: >
+      Nobody waited: each transaction read the version matching its snapshot.
+      Old versions are garbage collected later.
+
+  - id: dbms.transactions.mvcc#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: MVCC in PostgreSQL and MySQL
+    body: >
+      - **PostgreSQL** stores old and new versions in the table itself.
+        **VACUUM**, usually run by autovacuum, removes dead versions. If it
+        falls behind, tables **bloat** and slow down.
+
+      - **MySQL InnoDB** updates rows in place and keeps old versions in
+        **undo logs**, which a purge thread cleans.
+
+      - In both, a transaction left open for hours stops cleanup, because
+        its snapshot might still need old versions.
+
+      - Oracle and SQL Server's snapshot isolation also use MVCC.
+    tools: [postgresql, mysql]
+
+  - id: dbms.transactions.mvcc#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Locking-only vs MVCC
+    columns: [Locking only, MVCC]
+    rows:
+      - [Reader vs writer, "Block each other", "Don't block"]
+      - [Writer vs writer, "Block", "Block"]
+      - [Extra cost, "Waiting", "Storing and cleaning old versions"]
+    takeaway: >
+      MVCC removes reader–writer waiting, paid for with extra storage and
+      background cleanup.
+
+  - id: dbms.transactions.mvcc#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **MVCC** keeps multiple versions of a row.
+
+      - Each transaction reads a **snapshot**.
+
+      - Readers and writers **don't block** each other; writers still block
+        writers.
+
+      - Old versions need cleanup: **VACUUM** in PostgreSQL, purge in InnoDB.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.transactions.mvcc#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is MVCC?
+    back: >
+      **Multi-version concurrency control**: writes create **new row
+      versions** instead of overwriting, and each transaction reads the
+      versions in its **snapshot**.
+    deeper: >
+      A reader started before an update keeps seeing the old value; new
+      readers see the new one. That's how PostgreSQL and InnoDB implement
+      Read Committed and Repeatable Read without read locks.
+    teach: dbms.transactions.mvcc#02
+
+  - id: dbms.transactions.mvcc#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a transaction left open for hours hurt a PostgreSQL database?
+    back: >
+      Its snapshot may still need old row versions, so **VACUUM can't remove
+      them**. Dead versions pile up and tables bloat.
+    deeper: >
+      Bloated tables use more disk and memory and make scans slower. Long
+      idle transactions are a common cause; monitoring often alerts on them.
+    teach: dbms.transactions.mvcc#04
+
+  - id: dbms.transactions.mvcc#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With MVCC, two transactions can update the same row at the same time without waiting.
+    answer: false
+    explain: >
+      MVCC stops readers and writers blocking each other. Two **writers** on
+      the same row still conflict: the second waits for the first's lock.
+    teach: dbms.transactions.mvcc#02
+
+  - id: dbms.transactions.mvcc#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A long report reads a row; meanwhile another transaction updates it and commits. Under MVCC at Repeatable Read, what happens?
+    options:
+      - "The update waits for the report to finish"
+      - "The report waits for the update"
+      - "Neither waits; the report keeps seeing the old version"
+      - "The report sees the new value mid-way"
+    answer: 2
+    explain: >
+      The update writes a new version; the report keeps reading the version
+      in its snapshot. No one waits, and the report stays consistent.
+    teach: dbms.transactions.mvcc#03
