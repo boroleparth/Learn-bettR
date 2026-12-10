@@ -1,0 +1,58 @@
+concept: cs.langs.static-vs-dynamic-typing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pierce — Types and Programming Languages, ch. 1"
+  - "TypeScript Handbook — The basics (static type checking)"
+  - "Python documentation — typing module; PEP 484 (type hints are not enforced at runtime)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.static-vs-dynamic-typing#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: When types get checked
+    body: >
+      - **Static typing**: types are checked **before** the program runs.
+        Java, C#, Go and TypeScript catch type mistakes at compile time, and
+        editors can autocomplete and refactor safely.
+
+      - **Dynamic typing**: types are checked **while** it runs. Python,
+        JavaScript and Ruby are quicker to write, but a type mistake only
+        shows up when that line actually executes, sometimes in production.
+
+
+      Many teams now mix the two: **TypeScript** adds static types on top of
+      JavaScript, and Python **type hints** are checked by tools such as mypy,
+      though Python itself ignores them when running.
+    tools: [typescript, python, java]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.static-vs-dynamic-typing#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between static and dynamic typing?
+    back: >
+      **Static** typing checks types before the program runs, at compile time.
+      **Dynamic** typing checks them while it runs, at runtime.
+    deeper: >
+      Static types catch whole classes of bugs early and make large codebases
+      easier to refactor. Dynamic typing gives speed and flexibility for small
+      programs and scripts, at the cost of finding some errors later.
+    teach: cs.langs.static-vs-dynamic-typing#01
+
+  - id: cs.langs.static-vs-dynamic-typing#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding type hints to Python code makes Python reject wrong types when the program runs.
+    answer: false
+    explain: >
+      Python **ignores** type hints at runtime. They are checked by separate
+      tools such as mypy, or by your editor, before the code runs.
+    teach: cs.langs.static-vs-dynamic-typing#01

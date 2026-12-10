@@ -1,0 +1,58 @@
+concept: cs.logic.logarithms
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen, Leiserson, Rivest & Stein — Introduction to Algorithms, 4th ed., §3.3 (Standard notations: logarithms)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.4 (Analysis of algorithms)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.logic.logarithms#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why log n is so small
+    body: >
+      The **logarithm** answers: how many times must I halve n to get down
+      to 1? In computing it's usually base 2. So log₂ 8 = 3, and log₂ of
+      about a million is **20**.
+
+
+      That's why O(log n) algorithms feel almost free. **Binary search** of a
+      sorted list of a billion items needs only about **30 steps**, because
+      each step halves what's left. Balanced trees and database indexes stay
+      fast for the same reason.
+
+
+      Its mirror image is **exponential** growth: 2ⁿ doubles with every step,
+      which is why O(2ⁿ) algorithms become hopeless quickly.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.logic.logarithms#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does log₂ n tell you, in plain words?
+    back: >
+      How many times you can **halve** n before reaching 1. log₂ of 1,024 is
+      10; of a million, about 20.
+    deeper: >
+      Any algorithm that throws away half the remaining work at each step,
+      such as binary search, runs in about log₂ n steps, which barely grows
+      even as n gets huge.
+    teach: cs.logic.logarithms#01
+
+  - id: cs.logic.logarithms#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: About how many steps does binary search need to find an item in a sorted list of one billion items?
+    options: ["About 30", "About 1,000", "About 1 million", "About 500 million"]
+    answer: 0
+    explain: >
+      Each step halves the list, and 2³⁰ is about a billion, so around 30
+      steps. Checking items one by one could take a billion.
+    teach: cs.logic.logarithms#01

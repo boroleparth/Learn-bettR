@@ -1,0 +1,77 @@
+concept: cs.langs.mutability
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Python documentation — Data model (mutable and immutable objects)"
+  - "Java SE API docs — java.lang.String (strings are immutable)"
+  - "MDN Web Docs — const (prevents reassignment, not mutation)"
+  - "Bloch — Effective Java, 3rd ed., Item 17 (Minimize mutability)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.mutability#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Values that can change, and those that can't
+    body: >
+      A **mutable** value can be changed after it's created: Python lists,
+      JavaScript objects and arrays, Java's ArrayList. An **immutable** one
+      can't: strings in Python, Java and JavaScript, and Python tuples.
+      "Changing" an immutable string really creates a new one.
+
+
+      Mutability causes surprises when two variables point to **the same
+      object**: change it through one, and the other sees the change too.
+      Immutable data avoids this, and is safe to share between threads.
+
+
+      Note that JavaScript's `const` only stops a variable being reassigned;
+      the object it holds can still be changed.
+    tools: [python, java, javascript]
+    see: [oop.principles.immutability]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.mutability#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between mutable and immutable values?
+    back: >
+      A **mutable** value can be changed in place after creation; an
+      **immutable** one can't, so any "change" produces a new value.
+    deeper: >
+      Immutable values are easier to reason about: nothing else can change
+      them behind your back, and they need no locks when shared between
+      threads. The cost is creating new copies when things do change.
+    teach: cs.langs.mutability#01
+
+  - id: cs.langs.mutability#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In JavaScript, declaring an object with const makes the object immutable.
+    answer: false
+    explain: >
+      const only prevents **reassigning the variable**. The object's
+      properties can still be changed; Object.freeze is needed to block that.
+    teach: cs.langs.mutability#01
+
+  - id: cs.langs.mutability#04
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two Python variables point to the same list. You append an item through the first one. What does the second one show?
+    options:
+      - "The old list, without the new item"
+      - "The list with the new item"
+      - "An error, because the list is shared"
+      - "An empty list"
+    answer: 1
+    explain: >
+      Both variables refer to one list object, so a change through either is
+      visible through both. Copy the list first if you need them separate.
+    teach: cs.langs.mutability#01

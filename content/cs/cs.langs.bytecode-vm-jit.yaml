@@ -1,0 +1,240 @@
+concept: cs.langs.bytecode-vm-jit
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Oracle — The Java Virtual Machine Specification, ch. 1–2"
+  - "Oracle — Java HotSpot VM documentation (tiered compilation, JIT)"
+  - "V8 blog — Ignition interpreter and TurboFan optimising compiler"
+  - "Python documentation — Glossary: bytecode; __pycache__ and .pyc files (PEP 3147)"
+  - "GraalVM documentation — Native Image"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.bytecode-vm-jit#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Run anywhere, and fast after warm-up
+    body: >
+      The same Java .jar file runs on a Windows laptop, a Mac and a Linux
+      server without being rebuilt. JavaScript, often called interpreted, runs
+      fast enough to power huge web apps and Node.js servers.
+
+
+      And teams who deploy a Java service often notice it is **slow for its
+      first minutes**, then speeds up.
+
+
+      All three come from the same design: compile to **bytecode** for a
+      **virtual machine**, then let a **just-in-time (JIT) compiler** turn the
+      busiest parts into real machine code while the program runs.
+
+  - id: cs.langs.bytecode-vm-jit#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Bytecode and virtual machines
+    body: >
+      **Bytecode** is a compact set of instructions for an imaginary computer,
+      a **virtual machine (VM)**, rather than for a real processor.
+
+      - The Java compiler turns source into bytecode in `.class` files; the
+        **JVM** runs it on any operating system.
+
+      - C# compiles to bytecode for .NET's runtime, the CLR.
+
+      - Python compiles your code to bytecode, cached as `.pyc` files, and
+        its interpreter runs that.
+
+
+      Besides portability, the VM gives every program the same services:
+      memory management with garbage collection, safety checks, and threads.
+
+  - id: cs.langs.bytecode-vm-jit#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The life of a hot Java method
+    intro: >
+      A web service has a method that formats prices. Watch what happens to
+      it from build to busy traffic.
+    steps:
+      - text: "The Java compiler turns the source into bytecode in a .class file."
+        state: "bytecode · runs on any JVM"
+      - text: "The service starts. The JVM loads the class and interprets the bytecode: correct, but slow."
+        state: "interpreting · slow"
+      - text: "The JVM counts calls. After thousands of requests, this method is marked hot."
+        state: "method marked hot"
+      - text: "The JIT compiler turns the method into native machine code, optimised using what it saw at runtime."
+        state: "native code · fast"
+      - text: "From then on, every call runs the compiled version."
+        state: "warmed up"
+    takeaway: >
+      JIT-compiled programs start slow and get fast. That warm-up is why a
+      freshly deployed Java service can be sluggish at first.
+
+  - id: cs.langs.bytecode-vm-jit#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: JIT vs ahead-of-time compilation
+    body: >
+      **JIT** compilation happens while the program runs. Its advantage: it
+      optimises using real behaviour, such as which branches are actually
+      taken. Its costs: warm-up time and extra memory for the compiler.
+
+
+      **Ahead-of-time (AOT)** compilation produces machine code before the
+      program runs, as Go does and as **GraalVM Native Image** does for Java.
+      Programs start instantly and use less memory, which suits command-line
+      tools and serverless functions that start often.
+
+
+      Long-running services usually favour JIT for peak speed; short-lived
+      ones favour AOT for fast start-up.
+
+  - id: cs.langs.bytecode-vm-jit#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: VMs and JITs you already use
+    body: >
+      - **The JVM** runs Java, Kotlin and Scala; its HotSpot JIT compiles hot
+        code in tiers.
+
+      - **V8**, in Chrome and **Node.js**, starts JavaScript in an
+        interpreter, then compiles hot functions with an optimising JIT.
+
+      - **.NET** runs C# through the CLR's JIT.
+
+      - **Python**: the `__pycache__` folders in your projects hold cached
+        `.pyc` bytecode. Standard CPython mostly interprets it.
+
+      - **GraalVM Native Image** builds Java into a fast-starting native
+        binary.
+    tools: [jvm, v8, nodejs, python]
+
+  - id: cs.langs.bytecode-vm-jit#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Interpreter vs JIT vs ahead-of-time
+    columns: [Interpreter, JIT, Ahead-of-time]
+    rows:
+      - [Start-up, "Instant", "Slow until warmed up", "Instant"]
+      - [Top speed, "Slowest", "Fast", "Fast"]
+      - [Example, "Standard CPython", "JVM, V8", "Go, GraalVM Native Image"]
+    takeaway: >
+      Choose JIT for long-running services and ahead-of-time compilation for
+      fast start-up.
+
+  - id: cs.langs.bytecode-vm-jit#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Bytecode** targets a **virtual machine**, not a real processor, so
+        the same build runs anywhere.
+
+      - The VM also provides **garbage collection** and other services.
+
+      - A **JIT** compiles hot code to machine code while the program runs:
+        slow start, fast later.
+
+      - **Ahead-of-time** compilation starts instantly and suits serverless
+        and CLI tools.
+
+      - Java, C#, JavaScript and Python all run on VMs.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.bytecode-vm-jit#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is bytecode?
+    back: >
+      Compact instructions for a **virtual machine** rather than a real
+      processor. Java, C# and Python compile to bytecode, and their VMs run
+      it.
+    deeper: >
+      Because bytecode doesn't depend on a particular processor or OS, one
+      build runs anywhere the VM exists. The VM then either interprets it or
+      compiles it further to machine code.
+    teach: cs.langs.bytecode-vm-jit#02
+
+  - id: cs.langs.bytecode-vm-jit#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do Java and .NET compile to bytecode instead of straight to machine code?
+    back: >
+      **Portability**: one build runs on any operating system that has the
+      VM. The VM also adds garbage collection, safety checks and runtime
+      optimisation.
+    deeper: >
+      Native machine code must be built separately for each processor and OS.
+      Bytecode moves that last step to the machine where the program runs,
+      where the JIT can also tune it to real usage.
+    teach: cs.langs.bytecode-vm-jit#02
+
+  - id: cs.langs.bytecode-vm-jit#10
+    phase: recall
+    slot: how
+    type: flashcard
+    front: What does a JIT compiler do?
+    back: >
+      While the program runs, it finds **frequently used code** and compiles
+      it into **native machine code**, optimised for how it's actually being
+      used.
+    deeper: >
+      Code starts out interpreted, which is slow. Once a method is hot, the
+      JIT compiles it, and later calls run much faster. This is the warm-up
+      period you see after deploying a JVM or Node.js service.
+    teach: cs.langs.bytecode-vm-jit#03
+
+  - id: cs.langs.bytecode-vm-jit#11
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: What is inside the __pycache__ folders in a Python project?
+    back: >
+      Cached **bytecode** (.pyc files), compiled from your .py files so Python
+      can skip recompiling them next time.
+    deeper: >
+      Python recompiles a module only when its source changes. The folders are
+      safe to delete and are usually listed in .gitignore, since each machine
+      regenerates them.
+    tools: [python]
+    teach: cs.langs.bytecode-vm-jit#05
+
+  - id: cs.langs.bytecode-vm-jit#12
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A JIT-compiled service is at its fastest right after it starts.
+    answer: false
+    explain: >
+      It starts **interpreted** and gets faster as the JIT compiles hot code.
+      That's why new instances are often warmed up before taking full
+      traffic.
+    teach: cs.langs.bytecode-vm-jit#03
+
+  - id: cs.langs.bytecode-vm-jit#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: A team runs Java functions on AWS Lambda and suffers from slow cold starts. Which change targets the problem most directly?
+    options:
+      - "Give the JVM a bigger heap"
+      - "Compile ahead of time into a native image with GraalVM"
+      - "Add more logging"
+      - "Switch to a different garbage collector"
+    answer: 1
+    explain: >
+      Cold starts are slow because the JVM starts up and warms up first. A
+      native image starts instantly; heap size and logging don't fix start-up.
+    teach: cs.langs.bytecode-vm-jit#04

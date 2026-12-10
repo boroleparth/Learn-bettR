@@ -1,0 +1,59 @@
+concept: cs.langs.pass-by-value-reference
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Java Language Specification — §8.4.1 (Formal parameters) and §15.12.4.5 (method invocation evaluates arguments by value)"
+  - "Python documentation — Programming FAQ: How do I write a function with output parameters (call by reference)?"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.pass-by-value-reference#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a function receives
+    body: >
+      - **Pass by value**: the function gets a **copy** of the argument.
+
+      - **Pass by reference**: the function gets the caller's **variable
+        itself**, so reassigning it changes the caller's variable. C++
+        supports this with reference parameters.
+
+
+      **Java is always pass by value**, but for objects the value copied is a
+      **reference** to the object. So a method can change the object's
+      contents, which the caller sees, yet pointing the parameter at a new
+      object does nothing to the caller's variable. Python and JavaScript
+      behave the same way.
+    tools: [java, python, javascript]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.pass-by-value-reference#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Is Java pass by value or pass by reference?
+    back: >
+      **Always by value.** For objects, the value passed is a copy of the
+      reference, so the method can change the object but can't make the
+      caller's variable point elsewhere.
+    deeper: >
+      This is a favourite interview question because both answers sound
+      plausible. The test: reassigning the parameter inside the method has no
+      effect outside, which proves it's a copy.
+    teach: cs.langs.pass-by-value-reference#01
+
+  - id: cs.langs.pass-by-value-reference#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Java method receives a list, adds "a" to it, then points its parameter at a brand-new list and adds "b". What does the caller's list contain?
+    options: ["Nothing new", 'Only "a"', 'Both "a" and "b"', 'Only "b"']
+    answer: 1
+    explain: >
+      Adding "a" changed the shared list. After the parameter was pointed at a
+      new list, "b" went into that new list, which the caller never sees.
+    teach: cs.langs.pass-by-value-reference#01

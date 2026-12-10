@@ -1,0 +1,67 @@
+concept: cs.logic.boolean-logic
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Rosen — Discrete Mathematics and Its Applications, 8th ed., §1.1 (Propositional logic) and §1.3 (De Morgan's laws)"
+  - "MDN Web Docs — Logical operators and short-circuit evaluation"
+  - "Python documentation — Boolean operations (and, or, not)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.logic.boolean-logic#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: AND, OR, NOT and short-circuiting
+    body: >
+      Every `if` statement rests on **Boolean logic**: values that are true or
+      false, combined with three operators.
+
+      - **AND** is true only if both sides are true.
+
+      - **OR** is true if at least one side is true.
+
+      - **NOT** flips true and false.
+
+
+      Most languages **short-circuit**: in `a && b`, if `a` is false, `b` is
+      never evaluated. Developers rely on this, for example checking that an
+      object exists before reading its fields.
+
+
+      **De Morgan's laws** help simplify conditions: NOT (A AND B) equals
+      (NOT A) OR (NOT B), and NOT (A OR B) equals (NOT A) AND (NOT B).
+
+  # ───────────── RECALL ─────────────
+  - id: cs.logic.boolean-logic#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does short-circuit evaluation mean?
+    back: >
+      In `a && b` or `a || b`, the right side is **skipped** when the left side
+      already decides the result: false for AND, true for OR.
+    deeper: >
+      It's why "user is not null AND user's name is Sam" is safe: if the user
+      is null, the second check never runs. It also means side effects on the
+      right, like a function call, may not happen.
+    teach: cs.logic.boolean-logic#01
+
+  - id: cs.logic.boolean-logic#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: By De Morgan's laws, which condition is the same as NOT (isAdmin AND isActive)?
+    options:
+      - "NOT isAdmin AND NOT isActive"
+      - "NOT isAdmin OR NOT isActive"
+      - "isAdmin OR isActive"
+      - "NOT isAdmin AND isActive"
+    answer: 1
+    explain: >
+      Negating an AND turns it into an OR of the negations. The pair is
+      "not both" only when at least one of them is false.
+    teach: cs.logic.boolean-logic#01

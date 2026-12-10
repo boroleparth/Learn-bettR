@@ -1,0 +1,68 @@
+concept: cs.langs.paradigms
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Van Roy & Haridi — Concepts, Techniques, and Models of Computer Programming, preface and ch. 1"
+  - "MDN Web Docs — Array.prototype.map, filter, reduce"
+  - "Java SE API docs — java.util.stream"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.paradigms#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Four styles of programming
+    body: >
+      - **Imperative**: step-by-step instructions that change state, like a
+        recipe. C is the classic example.
+
+      - **Object-oriented**: objects bundle data with the behaviour that
+        works on it. Java and C#.
+
+      - **Functional**: build programs from **pure functions** that return
+        values without side effects, avoid changing data, and pass functions
+        around. You use this style with map, filter and reduce in JavaScript,
+        or streams in Java.
+
+      - **Declarative**: describe **what** you want, not how to get it. SQL
+        and HTML are declarative.
+
+
+      Most modern languages are **multi-paradigm**, and good code mixes
+      styles where each fits.
+    tools: [javascript, java]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.paradigms#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the key ideas of functional programming?
+    back: >
+      **Pure functions** without side effects, **immutable** data, and
+      treating functions as values you can pass around and return.
+    deeper: >
+      Pure functions always give the same output for the same input, which
+      makes code easy to test and safe to run in parallel. Most developers use
+      it daily through map, filter and reduce.
+    teach: cs.langs.paradigms#01
+
+  - id: cs.langs.paradigms#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which of these is the clearest example of declarative programming?
+    options:
+      - "A for-loop that adds up numbers one by one"
+      - "A SQL query that asks for all customers in Pune"
+      - "A class with getters and setters"
+      - "A function that changes a global variable"
+    answer: 1
+    explain: >
+      SQL states what result you want and leaves how to fetch it to the
+      database. The loop spells out every step, which is imperative.
+    teach: cs.langs.paradigms#01

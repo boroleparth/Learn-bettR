@@ -1,0 +1,75 @@
+concept: cs.langs.stack-vs-heap
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bryant & O'Hallaron — Computer Systems: A Programmer's Perspective, 3rd ed., §3.7 (Procedures: the run-time stack) and §9.9 (Dynamic memory allocation)"
+  - "Java Virtual Machine Specification — §2.5 (Run-time data areas: stacks and heap)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.stack-vs-heap#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two places a program keeps data
+    body: >
+      - **The stack**: each thread has one. Every function call pushes a
+        **frame** holding its local variables; returning pops it, freeing the
+        memory instantly. It's fast but small, so very deep recursion causes a
+        **stack overflow**.
+
+      - **The heap**: one large shared area for objects that must outlive a
+        single call or whose size isn't known in advance. It's freed by a
+        garbage collector, or manually in C and C++.
+
+
+      In Java, local primitives and object **references** live on the stack,
+      while the objects created with `new` live on the heap.
+    tools: [java]
+    see: [cs.langs.garbage-collection]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.stack-vs-heap#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between the stack and the heap?
+    back: >
+      The **stack** holds each function call's local variables and is freed
+      automatically when the call returns. The **heap** holds objects that
+      outlive a call and is freed by a garbage collector or by hand.
+    deeper: >
+      Stack memory is fast and tidy but limited in size per thread. Heap
+      memory is flexible and large, but managing it is where memory leaks and
+      garbage-collection pauses come from.
+    teach: cs.langs.stack-vs-heap#01
+
+  - id: cs.langs.stack-vs-heap#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In Java, objects created with new are normally stored on the stack.
+    answer: false
+    explain: >
+      Objects live on the **heap**. Only the reference to the object, the
+      variable pointing at it, sits in the stack frame.
+    teach: cs.langs.stack-vs-heap#01
+
+  - id: cs.langs.stack-vs-heap#04
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Java service crashes with a StackOverflowError. What is the most likely cause?
+    options:
+      - "Too many objects on the heap"
+      - "Recursion that goes too deep or never stops"
+      - "A database connection leak"
+      - "Too many threads waiting on a lock"
+    answer: 1
+    explain: >
+      Each call adds a stack frame; endless or very deep recursion runs out of
+      stack space. A full heap would give an OutOfMemoryError instead.
+    teach: cs.langs.stack-vs-heap#01

@@ -1,0 +1,66 @@
+concept: cs.logic.bitwise-ops
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bryant & O'Hallaron — Computer Systems: A Programmer's Perspective, 3rd ed., §2.1.7–2.1.9 (Bit-level and shift operations)"
+  - "Linux man page — chmod(1) (permission bits)"
+  - "Warren — Hacker's Delight, 2nd ed., ch. 2"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.logic.bitwise-ops#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Working with individual bits
+    body: >
+      **Bitwise operators** apply logic to each bit of a number at once:
+
+      - **AND** (`&`) keeps bits set in both: used to **test** a bit.
+
+      - **OR** (`|`) sets bits from either: used to **turn bits on**.
+
+      - **XOR** (`^`) is 1 where the bits differ: used to **toggle** bits.
+
+      - **Shifts** (`<<`, `>>`) move bits left or right; shifting left by one
+        doubles a number.
+
+
+      A **bit mask** packs many yes/no flags into one number. Unix file
+      permissions work this way: read is 4, write is 2, execute is 1, so 7
+      means all three and 5 means read and execute.
+    tools: [linux]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.logic.bitwise-ops#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a bit mask?
+    back: >
+      A number whose bits stand for separate on/off flags, so many settings
+      fit into one integer and can be tested or changed with bitwise operators.
+    deeper: >
+      To check a flag, AND the value with the flag's bit; to set it, OR it
+      in; to clear it, AND with the flag's inverse. Permissions, feature flags
+      and network protocol headers all use masks.
+    teach: cs.logic.bitwise-ops#01
+
+  - id: cs.logic.bitwise-ops#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A file has Unix permission 6 for its owner (read = 4, write = 2, execute = 1). What can the owner do?
+    options:
+      - "Read and execute"
+      - "Read and write"
+      - "Write and execute"
+      - "Read, write and execute"
+    answer: 1
+    explain: >
+      6 is 4 + 2, so the read and write bits are set and execute is not.
+      Read and execute together would be 5.
+    teach: cs.logic.bitwise-ops#01

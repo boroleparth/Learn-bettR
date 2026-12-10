@@ -1,0 +1,259 @@
+concept: cs.langs.garbage-collection
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Jones, Hosking & Moss — The Garbage Collection Handbook, 2nd ed., ch. 1–2 (mark-sweep) and ch. 9 (generational collection)"
+  - "Oracle — HotSpot Virtual Machine Garbage Collection Tuning Guide (G1 default, ZGC)"
+  - "Python documentation — gc module (reference counting plus cycle detection)"
+  - "Go documentation — A Guide to the Go Garbage Collector (GOGC)"
+  - "Chrome DevTools documentation — Fix memory problems: heap snapshots"
+  - "The Rust Programming Language — ch. 4 (Ownership)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.garbage-collection#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who cleans up after your objects?
+    body: >
+      Every object a program creates takes memory, and that memory must be
+      given back when the object is no longer needed.
+
+
+      In C, the programmer does it by hand, and mistakes are costly: forget,
+      and memory **leaks** until the program runs out; free something twice
+      or use it after freeing, and the program crashes or becomes a security
+      hole.
+
+
+      Java, Python, JavaScript, Go and C# take the job away with a **garbage
+      collector**. That removes a whole class of bugs, but services still
+      suffer **GC pauses** and, surprisingly often, memory leaks.
+
+  - id: cs.langs.garbage-collection#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three ways to manage memory
+    body: >
+      - **Manual**: the programmer frees memory, as in C. C++ makes this safer
+        with smart pointers that free objects automatically when they go out
+        of scope.
+
+      - **Garbage collection**: the runtime periodically finds objects that
+        are no longer **reachable** and frees them. An object is reachable if
+        it can be found by following references from the **roots**: local
+        variables on the stack and global variables.
+
+      - **Ownership**: Rust's compiler tracks which variable owns each value
+        and inserts the frees itself, with no collector running.
+
+
+      The key idea of GC: it frees what **can't be reached**, not what you've
+      merely stopped using.
+    see: [cs.langs.stack-vs-heap]
+
+  - id: cs.langs.garbage-collection#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A mark-and-sweep collection
+    intro: >
+      The heap holds objects A, B, C and D. Local variables point to A and B,
+      and A points to C.
+    steps:
+      - text: "The collector starts from the roots: the local and global variables. They point to A and B."
+        state: "roots point to A, B"
+      - text: "Mark: it follows every reference outward. A leads to C, so A, B and C are marked live."
+        state: "marked A, B, C"
+      - text: "Nothing reachable points to D, even if D points to other objects."
+        state: "D unmarked"
+      - text: "Sweep: every unmarked object, here D, is freed."
+        state: "D freed · A, B, C kept"
+    takeaway: >
+      Unreachable objects are freed, even groups that point at each other. A
+      reachable object is kept forever, even if you never touch it again.
+
+  - id: cs.langs.garbage-collection#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Generations and pauses
+    body: >
+      Most objects **die young**: request data, temporary strings. So
+      collectors are **generational**: they collect the small young area
+      often and cheaply, and move survivors to an old area checked less often.
+
+
+      Collection costs CPU, and some phases pause the application, called
+      **stop-the-world** pauses. A long pause shows up as a latency spike in a
+      service. Modern collectors such as Java's **G1** (the default) and
+      **ZGC** do most work alongside the program to keep pauses short.
+
+
+      Python works differently: it frees most objects immediately by
+      **counting references**, plus a collector for reference cycles.
+
+  - id: cs.langs.garbage-collection#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: "Real case: a leak in a garbage-collected service"
+    body: >
+      A Java service keeps a static map that caches each request's result,
+      keyed by request ID, "to make things faster". Nothing ever removes
+      entries.
+
+
+      Every cached result stays **reachable** through the map, so the
+      collector can never free it. Memory grows for days, the collector runs
+      constantly trying to make room, latency climbs, and finally the service
+      crashes with an OutOfMemoryError.
+
+
+      The fix: a **bounded cache** with eviction, such as least recently used,
+      or weak references. A **heap dump** taken before the crash shows the
+      huge map at once.
+    tools: [java]
+
+  - id: cs.langs.garbage-collection#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Garbage collection on the job
+    body: >
+      - **Java**: G1 is the default collector; ZGC suits services that need
+        very short pauses. Heap size is set with the -Xmx flag, and heap dumps
+        are analysed with tools such as Eclipse MAT.
+
+      - **Go** runs a concurrent collector, tuned with the GOGC setting.
+
+      - **Node.js** limits the old-generation heap, adjustable with the
+        max-old-space-size flag.
+
+      - **JavaScript in browsers**: Chrome DevTools' Memory panel takes heap
+        snapshots to find leaks.
+    tools: [java, go, nodejs, chrome-devtools]
+
+  - id: cs.langs.garbage-collection#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Manual memory vs GC vs ownership
+    columns: [Manual, Garbage collection, Ownership]
+    rows:
+      - [Who frees memory, "The programmer", "The runtime", "Code the compiler adds"]
+      - [Main risks, "Leaks, double frees, crashes", "Pauses, leaks via references", "Steeper learning curve"]
+      - [Examples, "C", "Java, Python, Go, JavaScript", "Rust"]
+    takeaway: >
+      GC trades some CPU and pauses for safety and simplicity, which is why
+      most application code uses it.
+
+  - id: cs.langs.garbage-collection#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A GC frees objects that are **unreachable** from the roots.
+
+      - Anything still **referenced**, like entries in a cache, is never
+        freed: leaks still happen.
+
+      - Collectors are **generational**: most objects die young.
+
+      - **Pauses** cost latency; G1 and ZGC keep them short.
+
+      - Diagnose leaks with **heap dumps** and heap snapshots.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.garbage-collection#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a garbage collector do?
+    back: >
+      It automatically frees memory used by objects that can **no longer be
+      reached** from the program's roots: its local and global variables.
+    deeper: >
+      Programmers never free memory by hand, which removes crashes from double
+      frees and use-after-free bugs. The price is CPU time and occasional
+      pauses while the collector runs.
+    teach: cs.langs.garbage-collection#02
+
+  - id: cs.langs.garbage-collection#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do most application languages use garbage collection despite its costs?
+    back: >
+      Manual memory management causes **leaks, crashes and security holes**
+      when programmers get it wrong. GC removes those bugs, making code safer
+      and faster to write.
+    deeper: >
+      For most business software, developer time and safety matter more than
+      the CPU a collector uses. Systems where every microsecond counts still
+      choose manual management or Rust's ownership instead.
+    teach: cs.langs.garbage-collection#01
+
+  - id: cs.langs.garbage-collection#11
+    phase: recall
+    slot: how
+    type: flashcard
+    front: Why can an object you'll never use again still not be freed by the garbage collector?
+    back: >
+      Because something still **references** it, such as a cache, a list or a
+      listener, so it's still reachable from the roots, and reachable objects
+      are always kept.
+    deeper: >
+      The collector can't know your intentions; it only follows references.
+      That's how leaks happen in garbage-collected languages: forgotten
+      references that keep whole object graphs alive.
+    teach: cs.langs.garbage-collection#03
+
+  - id: cs.langs.garbage-collection#12
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: Which garbage collector is Java's default, and which is designed for very short pauses?
+    back: >
+      **G1** is the default. **ZGC** is designed to keep pauses very short,
+      even with very large heaps.
+    deeper: >
+      Most services run fine on G1. Latency-sensitive systems with big heaps,
+      such as trading or real-time APIs, consider ZGC. Either way, measure
+      pause times before and after changing collectors.
+    tools: [java]
+    teach: cs.langs.garbage-collection#06
+
+  - id: cs.langs.garbage-collection#13
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Programs written in a garbage-collected language can't have memory leaks.
+    answer: false
+    explain: >
+      If objects stay **referenced**, for example in an ever-growing cache,
+      the collector can't free them, and memory keeps growing.
+    teach: cs.langs.garbage-collection#05
+
+  - id: cs.langs.garbage-collection#14
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Java service's memory keeps growing until it crashes. A heap dump shows a huge HashMap held in a static field. What is the most likely cause?
+    options:
+      - "The garbage collector is broken"
+      - "Entries are still referenced by the map, so they can't be collected"
+      - "Recursion is too deep"
+      - "There are too many threads"
+    answer: 1
+    explain: >
+      A static map lives as long as the program, and so does everything in it.
+      Without eviction it only grows. Deep recursion would cause a stack
+      overflow instead.
+    teach: cs.langs.garbage-collection#05

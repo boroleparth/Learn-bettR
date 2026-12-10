@@ -1,0 +1,66 @@
+concept: cs.langs.compiled-vs-interpreted
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Aho, Lam, Sethi & Ullman — Compilers: Principles, Techniques, and Tools, 2nd ed., §1.1 (Language processors)"
+  - "Oracle — The Java Virtual Machine Specification, ch. 1"
+  - "Python documentation — Glossary: bytecode, interpreted"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.compiled-vs-interpreted#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Compiled, interpreted, and in between
+    body: >
+      - **Compiled** languages are translated ahead of time into machine code
+        for a specific processor and OS: C, C++, Go, Rust. You ship a binary
+        that starts fast, and many mistakes are caught at compile time.
+
+      - **Interpreted** languages are run by another program that reads the
+        code as it goes: classic Python, Ruby, shell scripts. Portable and
+        quick to iterate, but slower.
+
+
+      Most modern languages sit in between: **Java** and **C#** compile to
+      **bytecode** run by a virtual machine, and JavaScript engines compile
+      code while it runs. So "compiled or interpreted" describes how a
+      language is usually run, not the language itself.
+    tools: [go, java, python]
+    see: [cs.langs.bytecode-vm-jit]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.compiled-vs-interpreted#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between a compiled and an interpreted language?
+    back: >
+      A **compiled** language is translated into machine code before it runs.
+      An **interpreted** one is executed by another program that reads the
+      code while it runs.
+    deeper: >
+      Compiled code usually starts and runs faster and catches more errors
+      early; interpreted code is more portable and faster to try out. Many
+      languages now mix both through bytecode and just-in-time compilation.
+    teach: cs.langs.compiled-vs-interpreted#01
+
+  - id: cs.langs.compiled-vs-interpreted#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which best describes how Java code normally runs?
+    options:
+      - "Compiled straight to machine code for each OS"
+      - "Interpreted line by line from the source code"
+      - "Compiled to bytecode, then run by the JVM, which compiles hot code"
+      - "Converted to JavaScript and run in a browser"
+    answer: 2
+    explain: >
+      The Java compiler produces bytecode; the JVM runs it on any OS and
+      compiles frequently used parts to machine code while the program runs.
+    teach: cs.langs.compiled-vs-interpreted#01

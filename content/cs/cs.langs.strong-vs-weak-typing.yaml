@@ -1,0 +1,59 @@
+concept: cs.langs.strong-vs-weak-typing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Type coercion; Equality comparisons and sameness"
+  - "Python documentation — Built-in types and TypeError"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.langs.strong-vs-weak-typing#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How strict a language is about types
+    body: >
+      This is a separate question from static versus dynamic: **how willing a
+      language is to quietly convert one type into another**, known as type
+      coercion.
+
+      - **JavaScript** coerces freely: "5" + 1 is "51", but "5" − 1 is 4. Its
+        loose `==` also coerces, so `===`, which doesn't, is the safe choice.
+
+      - **Python** refuses: "5" + 1 raises a TypeError instead of guessing.
+
+
+      Static versus dynamic is about **when** types are checked; strong versus
+      weak is about **how strictly**. Python is dynamic and strong; JavaScript
+      is dynamic and weak.
+    tools: [javascript, python]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.langs.strong-vs-weak-typing#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does it mean for a language to be weakly typed?
+    back: >
+      It quietly **converts values between types** to make an operation work,
+      instead of raising an error, as JavaScript does with "5" + 1.
+    deeper: >
+      Coercion saves a little typing but hides bugs: a number read from a form
+      arrives as a string and "adds" by joining text. That's why JavaScript
+      teams use === and TypeScript.
+    teach: cs.langs.strong-vs-weak-typing#01
+
+  - id: cs.langs.strong-vs-weak-typing#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: In JavaScript, what is the result of "5" + 1?
+    options: ['6', '"51"', 'A TypeError', 'NaN']
+    answer: 1
+    explain: >
+      With a string involved, + joins text, so 1 becomes "1". Python would
+      raise a TypeError for the same expression.
+    teach: cs.langs.strong-vs-weak-typing#01
