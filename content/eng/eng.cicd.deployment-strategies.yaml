@@ -1,0 +1,195 @@
+concept: eng.cicd.deployment-strategies
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — BlueGreenDeployment; CanaryRelease (martinfowler.com/bliki)"
+  - "Kubernetes docs — Deployments: rolling update strategy"
+  - "Google SRE Workbook — ch. 16 Canarying Releases"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cicd.deployment-strategies#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Changing the engine mid-flight
+    body: >
+      An online shop takes orders every second of the day. You need to replace
+      the running code with a new version. Stop everything, swap, restart?
+      That's minutes of lost orders, and if the new version is broken,
+      everyone sees it at once.
+
+
+      **Deployment strategies** are ways to switch versions with **zero
+      downtime** and a **small blast radius**: if something is wrong, few
+      users notice and you can go back fast.
+    tools: [kubernetes]
+
+  - id: eng.cicd.deployment-strategies#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Rolling and blue-green
+    body: >
+      - **Rolling update**: replace servers (or pods) **a few at a time**.
+        Old and new versions run side by side briefly. No extra machines
+        needed. It's Kubernetes' default. Downside: rollback is another slow
+        roll, and two versions must work together.
+
+      - **Blue-green**: run two full environments. **Blue** serves users;
+        you deploy to idle **green** and test it. Then the load balancer
+        **switches all traffic** to green at once. Rollback = switch back
+        instantly. Downside: double the infrastructure during the switch.
+    tools: [kubernetes, aws-elb]
+
+  - id: eng.cicd.deployment-strategies#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Canary releases
+    body: >
+      A **canary** release sends the new version to a **small slice** of real
+      traffic first, say 5%, and watches error rates and latency.
+
+      - Healthy? Increase to 25%, 50%, then 100%.
+
+      - Worse? Send everyone back to the old version. Only 5% of users were
+        affected, briefly.
+
+
+      The name comes from canaries that miners carried to detect gas before
+      it harmed people.
+
+
+      Canaries need good **metrics** and **automation** to compare versions,
+      and the database must work with both versions at once.
+    tools: [kubernetes]
+
+  - id: eng.cicd.deployment-strategies#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A canary catches a bug
+    intro: >
+      Version 2.3 of a checkout service goes out as a canary.
+    steps:
+      - text: "The router sends 5% of traffic to v2.3."
+        state: "v2.2: 95% · v2.3: 5%"
+      - text: "After 10 minutes, v2.3's error rate is 4%; v2.2's is 0.2%."
+        state: "canary unhealthy"
+      - text: "Automation routes all traffic back to v2.2."
+        state: "v2.2: 100%"
+      - text: "Logs show v2.3 mishandles one card type. It's fixed in v2.4."
+        state: "1 in 20 users saw errors"
+    takeaway: >
+      A big-bang release would have broken checkout for **everyone**. The
+      canary limited the damage to a few users for minutes.
+    tools: [kubernetes]
+
+  - id: eng.cicd.deployment-strategies#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Kubernetes** Deployments do rolling updates out of the box;
+        `maxUnavailable` and `maxSurge` control the pace.
+
+      - **Argo Rollouts** and Flagger add canary and blue-green to
+        Kubernetes, with automatic metric checks.
+
+      - **AWS** CodeDeploy and load balancer weighted target groups support
+        blue-green and canary.
+
+      - **Database migrations** must be backward compatible (expand, then
+        contract), because old and new code run at the same time.
+
+      - Big companies canary almost everything, region by region.
+    tools: [kubernetes, aws, aws-elb]
+
+  - id: eng.cicd.deployment-strategies#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Three ways to ship
+    columns: [Rolling, Blue-green, Canary]
+    rows:
+      - [Switch, Gradual by servers, All at once, Gradual by traffic share]
+      - [Rollback speed, Slow, Instant, Fast]
+      - [Extra infrastructure, Little, Double, Little]
+      - [Users exposed to a bug, Growing share, All until switch back, Small slice]
+    takeaway: >
+      Rolling is the cheap default, blue-green gives instant rollback, canary
+      limits who sees a bad release.
+
+  - id: eng.cicd.deployment-strategies#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Rolling**: replace instances a few at a time.
+
+      - **Blue-green**: two environments, flip traffic, instant rollback.
+
+      - **Canary**: small share first, watch metrics, then widen.
+
+      - Old and new versions **coexist**, so keep changes compatible.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cicd.deployment-strategies#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a canary release?
+    back: >
+      Sending a new version to a **small percentage of real traffic** first,
+      watching its metrics, and widening only if it's healthy.
+    deeper: >
+      If error rates or latency get worse, traffic goes back to the old
+      version, so only a small slice of users was affected. It needs good
+      monitoring and both versions working with the same data.
+    teach: eng.cicd.deployment-strategies#03
+
+  - id: eng.cicd.deployment-strategies#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why choose blue-green deployment despite its cost?
+    back: >
+      Rollback is **instant**: just switch the load balancer back to the old
+      environment, which is still running.
+    deeper: >
+      You can also test the new environment fully before any user hits it.
+      The price is running two full copies of production during the switch.
+    teach: eng.cicd.deployment-strategies#02
+
+  - id: eng.cicd.deployment-strategies#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: During a rolling update, only one version of the app runs at any moment.
+    answer: false
+    explain: >
+      Old and new instances run side by side until the roll finishes, so
+      both must work with the same database and APIs.
+    teach: eng.cicd.deployment-strategies#02
+
+  - id: eng.cicd.deployment-strategies#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want a risky change seen by as few users as possible if it's broken. Which strategy fits best?
+    options:
+      - "Big-bang deploy"
+      - "Rolling update"
+      - "Canary release"
+      - "Redeploying the old version"
+    answer: 2
+    explain: >
+      A canary exposes only a small slice of traffic until the metrics prove
+      the new version healthy.
+    teach: eng.cicd.deployment-strategies#06

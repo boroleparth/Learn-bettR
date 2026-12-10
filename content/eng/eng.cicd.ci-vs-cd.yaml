@@ -1,0 +1,201 @@
+concept: eng.cicd.ci-vs-cd
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — Continuous Integration (martinfowler.com, 2024 revision)"
+  - "Humble & Farley — Continuous Delivery (Addison-Wesley, 2010)"
+  - "Atlassian — Continuous integration vs. delivery vs. deployment"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cicd.ci-vs-cd#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Merge day disasters
+    body: >
+      Imagine five developers each working alone for a month, then merging
+      everything on the same day. Hundreds of conflicts, tests nobody ran,
+      a release that takes a week to stabilise. Teams used to call this
+      "integration hell".
+
+
+      Modern teams merge small changes **many times a day**, and a robot
+      checks every one. Some go further and ship to users automatically. These
+      practices are **CI** and **CD**, and you'll be working inside them from
+      your first week.
+    tools: [git]
+
+  - id: eng.cicd.ci-vs-cd#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Continuous integration
+    body: >
+      **Continuous integration (CI)** means every developer merges small
+      changes into the shared main branch **often**, at least daily, and every
+      change is **automatically built and tested**.
+
+
+      - You open a pull request; a CI server builds the code and runs the
+        tests.
+
+      - A red result blocks the merge. A green result means it's safe to
+        integrate.
+
+      - If main breaks, fixing it is the team's top priority.
+
+
+      The goal: find integration problems within **minutes**, while the
+      change is small and fresh in your mind.
+    tools: [github-actions, git]
+
+  - id: eng.cicd.ci-vs-cd#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Delivery vs deployment
+    body: >
+      The "CD" in CI/CD means one of two things:
+
+      - **Continuous delivery**: every change that passes the pipeline is
+        **ready to release** at any time. A human clicks the button to send it
+        to production.
+
+      - **Continuous deployment**: every change that passes goes to
+        production **automatically**, with no human step.
+
+
+      Both need CI first. Deployment needs very strong tests and monitoring,
+      because nobody checks before users see the change. Many companies use
+      delivery for risky systems like payments and deployment for web
+      front-ends.
+    tools: [github-actions]
+
+  - id: eng.cicd.ci-vs-cd#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A change's journey
+    intro: >
+      You fix a typo-level bug in the checkout page on a team that uses continuous delivery.
+    steps:
+      - text: "You push a branch and open a pull request."
+        state: "CI: running"
+      - text: "CI builds, lints and runs 800 tests in 6 minutes."
+        state: "CI: green ✓"
+      - text: "A teammate approves, and you merge to main."
+        state: "main: updated"
+      - text: "The pipeline builds a release and deploys it to staging automatically."
+        state: "staging: new version"
+      - text: "The release manager clicks Deploy to production."
+        state: "production: live ✓"
+    takeaway: >
+      Remove that last manual click and it becomes **continuous deployment**.
+    tools: [github-actions, github]
+
+  - id: eng.cicd.ci-vs-cd#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Tools**: GitHub Actions, GitLab CI, Jenkins, CircleCI.
+
+      - **Branch protection** on GitHub blocks merging until CI passes.
+
+      - **Deploy frequency** is a key DevOps metric (from the DORA
+        research): top teams deploy on demand, many times a day.
+
+      - Platforms like Vercel and Netlify do continuous deployment by
+        default: every push to main goes live.
+
+      - CI is only as good as its tests: a green build with no tests proves
+        nothing.
+    tools: [github-actions, jenkins, github, vercel]
+
+  - id: eng.cicd.ci-vs-cd#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Integration, delivery, deployment
+    columns: [CI, Continuous delivery, Continuous deployment]
+    rows:
+      - [Automates, Build and test, Up to release-ready, All the way to production]
+      - [Production release, Not covered, Manual approval, Automatic]
+      - [Needs, Good tests, CI + deploy pipeline, CD + strong monitoring]
+    takeaway: >
+      Each stage builds on the previous one. The difference between the two
+      CDs is one human click.
+
+  - id: eng.cicd.ci-vs-cd#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **CI**: merge often, auto build and test every change.
+
+      - **Continuous delivery**: always releasable; a human deploys.
+
+      - **Continuous deployment**: passing changes go live automatically.
+
+      - All rely on **good automated tests**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cicd.ci-vs-cd#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is continuous integration?
+    back: >
+      Developers merge small changes into the main branch **frequently**, and
+      every change is **automatically built and tested**.
+    deeper: >
+      Pull requests run the CI pipeline, and failing builds block merges.
+      Because changes are small and checked within minutes, integration
+      problems are cheap to fix.
+    teach: eng.cicd.ci-vs-cd#02
+
+  - id: eng.cicd.ci-vs-cd#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why merge small changes often instead of big ones rarely?
+    back: >
+      Small, frequent merges mean **fewer conflicts** and problems found
+      **within minutes**, while the change is fresh and easy to fix.
+    deeper: >
+      Big infrequent merges led to "integration hell": many conflicts and
+      untested interactions discovered all at once.
+    teach: eng.cicd.ci-vs-cd#01
+
+  - id: eng.cicd.ci-vs-cd#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Continuous delivery means every passing change is pushed to production automatically.
+    answer: false
+    explain: >
+      That's continuous deployment. Continuous delivery keeps every change
+      releasable, but a person decides when to deploy.
+    teach: eng.cicd.ci-vs-cd#03
+
+  - id: eng.cicd.ci-vs-cd#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A team's pipeline tests every PR and deploys to staging, but production deploys need a manager's approval. What do they practise?
+    options:
+      - "Only CI"
+      - "CI and continuous delivery"
+      - "CI and continuous deployment"
+      - "Neither"
+    answer: 1
+    explain: >
+      Changes are always release-ready, and a human approves production:
+      that's continuous delivery on top of CI.
+    teach: eng.cicd.ci-vs-cd#06

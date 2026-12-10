@@ -1,0 +1,184 @@
+concept: eng.cicd.pipelines
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "GitHub Docs — Understanding GitHub Actions; Workflow syntax"
+  - "Jenkins User Handbook — Pipeline"
+  - "Humble & Farley — Continuous Delivery, ch. 5 Anatomy of the Deployment Pipeline"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cicd.pipelines#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The assembly line for code
+    body: >
+      A car factory doesn't hand-build each car differently. It runs an
+      assembly line with checkpoints, and a car with a faulty part never
+      reaches the end.
+
+
+      A **build pipeline** is that line for software. Every commit enters,
+      passes automated stations, build, test, package, deploy, and stops
+      at the first failure. When you see a green tick or a red cross next to
+      a pull request on GitHub, you're looking at a pipeline's result.
+    tools: [github-actions]
+
+  - id: eng.cicd.pipelines#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Stages, jobs and steps
+    body: >
+      A pipeline is defined **as code**, in a file in the repo, such as
+      `.github/workflows/ci.yml` for GitHub Actions or a `Jenkinsfile`.
+
+      - A **trigger** starts it: a push, a pull request, a schedule or a
+        manual click.
+
+      - **Stages** (or jobs) run in order: build, test, package, deploy.
+        Independent jobs can run **in parallel**.
+
+      - **Steps** are the commands inside a job: check out code, install
+        dependencies, run tests.
+
+      - A **runner** (agent) is the machine that executes jobs, often a fresh
+        VM or container each time.
+    tools: [github-actions, jenkins]
+
+  - id: eng.cicd.pipelines#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One push through the pipeline
+    intro: >
+      You push to a pull request for a Node.js API. The workflow has build, test, package and deploy jobs.
+    steps:
+      - text: "Build: a fresh Ubuntu runner checks out code and runs npm ci."
+        state: "build: ✓ (1 min)"
+      - text: "Test: lint, unit and integration tests run in parallel jobs."
+        state: "tests: ✓ (4 min)"
+      - text: "Package: a Docker image is built and pushed, tagged with the commit SHA."
+        state: "artifact: api:3f9c2a1"
+      - text: "Deploy runs only on main, so for this PR the pipeline stops here."
+        state: "PR: green ✓, ready to review"
+    takeaway: >
+      **Fail fast**: cheap checks run first, and any red stage stops
+      everything after it.
+    tools: [github-actions, nodejs, npm, docker]
+
+  - id: eng.cicd.pipelines#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What makes a good pipeline
+    body: >
+      - **Fast**: aim for under about 10 minutes so people wait for it.
+        Caching dependencies and running jobs in parallel help.
+
+      - **Reliable**: flaky tests that randomly fail teach everyone to ignore
+        red builds.
+
+      - **Reproducible**: clean runners and lockfiles mean the same commit
+        always gives the same result.
+
+      - **Build once, deploy many**: build one artifact and promote that same
+        artifact through staging and production.
+
+      - **Secrets** come from the CI's secret store, never the repo.
+    tools: [github-actions]
+
+  - id: eng.cicd.pipelines#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub Actions** dominates open source and startups; workflows
+        reuse ready-made steps from the Marketplace like actions/checkout.
+
+      - **Jenkins** is older, self-hosted and still common in large
+        enterprises.
+
+      - **GitLab CI**, CircleCI and Azure Pipelines are other popular choices.
+
+      - Pipelines also run **scheduled jobs**: nightly security scans,
+        dependency updates.
+
+      - When CI fails, read the **job log** from the top of the failing step;
+        reproduce locally with the same command.
+    tools: [github-actions, jenkins, azure]
+
+  - id: eng.cicd.pipelines#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A pipeline is **defined as code** and triggered by events.
+
+      - Stages: **build → test → package → deploy**; stop on first failure.
+
+      - Keep it **fast, reliable, reproducible**.
+
+      - **Build once**, deploy the same artifact everywhere.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cicd.pipelines#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a CI/CD pipeline?
+    back: >
+      An automated sequence of stages, typically **build, test, package,
+      deploy**, that runs on every change and stops at the first failure.
+    deeper: >
+      It's defined as code in the repo, such as a GitHub Actions workflow or
+      a Jenkinsfile, triggered by pushes or pull requests, and executed on
+      runners.
+    teach: eng.cicd.pipelines#02
+
+  - id: eng.cicd.pipelines#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why "build once, deploy many" instead of rebuilding for each environment?
+    back: >
+      The exact artifact that passed testing is the one that reaches
+      production, so nothing can **change between test and release**.
+    deeper: >
+      Rebuilding could pull a different dependency version or pick up a new
+      commit. Promoting one image, tagged by commit SHA, from staging to
+      production avoids that.
+    teach: eng.cicd.pipelines#04
+
+  - id: eng.cicd.pipelines#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A few flaky tests are harmless because developers can just re-run the pipeline.
+    answer: false
+    explain: >
+      Flaky tests teach people to ignore red builds, so real failures slip
+      through. Fix or quarantine them.
+    teach: eng.cicd.pipelines#04
+
+  - id: eng.cicd.pipelines#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your pipeline takes 40 minutes, and developers merge without waiting. What's the best first improvement?
+    options:
+      - "Delete the slow tests"
+      - "Cache dependencies and run independent jobs in parallel"
+      - "Run the pipeline only weekly"
+      - "Make the pipeline optional"
+    answer: 1
+    explain: >
+      Caching and parallel jobs cut time without losing checks. A fast
+      pipeline is one people actually wait for.
+    teach: eng.cicd.pipelines#04

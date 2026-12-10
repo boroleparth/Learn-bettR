@@ -1,0 +1,163 @@
+concept: eng.cicd.feature-flags
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pete Hodgson — Feature Toggles (aka Feature Flags) (martinfowler.com, 2017)"
+  - "LaunchDarkly docs — What are feature flags?"
+  - "OpenFeature specification (openfeature.dev)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cicd.feature-flags#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Shipping code that's switched off
+    body: >
+      Your team is building a new checkout page. It will take three weeks.
+      Do you keep it on a branch for three weeks, and fight a huge merge at
+      the end? Or merge it into main daily, where it would go live
+      half-finished?
+
+
+      There's a third option: merge it daily, but hide it behind a **feature
+      flag**, an if-statement controlled from outside the code. The code is
+      deployed but **switched off** until you decide to turn it on.
+    tools: [git]
+
+  - id: eng.cicd.feature-flags#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Deploy is not release
+    body: >
+      A **feature flag** (feature toggle) is a condition in code, like "if
+      new-checkout is on for this user", whose value comes from config or a
+      flag service, **not** from the code itself.
+
+
+      This separates two things that used to be one:
+
+      - **Deploy**: putting new code on servers. An engineering event.
+
+      - **Release**: letting users see the feature. A business decision.
+
+
+      Flags can be on or off for **everyone**, for **a percentage** of users,
+      for **specific groups** (staff, beta testers, one country), and changed
+      in seconds without a deploy.
+    tools: [git]
+
+  - id: eng.cicd.feature-flags#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Launching the new checkout
+    intro: >
+      The new checkout is merged and deployed behind the flag new-checkout, which is off.
+    steps:
+      - text: "The flag is turned on for employees only. Staff test it in production."
+        state: "on for: staff"
+      - text: "It's raised to 10% of customers. Conversion is up, errors flat."
+        state: "on for: 10%"
+      - text: "At 50%, a payment bug appears. Someone flips the flag off in seconds."
+        state: "on for: 0%, no redeploy"
+      - text: "After the fix, it goes to 100%. Weeks later the flag and old code are deleted."
+        state: "on for: all ✓"
+    takeaway: >
+      The flag acted as a **kill switch**: turning a feature off took seconds,
+      not a rollback.
+    tools: [git]
+
+  - id: eng.cicd.feature-flags#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Services**: LaunchDarkly, Unleash, Flagsmith, AWS AppConfig;
+        **OpenFeature** is a vendor-neutral standard API.
+
+      - **Trunk-based development** relies on flags to merge unfinished work.
+
+      - **A/B tests** use flags to compare two versions.
+
+      - **Ops flags** turn off expensive features under heavy load.
+
+      - **Flag debt**: old flags left in code pile up confusing branches.
+        Teams set an expiry and remove flags after full rollout.
+
+      - Test both flag states; a forgotten "off" path can break.
+    tools: [aws]
+
+  - id: eng.cicd.feature-flags#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **feature flag** toggles behaviour without a deploy.
+
+      - It separates **deploy** (code on servers) from **release** (users
+        see it).
+
+      - Enables gradual rollouts, beta groups and **kill switches**.
+
+      - **Remove flags** after rollout to avoid flag debt.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cicd.feature-flags#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a feature flag?
+    back: >
+      A switch in the code, controlled by **config or a flag service**, that
+      turns a feature on or off for some or all users **without redeploying**.
+    deeper: >
+      Flags can target everyone, a percentage, or groups like staff and beta
+      testers. They separate deploying code from releasing features.
+    teach: eng.cicd.feature-flags#02
+
+  - id: eng.cicd.feature-flags#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do feature flags make releases safer?
+    back: >
+      You can expose a feature **gradually** and turn it **off in seconds** if
+      it breaks, without a rollback deploy.
+    deeper: >
+      They also let teams merge unfinished work into main daily, hidden, which
+      avoids long-lived branches and big merges.
+    teach: eng.cicd.feature-flags#03
+
+  - id: eng.cicd.feature-flags#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Once a feature is fully rolled out, its flag can stay in the code forever at no cost.
+    answer: false
+    explain: >
+      Stale flags are technical debt: dead branches, confusing logic and
+      untested paths. Remove them after rollout.
+    teach: eng.cicd.feature-flags#04
+
+  - id: eng.cicd.feature-flags#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A new feature causes errors in production. It's behind a flag. What's the fastest safe response?
+    options:
+      - "Revert the commit and redeploy"
+      - "Turn the flag off"
+      - "Scale up the servers"
+      - "Wait for the next release"
+    answer: 1
+    explain: >
+      Turning the flag off hides the feature in seconds, with no build or
+      deploy.
+    teach: eng.cicd.feature-flags#03

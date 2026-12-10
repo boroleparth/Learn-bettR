@@ -1,0 +1,186 @@
+concept: eng.cicd.environments
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "The Twelve-Factor App — X. Dev/prod parity"
+  - "GitHub Docs — Managing environments for deployment"
+  - "Humble & Farley — Continuous Delivery, ch. 10 Deploying and Releasing Applications"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cicd.environments#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Don't test on real customers
+    body: >
+      You wouldn't test a new bridge design by opening it to rush-hour
+      traffic. Yet a developer who deploys straight from their laptop to the
+      live site is doing exactly that.
+
+
+      Teams run the same app in **several separate copies**, called
+      **environments**: one to build in, one to rehearse in, and one that
+      real users touch. Code moves through them in order, so problems show
+      up where they can't hurt anyone.
+    tools: [github-actions]
+
+  - id: eng.cicd.environments#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The usual three
+    body: >
+      - **Development (dev)**: your laptop or a shared dev server. Fake data,
+        debug logging, breaks often, and that's fine.
+
+      - **Staging** (also pre-prod or UAT): a **copy of production** with
+        realistic settings and test data. Final checks, demos, QA.
+
+      - **Production (prod)**: the real system with real users and real
+        data. Changes are careful, monitored and reversible.
+
+
+      Each environment has its **own config and secrets**: its own database,
+      API keys and URLs, usually supplied as environment variables. The code
+      is the same.
+    tools: [github-actions]
+    see: [eng.linux.env-vars]
+
+  - id: eng.cicd.environments#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Promoting a release
+    intro: >
+      A new search feature moves through the three environments.
+    steps:
+      - text: "You build and test it locally against a dev database in Docker."
+        state: "dev: works"
+      - text: "Merging to main deploys image search:7b1e to staging automatically."
+        state: "staging: 7b1e"
+      - text: "QA finds slow results with the staging data set; you fix it in 7c42."
+        state: "staging: 7c42 ✓"
+      - text: "The same 7c42 image is approved and deployed to production."
+        state: "prod: 7c42 ✓"
+    takeaway: >
+      Staging caught a problem that only appeared with realistic data, before
+      any customer saw it.
+    tools: [docker]
+
+  - id: eng.cicd.environments#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Parity, and where it breaks
+    body: >
+      Staging only helps if it **resembles production**. This is called
+      **dev/prod parity**. Common gaps:
+
+      - a different database version (SQLite locally, PostgreSQL in prod);
+
+      - tiny test data that hides slow queries;
+
+      - missing services, like a mocked payment gateway;
+
+      - smaller servers, so load problems never show.
+
+
+      Use the **same container images** and the same database engine and
+      major version everywhere. Never copy real customer data into lower
+      environments without masking it: that's a privacy breach.
+    tools: [postgresql, sqlite, docker]
+
+  - id: eng.cicd.environments#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub environments** add protection rules, such as required
+        approvers before a production deploy.
+
+      - **Preview environments**: Vercel and Netlify spin up a temporary copy
+        of the site for every pull request.
+
+      - **Separate cloud accounts** for prod and non-prod limit the damage of
+        a mistake.
+
+      - "Works in staging, fails in prod" usually means a **config or data
+        difference**: compare env vars first.
+
+      - Access to prod is restricted and logged.
+    tools: [github, vercel, aws]
+
+  - id: eng.cicd.environments#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Dev → staging → prod**: code moves through in order.
+
+      - Same code, **different config and secrets** per environment.
+
+      - Staging should **mirror production** (dev/prod parity).
+
+      - Never use **unmasked real data** outside production.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cicd.environments#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a staging environment?
+    back: >
+      A **production-like copy** of the system, with its own data and
+      config, where releases get final testing before going live.
+    deeper: >
+      It sits between development and production. QA, demos and smoke tests
+      happen there. It's only useful if it closely matches production: same
+      images, same database engine, realistic data.
+    teach: eng.cicd.environments#02
+
+  - id: eng.cicd.environments#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does dev/prod parity matter?
+    back: >
+      Bugs caused by differences, like another database version or tiny
+      test data, **only appear in production** if the earlier environments
+      don't match it.
+    deeper: >
+      The Twelve-Factor App recommends keeping environments as similar as
+      possible. Containers help, because the same image runs everywhere.
+    teach: eng.cicd.environments#04
+
+  - id: eng.cicd.environments#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Copying the production database into staging is a good way to get realistic test data.
+    answer: false
+    explain: >
+      Unmasked customer data in a less-protected environment is a privacy
+      and security risk. Use masked or synthetic data.
+    teach: eng.cicd.environments#04
+
+  - id: eng.cicd.environments#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A feature works in staging but fails in production with the same image. What do you check first?
+    options:
+      - "Rewrite the feature"
+      - "Differences in config, env vars and data"
+      - "The developer's laptop"
+      - "The Git history"
+    answer: 1
+    explain: >
+      The code is identical, so the difference must be in configuration,
+      secrets or data between the environments.
+    teach: eng.cicd.environments#05

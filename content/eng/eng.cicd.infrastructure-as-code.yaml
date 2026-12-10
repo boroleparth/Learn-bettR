@@ -1,0 +1,172 @@
+concept: eng.cicd.infrastructure-as-code
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kief Morris — Infrastructure as Code, 2nd ed. (O'Reilly, 2020)"
+  - "HashiCorp Terraform docs — What is Terraform?; Core workflow; State"
+  - "AWS CloudFormation User Guide — What is CloudFormation?"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cicd.infrastructure-as-code#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The server nobody can rebuild
+    body: >
+      Three years ago someone set up the production servers by clicking
+      around the AWS console. They left the company. Now staging behaves
+      differently from production and nobody knows why, and nobody could
+      rebuild production if it disappeared.
+
+
+      **Infrastructure as code (IaC)** fixes this: servers, networks and
+      databases are described in **files**, kept in Git and reviewed like
+      code. A tool reads the files and creates exactly that infrastructure,
+      as often as you like.
+    tools: [aws, git]
+
+  - id: eng.cicd.infrastructure-as-code#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Declare it, then apply it
+    body: >
+      Most IaC tools are **declarative**: you write the end state, such as
+      "one PostgreSQL database, size small, in this network", not the clicks
+      to get there.
+
+
+      The tool then:
+
+      - compares your files with what actually exists;
+
+      - shows a **plan** of what it will create, change or delete;
+
+      - **applies** only those changes.
+
+
+      **Terraform** (HCL files, works across clouds), AWS **CloudFormation**,
+      **Pulumi** (real programming languages) and the open-source fork
+      **OpenTofu** are common. **Ansible** mostly configures software on
+      existing servers.
+    tools: [terraform, aws]
+
+  - id: eng.cicd.infrastructure-as-code#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Adding a cache with Terraform
+    intro: >
+      Your app needs a Redis cache in AWS. The infrastructure lives in a Git repo.
+    steps:
+      - text: "You add a Redis cluster resource to main.tf and open a pull request."
+        state: "change proposed"
+      - text: "CI runs terraform plan: 1 to add, 0 to change, 0 to destroy."
+        state: "plan reviewed"
+      - text: "A teammate approves and merges."
+        state: "merged"
+      - text: "The pipeline runs terraform apply and AWS creates the cache."
+        state: "Redis running ✓"
+      - text: "Staging uses the same module with smaller settings."
+        state: "staging matches prod ✓"
+    takeaway: >
+      Infrastructure got the same review, history and repeatability as
+      application code.
+    tools: [terraform, redis, aws]
+
+  - id: eng.cicd.infrastructure-as-code#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Terraform state**: Terraform remembers what it created in a state
+        file, usually stored remotely (an S3 bucket) and locked so two people
+        can't apply at once.
+
+      - **Drift**: someone changes something by hand in the console; the next
+        plan shows the difference.
+
+      - **Read the plan**: an unexpected "destroy" on a database is the
+        classic disaster to catch.
+
+      - **Kubernetes YAML** in Git is IaC too; GitOps tools like Argo CD
+        apply it automatically.
+
+      - **Disaster recovery**: rebuild a whole environment from code.
+    tools: [terraform, aws-s3, kubernetes]
+
+  - id: eng.cicd.infrastructure-as-code#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - IaC describes infrastructure in **files kept in Git**.
+
+      - **Declarative**: state the end result; the tool works out changes.
+
+      - Workflow: **plan, review, apply**.
+
+      - Benefits: **repeatable**, reviewable, no snowflake servers.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cicd.infrastructure-as-code#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is infrastructure as code?
+    back: >
+      Defining servers, networks and other infrastructure in **version-
+      controlled files** that a tool applies automatically, instead of
+      setting them up by hand.
+    deeper: >
+      Tools like Terraform and CloudFormation compare the files with reality,
+      show a plan of changes and apply them. Changes go through pull requests
+      like app code.
+    teach: eng.cicd.infrastructure-as-code#02
+
+  - id: eng.cicd.infrastructure-as-code#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is clicking through a cloud console risky for production infrastructure?
+    back: >
+      Nothing records **what was done or why**, so environments drift apart
+      and can't be **rebuilt reliably**.
+    deeper: >
+      Hand-built "snowflake" servers can't be reviewed or reproduced. IaC
+      gives history in Git, code review and the ability to recreate an
+      environment from scratch.
+    teach: eng.cicd.infrastructure-as-code#01
+
+  - id: eng.cicd.infrastructure-as-code#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: terraform plan changes your cloud infrastructure.
+    answer: false
+    explain: >
+      plan only shows what would change. apply makes the changes. Reviewing
+      the plan is how you catch accidental deletions.
+    teach: eng.cicd.infrastructure-as-code#02
+
+  - id: eng.cicd.infrastructure-as-code#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A Terraform plan for a small config tweak says "1 to destroy" on the production database. What do you do?
+    options:
+      - "Apply it; Terraform knows best"
+      - "Stop and find out why before applying"
+      - "Delete the state file"
+      - "Apply it and restore from backup"
+    answer: 1
+    explain: >
+      Some attribute changes force replacement. Never apply an unexpected
+      destroy on stateful resources without understanding it.
+    teach: eng.cicd.infrastructure-as-code#04

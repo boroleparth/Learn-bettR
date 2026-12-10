@@ -1,0 +1,164 @@
+concept: eng.cicd.linters-static-analysis
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "ESLint docs — Getting started; Core concepts"
+  - "Prettier docs — Why Prettier?; Prettier vs. Linters"
+  - "Ruff docs (docs.astral.sh/ruff); SonarQube documentation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.cicd.linters-static-analysis#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Arguing about spaces
+    body: >
+      A code review gets 30 comments. Twenty are about tabs versus spaces,
+      missing semicolons and quote styles. Two are about a real bug. The bug
+      gets lost in the noise.
+
+
+      Teams hand that first group of comments to **tools**. A **formatter**
+      settles style automatically, a **linter** flags suspicious code, and
+      **static analysis** hunts for bugs and security holes, all without
+      running the program. Humans review the logic.
+    tools: [javascript]
+
+  - id: eng.cicd.linters-static-analysis#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Formatter, linter, analyser
+    body: >
+      All three read source code **without running it**.
+
+      - A **formatter** rewrites layout: indentation, line breaks, quotes.
+        Prettier (JavaScript), Black and Ruff (Python), gofmt. There's
+        nothing to discuss; it just fixes it.
+
+      - A **linter** flags likely mistakes and bad patterns: an unused
+        variable, `==` instead of `===`, a missing `await`. ESLint, Ruff,
+        Pylint.
+
+      - **Static analysis** goes deeper: possible null dereferences, SQL
+        injection, duplicated code. SonarQube, CodeQL, type checkers like
+        TypeScript and mypy.
+    tools: [javascript, python, typescript]
+
+  - id: eng.cicd.linters-static-analysis#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A bug caught before review
+    intro: >
+      You open a PR in a TypeScript project with ESLint and Prettier in CI.
+    steps:
+      - text: "A pre-commit hook runs Prettier, reformatting your file on commit."
+        state: "style: fixed automatically"
+      - text: "CI runs ESLint: \"Promise returned is not awaited\" on line 42."
+        state: "lint: ✗ 1 error"
+      - text: "You add await. Without it, errors from saveOrder would have been silently lost."
+        state: "lint: ✓"
+      - text: "The reviewer sees no style nits and focuses on the design."
+        state: "review: about logic only ✓"
+    takeaway: >
+      A ten-second automated check caught a bug that might have taken hours
+      to find in production.
+    tools: [typescript]
+
+  - id: eng.cicd.linters-static-analysis#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Config in the repo**: `eslint.config.js`, `.prettierrc`,
+        `pyproject.toml` hold the team's rules.
+
+      - **Run them three times**: in the editor as you type, in a pre-commit
+        hook, and in CI as the gate.
+
+      - **GitHub CodeQL** and Dependabot scan for vulnerabilities in PRs.
+
+      - **SonarQube** tracks code quality and duplication over time.
+
+      - **Ruff**, written in Rust, replaced several slower Python linters at
+        many companies.
+
+      - Don't silence warnings wholesale: a disable comment should explain
+        why.
+    tools: [github, python, rust]
+
+  - id: eng.cicd.linters-static-analysis#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Formatter** fixes style; **linter** flags likely mistakes.
+
+      - **Static analysis** finds deeper bugs and security issues.
+
+      - All work **without running** the code.
+
+      - Run them in the **editor, pre-commit and CI**; review logic, not
+        style.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.cicd.linters-static-analysis#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a formatter and a linter?
+    back: >
+      A **formatter** (Prettier, Black) rewrites code layout automatically. A
+      **linter** (ESLint, Ruff) flags likely mistakes and bad patterns.
+    deeper: >
+      Formatters have no opinions to debate: they produce one consistent
+      style. Linters catch things like unused variables, missing awaits and
+      == versus ===, and some can auto-fix simple cases.
+    teach: eng.cicd.linters-static-analysis#02
+
+  - id: eng.cicd.linters-static-analysis#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why automate style and lint checks in CI?
+    back: >
+      Machines settle style instantly and consistently, so **human reviewers
+      focus on logic and design**, and simple bugs are caught before review.
+    deeper: >
+      Running the same checks in CI as the merge gate ensures every change
+      meets the rules, even if someone's editor isn't set up.
+    teach: eng.cicd.linters-static-analysis#03
+
+  - id: eng.cicd.linters-static-analysis#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Static analysis tools have to run your program to find bugs.
+    answer: false
+    explain: >
+      Static means they analyse the source code without running it. Tests
+      are the dynamic counterpart.
+    teach: eng.cicd.linters-static-analysis#02
+
+  - id: eng.cicd.linters-static-analysis#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which tool would flag a possible SQL injection in your code?
+    options:
+      - "Prettier"
+      - "A formatter like Black"
+      - "A static analyser like CodeQL or SonarQube"
+      - "The Git client"
+    answer: 2
+    explain: >
+      Formatters only change layout. Static analysers trace data flow to
+      find security issues like injection.
+    teach: eng.cicd.linters-static-analysis#02
