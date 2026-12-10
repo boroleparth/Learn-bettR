@@ -1,0 +1,179 @@
+concept: dbms.apps.connection-pooling
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 20.3 Connections and Authentication (max_connections, default 100)"
+  - "HikariCP project documentation — About Pool Sizing"
+  - "PgBouncer documentation — Usage (pool modes)"
+  - "Spring Boot reference — Data Access: Configure a DataSource (HikariCP default)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.apps.connection-pooling#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Opening a door every time
+    body: >
+      Opening a database connection isn't free: a TCP handshake, often TLS,
+      authentication, and in PostgreSQL a whole new server **process**. That
+      can take tens of milliseconds, longer than the query itself.
+
+
+      Opening one per request, at 1,000 requests a second, wastes most of the
+      time on setup and can crash the database with too many connections. A
+      **connection pool** keeps a few connections open and **reuses** them.
+    see: [os.sync.semaphore]
+
+  - id: dbms.apps.connection-pooling#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How a connection pool works
+    body: >
+      A **connection pool** opens a fixed number of connections at start-up,
+      say 10, and keeps them open.
+
+      - A request **borrows** a free connection, runs its queries, and
+        **returns** it to the pool.
+
+      - If all 10 are busy, the next request **waits** until one is returned,
+        up to a **timeout**, then fails.
+
+      - The pool replaces broken connections and retires old ones.
+
+
+      It works like a **semaphore** with a count of 10: at most 10 requests
+      use the database at once.
+
+  - id: dbms.apps.connection-pooling#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: 11 requests, 10 connections
+    intro: >
+      A pool of 10 connections. 11 requests arrive at once; each query takes
+      20 ms.
+    steps:
+      - text: "Requests 1–10 each borrow a connection immediately."
+        state: "in use: 10 · free: 0"
+      - text: "Request 11 finds no free connection and waits."
+        state: "waiting: 1"
+      - text: "After 20 ms, request 3 finishes and returns its connection."
+        state: "in use: 9 · free: 1"
+      - text: "Request 11 borrows it and runs."
+        state: "in use: 10 · waiting: 0"
+      - text: "No new connection was opened at any point."
+        state: "setup cost: 0 ms ✓"
+    takeaway: >
+      The pool caps load on the database and removes connection setup from
+      every request.
+
+  - id: dbms.apps.connection-pooling#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Sizing and common mistakes
+    body: >
+      - **Bigger isn't better.** A database runs only a few queries truly in
+        parallel, roughly its CPU cores. Hundreds of connections mostly wait
+        and fight for memory. HikariCP's guidance starts near **cores × 2**.
+
+      - **Count all instances:** 20 app servers × a pool of 20 = 400
+        connections, but PostgreSQL's default `max_connections` is **100**.
+
+      - **Leaks:** code that forgets to return a connection slowly drains the
+        pool until every request times out.
+
+      - **Long transactions** hold a connection the whole time.
+
+  - id: dbms.apps.connection-pooling#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java/Spring Boot:** HikariCP is the default pool.
+
+      - **Node:** node-postgres has `Pool`; Prisma manages its own pool.
+
+      - **PgBouncer** sits between many app instances and PostgreSQL,
+        sharing a small number of real connections among them.
+
+      - **Serverless** functions, like AWS Lambda, can open a connection per
+        invocation, so teams add a proxy such as RDS Proxy or PgBouncer.
+    tools: [spring, postgresql, prisma, aws-lambda, aws-rds]
+
+  - id: dbms.apps.connection-pooling#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Opening a connection is **expensive**; pools **reuse** them.
+
+      - Borrow, use, **return**; wait when all are busy.
+
+      - Keep pools **small**; count all app instances against
+        max_connections.
+
+      - **Leaked** connections drain the pool.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.apps.connection-pooling#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a database connection pool?
+    back: >
+      A set of **already-open connections** that requests borrow and return,
+      so each request skips the cost of opening a new connection.
+    deeper: >
+      When all connections are busy, new requests wait, up to a timeout. The
+      pool size also caps how many queries hit the database at once.
+    teach: dbms.apps.connection-pooling#02
+
+  - id: dbms.apps.connection-pooling#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a very large connection pool make performance worse?
+    back: >
+      The database can only run a few queries **truly in parallel**. Extra
+      connections just **wait**, use memory, and add contention.
+    deeper: >
+      Each PostgreSQL connection is a separate process with its own memory.
+      A small pool with a short queue usually gives better throughput than
+      hundreds of connections.
+    teach: dbms.apps.connection-pooling#04
+
+  - id: dbms.apps.connection-pooling#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: 20 app servers each with a pool of 10 open at most 10 connections to the database in total.
+    answer: false
+    explain: >
+      Each server has its own pool: up to 20 × 10 = 200 connections, double
+      PostgreSQL's default max_connections of 100.
+    teach: dbms.apps.connection-pooling#04
+
+  - id: dbms.apps.connection-pooling#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Over a few hours, every request starts timing out waiting for a connection, though the database is idle. Most likely cause?
+    options:
+      - "The pool is too small for normal traffic"
+      - "Code paths that never return connections to the pool"
+      - "Missing indexes"
+      - "The database's disk is full"
+    answer: 1
+    explain: >
+      A slow drain while the database is idle points to a leak: connections
+      borrowed and never returned. A small pool would fail under load, not
+      while idle.
+    teach: dbms.apps.connection-pooling#04

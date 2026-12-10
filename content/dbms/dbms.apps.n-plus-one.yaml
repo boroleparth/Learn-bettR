@@ -1,0 +1,162 @@
+concept: dbms.apps.n-plus-one
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Django documentation — QuerySet API: select_related and prefetch_related"
+  - "Hibernate ORM User Guide — Fetching (JOIN FETCH, batch fetching, entity graphs)"
+  - "Prisma documentation — Query optimization (include, relation loading)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.apps.n-plus-one#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: 101 queries for one page
+    body: >
+      A blog home page lists 100 posts with each author's name. Locally, with
+      5 posts, it's instant. In production it takes 2 seconds.
+
+
+      The logs show **101 queries**: one to load the posts, then one more for
+      **each post's author**. This is the **N+1 query problem**, the most
+      common performance bug in ORM code and a favourite interview question.
+    see: [dbms.apps.orm]
+
+  - id: dbms.apps.n-plus-one#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Where N+1 comes from
+    body: >
+      ORMs usually load related objects **lazily**: post.author isn't fetched
+      until you touch it.
+
+
+      Loop over N posts and touch each author:
+
+      - **1** query loads the N posts;
+
+      - **N** more queries load each author, one at a time.
+
+
+      Each query is fast, maybe 2 ms, but the **round trips** add up: network
+      latency, parsing and planning repeated N times. 100 × 2 ms is 200 ms;
+      with nested relations it multiplies further.
+
+  - id: dbms.apps.n-plus-one#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From 101 queries to 2
+    intro: >
+      Show 100 posts with author names. Watch the query count.
+    steps:
+      - text: "Lazy: load 100 posts."
+        state: "queries: 1"
+      - text: "Loop: post 1's author triggers a query, then post 2's, and so on."
+        state: "queries: 101 · ~200 ms"
+      - text: "Fix A, join: fetch posts joined with authors in one SQL statement."
+        state: "queries: 1 ✓"
+      - text: "Fix B, batch: load posts, then all their authors with one IN (…) query."
+        state: "queries: 2 ✓"
+    takeaway: >
+      Ask for related data **up front**, in bulk, instead of one row at a
+      time inside a loop.
+
+  - id: dbms.apps.n-plus-one#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: The fix in each ORM
+    body: >
+      - **Django:** `select_related` joins one-to-one and many-to-one
+        relations; `prefetch_related` batches many-to-many and reverse
+        relations.
+
+      - **Hibernate/JPA:** `JOIN FETCH` in a query, entity graphs, or batch
+        fetching.
+
+      - **Prisma:** `include` loads relations in bulk.
+
+      - **GraphQL** servers hit N+1 constantly; DataLoader batches the
+        lookups.
+
+      - Catch it early: Django Debug Toolbar or the Bullet gem for Rails
+        flag repeated queries.
+    tools: [django, hibernate, prisma, graphql]
+
+  - id: dbms.apps.n-plus-one#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **N+1:** 1 query for the list, then 1 per item for a relation.
+
+      - Caused by **lazy loading** inside a loop.
+
+      - Fix by **eager loading**: a join, or one batched IN query.
+
+      - Django: select_related / prefetch_related. JPA: JOIN FETCH.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.apps.n-plus-one#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the N+1 query problem?
+    back: >
+      Loading a list takes **1 query**, then accessing a relation on each of
+      the N items runs **N more**, one per item, instead of loading them all
+      together.
+    deeper: >
+      It comes from lazy loading inside a loop. Each query is fast, but N
+      round trips add up, and it often goes unnoticed with small test data.
+    teach: dbms.apps.n-plus-one#02
+
+  - id: dbms.apps.n-plus-one#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is N+1 slow even when each query takes only 2 ms?
+    back: >
+      The cost is in the **round trips**: each query pays network latency,
+      parsing and planning. 100 of them add up to hundreds of milliseconds.
+    deeper: >
+      One join or one batched IN query does the same work in a single round
+      trip. Nested relations make N+1 multiply, such as posts, then
+      comments, then authors.
+    teach: dbms.apps.n-plus-one#02
+
+  - id: dbms.apps.n-plus-one#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If a page is fast in local testing, it can't have an N+1 problem.
+    answer: false
+    explain: >
+      Local data is small, so N is small. With real data, N grows and the
+      same code sends hundreds of queries. Check the query count, not just
+      the speed.
+    teach: dbms.apps.n-plus-one#01
+
+  - id: dbms.apps.n-plus-one#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: In Django, a list of 50 orders shows each order's customer. Which change removes the N+1?
+    options:
+      - "Add an index on customers.name"
+      - "Use select_related for the customer"
+      - "Cache the template"
+      - "Add LIMIT 50"
+    answer: 1
+    explain: >
+      select_related joins customers into the same query, so it's 1 query
+      instead of 51. An index makes each query faster but doesn't reduce the
+      count.
+    teach: dbms.apps.n-plus-one#04

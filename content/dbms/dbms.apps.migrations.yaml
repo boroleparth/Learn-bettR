@@ -1,0 +1,186 @@
+concept: dbms.apps.migrations
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Django documentation — Migrations"
+  - "Prisma documentation — Prisma Migrate"
+  - "Flyway documentation — Concepts: Migrations"
+  - "Sadalage & Ambler — Refactoring Databases (expand/contract)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.apps.migrations#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"Works on my machine\" for databases"
+    body: >
+      You add a phone column to users on your laptop by typing ALTER TABLE.
+      The code works. You deploy, and production crashes: its users table
+      has no phone column. Your teammate's database is different again.
+
+
+      Code lives in Git, so everyone shares one history. The **schema** needs
+      the same. **Schema migrations** are versioned, ordered change scripts
+      that bring every database, from laptop to production, to the same
+      structure.
+    see: [dbms.sql.categories]
+
+  - id: dbms.apps.migrations#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How migrations work
+    body: >
+      - Each schema change is a **migration file**, numbered or timestamped:
+        0007_add_phone_to_users.
+
+      - Files are **committed to Git** and reviewed like code.
+
+      - The database stores a **table of applied migrations**.
+
+      - The migration tool compares the files with that table and runs only
+        the **new** ones, **in order**.
+
+
+      Many tools generate the file for you from your model changes, and can
+      also include a **down** (rollback) step.
+
+  - id: dbms.apps.migrations#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One migration, three databases
+    intro: >
+      Production has applied migrations 1–6. Your laptop has 1–6. You add
+      migration 7, which adds a phone column.
+    steps:
+      - text: "You generate 0007_add_phone and run it locally."
+        state: "laptop: 1–7"
+      - text: "You commit it with the code that uses phone. It's reviewed in a pull request."
+        state: "Git: 1–7"
+      - text: "Your teammate pulls and runs migrate. Only 7 is new, so only 7 runs."
+        state: "teammate: 1–7"
+      - text: "Deploy runs migrate on production before the new code starts."
+        state: "production: 1–7 ✓"
+    takeaway: >
+      Every database applies the same changes in the same order, so they all
+      end up with the same schema.
+
+  - id: dbms.apps.migrations#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Migrating without downtime
+    body: >
+      During a deploy, **old and new code run side by side** for a while. A
+      migration must work with both.
+
+
+      Renaming a column in one step breaks the old code. Use
+      **expand–contract** instead:
+
+      - **Expand:** add the new column; write to both.
+
+      - **Migrate:** backfill old rows in batches.
+
+      - **Switch:** new code reads the new column.
+
+      - **Contract:** in a later release, drop the old column.
+
+
+      Also watch for **locks**: some ALTER TABLE operations lock big tables.
+    see: [dbms.transactions.locking]
+
+  - id: dbms.apps.migrations#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Migration tools
+    body: >
+      - **Django:** makemigrations generates files; migrate applies them.
+
+      - **Prisma Migrate:** `prisma migrate dev` locally, `prisma migrate
+        deploy` in production.
+
+      - **Java:** Flyway and Liquibase. **Python/SQLAlchemy:** Alembic.
+        **Rails:** Active Record migrations.
+
+      - **PostgreSQL** can run most DDL inside a transaction, so a failed
+        migration rolls back cleanly. **MySQL** commits DDL immediately.
+    tools: [django, prisma, sqlalchemy, postgresql, mysql]
+
+  - id: dbms.apps.migrations#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Migrations are **versioned schema changes** kept in Git.
+
+      - A table in the database records **which ones ran**.
+
+      - Every environment applies them **in the same order**.
+
+      - For zero downtime, use **expand–contract**, not one-step renames.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.apps.migrations#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a schema migration?
+    back: >
+      A **versioned, ordered script** that changes the database schema,
+      committed with the code, so every environment can apply the same
+      changes in the same order.
+    deeper: >
+      The database keeps a table of applied migrations, and the tool runs
+      only new ones. Django, Prisma Migrate, Flyway, Liquibase and Alembic
+      all work this way.
+    teach: dbms.apps.migrations#02
+
+  - id: dbms.apps.migrations#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why not just run ALTER TABLE by hand on each database?
+    back: >
+      Manual changes get **forgotten or done differently** in each
+      environment, so schemas drift and deploys break. Migrations make the
+      changes **repeatable and reviewed**.
+    deeper: >
+      With migrations in Git, a new teammate or a fresh test database gets
+      the exact production schema by running one command.
+    teach: dbms.apps.migrations#01
+
+  - id: dbms.apps.migrations#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Renaming a column in a single migration is safe during a rolling deploy.
+    answer: false
+    explain: >
+      Old code still running uses the old name and breaks. Use expand–contract:
+      add the new column, backfill, switch the code, then drop the old one
+      later.
+    teach: dbms.apps.migrations#04
+
+  - id: dbms.apps.migrations#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: How does a migration tool know which migrations a database still needs?
+    options:
+      - "It compares file timestamps with the server clock"
+      - "It reads a table in the database that records applied migrations"
+      - "It reruns every migration each time"
+      - "It asks the developer"
+    answer: 1
+    explain: >
+      The tool keeps a history table, such as django_migrations or Flyway's
+      flyway_schema_history, and runs only files not listed there, in order.
+    teach: dbms.apps.migrations#02

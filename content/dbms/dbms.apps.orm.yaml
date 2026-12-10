@@ -1,0 +1,186 @@
+concept: dbms.apps.orm
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Hibernate ORM User Guide — Domain Model; Fetching"
+  - "Django documentation — Models and databases; QuerySets are lazy"
+  - "Prisma documentation — Prisma Client overview"
+  - "SQLAlchemy documentation — ORM Quick Start"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.apps.orm#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Objects in code, rows in tables
+    body: >
+      Your Python or Java code thinks in **objects**: a User with a list of
+      Orders. The database thinks in **rows and tables** joined by keys.
+      Translating by hand means writing SQL strings, copying columns into
+      fields, and repeating it for every table.
+
+
+      An **ORM** (object–relational mapper) does that translation for you.
+      Almost every backend job uses one, and interviewers like asking what it
+      **hides** as much as what it does.
+    see: [oop.basics.class-object]
+
+  - id: dbms.apps.orm#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What an ORM does
+    body: >
+      An **ORM** maps:
+
+      - each **class** to a **table** (User → users);
+
+      - each **field** to a **column**;
+
+      - each **object** to a **row**;
+
+      - relationships to **foreign keys and joins** (user.orders).
+
+
+      You write `User.objects.filter(city="Pune")` in Django, or
+      `prisma.user.findMany(…)`, and the ORM **generates the SQL**, runs it,
+      and turns the rows back into objects.
+
+
+      Most ORMs also handle **migrations**, **transactions** and protect
+      against **SQL injection** by using parameters.
+
+  - id: dbms.apps.orm#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What an ORM hides
+    body: >
+      The convenience has costs you can't see in the code:
+
+      - **Hidden queries:** touching user.orders may silently run a new query
+        (**lazy loading**), causing the N+1 problem.
+
+      - **Inefficient SQL:** loading whole objects when you need one column,
+        or joins you didn't intend.
+
+      - **Leaky abstraction:** locking, isolation and indexes still matter;
+        the ORM doesn't remove them.
+
+      - **Complex queries:** reports with window functions are often clearer
+        in raw SQL, which every ORM lets you write.
+    see: [dbms.apps.n-plus-one]
+
+  - id: dbms.apps.orm#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One ORM call, traced
+    intro: >
+      In Django, your code asks for the first 10 users in Pune, then prints
+      each one's name.
+    steps:
+      - text: "You build the query object for users in Pune, limited to 10. No SQL runs yet: querysets are lazy."
+        state: "SQL sent: 0"
+      - text: "The loop starts. Django generates SELECT … FROM users WHERE city = 'Pune' LIMIT 10."
+        state: "SQL sent: 1"
+      - text: "Rows come back; Django builds 10 User objects."
+        state: "10 objects in memory"
+      - text: "You print user.name for each. The data is already loaded."
+        state: "SQL sent: still 1 ✓"
+    takeaway: >
+      Turn on SQL logging while developing, so you see what each line really
+      sends to the database.
+
+  - id: dbms.apps.orm#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: ORMs you'll meet
+    body: >
+      - **Java:** Hibernate, usually through JPA and Spring Data.
+
+      - **Python:** Django ORM and SQLAlchemy.
+
+      - **TypeScript/Node:** Prisma, plus TypeORM and Drizzle.
+
+      - **Ruby:** Active Record in Rails.
+
+
+      Debugging tip: Django Debug Toolbar, Hibernate's show_sql setting and
+      Prisma's query logging all print the generated SQL.
+    tools: [hibernate, django, sqlalchemy, prisma, spring]
+
+  - id: dbms.apps.orm#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An **ORM** maps classes to tables and objects to rows.
+
+      - It **generates SQL**, maps results, and prevents SQL injection.
+
+      - It can hide **extra queries** (lazy loading) and inefficient SQL.
+
+      - Log the generated SQL; drop to **raw SQL** for complex queries.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.apps.orm#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does an ORM do?
+    back: >
+      It maps **classes to tables** and **objects to rows**, generating SQL
+      from code and turning result rows back into objects.
+    deeper: >
+      Hibernate, Django ORM, SQLAlchemy and Prisma are common examples. Most
+      also manage migrations and transactions and use query parameters,
+      which blocks SQL injection.
+    teach: dbms.apps.orm#02
+
+  - id: dbms.apps.orm#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should you log the SQL your ORM generates while developing?
+    back: >
+      ORM code can **hide queries**: lazy-loaded relations and inefficient
+      SQL. The log shows how many queries each action really sends.
+    deeper: >
+      A page that looks like one ORM call may send hundreds of queries. The
+      log reveals N+1 problems and missing joins before production does.
+    teach: dbms.apps.orm#03
+
+  - id: dbms.apps.orm#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Using an ORM means you no longer need to understand SQL, indexes or transactions.
+    answer: false
+    explain: >
+      The ORM generates SQL, but it's still SQL: slow queries, missing
+      indexes and isolation problems behave the same. ORMs are a leaky
+      abstraction.
+    teach: dbms.apps.orm#03
+
+  - id: dbms.apps.orm#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In Django, when does a queryset like the Pune users filter actually run its SQL?
+    options:
+      - "When the filter line is written"
+      - "When the results are first used, such as in a loop"
+      - "When the server starts"
+      - "Never; Django caches all tables"
+    answer: 1
+    explain: >
+      Django querysets are lazy: building one sends nothing. The SQL runs
+      when you first iterate, slice with a step, or otherwise need the rows.
+    teach: dbms.apps.orm#04
