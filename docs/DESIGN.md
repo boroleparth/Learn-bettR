@@ -53,14 +53,9 @@ Learn-bettR is a **reels-style vertical feed of small learning cards** covering 
 - **No vibration API on iOS Safari** → feedback is visual only; haptics are an Android-only bonus.
 - **Push on iOS requires the app to be installed to the Home Screen** → onboarding screen explains the install.
 
-### Tech stack (open, recommendation)
+### Tech stack (decided 2026-12-10)
 
-Not decided yet. Recommendation for discussion:
-- **UI:** a light framework that does smooth touch/scroll well (e.g. Svelte or Preact) + CSS scroll-snap for the feed.
-- **Storage:** IndexedDB via a small wrapper.
-- **Scheduling:** an FSRS implementation (e.g. `ts-fsrs`).
-- **Search:** an in-browser full-text index (e.g. MiniSearch or FlexSearch).
-- **Build:** Vite + a PWA plugin, deployed to a free static host.
+**React + TypeScript** with Vite and `vite-plugin-pwa`, **Dexie** (IndexedDB), **ts-fsrs**, **Supabase** for login and sync, **dark-only** look. Built **prototype first** (feed with no backend), then accounts and sync. Full app design: [`APP-DESIGN.md`](APP-DESIGN.md).
 
 ---
 
@@ -316,7 +311,7 @@ Export/import of user state as a single JSON file from day one.
 |---|---|
 | **0. Design** (now) | This doc + syllabus tree v0, reviewed by the owner |
 | **1. Content seed** | Card template finalised; pipeline script; first ~2 domains' packs drafted and reviewed |
-| **2. MVP app** | PWA shell, invite-only login and background sync, feed with flashcard/MCQ/T-F/explainer/compare, FSRS, Focus mode, breadcrumbs, swipe-back, offline |
+| **2. MVP app** | Split into 2a (feed prototype, no backend) and 2b (accounts + sync); see [`APP-DESIGN.md`](APP-DESIGN.md) §2. PWA shell, invite-only login and background sync, feed with flashcard/MCQ/T-F/explainer/compare, FSRS, Focus mode, breadcrumbs, swipe-back, offline |
 | **3. Map & search** | Tree browser, mastery colours, ID map + full-text search, bookmarks, history |
 | **4. Tabs** | Interview and Aptitude tabs; domain mix settings |
 | **5. Polish** | Notifications, flag-to-review loop, optional AI "explain differently" |
@@ -325,9 +320,9 @@ Export/import of user state as a single JSON file from day one.
 
 ## 11. Open questions
 
-1. Tech stack (see §2) — confirm before Phase 2.
+1. ~~Tech stack~~ — decided: React + TypeScript + Supabase, see [`APP-DESIGN.md`](APP-DESIGN.md).
 2. Aptitude: off by default in the feed, or a small mix (e.g. 1 in 20 cards)?
 3. Accounts details: sign-in method, shared devices, owner visibility (see §8).
-4. Final app name and look (colour scheme, light/dark).
+4. Final app name and icon. (Look decided: dark only.)
 5. Interview tab format: same card types, or a dedicated "question → model answer outline" card?
 6. Keep the proposed **AI for Engineers** domain (`syllabus/ai.yaml`)?

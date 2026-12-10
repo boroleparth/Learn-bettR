@@ -14,13 +14,14 @@
 
 - **Runs as a PWA** on the owner's iPhone (and Android), with no App Store.
 - **Users:** invite-only login for at most 3–4 people, with local-first cloud sync (Supabase or Firebase, still undecided).
-- **App code:** not written yet. So far the work is the design, the syllabus, the card format, the content pipeline and drafting the content.
+- **App code:** not written yet. The app design is in `docs/APP-DESIGN.md` (React + TypeScript + Vite PWA, Supabase later, dark only, prototype first).
 - **Owner's time:** about 1.5 h a day of learning, no deadline, fresher (entry) level.
 
 Key documents:
 | File | What it holds |
 |---|---|
 | `docs/DESIGN.md` | Full design: PWA, syllabus tree, feed, FSRS, app layout, accounts and sync, roadmap |
+| `docs/APP-DESIGN.md` | **App design**: decisions, build steps, screens, gestures, queue builder, FSRS, storage, architecture, hosting |
 | `docs/CARD-TEMPLATE.md` | **The card contract (v2)**: slots, card types, fields, word limits, writing rules. Read before drafting |
 | `syllabus/*.yaml` | The syllabus tree: one file per domain, plus `tools.yaml` (the tool registry) |
 | `syllabus/README.md` | Tree design rules and size table |
@@ -45,6 +46,12 @@ Key documents:
 - **Feed** is interleaved across domains, with easy backtracking.
 - **Spaced repetition** uses **FSRS**.
 - **Interview prep** has its own tab; **Aptitude** is a secondary tab.
+
+**App (decided 2026-12-10)**
+- **React + TypeScript**, Vite, `vite-plugin-pwa`, Dexie, ts-fsrs.
+- **Supabase** for invite-only login and sync (step 2b).
+- **Dark only**, reels-style.
+- **Prototype first:** step 2a is the full feed with no backend; accounts and sync come in 2b.
 
 **Content**
 - **Teach first, then test.** Each pack has a **Learn** phase (a short lesson) followed by a **Recall** phase (questions). Learn-phase words must outnumber Recall words. Every recall card links to the learn card that teaches it.
@@ -215,18 +222,22 @@ cards:
 
 All 14 `ai.agents` packs are drafted, so the AI domain is complete (36/36). Facts used in them (MCP history, A2A launch, compounding-error maths) were the ones verified in the earlier plan.
 
-### 7.2 Then continue other domains
+### 7.2 App: build the feed prototype (step 2a)
+
+The owner paused content to design the PWA. `docs/APP-DESIGN.md` is written; its §11 open questions (sign-in method, hosting, name, daily new limit, drafts in the prototype) await the owner. Next: confirm those, then scaffold `app/` and build step 2a.
+
+### 7.3 Then continue other domains
 
 - **Default:** curriculum order (see `python3 -m pipeline status`). Next up: finish **eng.git** (6 left: merge-conflicts, pull-requests, commit-messages, undoing, workflows, gitignore-tags), then the aptitude topics, then the rest of `eng`, `os`, `dbms`, `web` and `sd`.
 - **Ask the owner** which domain to do next if it isn't obvious. Suggested order for job value: `eng` (Git first), `web`, `dbms`, `os`, `sd`, then the `interview` and `apti` tabs.
 - **Before drafting `os`:** ask whether to trim further low-level OS items. This decision is still open.
 
-### 7.3 Waiting on the owner
+### 7.4 Waiting on the owner
 
 - **Review and approval** of the drafts: `python3 -m pipeline approve cs oop dsa net ai …` after reading them.
 - **Possible change:** extending the OOP full packs to the longer format (they're on the lean 5+4 shape).
 - **Possible clean-up:** deleting the leftover NVIDIA key in Environment settings → Network secrets, if not done yet.
-- **Later phase:** building the PWA itself (see `docs/DESIGN.md` §10, Roadmap).
+- **App open questions:** `docs/APP-DESIGN.md` §11.
 
 ---
 
