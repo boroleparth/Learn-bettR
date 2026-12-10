@@ -1,0 +1,157 @@
+concept: ai.llm.tokens-context
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic documentation — Context windows; Token counting"
+  - "OpenAI documentation — What are tokens and how to count them"
+  - "Sennrich, Haddow & Birch — Neural Machine Translation of Rare Words with Subword Units, ACL 2016 (BPE)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.llm.tokens-context#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why long chats get slow and pricey
+    body: >
+      A chatbot feature works great in testing. In production, long
+      conversations get slower, cost more and more per message, and
+      eventually the bot "forgets" what users said at the start.
+
+
+      All three come from two ideas: LLMs read and write in **tokens**, and
+      they can only look at a limited number of them at once, the **context
+      window**. These shape the cost, speed and design of every LLM feature.
+    tools: [claude-api]
+
+  - id: ai.llm.tokens-context#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Tokens and the context window
+    body: >
+      - A **token** is a chunk of text: a word, part of a word, or
+        punctuation. In English, one token is roughly **¾ of a word**. Other
+        languages and code often use more tokens.
+
+      - APIs **charge per token**, input and output priced separately, and
+        output is slower to generate.
+
+      - The **context window** is the most tokens the model can consider at
+        once, input plus output: often hundreds of thousands today.
+
+      - The model has **no memory between calls**. A chat app resends the
+        **whole conversation** each turn, so every message makes the next
+        one bigger.
+
+  - id: ai.llm.tokens-context#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A conversation growing
+    intro: >
+      A support bot has a 1,000-token system prompt. Each user message and
+      reply adds about 500 tokens.
+    steps:
+      - text: "Turn 1: send the system prompt plus the first message: about 1,200 tokens."
+        state: "~1,200 in"
+      - text: "Turn 10: the app resends everything so far, about 5,700 tokens, to answer one short question."
+        state: "~5,700 in"
+      - text: "Cost and response time grow every turn, because more tokens are processed."
+        state: "cost grows"
+      - text: "Near the limit, the app must trim or summarise old turns, or the earliest details are lost."
+        state: "summarise or trim"
+    takeaway: >
+      The model only knows what's in this call's tokens, and every token costs
+      time and money.
+
+  - id: ai.llm.tokens-context#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Token counters** in provider SDKs estimate cost before sending.
+
+      - **Prompt caching** on the Claude and OpenAI APIs makes repeated
+        prompt prefixes cheaper and faster.
+
+      - **Max output tokens** settings cap reply length, and replies can be
+        cut off mid-sentence.
+
+      - **Chat apps** summarise older turns to stay within the window.
+
+      - Even within the limit, models may pay less attention to details
+        buried in very long contexts.
+    tools: [claude-api, openai-api]
+
+  - id: ai.llm.tokens-context#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Token** ≈ ¾ of an English word; billed per token.
+
+      - **Context window**: max tokens per call, input + output.
+
+      - The model **remembers nothing** between calls; history is resent.
+
+      - Long chats cost more; trim or summarise.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.llm.tokens-context#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an LLM's context window?
+    back: >
+      The **maximum number of tokens** the model can consider in one call,
+      covering both the input it reads and the output it writes.
+    deeper: >
+      Anything outside the window, such as old chat turns that were trimmed,
+      is simply invisible to the model.
+    teach: ai.llm.tokens-context#02
+
+  - id: ai.llm.tokens-context#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does each message in a long chat cost more than the last?
+    back: >
+      The model remembers nothing between calls, so the app **resends the
+      whole conversation** every turn, and the token count keeps growing.
+    deeper: >
+      Prompt caching cuts the cost of repeated prefixes, and summarising old
+      turns keeps the history short.
+    teach: ai.llm.tokens-context#03
+
+  - id: ai.llm.tokens-context#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: One token always equals exactly one word.
+    answer: false
+    explain: >
+      Tokens can be whole words, word pieces or punctuation. In English a
+      token averages about three-quarters of a word.
+    teach: ai.llm.tokens-context#02
+
+  - id: ai.llm.tokens-context#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A chatbot "forgets" what the user said at the start of a very long chat. Why?
+    options:
+      - "The model's weights were reset"
+      - "Early messages were trimmed to fit the context window"
+      - "The model chose to ignore them"
+      - "Tokens expire after an hour"
+    answer: 1
+    explain: >
+      Only what's inside the current call's context is visible. Trimmed turns
+      are gone unless summarised.
+    teach: ai.llm.tokens-context#03

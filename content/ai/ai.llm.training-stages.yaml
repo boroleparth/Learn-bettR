@@ -1,0 +1,157 @@
+concept: ai.llm.training-stages
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Ouyang et al. — Training language models to follow instructions with human feedback (InstructGPT), NeurIPS 2022"
+  - "Bai et al. — Constitutional AI: Harmlessness from AI Feedback, Anthropic, 2022"
+  - "DeepSeek-AI — DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning, 2025"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.llm.training-stages#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: From autocomplete to assistant
+    body: >
+      A model trained only to predict the next word is a strange thing. Ask
+      it "What's the capital of France?" and it might reply with three more
+      quiz questions, because that's what often follows such a line on the
+      internet.
+
+
+      Turning that raw predictor into a helpful assistant that answers,
+      follows instructions and refuses harmful requests takes **extra
+      training stages**. Knowing them explains why models behave the way
+      they do.
+
+  - id: ai.llm.training-stages#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three stages of training
+    body: >
+      1. **Pretraining**: predict the next token over trillions of tokens of
+         text. The result is a **base model**: very knowledgeable, but it
+         just continues text.
+
+      2. **Supervised fine-tuning**, or instruction tuning: train on
+         thousands of example **conversations** written to show good
+         assistant behaviour.
+
+      3. **Preference tuning**, such as **RLHF**: people, or another AI
+         following written principles, **compare** answers; reinforcement
+         learning pushes the model towards preferred ones.
+
+
+      Stages 2 and 3, called **post-training**, shape style, helpfulness and
+      safety. Reasoning models get extra reinforcement learning on checkable
+      problems like maths and code.
+
+  - id: ai.llm.training-stages#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One question through each stage
+    intro: >
+      Prompt: "What's the capital of France?"
+    steps:
+      - text: "Base model, after pretraining: continues the page with \"What's the capital of Spain? Of Italy?\""
+        state: "continues text"
+      - text: "After instruction tuning: replies \"The capital of France is Paris.\""
+        state: "answers the question"
+      - text: "Preference tuning compares replies; people prefer a clear answer with a little useful context."
+        state: "learns preferences"
+      - text: "Final model: a helpful, well-formatted answer in a consistent tone."
+        state: "assistant ✓"
+    takeaway: >
+      Knowledge comes mostly from pretraining; behaviour comes mostly from
+      post-training.
+
+  - id: ai.llm.training-stages#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Model cards** from providers describe their training stages and
+        data cut-off dates.
+
+      - **Fine-tuning services** let companies run a small version of stage 2
+        on their own examples.
+
+      - **Anthropic's Constitutional AI** uses AI feedback guided by written
+        principles in preference tuning.
+
+      - **Open-weight releases** on Hugging Face often ship both a "base" and
+        an "instruct" version.
+    tools: [hugging-face]
+
+  - id: ai.llm.training-stages#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Pretraining**: next-token prediction → a knowledgeable **base
+        model**.
+
+      - **Instruction tuning**: example conversations → follows requests.
+
+      - **Preference tuning (RLHF)**: compared answers → helpful, safer.
+
+      - Knowledge from pretraining; behaviour from post-training.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.llm.training-stages#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a base model?
+    back: >
+      A model after **pretraining only**: it has broad knowledge but simply
+      **continues text** rather than following instructions or chatting.
+    deeper: >
+      Instruction tuning and preference tuning then turn it into an
+      assistant. Open releases often offer both base and instruct versions.
+    teach: ai.llm.training-stages#02
+
+  - id: ai.llm.training-stages#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is RLHF used after instruction tuning?
+    back: >
+      Good behaviour is easier to **judge** than to write out. People compare
+      answers, and reinforcement learning nudges the model towards preferred
+      ones.
+    deeper: >
+      This improves helpfulness, tone and safety. Some labs also use AI
+      feedback guided by written principles.
+    teach: ai.llm.training-stages#02
+
+  - id: ai.llm.training-stages#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Most of an LLM's factual knowledge comes from instruction tuning.
+    answer: false
+    explain: >
+      Knowledge comes mostly from **pretraining** on huge text. Later stages
+      mainly shape how the model behaves.
+    teach: ai.llm.training-stages#03
+
+  - id: ai.llm.training-stages#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A model answers a question by writing more similar questions instead. Which stage has it probably only completed?
+    options: ["Pretraining", "Instruction tuning", "RLHF", "All three"]
+    answer: 0
+    explain: >
+      A pretrained base model continues text in the style it has seen, rather
+      than answering.
+    teach: ai.llm.training-stages#03

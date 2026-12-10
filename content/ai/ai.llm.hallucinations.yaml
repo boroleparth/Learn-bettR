@@ -1,0 +1,161 @@
+concept: ai.llm.hallucinations
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Ji et al. — Survey of Hallucination in Natural Language Generation, ACM Computing Surveys, 2023"
+  - "Kalai et al. — Why Language Models Hallucinate, OpenAI, 2025"
+  - "Mata v. Avianca, Inc., No. 22-cv-1461 (S.D.N.Y. 2023) — sanctions for AI-fabricated citations"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.llm.hallucinations#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Confident, fluent and wrong
+    body: >
+      In 2023, lawyers in New York filed a court brief citing several past
+      cases. The cases didn't exist: an AI chatbot had invented them,
+      complete with names and quotes. The lawyers were fined.
+
+
+      LLMs sometimes produce false information that sounds completely
+      convincing. This is called **hallucination**. Every feature you build
+      on an LLM must assume it can happen, and design around it.
+
+  - id: ai.llm.hallucinations#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why it happens
+    body: >
+      An LLM generates **plausible text**, token by token. It isn't checking
+      a database of facts, and training often rewards a **confident guess**
+      over "I don't know".
+
+      - It's worst for **rare facts**, exact numbers, quotes, citations, and
+        anything after its **knowledge cutoff**.
+
+      - The tone gives no warning: wrong answers sound as sure as right ones.
+
+
+      Defences:
+
+      - **Ground** answers in supplied sources (retrieval) and ask for
+        citations you can check.
+
+      - Let it say "**I don't know**".
+
+      - Use **tools** for facts and maths; **verify** before acting.
+
+  - id: ai.llm.hallucinations#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A made-up library function
+    intro: >
+      A developer asks an AI assistant how to resize an image with a
+      particular library.
+    steps:
+      - text: "The assistant confidently suggests a function called resize_smart, with plausible parameters."
+        state: "fluent answer"
+      - text: "The developer runs it: the function doesn't exist. It was invented from similar-looking names."
+        state: "error ✗"
+      - text: "Worse: assistants sometimes invent package names. Attackers register those names with malicious code."
+        state: "security risk"
+      - text: "Fix: check the official docs, and give the assistant the real docs or let it search."
+        state: "verify + ground ✓"
+    takeaway: >
+      Treat AI output as a draft from a confident colleague: useful, but
+      check facts, names and numbers.
+
+  - id: ai.llm.hallucinations#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **RAG** systems supply real documents so answers can be grounded and
+        cited.
+
+      - **Customer-facing bots** are limited to approved content and told to
+        hand off when unsure.
+
+      - **Coding agents** run tests and type checks to catch invented code.
+
+      - **Evals** measure how often a feature states unsupported claims.
+
+      - **Human review** stays essential for legal, medical and financial
+        output.
+
+  - id: ai.llm.hallucinations#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Hallucination**: fluent, confident, false output.
+
+      - Comes from generating **plausible** text, not looking up facts.
+
+      - Worst for rare facts, citations, numbers, recent events.
+
+      - Defend with **grounding, tools, "I don't know" and verification**.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.llm.hallucinations#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an LLM hallucination?
+    back: >
+      Output that is **false or made up** but stated fluently and
+      confidently, such as fake citations, invented functions or wrong facts.
+    deeper: >
+      It isn't a rare bug but a natural result of generating plausible text,
+      so features must be designed to catch it.
+    teach: ai.llm.hallucinations#02
+
+  - id: ai.llm.hallucinations#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do LLMs sound just as confident when they're wrong?
+    back: >
+      They produce **plausible-sounding text**, and fluency doesn't depend on
+      truth. Training has often rewarded confident guesses over admitting
+      uncertainty.
+    deeper: >
+      So tone is no signal of accuracy. Check claims against sources,
+      especially specific names, numbers and citations.
+    teach: ai.llm.hallucinations#02
+
+  - id: ai.llm.hallucinations#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If an AI assistant cites a source, the source must exist.
+    answer: false
+    explain: >
+      Models can invent realistic-looking citations. Verify each one, or
+      ground the model in documents you supply.
+    teach: ai.llm.hallucinations#01
+
+  - id: ai.llm.hallucinations#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which approach best reduces hallucinations in a company Q&A bot?
+    options:
+      - "Raise the temperature"
+      - "Provide relevant company documents and ask for citations"
+      - "Ask the model to sound more confident"
+      - "Make answers longer"
+    answer: 1
+    explain: >
+      Grounding the answer in supplied sources, and citing them, makes
+      claims checkable and less likely to be invented.
+    teach: ai.llm.hallucinations#02

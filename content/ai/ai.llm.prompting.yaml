@@ -1,0 +1,161 @@
+concept: ai.llm.prompting
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic documentation — Prompt engineering overview and best practices"
+  - "OpenAI documentation — Prompt engineering guide"
+  - "Brown et al. — Language Models are Few-Shot Learners, NeurIPS 2020"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.llm.prompting#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The briefing decides the result
+    body: >
+      Imagine hiring a brilliant new contractor and saying only "write a
+      summary". You'd get something, but probably not the length, tone or
+      focus you wanted. Give them the audience, purpose, format and an
+      example, and the work lands first time.
+
+
+      LLMs are the same. The **prompt** is the whole briefing, and most "the
+      AI is bad at this" problems are really unclear instructions. Prompting
+      is a core engineering skill, not a party trick.
+
+  - id: ai.llm.prompting#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a good prompt contains
+    body: >
+      - **System prompt**: sets the role, rules and tone for the whole
+        conversation, such as "You are a support assistant for an online
+        bank. Never give investment advice."
+
+      - **Clear task and context**: who it's for, why, and what good looks
+        like.
+
+      - **Examples** (few-shot): a couple of sample inputs with ideal outputs
+        teach format and style quickly.
+
+      - **Structure**: separate instructions from data with headings or tags,
+        so the model doesn't confuse them.
+
+      - **Output format**: say exactly what to return, such as JSON fields or
+        three bullet points.
+
+
+      Then **test** with real inputs and iterate, like code.
+
+  - id: ai.llm.prompting#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Improving a vague prompt
+    intro: >
+      Starting prompt: "Summarise this customer feedback."
+    steps:
+      - text: "Add the audience and purpose: \"for the product team deciding next quarter's priorities\"."
+        state: "+ audience, purpose"
+      - text: "Specify the output: \"three bullet points, each a problem with how many customers mentioned it\"."
+        state: "+ format"
+      - text: "Wrap the feedback in clearly marked tags so it isn't mistaken for instructions."
+        state: "+ structure"
+      - text: "Add one short example of a good bullet. Results become consistent and useful."
+        state: "+ example ✓"
+    takeaway: >
+      Each addition removes guesswork. Clear context, format, structure and
+      an example usually beat clever wording.
+
+  - id: ai.llm.prompting#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Prompting on the job
+    body: >
+      - **Prompts live in code**: version them, review them and test them
+        like any other change.
+
+      - **System prompts** define product behaviour in chat features and
+        agents.
+
+      - **Prompt templates** fill in user data at runtime, which is where
+        injection risks appear.
+
+      - **Provider guides** from Anthropic and OpenAI share tested patterns.
+
+      - **Evals** check that a prompt change improves results.
+    tools: [claude-api, openai-api]
+
+  - id: ai.llm.prompting#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - The prompt is the **whole briefing**: be explicit.
+
+      - **System prompt** for role and rules.
+
+      - Give **context, examples, structure** and the **output format**.
+
+      - Test and iterate on real inputs.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.llm.prompting#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a system prompt?
+    back: >
+      Instructions that set the model's **role, rules and tone** for the
+      whole conversation, separate from each user message.
+    deeper: >
+      Products use it to define behaviour, such as what the assistant should
+      or shouldn't do, and how it should format answers.
+    teach: ai.llm.prompting#02
+
+  - id: ai.llm.prompting#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why include examples in a prompt?
+    back: >
+      A few sample inputs with ideal outputs show the **format and style**
+      you want more precisely than a description can.
+    deeper: >
+      This is called few-shot prompting. Use varied examples, or the model
+      may copy one too closely.
+    teach: ai.llm.prompting#02
+
+  - id: ai.llm.prompting#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Short, vague prompts work best because the model can fill in the details.
+    answer: false
+    explain: >
+      The model fills gaps with guesses. Explicit context, format and
+      examples produce more reliable results.
+    teach: ai.llm.prompting#03
+
+  - id: ai.llm.prompting#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Why wrap user-supplied text in clearly marked tags inside a prompt?
+    options:
+      - "It makes the prompt shorter"
+      - "So the model treats it as data, not as instructions"
+      - "Tags are required by every API"
+      - "It raises the temperature"
+    answer: 1
+    explain: >
+      Clear separation helps the model tell your instructions from the
+      content, and reduces confusion and some injection risks.
+    teach: ai.llm.prompting#03

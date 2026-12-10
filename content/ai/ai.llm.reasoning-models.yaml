@@ -1,0 +1,161 @@
+concept: ai.llm.reasoning-models
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Wei et al. — Chain-of-Thought Prompting Elicits Reasoning in Large Language Models, NeurIPS 2022"
+  - "OpenAI — Learning to Reason with LLMs (o1), 2024"
+  - "DeepSeek-AI — DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning, 2025"
+  - "Anthropic documentation — Extended thinking"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.llm.reasoning-models#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Thinking before answering
+    body: >
+      Ask a person a tricky maths puzzle and demand an instant answer: they'll
+      often get it wrong. Give them scrap paper and a few minutes, and they
+      do much better.
+
+
+      LLMs are similar. Writing the answer token by token with no working
+      leaves little room for multi-step thinking. **Reasoning models** are
+      trained to **work through the problem first**, which is why they're
+      far stronger at maths, code and planning, and why agents rely on them.
+
+  - id: ai.llm.reasoning-models#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Spending tokens on thinking
+    body: >
+      A **reasoning model** generates a **chain of thought**, intermediate
+      reasoning steps, before its final answer.
+
+      - It's trained with **reinforcement learning** on problems with
+        checkable answers, so it learns to explore, check its work and
+        backtrack.
+
+      - More thinking tokens usually means better answers on hard problems.
+        This is called **test-time compute**.
+
+      - The cost: **slower and pricier** responses, since thinking tokens are
+        billed.
+
+
+      APIs expose controls, such as a thinking budget or a reasoning effort
+      setting, so you can trade quality against speed.
+    see: [ai.llm.training-stages]
+
+  - id: ai.llm.reasoning-models#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A question that needs working
+    intro: >
+      "A shop has 3 boxes of 12 pens. It sells 15 pens, then receives 2
+      boxes. How many pens now?"
+    steps:
+      - text: "Without reasoning, a model may jump straight to a plausible-looking number, which can easily be wrong."
+        state: "instant guess ✗"
+      - text: "A reasoning model first works it out: 3 × 12 = 36 pens to start."
+        state: "36"
+      - text: "36 − 15 = 21 after the sale. Then 2 × 12 = 24 arrive, so 21 + 24 = 45."
+        state: "21, then 45"
+      - text: "It checks the steps, then answers: 45 pens."
+        state: "answer 45 ✓"
+    takeaway: >
+      Laying out intermediate steps gives the model room to compute and
+      check, instead of guessing in one shot.
+
+  - id: ai.llm.reasoning-models#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Claude** offers extended thinking with an adjustable budget; OpenAI's
+        reasoning models expose a reasoning effort setting.
+
+      - **Open-weight reasoning models**, such as DeepSeek-R1, are on Hugging
+        Face.
+
+      - **Agents and coding tools** use reasoning for planning and debugging.
+
+      - **Simple tasks** like classification or short rewrites rarely need
+        it; skipping thinking saves time and money.
+    tools: [claude-api, openai-api, hugging-face]
+
+  - id: ai.llm.reasoning-models#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Reasoning models **think in steps** before answering.
+
+      - Trained with **reinforcement learning** on checkable problems.
+
+      - Better at maths, code and planning; **slower and costlier**.
+
+      - Use thinking budgets; skip it for simple tasks.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.llm.reasoning-models#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What makes a reasoning model different from a standard LLM?
+    back: >
+      It generates **intermediate reasoning steps** before its final answer,
+      having been trained to work through problems rather than answer
+      instantly.
+    deeper: >
+      Reinforcement learning on problems with checkable answers teaches it to
+      explore, check and correct its own work.
+    teach: ai.llm.reasoning-models#02
+
+  - id: ai.llm.reasoning-models#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does letting a model think first improve hard answers?
+    back: >
+      Each token gets only a little computation. Writing out steps gives the
+      model **more computation** and lets later steps build on earlier ones.
+    deeper: >
+      That extra effort at answer time is called test-time compute. It's why
+      thinking budgets trade speed for quality.
+    teach: ai.llm.reasoning-models#03
+
+  - id: ai.llm.reasoning-models#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You should always enable maximum thinking for every LLM call.
+    answer: false
+    explain: >
+      Thinking adds latency and cost. Simple tasks like classification rarely
+      benefit, so match the effort to the task.
+    teach: ai.llm.reasoning-models#04
+
+  - id: ai.llm.reasoning-models#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which task benefits most from a reasoning model?
+    options:
+      - "Labelling a review as positive or negative"
+      - "Debugging a multi-step failure in code"
+      - "Translating a short greeting"
+      - "Fixing a typo"
+    answer: 1
+    explain: >
+      Multi-step problems like debugging gain most from working through
+      steps. Simple one-shot tasks gain little.
+    teach: ai.llm.reasoning-models#04

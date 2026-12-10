@@ -1,0 +1,155 @@
+concept: ai.llm.sampling
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Holtzman et al. — The Curious Case of Neural Text Degeneration (nucleus sampling), ICLR 2020"
+  - "Anthropic documentation — Messages API: temperature and top_p"
+  - "OpenAI documentation — Text generation parameters"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.llm.sampling#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Same prompt, different answers
+    body: >
+      You ask an LLM the same question twice and get two different replies.
+      For a brainstorming tool that's great. For an app that extracts invoice
+      totals, it's alarming.
+
+
+      The variation comes from **sampling**: how the model picks each next
+      token from its list of probabilities. One setting, **temperature**,
+      controls how adventurous that choice is, and getting it right is a
+      small but real part of building with LLMs.
+
+  - id: ai.llm.sampling#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Picking from probabilities
+    body: >
+      At each step the model gives every possible next token a
+      **probability**. Sampling picks one.
+
+      - **Temperature** reshapes those probabilities. **Low**, near 0: the
+        most likely tokens dominate, so output is focused and repeatable.
+        **High**, around 1: less likely tokens get more chances, so output is
+        more varied and creative, and riskier.
+
+      - **Top-p**: only sample from the smallest set of tokens whose
+        probabilities add up to p, such as 90%, cutting off unlikely
+        nonsense.
+
+
+      Even at temperature 0, outputs aren't guaranteed identical every time.
+
+  - id: ai.llm.sampling#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing the next word
+    intro: >
+      Text so far: "Our new app is". Next-token probabilities: "fast" 50%,
+      "simple" 30%, "magical" 15%, "purple" 5%.
+    steps:
+      - text: "Low temperature sharpens the odds: \"fast\" wins almost every time."
+        state: "≈ always \"fast\""
+      - text: "Temperature 1 samples the odds as they are: \"fast\" about half the time, sometimes \"simple\" or \"magical\"."
+        state: "varied"
+      - text: "High temperature flattens the odds further, so even \"purple\" shows up now and then."
+        state: "riskier"
+      - text: "Top-p of 90% would drop \"purple\" entirely, keeping only the top three."
+        state: "tail cut off"
+    takeaway: >
+      Low temperature for consistency; higher for variety; top-p trims
+      nonsense from the long tail.
+
+  - id: ai.llm.sampling#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Choosing settings on the job
+    body: >
+      - **Extraction, classification, code**: low temperature for
+        consistent output.
+
+      - **Brainstorming, marketing copy, stories**: higher temperature for
+        variety.
+
+      - **API parameters**: the Claude and OpenAI APIs expose temperature and
+        top-p; usually adjust only one.
+
+      - **Testing**: because outputs vary, run each test prompt several
+        times.
+
+      - Some reasoning models fix these settings for you.
+    tools: [claude-api, openai-api]
+
+  - id: ai.llm.sampling#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - The model gives **probabilities**; sampling **picks** a token.
+
+      - **Low temperature**: focused and consistent.
+
+      - **High temperature**: varied, creative, riskier.
+
+      - **Top-p** trims unlikely tokens; outputs still vary.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.llm.sampling#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the temperature setting control?
+    back: >
+      How **adventurous** the model is when picking each next token: low
+      favours the most likely tokens, high gives unlikely ones more chances.
+    deeper: >
+      Low temperature gives focused, repeatable answers. High temperature
+      gives variety and creativity, with more risk of odd output.
+    teach: ai.llm.sampling#02
+
+  - id: ai.llm.sampling#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a low temperature for extracting data from invoices?
+    back: >
+      You want the **same, most likely** answer every time, not creative
+      variations of a total or a date.
+    deeper: >
+      Consistency matters for automated pipelines. Save higher temperatures
+      for tasks where variety helps, like brainstorming.
+    teach: ai.llm.sampling#04
+
+  - id: ai.llm.sampling#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Setting temperature to 0 guarantees exactly identical output every time.
+    answer: false
+    explain: >
+      It makes output much more consistent, but tiny numerical differences
+      on servers can still change results.
+    teach: ai.llm.sampling#02
+
+  - id: ai.llm.sampling#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You're building a slogan generator that should suggest varied ideas. Which setting fits?
+    options: ["Temperature 0", "A higher temperature", "Top-p of 1%", "Max tokens of 1"]
+    answer: 1
+    explain: >
+      A higher temperature lets less likely words through, producing more
+      varied suggestions.
+    teach: ai.llm.sampling#04

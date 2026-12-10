@@ -1,0 +1,154 @@
+concept: ai.llm.embeddings
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Mikolov et al. — Efficient Estimation of Word Representations in Vector Space, 2013"
+  - "Reimers & Gurevych — Sentence-BERT, EMNLP 2019"
+  - "OpenAI documentation — Embeddings; Hugging Face — Sentence Transformers"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.llm.embeddings#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Search that understands meaning
+    body: >
+      A user searches a help centre for "I can't get into my account". The
+      right article is titled "Resetting a forgotten password". They share
+      almost no words, so keyword search misses it.
+
+
+      **Embeddings** fix this by turning text into numbers that capture
+      **meaning**. Texts that mean similar things end up close together,
+      whatever words they use. They power semantic search, recommendations
+      and the retrieval step of most AI apps.
+
+  - id: ai.llm.embeddings#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Meaning as a point in space
+    body: >
+      An **embedding** is a list of numbers, a **vector**, often hundreds or
+      thousands long, produced by a model from a piece of text, an image or
+      other data.
+
+      - Similar meanings give **nearby** vectors; unrelated meanings are far
+        apart.
+
+      - Closeness is measured with **cosine similarity**, roughly the angle
+        between two vectors.
+
+      - You embed your documents once, store the vectors, then embed each
+        query and find the **nearest** documents.
+
+
+      Embeddings come from **embedding models**, which are separate from chat
+      models and much cheaper to run.
+
+  - id: ai.llm.embeddings#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A semantic help-centre search
+    intro: >
+      A help centre has 500 articles. A user types "I can't get into my
+      account".
+    steps:
+      - text: "Ahead of time, every article is converted into an embedding and stored."
+        state: "500 vectors stored"
+      - text: "The user's query is converted into an embedding with the same model."
+        state: "query vector"
+      - text: "Compare the query with every article vector. \"Resetting a forgotten password\" is closest."
+        state: "top match: password reset"
+      - text: "An article titled \"Your account and shipping\" shares a keyword but is far away, because its meaning is different."
+        state: "meaning, not keywords ✓"
+    takeaway: >
+      Embeddings let search match on meaning, so differently worded questions
+      still find the right answer.
+
+  - id: ai.llm.embeddings#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Embeddings on the job
+    body: >
+      - **Semantic search** in docs, support and e-commerce.
+
+      - **RAG**: find relevant passages to give an LLM as context.
+
+      - **Recommendations**: "similar products" or "related articles".
+
+      - **Deduplication and clustering** of tickets or feedback.
+
+      - **Hugging Face** hosts many open embedding models; provider APIs
+        offer hosted ones; **pgvector** stores vectors in PostgreSQL.
+    tools: [hugging-face, openai-api, pgvector]
+
+  - id: ai.llm.embeddings#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An **embedding** is a vector representing **meaning**.
+
+      - Similar meanings → **nearby** vectors (cosine similarity).
+
+      - Embed documents once; embed queries; find nearest.
+
+      - Powers semantic search, RAG and recommendations.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.llm.embeddings#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an embedding?
+    back: >
+      A **vector of numbers** representing the meaning of text or other data,
+      where similar meanings give vectors that are **close together**.
+    deeper: >
+      Embedding models produce them. Comparing vectors, usually with cosine
+      similarity, finds related items without matching keywords.
+    teach: ai.llm.embeddings#02
+
+  - id: ai.llm.embeddings#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can embedding search beat keyword search?
+    back: >
+      It matches **meaning**, so "can't get into my account" finds "reset a
+      forgotten password" even though they share no key words.
+    deeper: >
+      Many systems combine both, called hybrid search, because keywords
+      still excel at exact terms like product codes.
+    teach: ai.llm.embeddings#03
+
+  - id: ai.llm.embeddings#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Embeddings from two different embedding models can be compared directly.
+    answer: false
+    explain: >
+      Each model has its own vector space. Documents and queries must be
+      embedded with the same model.
+    teach: ai.llm.embeddings#03
+
+  - id: ai.llm.embeddings#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: How is closeness between two embeddings usually measured?
+    options: ["Word count", "Cosine similarity", "Alphabetical order", "File size"]
+    answer: 1
+    explain: >
+      Cosine similarity compares the direction of two vectors: the closer
+      to 1, the more similar the meanings.
+    teach: ai.llm.embeddings#02

@@ -1,0 +1,152 @@
+concept: ai.llm.what-is-llm
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Vaswani et al. — Attention Is All You Need, NeurIPS 2017"
+  - "Brown et al. — Language Models are Few-Shot Learners, NeurIPS 2020"
+  - "Jurafsky & Martin — Speech and Language Processing, 3rd ed. draft, ch. 9–10 (Transformers and LLMs)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.llm.what-is-llm#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Autocomplete that learned the world
+    body: >
+      Your phone keyboard suggests the next word as you type. Now imagine
+      that idea scaled up enormously: a model trained on a large share of the
+      text ever written, with billions of adjustable weights.
+
+
+      To predict the next word well across all that text, it has to pick up
+      grammar, facts, reasoning patterns and even coding styles. That's a
+      **large language model** (LLM), and it's the engine inside ChatGPT,
+      Claude, Gemini and most "AI features" you'll build.
+
+  - id: ai.llm.what-is-llm#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Next-token prediction at scale
+    body: >
+      An **LLM** is a neural network that does one thing: given some text,
+      predict **what comes next**, one small piece, a **token**, at a time.
+
+      - It outputs **probabilities** for every possible next token, picks
+        one, **adds it to the text**, and repeats. Long answers are just this
+        loop many times.
+
+      - It's built on the **transformer** design, whose **attention** lets
+        each word weigh every other word in the text, so "it" can be linked
+        to the right noun.
+
+      - Scale, meaning huge data and billions of parameters, is what makes
+        abilities like summarising, translating and coding appear.
+
+  - id: ai.llm.what-is-llm#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Writing one answer, token by token
+    intro: >
+      You ask: "What is the capital of France?"
+    steps:
+      - text: "The model reads your question and scores every possible next token. \"The\" scores highest."
+        state: "→ \"The\""
+      - text: "\"The\" is added to the text, and the model predicts again: \"capital\", then \"of\", then \"France\", then \"is\"."
+        state: "\"The capital of France is\""
+      - text: "Now \"Paris\" has a very high probability, far above any other city."
+        state: "→ \"Paris\""
+      - text: "It predicts a full stop, then a special end token, and stops."
+        state: "\"…is Paris.\" ✓"
+    takeaway: >
+      There's no lookup table of answers: every reply is built one predicted
+      token at a time, each depending on everything before it.
+
+  - id: ai.llm.what-is-llm#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: LLMs on the job
+    body: >
+      - **Chat assistants** like ChatGPT, Claude and Gemini.
+
+      - **Coding tools** that write and review code.
+
+      - **Product features**: summarising tickets, drafting replies,
+        extracting fields from documents, classifying feedback.
+
+      - **Agents** that use tools to complete multi-step tasks.
+
+      - Developers reach them through **APIs** such as the Claude API, or run
+        smaller open models locally.
+    tools: [claude-api, openai-api]
+
+  - id: ai.llm.what-is-llm#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An LLM **predicts the next token**, again and again.
+
+      - It outputs **probabilities**, picks a token, appends, repeats.
+
+      - Built on **transformers**, using **attention** to relate words.
+
+      - Scale turns prediction into broad, useful abilities.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.llm.what-is-llm#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: At its core, what does an LLM do?
+    back: >
+      It predicts the **next token** of text from everything before it, then
+      repeats, building its answer one token at a time.
+    deeper: >
+      Trained on vast amounts of text, this simple objective forces it to
+      learn grammar, facts and reasoning patterns, which is why it can do so
+      many tasks.
+    teach: ai.llm.what-is-llm#02
+
+  - id: ai.llm.what-is-llm#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does predicting the next word make a model seem knowledgeable?
+    back: >
+      To predict text well across books, code and websites, it must absorb
+      the **facts and patterns** that text contains.
+    deeper: >
+      Predicting the end of "the capital of France is" requires knowing the
+      fact. Scale that across everything and broad abilities emerge.
+    teach: ai.llm.what-is-llm#01
+
+  - id: ai.llm.what-is-llm#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An LLM looks up its answers in a stored database of facts.
+    answer: false
+    explain: >
+      It generates text token by token from patterns in its weights. That's
+      also why it can produce confident but wrong answers.
+    teach: ai.llm.what-is-llm#03
+
+  - id: ai.llm.what-is-llm#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which part of the transformer lets each word take into account other words in the text?
+    options: ["Attention", "The database", "The tokenizer", "The GPU"]
+    answer: 0
+    explain: >
+      Attention lets every token weigh every other token, so meaning depends
+      on context.
+    teach: ai.llm.what-is-llm#02
