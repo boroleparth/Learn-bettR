@@ -1,0 +1,166 @@
+concept: dsa.hashing.hash-function
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §11.3 (Hash functions)"
+  - "Java SE API docs — java.lang.Object.hashCode"
+  - "Python documentation — object.__hash__ and PYTHONHASHSEED"
+  - "Git documentation — hash-function-transition (SHA-1 to SHA-256)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.hashing.hash-function#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Finding one key among millions, instantly
+    body: >
+      A web service looks up a session among ten million on every request,
+      in about the time it takes to read one value. Git names every commit
+      with a short code that changes if a single byte changes. Download pages
+      publish a checksum so you can verify a file wasn't tampered with.
+
+
+      All three rely on **hash functions**: turning any piece of data into a
+      fixed-size number that acts like a fingerprint.
+
+  - id: dsa.hashing.hash-function#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A fingerprint for data
+    body: >
+      A **hash function** maps any input to a **fixed-size number**. A good one
+      is:
+
+      - **deterministic**: the same input always gives the same hash;
+
+      - **fast** to compute;
+
+      - **evenly spread**: similar inputs land far apart.
+
+
+      A hash table uses the hash to pick a **bucket**: hash modulo the number
+      of buckets.
+
+
+      **Cryptographic** hashes such as SHA-256 add more: it's practically
+      impossible to reverse them or to find two inputs with the same hash.
+      Those are for integrity and security, not for speed.
+
+
+      Because infinitely many inputs share a limited range of outputs,
+      **collisions always exist**.
+
+  - id: dsa.hashing.hash-function#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Hashing a key into a bucket
+    intro: >
+      A hash table has 8 buckets. We store the key "alice". (The hash value is
+      made up for illustration.)
+    steps:
+      - text: "Compute the hash of \"alice\". Suppose it's 9,281,447."
+        state: "hash 9,281,447"
+      - text: "Take it modulo the 8 buckets: 9,281,447 mod 8 = 7."
+        state: "bucket 7"
+      - text: "Store alice's value in bucket 7."
+        state: "bucket 7 holds alice"
+      - text: "Later, a lookup for \"alice\" recomputes the same hash and goes straight to bucket 7, without searching anything else."
+        state: "lookup → bucket 7 directly"
+    takeaway: >
+      Because the hash is deterministic, the key itself tells you where it's
+      stored.
+
+  - id: dsa.hashing.hash-function#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Hash functions on the job
+    body: >
+      - **Java** objects supply a hashCode, which HashMap uses to choose
+        buckets.
+
+      - **Python** randomises string hashes per process, so iteration order of
+        sets can differ between runs.
+
+      - **Git** identifies every object by a cryptographic hash (SHA-1, with
+        SHA-256 support added).
+
+      - **Checksums** published with downloads let you verify the file.
+
+      - **Passwords** use deliberately slow hashes such as bcrypt, never fast
+        general-purpose ones.
+    tools: [java, python, git]
+    see: [web.auth.password-storage]
+
+  - id: dsa.hashing.hash-function#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A hash function turns any input into a **fixed-size number**.
+
+      - Must be **deterministic**, **fast** and **evenly spread**.
+
+      - Bucket = hash **mod** number of buckets.
+
+      - **Cryptographic** hashes are for security; others for speed.
+
+      - **Collisions** are unavoidable.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.hashing.hash-function#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a hash function?
+    back: >
+      A function that maps any input to a **fixed-size number**, always giving
+      the same output for the same input and spreading inputs evenly.
+    deeper: >
+      Hash tables use it to jump straight to a bucket. Cryptographic hash
+      functions also make the output impossible to reverse, which is what
+      checksums and Git rely on.
+    teach: dsa.hashing.hash-function#02
+
+  - id: dsa.hashing.hash-function#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must a hash function always return the same output for the same input?
+    back: >
+      A lookup **recomputes** the hash to find where the key was stored. If
+      the hash changed, the key would be looked for in the wrong bucket.
+    deeper: >
+      This is also why an object's hash must not depend on fields that change
+      while it sits in a hash table: after the change, it can no longer be
+      found.
+    teach: dsa.hashing.hash-function#03
+
+  - id: dsa.hashing.hash-function#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A good hash function gives every possible input a unique output.
+    answer: false
+    explain: >
+      There are far more possible inputs than outputs, so **collisions are
+      unavoidable**. Good functions just make them rare and evenly spread.
+    teach: dsa.hashing.hash-function#02
+
+  - id: dsa.hashing.hash-function#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A hash table has 10 buckets and a key hashes to 1,234. Which bucket does it go in?
+    options: ["1", "4", "12", "34"]
+    answer: 1
+    explain: >
+      The bucket is the hash modulo the number of buckets: 1,234 mod 10 = 4.
+    teach: dsa.hashing.hash-function#03

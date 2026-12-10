@@ -1,0 +1,151 @@
+concept: dsa.hashing.set-vs-map
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Java SE API docs — java.util.HashSet (backed by a HashMap) and HashMap"
+  - "Python documentation — set and dict types"
+  - "Redis documentation — Sets and Hashes"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.hashing.set-vs-map#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Seen it before, or what goes with it?
+    body: >
+      A payments service receives a stream of order IDs and must ignore
+      duplicates. Separately, it must total the amount spent by each customer.
+
+
+      Both need fast hashed lookups, but they ask different questions. The
+      first only asks **"have I seen this before?"** The second asks **"what
+      value goes with this key?"** Picking the matching structure, a **hash
+      set** or a **hash map**, makes code simpler and clearer.
+
+  - id: dsa.hashing.set-vs-map#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Keys alone, or keys with values
+    body: >
+      - A **hash set** stores **unique keys only**. Its main question is
+        membership: is this item present? Adding something already there
+        changes nothing.
+
+      - A **hash map** stores **key → value pairs**. It answers: what's the
+        value for this key?
+
+
+      Under the hood they're the same machinery. Java's HashSet is literally
+      built on a HashMap that ignores the values. Both offer O(1) average
+      operations.
+
+
+      Use a set for deduplication and "seen it?" checks; use a map for
+      lookups, counting and grouping.
+
+  - id: dsa.hashing.set-vs-map#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One stream, two questions
+    intro: >
+      Orders arrive: A1 by Ravi for 100, B7 by Mei for 50, A1 again (a
+      duplicate), C3 by Ravi for 30.
+    steps:
+      - text: "A seen set stores order IDs. A1 is new, so add it and process the order. Ravi's total becomes 100."
+        state: "seen {A1} · Ravi 100"
+      - text: "B7 is new. Mei's total in the map becomes 50."
+        state: "seen {A1, B7} · Mei 50"
+      - text: "A1 arrives again. The set already has it, so the order is skipped."
+        state: "duplicate skipped"
+      - text: "C3 is new. Ravi's total in the map goes from 100 to 130."
+        state: "Ravi 130 · Mei 50"
+    takeaway: >
+      The set answers "seen it?"; the map remembers "how much for whom?".
+
+  - id: dsa.hashing.set-vs-map#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Sets and maps in real tools
+    body: >
+      - **Java**: HashSet and HashMap. **Python**: set and dict.
+        **JavaScript**: Set and Map.
+
+      - **Redis** offers both as data types: a SET of unique members and a
+        HASH of field → value pairs.
+
+      - **Deduplicating** event streams, webhooks and retries usually uses a
+        set of IDs, often in Redis with an expiry.
+    tools: [java, python, javascript, redis]
+
+  - id: dsa.hashing.set-vs-map#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Set**: unique keys, answers **membership**.
+
+      - **Map**: **key → value**, answers lookups.
+
+      - Same hashing underneath; O(1) average for both.
+
+      - Set for **dedupe**; map for **counting, grouping, lookup**.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.hashing.set-vs-map#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a hash set and a hash map?
+    back: >
+      A **set** stores unique keys and answers "is it present?". A **map**
+      stores key → value pairs and answers "what's its value?".
+    deeper: >
+      They share the same hashing machinery and O(1) average operations; Java
+      even builds HashSet on top of HashMap. The choice is about the question
+      your code asks.
+    teach: dsa.hashing.set-vs-map#02
+
+  - id: dsa.hashing.set-vs-map#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a hash set a good fit for ignoring duplicate events?
+    back: >
+      Checking and adding an ID is **O(1) on average**, and the set only keeps
+      each ID once, so "seen before?" is a single fast lookup.
+    deeper: >
+      Webhooks and message queues often deliver the same event more than
+      once. A set of processed IDs, often stored in Redis with an expiry, makes
+      handling them idempotent.
+    teach: dsa.hashing.set-vs-map#03
+
+  - id: dsa.hashing.set-vs-map#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding an item that's already in a hash set stores a second copy.
+    answer: false
+    explain: >
+      Sets keep each item **once**; adding a duplicate leaves the set
+      unchanged.
+    teach: dsa.hashing.set-vs-map#02
+
+  - id: dsa.hashing.set-vs-map#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need the number of orders per customer from a stream of orders. Which structure fits?
+    options: ["A hash set of customer IDs", "A hash map from customer ID to count", "A sorted array of orders", "A stack"]
+    answer: 1
+    explain: >
+      Each customer needs an associated value, their count, which is what a
+      map stores. A set would only say whether a customer appeared.
+    teach: dsa.hashing.set-vs-map#03

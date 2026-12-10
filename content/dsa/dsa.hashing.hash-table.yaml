@@ -1,0 +1,154 @@
+concept: dsa.hashing.hash-table
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 11 (Hash tables)"
+  - "Java SE API docs — java.util.HashMap and LinkedHashMap"
+  - "Python documentation — Mapping types: dict (insertion order preserved since 3.7)"
+  - "Redis documentation — Keyspace and data types"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.hashing.hash-table#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The most useful data structure in your job
+    body: >
+      Look up a user by email. Find a product by its ID. Check whether a
+      request ID was already processed. Count how often each error appears.
+
+
+      Searching a list for each of these is O(n): slow with millions of items.
+      A **hash table** answers every one of them in about **constant time**.
+      Python's dict, Java's HashMap, JavaScript's Map and the whole of Redis
+      are hash tables, and "use a hash map" is the answer to a huge share of
+      interview questions.
+    tools: [python, java, javascript, redis]
+
+  - id: dsa.hashing.hash-table#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Buckets addressed by hash
+    body: >
+      A **hash table** is an array of **buckets**. To store a key and its
+      value, hash the key, pick the bucket, and put the pair there. To look a
+      key up, hash it again and go straight to that bucket.
+
+
+      - Insert, lookup and delete: **O(1) on average**.
+
+      - Worst case: **O(n)**, if many keys collide in one bucket.
+
+      - Keys must be **hashable**, and shouldn't change while stored.
+
+      - Order isn't guaranteed in general; some versions, like Python's dict
+        and Java's LinkedHashMap, keep insertion order.
+    see: [dsa.hashing.hash-function]
+
+  - id: dsa.hashing.hash-table#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Storing and finding a session
+    intro: >
+      A service keeps login sessions in a hash table keyed by session ID.
+    steps:
+      - text: "A user logs in. Session ID s9f hashes to bucket 3, and its data is stored there."
+        state: "bucket 3: s9f → user 42"
+      - text: "A request arrives with s9f. Hash it again: bucket 3."
+        state: "go to bucket 3"
+      - text: "Compare the stored key with s9f; they match, so return user 42. One step, however many sessions exist."
+        state: "found · O(1)"
+      - text: "A request with an unknown ID hashes to an empty bucket, so the answer is immediately \"not found\"."
+        state: "empty bucket · not found"
+    takeaway: >
+      The hash tells you exactly where to look, so lookups don't slow down
+      as the table grows.
+
+  - id: dsa.hashing.hash-table#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Hash tables everywhere
+    body: >
+      - **Python dict**, **Java HashMap**, **JavaScript Map**: the default
+        tool for keyed data.
+
+      - **Redis** is essentially a networked hash table: every key maps to a
+        value, looked up in O(1).
+
+      - **Databases** use hash indexes and hash joins.
+
+      - **Caches**, deduplication, counting and grouping all start with a hash
+        table.
+    tools: [python, java, javascript, redis]
+
+  - id: dsa.hashing.hash-table#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A hash table maps keys to values via **hashed buckets**.
+
+      - Insert, lookup, delete: **O(1) average**, O(n) worst case.
+
+      - Keys must be **hashable** and shouldn't change while stored.
+
+      - Order is **not guaranteed** unless the type says so.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.hashing.hash-table#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a hash table and how fast are its operations?
+    back: >
+      An array of buckets where each key's hash decides its bucket. Insert,
+      lookup and delete are **O(1) on average** and O(n) in the worst case.
+    deeper: >
+      Python's dict, Java's HashMap and JavaScript's Map are all hash tables.
+      The worst case happens when many keys collide in one bucket.
+    teach: dsa.hashing.hash-table#02
+
+  - id: dsa.hashing.hash-table#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why doesn't a hash table lookup slow down as the table grows?
+    back: >
+      The key's hash points **directly at its bucket**, so you never search
+      through other entries, however many there are.
+    deeper: >
+      As long as keys spread evenly and the table resizes before it gets too
+      full, each bucket holds only a few entries, so lookups stay constant
+      time.
+    teach: dsa.hashing.hash-table#03
+
+  - id: dsa.hashing.hash-table#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every language's hash map keeps keys in the order they were inserted.
+    answer: false
+    explain: >
+      Python's dict and JavaScript's Map do, but Java's **HashMap doesn't**;
+      use LinkedHashMap when order matters.
+    teach: dsa.hashing.hash-table#02
+
+  - id: dsa.hashing.hash-table#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: An API must check, on every request, whether a request ID has been seen before among millions. What should it use?
+    options: ["A list searched each time", "A hash set or hash table", "A sorted array re-sorted on each insert", "A linked list"]
+    answer: 1
+    explain: >
+      A hash-based lookup is O(1) on average. Searching a list is O(n) per
+      request, and re-sorting is even worse.
+    teach: dsa.hashing.hash-table#03

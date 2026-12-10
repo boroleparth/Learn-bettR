@@ -1,0 +1,158 @@
+concept: dsa.hashing.load-factor
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §11.2 (load factor)"
+  - "Java SE API docs — java.util.HashMap (initial capacity 16, default load factor 0.75; HashMap.newHashMap)"
+  - "CPython source — Objects/dictobject.c (resize when two-thirds full)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.hashing.load-factor#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The occasional slow insert
+    body: >
+      A service fills a hash map with a few million entries at start-up and
+      notices that most inserts take microseconds, but a few take far longer,
+      with a big pause right as the map crosses certain sizes.
+
+
+      Those pauses are the table **resizing**: it got too full, so it built a
+      bigger table and moved every entry over. Understanding **load factor**
+      explains when that happens, why it's worth it, and how to avoid it when
+      you know the size in advance.
+
+  - id: dsa.hashing.load-factor#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How full is too full?
+    body: >
+      The **load factor** is entries ÷ buckets. As it rises, collisions become
+      more common and operations slow down.
+
+
+      So hash tables **resize** when the load factor passes a threshold:
+      Java's HashMap at **0.75**, Python's dict at about two-thirds full. They
+      allocate a larger table, usually double, and **rehash** every entry,
+      because each key's bucket depends on the table size.
+
+
+      One resize is O(n), but they're rare, so inserts stay **O(1)
+      amortised**. If you know the final size, **pre-size** the table to skip
+      resizes entirely.
+    see: [dsa.complexity.amortized]
+
+  - id: dsa.hashing.load-factor#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Crossing the threshold
+    intro: >
+      A Java-style table has 8 buckets and a threshold of 0.75, meaning it
+      resizes after 6 entries.
+    steps:
+      - text: "Insert entries 1 to 6. The load factor rises to 6 ÷ 8 = 0.75."
+        state: "6 entries · 8 buckets · 0.75"
+      - text: "Inserting the 7th entry would pass the threshold, so the table grows to 16 buckets."
+        state: "resize to 16 buckets"
+      - text: "Every entry is rehashed: its bucket is now its hash mod 16, not mod 8, so many entries move."
+        state: "7 entries re-placed · O(n)"
+      - text: "The load factor drops to 7 ÷ 16, about 0.44, and inserts are fast again."
+        state: "load factor 0.44"
+    takeaway: >
+      Resizing keeps buckets lightly loaded, at the price of an occasional
+      O(n) pause that averages out.
+
+  - id: dsa.hashing.load-factor#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Load factor on the job
+    body: >
+      - **Java's HashMap** starts with 16 buckets and resizes at 0.75 full.
+        HashMap.newHashMap, added in Java 19, creates one sized for an
+        expected number of entries.
+
+      - **Python's dict** grows when about two-thirds full.
+
+      - **Large caches and indexes** are often pre-sized at start-up so the
+        service never pauses to rehash under load.
+
+      - A **lower** load factor means fewer collisions but more wasted memory.
+    tools: [java, python]
+
+  - id: dsa.hashing.load-factor#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Load factor** = entries ÷ buckets.
+
+      - Past a threshold (Java **0.75**), the table **resizes and rehashes**.
+
+      - A resize is O(n); inserts remain **O(1) amortised**.
+
+      - **Pre-size** when you know the count, to avoid pauses.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.hashing.load-factor#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a hash table's load factor?
+    back: >
+      The number of entries divided by the number of buckets: a measure of
+      **how full** the table is.
+    deeper: >
+      The higher it gets, the more keys share buckets and the slower lookups
+      become. Tables resize past a threshold, such as 0.75 in Java, to keep
+      it low.
+    teach: dsa.hashing.load-factor#02
+
+  - id: dsa.hashing.load-factor#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must every entry move when a hash table resizes?
+    back: >
+      Each key's bucket is its hash **modulo the number of buckets**. When the
+      bucket count changes, most keys belong in different buckets.
+    deeper: >
+      That's why a resize is O(n): every entry is rehashed into the new table.
+      Doubling the size keeps resizes rare enough that the average cost per
+      insert stays constant.
+    teach: dsa.hashing.load-factor#03
+
+  - id: dsa.hashing.load-factor#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A hash table never needs to move existing entries once they're inserted.
+    answer: false
+    explain: >
+      On a **resize**, every entry is rehashed into the bigger table, because
+      bucket positions depend on the table size.
+    teach: dsa.hashing.load-factor#03
+
+  - id: dsa.hashing.load-factor#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A service will load exactly 5 million entries into a HashMap at start-up. How can it avoid repeated resize pauses?
+    options:
+      - "Use a load factor of 1.0"
+      - "Create the map pre-sized for 5 million entries"
+      - "Insert the entries in sorted order"
+      - "Use a smaller initial capacity"
+    answer: 1
+    explain: >
+      Pre-sizing allocates enough buckets up front, so the map never crosses
+      its threshold while loading.
+    teach: dsa.hashing.load-factor#04

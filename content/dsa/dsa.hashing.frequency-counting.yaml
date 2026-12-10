@@ -1,0 +1,153 @@
+concept: dsa.hashing.frequency-counting
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Python documentation — collections.Counter and collections.defaultdict"
+  - "Java SE API docs — java.util.stream.Collectors.groupingBy and counting"
+  - "Redis documentation — INCR"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.hashing.frequency-counting#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One structure, many everyday answers
+    body: >
+      Which error message appears most in today's logs? Which users placed
+      more than three orders? Which two prices in this unsorted list add up
+      to a gift card's value? Are these two words anagrams?
+
+
+      Each sounds like a different problem, and each would take nested loops,
+      O(n²), done naively. With a hash map they all become a **single pass**.
+      These patterns are some of the most common answers in both daily work
+      and coding interviews.
+
+  - id: dsa.hashing.frequency-counting#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Four patterns built on hashing
+    body: >
+      - **Counting**: map each item to how many times it appears.
+
+      - **Grouping**: map a shared key to a list of items, such as words
+        grouped by their letters in sorted order, which collects anagrams.
+
+      - **Complement lookup**: while scanning, remember what you've seen and
+        check whether the "partner" you need is already there, such as
+        target − current value.
+
+      - **Deduplication**: keep a set of what's been seen.
+
+
+      Each is **O(n) time and O(n) extra space**: trading memory for speed.
+
+  - id: dsa.hashing.frequency-counting#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two prices that make 9
+    intro: >
+      Unsorted prices 7, 2, 11, 5. Find two that add up to 9 in one pass.
+    steps:
+      - text: "Read 7. Its partner would be 9 − 7 = 2. Not seen yet, so remember 7."
+        state: "seen {7}"
+      - text: "Read 2. Its partner would be 9 − 2 = 7. 7 is in the seen set."
+        state: "partner 7 found"
+      - text: "Answer: 7 and 2. Each price was checked once, with an O(1) lookup."
+        state: "7 + 2 = 9 ✓ · O(n)"
+    takeaway: >
+      Remembering what you've seen in a hash set turns a search over pairs
+      into a single scan.
+
+  - id: dsa.hashing.frequency-counting#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Counting and grouping at work
+    body: >
+      - **Python's Counter** counts items in one line and can list the most
+        common.
+
+      - **Java streams** group and count with groupingBy and counting.
+
+      - **SQL's GROUP BY** with COUNT does the same thing inside the database.
+
+      - **Redis INCR** keeps fast shared counters, such as page views or rate
+        limits.
+    tools: [python, java, redis]
+    see: [dbms.sql.aggregates-group-by]
+
+  - id: dsa.hashing.frequency-counting#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Count**: item → number of occurrences.
+
+      - **Group**: shared key → list of items.
+
+      - **Complement**: check if the needed partner was already seen.
+
+      - All are **O(n) time, O(n) space** with a hash map or set.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.hashing.frequency-counting#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you count how often each item appears in a list efficiently?
+    back: >
+      Use a **hash map** from item to count: one pass, adding 1 to each item's
+      count. O(n) time.
+    deeper: >
+      Python's Counter does this for you. The naive alternative, counting each
+      item by scanning the whole list, is O(n²).
+    teach: dsa.hashing.frequency-counting#02
+
+  - id: dsa.hashing.frequency-counting#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does the hash-set approach to the two-sum problem need only one pass?
+    back: >
+      For each value, you check in O(1) whether its **partner** (target − value)
+      was already seen. No need to compare it against every other value.
+    deeper: >
+      It works on unsorted data. The trade-off is O(n) extra memory for the
+      set, compared with the two-pointer method, which needs sorted data but
+      no extra memory.
+    teach: dsa.hashing.frequency-counting#03
+
+  - id: dsa.hashing.frequency-counting#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Hash-based counting and grouping use only constant extra memory.
+    answer: false
+    explain: >
+      The map grows with the number of distinct items: up to **O(n)** extra
+      memory. That's the price of O(n) time.
+    teach: dsa.hashing.frequency-counting#02
+
+  - id: dsa.hashing.frequency-counting#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: To group words that are anagrams of each other, what makes a good key?
+    options:
+      - "The word's length"
+      - "The word's letters in sorted order"
+      - "The word's first letter"
+      - "A random number"
+    answer: 1
+    explain: >
+      Anagrams contain the same letters, so sorting the letters gives them all
+      the same key, such as "listen" and "silent".
+    teach: dsa.hashing.frequency-counting#02

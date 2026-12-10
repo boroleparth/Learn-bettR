@@ -1,0 +1,161 @@
+concept: dsa.hashing.collisions
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §11.2 (chaining) and §11.4 (open addressing)"
+  - "OpenJDK source — java.util.HashMap (TREEIFY_THRESHOLD = 8)"
+  - "CPython source — Objects/dictobject.c (open addressing)"
+  - "Klink & Wälde — Efficient Denial of Service Attacks on Web Application Platforms, 28C3 (2011)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.hashing.collisions#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When two keys want the same bucket
+    body: >
+      In 2011, security researchers showed that many popular web frameworks
+      could be frozen with a single request. They sent thousands of form
+      fields whose names all hashed to the **same bucket**, so every insert
+      had to compare against all the others. Simple requests took minutes of
+      CPU.
+
+
+      Two keys landing in one bucket is called a **collision**. It's
+      unavoidable, so every hash table needs a strategy for it, and the
+      strategy decides how bad the worst case gets.
+
+  - id: dsa.hashing.collisions#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Chaining vs open addressing
+    body: >
+      Two main ways to handle collisions:
+
+      - **Chaining**: each bucket holds a small list of entries. A lookup
+        hashes to the bucket, then checks each entry's key. Java's HashMap
+        works this way.
+
+      - **Open addressing**: every entry lives directly in the array. If its
+        bucket is taken, it **probes** for another free slot by a fixed rule.
+        Python's dict works this way.
+
+
+      Either way, if many keys pile into one place, operations degrade
+      towards **O(n)**. Defences include good hash functions, randomised hash
+      seeds, and Java's trick of turning long chains into balanced trees.
+
+  - id: dsa.hashing.collisions#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A collision with chaining
+    intro: >
+      A table with 4 buckets uses chaining. Insert "cat", "dog" and "emu".
+    steps:
+      - text: "\"cat\" hashes to bucket 1."
+        state: "bucket 1: cat"
+      - text: "\"dog\" hashes to bucket 3."
+        state: "bucket 1: cat · bucket 3: dog"
+      - text: "\"emu\" also hashes to bucket 1: a collision. It's added to bucket 1's list."
+        state: "bucket 1: cat → emu"
+      - text: "Looking up \"emu\": go to bucket 1, compare with cat (no), then emu (yes)."
+        state: "2 comparisons · found"
+    takeaway: >
+      Collisions just mean a few extra comparisons, unless one bucket gets
+      crowded, and then lookups slow towards O(n).
+
+  - id: dsa.hashing.collisions#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Collisions in real systems
+    body: >
+      - **Java's HashMap** chains entries and converts a bucket's chain into a
+        balanced tree once it holds 8 or more, capping the worst case at
+        O(log n).
+
+      - **Python** uses open addressing and randomises string hashes per
+        process to defeat crafted collisions.
+
+      - **Hash flooding** attacks, like the 2011 one, led many frameworks to
+        add random hash seeds and limits on request parameters.
+    tools: [java, python]
+
+  - id: dsa.hashing.collisions#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **collision**: two keys hash to the same bucket. Unavoidable.
+
+      - **Chaining**: a list per bucket. **Open addressing**: probe for
+        another slot.
+
+      - Crowded buckets push operations towards **O(n)**.
+
+      - Defences: good hashes, **random seeds**, tree bins (Java).
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.hashing.collisions#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between chaining and open addressing?
+    back: >
+      **Chaining** keeps a list of entries in each bucket. **Open addressing**
+      stores everything in the array and, on a collision, probes for another
+      free slot.
+    deeper: >
+      Java's HashMap uses chaining; Python's dict uses open addressing. Both
+      stay O(1) on average when the table isn't too full and keys are spread
+      evenly.
+    teach: dsa.hashing.collisions#02
+
+  - id: dsa.hashing.collisions#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can attackers slow down a server by exploiting hash collisions?
+    back: >
+      If they send many keys that hash to the **same bucket**, each insert or
+      lookup compares against all the others, turning O(1) operations into
+      O(n).
+    deeper: >
+      This is called hash flooding. Randomised hash seeds make collisions
+      unpredictable to attackers, and Java's tree bins limit the damage to
+      O(log n).
+    teach: dsa.hashing.collisions#01
+
+  - id: dsa.hashing.collisions#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With a good enough hash function, collisions never happen.
+    answer: false
+    explain: >
+      There are more possible keys than buckets, so collisions are
+      **guaranteed**. Good hashes only make them rare and evenly spread.
+    teach: dsa.hashing.collisions#02
+
+  - id: dsa.hashing.collisions#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does Java's HashMap do when one bucket's chain grows long?
+    options:
+      - "Deletes the oldest entries"
+      - "Converts the chain into a balanced tree"
+      - "Throws an exception"
+      - "Switches to open addressing"
+    answer: 1
+    explain: >
+      Once a bucket holds 8 or more entries, it becomes a balanced tree, so
+      lookups there are O(log n) instead of O(n).
+    teach: dsa.hashing.collisions#04
