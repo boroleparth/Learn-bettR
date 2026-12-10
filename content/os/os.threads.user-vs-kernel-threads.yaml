@@ -1,0 +1,193 @@
+concept: os.threads.user-vs-kernel-threads
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "JEP 444 — Virtual Threads (Java 21)"
+  - "Go documentation — Effective Go, Goroutines"
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §4.3 (Multithreading models)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.threads.user-vs-kernel-threads#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A million threads on a laptop
+    body: >
+      Try to start a million Java platform threads and the JVM runs out of
+      memory: each OS thread reserves a stack of around 1 MB. Start a million
+      **goroutines** in Go, or a million **virtual threads** in Java 21, and
+      it just works.
+
+
+      The trick: these aren't OS threads. They're **lightweight threads**
+      managed by the language runtime, many of them sharing a small pool of
+      real OS threads.
+    tools: [go, java, jvm]
+    see: [os.threads.thread]
+
+  - id: os.threads.user-vs-kernel-threads#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Kernel threads vs runtime threads
+    body: >
+      - **Kernel (OS) threads**: created and scheduled by the OS. Each has a
+        fixed, fairly large stack, and switching needs the kernel.
+
+      - **Lightweight threads** (goroutines, virtual threads, green threads):
+        created and scheduled by the **runtime**, in user space. They start
+        with tiny stacks (a few KB) that grow as needed.
+
+
+      The runtime **multiplexes** many lightweight threads onto a few kernel
+      threads, often one per CPU core. This is the **M:N model**.
+    tools: [go, java]
+
+  - id: os.threads.user-vs-kernel-threads#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Blocking without blocking
+    body: >
+      The clever part is I/O. When a goroutine or virtual thread makes a
+      blocking call like reading a socket:
+
+
+      - the runtime **parks** it and registers interest in the I/O,
+
+      - its kernel thread is **freed** to run another lightweight thread,
+
+      - when data arrives, the parked thread is **resumed**.
+
+
+      Code stays simple and blocking-style, yet scales like an event loop.
+      Pitfall: some calls (certain locks, native code) **pin** the kernel
+      thread and lose the benefit.
+    tools: [go, java]
+    see: [os.threads.async-io]
+
+  - id: os.threads.user-vs-kernel-threads#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: 10,000 requests on 8 carriers
+    intro: >
+      A Java 21 server uses a virtual thread per request on an 8-core machine.
+    steps:
+      - text: "10,000 requests arrive; 10,000 virtual threads are created cheaply."
+        state: "10k virtual, 8 OS threads"
+      - text: "Each runs on one of 8 carrier OS threads until it calls the database."
+        state: "8 running"
+      - text: "Waiting virtual threads unmount; carriers pick up others."
+        state: "9,992 parked"
+      - text: "Responses arrive; parked threads remount and finish."
+        state: "all served ✓"
+    takeaway: >
+      Thread-per-request code, event-loop-like efficiency.
+    tools: [java, jvm]
+
+  - id: os.threads.user-vs-kernel-threads#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Go**: every go statement starts a goroutine; servers routinely run
+        hundreds of thousands.
+
+      - **Java 21+**: virtual threads via Executors or Spring Boot's
+        virtual-thread setting.
+
+      - **Kotlin coroutines** and **Python asyncio** are related but
+        cooperative: code must await explicitly.
+
+      - **Erlang/Elixir** processes are lightweight threads too.
+    tools: [go, java, spring, python]
+
+  - id: os.threads.user-vs-kernel-threads#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: OS thread vs lightweight thread
+    columns: [OS thread, Goroutine or virtual thread]
+    rows:
+      - [Scheduled by, Kernel, Language runtime]
+      - [Starting stack, About 1 MB, A few KB]
+      - [Practical count, Thousands, Millions]
+      - [Blocking I/O, Blocks the thread, Parks; carrier reused]
+    takeaway: >
+      Lightweight threads make "one thread per task" affordable again.
+
+  - id: os.threads.user-vs-kernel-threads#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - OS threads: kernel-scheduled, **heavy**.
+
+      - Lightweight threads: runtime-scheduled, **tiny stacks**.
+
+      - **M:N**: many lightweight on few OS threads.
+
+      - Blocking I/O **parks**, freeing the carrier.
+
+      - Watch for **pinning**.
+
+  # ───────────── RECALL ─────────────
+  - id: os.threads.user-vs-kernel-threads#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are goroutines and Java virtual threads?
+    back: >
+      **Lightweight threads** scheduled by the language runtime and
+      multiplexed onto a small pool of OS threads.
+    deeper: >
+      They start with small, growable stacks, so millions can exist. The
+      runtime switches between them without kernel involvement.
+    teach: os.threads.user-vs-kernel-threads#02
+
+  - id: os.threads.user-vs-kernel-threads#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a server handle more concurrent requests with virtual threads than OS threads?
+    back: >
+      Waiting virtual threads **don't hold an OS thread**, and each costs only
+      a few KB, so memory and kernel limits aren't hit.
+    deeper: >
+      OS threads each reserve a large stack and kernel structures. With
+      blocking I/O, most would sit idle while holding those resources.
+    teach: os.threads.user-vs-kernel-threads#03
+
+  - id: os.threads.user-vs-kernel-threads#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Virtual threads make CPU-heavy computations run faster.
+    answer: false
+    explain: >
+      They help with waiting. CPU-bound work is still limited by the number
+      of cores.
+    teach: os.threads.user-vs-kernel-threads#03
+
+  - id: os.threads.user-vs-kernel-threads#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does the Go runtime do when a goroutine blocks reading a network socket?
+    options:
+      - "Blocks the OS thread until data arrives"
+      - "Parks the goroutine and runs others on that OS thread"
+      - "Crashes the program"
+      - "Creates a new process"
+    answer: 1
+    explain: >
+      The goroutine is parked and resumed when data arrives; the OS thread
+      keeps working.
+    teach: os.threads.user-vs-kernel-threads#03

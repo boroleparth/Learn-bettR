@@ -1,0 +1,192 @@
+concept: os.threads.concurrency-vs-parallelism
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Rob Pike — Concurrency is not Parallelism (talk, 2012)"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 26"
+  - "Go blog — Concurrency is not parallelism"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.threads.concurrency-vs-parallelism#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One barista, two queues
+    body: >
+      A café has **one barista** juggling two orders: start the milk
+      steaming, grind beans for the second order while it heats, pour the
+      first. Both orders make progress, but only one pair of hands works at
+      a time.
+
+
+      Now hire a **second barista** and each makes one order, truly at the
+      same moment.
+
+
+      The first is **concurrency**: dealing with many things at once. The
+      second is **parallelism**: doing many things at once.
+    tools: [go]
+
+  - id: os.threads.concurrency-vs-parallelism#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The definitions
+    body: >
+      - **Concurrency**: multiple tasks are **in progress** over the same
+        period, with their steps interleaved. Possible on **one core**.
+
+      - **Parallelism**: multiple tasks **execute at the same instant** on
+        **multiple cores** or machines.
+
+
+      Concurrency is about **structure**: designing a program as independent
+      tasks. Parallelism is about **execution**: actually running them
+      simultaneously. A concurrent program **may** run in parallel if there
+      are cores available.
+    tools: [go, java]
+
+  - id: os.threads.concurrency-vs-parallelism#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Which helps what
+    body: >
+      - **I/O-bound** work (web requests, database calls) spends most time
+        waiting. **Concurrency** helps: while one task waits, another runs.
+        Even one core benefits.
+
+      - **CPU-bound** work (image processing, compression, ML) keeps the CPU
+        busy. Only **parallelism** speeds it up, by splitting work across
+        cores.
+
+
+      Node.js is highly concurrent on one main thread but not parallel for
+      JavaScript code; Go and Java can be both.
+    tools: [nodejs, go, java]
+    see: [os.threads.async-io]
+
+  - id: os.threads.concurrency-vs-parallelism#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Three API calls, three ways
+    intro: >
+      A program fetches three URLs, each taking 1 s of network wait and 10 ms of CPU.
+    steps:
+      - text: "Sequential: fetch one, wait, then the next."
+        state: "≈ 3 s"
+      - text: "Concurrent on one core: start all three, handle each as it returns."
+        state: "≈ 1 s"
+      - text: "Parallel on three cores, same three fetches."
+        state: "≈ 1 s, no better"
+      - text: "Waiting dominated, so concurrency alone captured the gain."
+        state: "I/O-bound ✓"
+    takeaway: >
+      For waiting-heavy work, overlap the waits; extra cores barely help.
+    tools: [python, nodejs]
+
+  - id: os.threads.concurrency-vs-parallelism#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Node.js and Python asyncio** give concurrency on a single thread.
+
+      - **Go goroutines** are concurrent, and the runtime runs them in
+        parallel across cores.
+
+      - **Java parallel streams** and **Python multiprocessing** target
+        CPU-bound parallelism.
+
+      - **Amdahl's law**: the serial part of a job limits how much
+        parallelism can speed it up.
+    tools: [nodejs, python, go, java]
+
+  - id: os.threads.concurrency-vs-parallelism#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Concurrency vs parallelism
+    columns: [Concurrency, Parallelism]
+    rows:
+      - [Meaning, Tasks overlap in time, Tasks run simultaneously]
+      - [Needs multiple cores, "No", "Yes"]
+      - [Best for, I/O-bound work, CPU-bound work]
+      - [About, Program structure, Execution]
+    takeaway: >
+      Concurrency is a design; parallelism is a way of running it.
+
+  - id: os.threads.concurrency-vs-parallelism#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Concurrency**: many tasks in progress, interleaved.
+
+      - **Parallelism**: many tasks running at the same instant.
+
+      - I/O-bound → **concurrency**; CPU-bound → **parallelism**.
+
+      - Concurrency works on one core; parallelism needs several.
+
+  # ───────────── RECALL ─────────────
+  - id: os.threads.concurrency-vs-parallelism#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between concurrency and parallelism?
+    back: >
+      **Concurrency** is managing multiple tasks that overlap in time;
+      **parallelism** is executing multiple tasks at the same instant on
+      multiple cores.
+    deeper: >
+      A single core can be concurrent by switching between tasks. Parallelism
+      requires multiple processing units. Concurrent designs make parallelism
+      possible.
+    teach: os.threads.concurrency-vs-parallelism#02
+
+  - id: os.threads.concurrency-vs-parallelism#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why doesn't adding cores speed up an I/O-bound program much?
+    back: >
+      Its time is spent **waiting** on network or disk, not computing, so
+      extra cores sit idle.
+    deeper: >
+      Overlapping the waits with concurrency (async I/O or more threads) is
+      what helps. Faster I/O or caching helps even more.
+    teach: os.threads.concurrency-vs-parallelism#03
+
+  - id: os.threads.concurrency-vs-parallelism#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A program running on a single-core CPU cannot be concurrent.
+    answer: false
+    explain: >
+      Interleaving tasks on one core is concurrency. It just can't be
+      parallel.
+    teach: os.threads.concurrency-vs-parallelism#02
+
+  - id: os.threads.concurrency-vs-parallelism#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which task benefits most from running on 8 cores in parallel?
+    options:
+      - "Waiting for 100 HTTP responses"
+      - "Resizing 10,000 images"
+      - "Reading one config file"
+      - "Waiting for user input"
+    answer: 1
+    explain: >
+      Image resizing is CPU-bound and splits cleanly across cores.
+    teach: os.threads.concurrency-vs-parallelism#03

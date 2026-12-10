@@ -1,0 +1,196 @@
+concept: os.threads.process-vs-thread
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 3–4"
+  - "Chromium Docs — Multi-process Architecture"
+  - "Python docs — multiprocessing vs threading"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.threads.process-vs-thread#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The interview classic
+    body: >
+      "What's the difference between a process and a thread?" is probably the
+      most asked OS interview question. A weak answer: "a thread is a
+      lightweight process". A strong answer explains **what they share**,
+      **what that costs**, and **when you'd choose each**.
+
+
+      Real systems pick differently: Chrome uses processes per tab; most Java
+      servers use threads per request. Both are right for their goals.
+    tools: [java]
+    see: [os.process.process, os.threads.thread]
+
+  - id: os.threads.process-vs-thread#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The core difference
+    body: >
+      - A **process** is a unit of **resource ownership**: its own address
+        space, open files and security identity.
+
+      - A **thread** is a unit of **execution** (scheduling) inside a
+        process.
+
+
+      So threads in one process **share memory** directly, while processes
+      are **isolated** and must use IPC to talk. A process can have many
+      threads; a thread belongs to exactly one process.
+    tools: [linux]
+    see: [os.process.ipc]
+
+  - id: os.threads.process-vs-thread#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Choosing between them
+    body: >
+      Prefer **processes** when you need:
+
+
+      - **fault isolation**: one crash mustn't kill the rest;
+
+      - **security boundaries**: untrusted code, like web pages;
+
+      - to **sidestep** a runtime limit, such as Python's GIL.
+
+
+      Prefer **threads** when you need:
+
+
+      - **fast sharing** of large in-memory data;
+
+      - **lower overhead** for creation and switching;
+
+      - many concurrent tasks in one service.
+    tools: [python, chrome-devtools]
+    see: [os.threads.gil]
+
+  - id: os.threads.process-vs-thread#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One bug, two designs
+    intro: >
+      A rendering bug crashes code handling one web page. Compare a threaded browser with a multi-process one.
+    steps:
+      - text: "Threaded design: each tab is a thread in one browser process."
+        state: "shared memory"
+      - text: "The bug crashes its thread, taking the whole process down."
+        state: "all tabs lost ✗"
+      - text: "Multi-process design: each tab has its own renderer process."
+        state: "isolated memory"
+      - text: "Only that tab's process dies; the browser shows 'Aw, Snap!'."
+        state: "other tabs fine ✓"
+    takeaway: >
+      Processes trade memory for resilience; that's why Chrome chose them.
+    tools: [chrome-devtools]
+
+  - id: os.threads.process-vs-thread#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Chrome and Firefox** isolate sites in separate processes.
+
+      - **PostgreSQL** uses a process per connection; **MySQL** uses a thread
+        per connection.
+
+      - **Python** uses multiprocessing for CPU-heavy parallel work.
+
+      - **Gunicorn** runs several worker processes, each possibly with
+        threads.
+
+      - **On Linux**, threads and processes are both "tasks"; they differ in
+        what they share.
+    tools: [postgresql, mysql, python, linux]
+
+  - id: os.threads.process-vs-thread#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Process vs thread
+    columns: [Process, Thread]
+    rows:
+      - [Memory, Own address space, Shares process memory]
+      - [Communication, IPC (slower), Shared variables (fast)]
+      - [Crash impact, Only itself, Whole process]
+      - [Creation cost, Higher, Lower]
+    takeaway: >
+      Processes isolate; threads share. Pick by what you need more.
+
+  - id: os.threads.process-vs-thread#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Process = **resource owner**; thread = **unit of execution**.
+
+      - Threads **share memory**; processes are **isolated**.
+
+      - Processes: isolation, security, bypassing the GIL.
+
+      - Threads: cheap, fast sharing, lower overhead.
+
+  # ───────────── RECALL ─────────────
+  - id: os.threads.process-vs-thread#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the key difference between a process and a thread?
+    back: >
+      Processes have **separate address spaces**; threads within a process
+      **share** memory and resources, each with its own stack and registers.
+    deeper: >
+      A process is the unit of resource ownership; a thread is the unit the
+      scheduler runs. Processes talk via IPC, threads via shared variables.
+    teach: os.threads.process-vs-thread#02
+
+  - id: os.threads.process-vs-thread#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does PostgreSQL's process-per-connection design cost more memory than threads?
+    back: >
+      Each connection is a **whole process** with its own address space and
+      kernel structures, rather than a thread sharing one.
+    deeper: >
+      That's why Postgres deployments use connection poolers like PgBouncer
+      to keep the number of backend processes small.
+    teach: os.threads.process-vs-thread#06
+
+  - id: os.threads.process-vs-thread#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Threads are always better than processes because they're lighter.
+    answer: false
+    explain: >
+      Processes win when you need isolation, security or to bypass a
+      runtime's global lock.
+    teach: os.threads.process-vs-thread#03
+
+  - id: os.threads.process-vs-thread#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You must run untrusted plugins so a crash or exploit can't affect the main app. Best choice?
+    options:
+      - "Run each plugin in a thread"
+      - "Run each plugin in a separate process"
+      - "Run plugins in the main thread"
+      - "Use a bigger stack"
+    answer: 1
+    explain: >
+      Separate processes give memory isolation and a security boundary.
+    teach: os.threads.process-vs-thread#03

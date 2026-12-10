@@ -1,0 +1,190 @@
+concept: os.threads.async-io
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Node.js docs — The Node.js Event Loop"
+  - "Linux man pages — epoll(7)"
+  - "Dan Kegel — The C10K problem"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.threads.async-io#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Ten thousand connections, one thread
+    body: >
+      Around 2000, servers struggled to hold 10,000 connections at once (the
+      **C10K problem**): one thread per connection meant 10,000 threads,
+      mostly asleep, eating memory.
+
+
+      nginx and later Node.js took a different approach: **one thread** that
+      never waits. It asks the OS "tell me which connections are ready" and
+      handles only those. That's **non-blocking I/O** with an **event loop**.
+    tools: [nginx, nodejs]
+    see: [os.threads.concurrency-vs-parallelism]
+
+  - id: os.threads.async-io#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Blocking vs non-blocking
+    body: >
+      - **Blocking I/O**: read waits until data arrives. The thread is stuck
+        and does nothing else.
+
+      - **Non-blocking I/O**: read returns immediately, with data or "nothing
+        yet". The thread can do other work.
+
+      - **I/O multiplexing**: the program hands the OS a set of sockets and
+        asks which are ready, using **epoll** (Linux), **kqueue** (macOS) or
+        **IOCP** (Windows).
+
+
+      One thread can then watch thousands of sockets efficiently.
+    tools: [linux, macos, windows]
+
+  - id: os.threads.async-io#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The event loop
+    body: >
+      An **event loop** repeats:
+
+
+      - wait for ready events (sockets, timers);
+
+      - run the **callback** for each;
+
+      - repeat.
+
+
+      **async/await** syntax lets code read top to bottom while the loop
+      handles waiting. The rule: **never block the loop**. A long CPU task or
+      a blocking call stalls every connection. Offload heavy work to worker
+      threads.
+    tools: [nodejs, javascript, python]
+
+  - id: os.threads.async-io#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Node handles two requests
+    intro: >
+      Requests A and B arrive at a Node.js server; each needs a 50 ms database query.
+    steps:
+      - text: "The loop runs A's handler, which starts the query and returns immediately."
+        state: "A waiting on DB"
+      - text: "The loop runs B's handler, which also starts its query."
+        state: "A, B waiting"
+      - text: "The loop sleeps in epoll until a socket is ready."
+        state: "thread idle"
+      - text: "Replies arrive; the loop runs each callback and sends both responses."
+        state: "both done ≈ 50 ms ✓"
+    takeaway: >
+      Waits overlap on a single thread because nothing ever blocks it.
+    tools: [nodejs, postgresql]
+
+  - id: os.threads.async-io#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **nginx** serves huge numbers of connections with a few event-loop
+        workers.
+
+      - **Node.js** runs JavaScript on one event loop; libuv handles the I/O.
+
+      - **Python asyncio**, **FastAPI**, **Netty** and **Redis** are
+        event-loop based.
+
+      - **Classic bug**: a synchronous file read or a big JSON parse in a
+        Node handler freezes every request.
+    tools: [nginx, nodejs, python, fastapi, redis]
+
+  - id: os.threads.async-io#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Thread per connection vs event loop
+    columns: [Thread per connection, Event loop]
+    rows:
+      - [Threads for 10k connections, About 10k, One or a few]
+      - [Code style, Simple blocking code, Callbacks or async/await]
+      - [Danger, Memory and switching, Blocking the loop]
+    takeaway: >
+      Event loops scale for I/O; just never block them.
+
+  - id: os.threads.async-io#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Blocking** I/O stalls the thread; **non-blocking** returns at once.
+
+      - **epoll/kqueue** report which sockets are ready.
+
+      - **Event loop**: wait for events, run callbacks, repeat.
+
+      - **Never block the loop**; offload CPU work.
+
+  # ───────────── RECALL ─────────────
+  - id: os.threads.async-io#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an event loop?
+    back: >
+      A single thread that repeatedly **waits for ready I/O events** and runs
+      the **callback** for each, so it can serve many connections at once.
+    deeper: >
+      It relies on non-blocking I/O and OS multiplexing like epoll. Node.js,
+      nginx, Redis and Python asyncio all use event loops.
+    teach: os.threads.async-io#03
+
+  - id: os.threads.async-io#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a CPU-heavy function hurt every user of a Node.js server?
+    back: >
+      It **blocks the single event loop**, so no other callbacks, and no other
+      requests, can run until it finishes.
+    deeper: >
+      Move heavy computation to worker threads, a separate service or a job
+      queue. Use async versions of file and crypto APIs.
+    teach: os.threads.async-io#03
+
+  - id: os.threads.async-io#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Because Node.js uses one main thread, it can only handle one request at a time.
+    answer: false
+    explain: >
+      Requests overlap while waiting on I/O. One thread can juggle thousands
+      of connections.
+    teach: os.threads.async-io#04
+
+  - id: os.threads.async-io#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which Linux mechanism lets one thread efficiently watch thousands of sockets?
+    options:
+      - "fork"
+      - "epoll"
+      - "mmap"
+      - "chmod"
+    answer: 1
+    explain: >
+      epoll reports which file descriptors are ready, without checking each
+      one.
+    teach: os.threads.async-io#02

@@ -1,0 +1,191 @@
+concept: os.threads.thread-pools
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Java SE API docs — java.util.concurrent.ThreadPoolExecutor"
+  - "Goetz et al. — Java Concurrency in Practice, ch. 8"
+  - "Node.js docs — libuv thread pool (UV_THREADPOOL_SIZE)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.threads.thread-pools#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Hiring a new worker for every order
+    body: >
+      Imagine a restaurant that hires a new chef for each order and fires
+      them when the dish is done. Hiring takes time, and on a busy night 500
+      chefs cram the kitchen and nobody can move.
+
+
+      Creating a thread per task has the same problems: creation cost and
+      **unbounded** growth. A **thread pool** keeps a fixed team of workers
+      and a **queue** of tasks for them to pick from.
+    tools: [java]
+    see: [os.threads.thread]
+
+  - id: os.threads.thread-pools#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How a pool works
+    body: >
+      - A set of **worker threads** is created up front (or on demand up to a
+        maximum).
+
+      - Tasks are submitted to a **work queue**.
+
+      - Idle workers take the next task, run it, then go back for more.
+
+      - Results come back via **futures** or callbacks.
+
+
+      Benefits: **reuse** avoids creation cost, and the **bound** stops a
+      traffic spike from spawning thousands of threads and crashing the
+      machine.
+    tools: [java]
+
+  - id: os.threads.thread-pools#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Sizing and saturation
+    body: >
+      - **CPU-bound** tasks: about **one thread per core**; more just adds
+        switching.
+
+      - **I/O-bound** tasks: more threads, since most are waiting. A rule of
+        thumb: cores × (1 + wait time / compute time).
+
+      - When the pool and queue are full, a **rejection policy** applies:
+        throw an error, run in the caller, or drop.
+
+
+      **Unbounded queues** hide overload: latency grows and memory fills
+      instead of failing fast.
+    tools: [java]
+    see: [os.threads.concurrency-vs-parallelism]
+
+  - id: os.threads.thread-pools#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A traffic spike hits a pool
+    intro: >
+      A service has a pool of 20 threads and a queue of 100. 500 requests arrive in one second.
+    steps:
+      - text: "20 requests start immediately on the 20 workers."
+        state: "20 running"
+      - text: "The next 100 wait in the queue."
+        state: "queue full"
+      - text: "The remaining 380 are rejected with 503 by the rejection policy."
+        state: "fail fast"
+      - text: "As workers finish, they pull queued tasks; the service stays healthy."
+        state: "no crash ✓"
+    takeaway: >
+      Bounds turn overload into fast, visible errors instead of a meltdown.
+    tools: [java]
+
+  - id: os.threads.thread-pools#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java ExecutorService** and Spring's task executors are thread pools.
+
+      - **Tomcat** handles HTTP requests with a pool (200 threads by default).
+
+      - **Node.js** uses a small libuv pool (4 threads) for file I/O and
+        crypto.
+
+      - **Database connection pools** like HikariCP follow the same idea for
+        connections.
+
+      - **Python** has ThreadPoolExecutor in concurrent.futures.
+    tools: [java, spring, nodejs, python]
+
+  - id: os.threads.thread-pools#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Thread per task vs thread pool
+    columns: [Thread per task, Thread pool]
+    rows:
+      - [Creation cost, Every task, Once]
+      - [Max threads, Unbounded, Fixed limit]
+      - [Under overload, Can crash, Queues or rejects]
+    takeaway: >
+      Pools bound resource use; size them by the kind of work.
+
+  - id: os.threads.thread-pools#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Pool = **fixed workers** + **task queue**.
+
+      - **Reuse** threads; **bound** concurrency.
+
+      - CPU-bound: ≈ **cores**; I/O-bound: **more**.
+
+      - Bounded queues + **rejection** to fail fast.
+
+  # ───────────── RECALL ─────────────
+  - id: os.threads.thread-pools#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a thread pool?
+    back: >
+      A fixed set of **reusable worker threads** that take tasks from a
+      **shared queue**.
+    deeper: >
+      Tasks are submitted rather than given their own thread. Results come
+      back through futures or callbacks. Java's ExecutorService is the classic
+      example.
+    teach: os.threads.thread-pools#02
+
+  - id: os.threads.thread-pools#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why size a CPU-bound pool near the number of cores?
+    back: >
+      Only that many threads can run at once; extra threads just add
+      **context switching** with no extra throughput.
+    deeper: >
+      I/O-bound pools can be larger because threads spend most of their time
+      waiting rather than using a core.
+    teach: os.threads.thread-pools#03
+
+  - id: os.threads.thread-pools#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An unbounded task queue makes a thread pool safe under any load.
+    answer: false
+    explain: >
+      The queue grows, latency soars and memory can run out. Bound it and
+      reject excess.
+    teach: os.threads.thread-pools#03
+
+  - id: os.threads.thread-pools#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A pool's threads and queue are all full. What should a well-configured service do with new tasks?
+    options:
+      - "Create unlimited extra threads"
+      - "Apply a rejection policy, such as returning 503"
+      - "Silently drop all queued tasks"
+      - "Restart the server"
+    answer: 1
+    explain: >
+      Rejecting fast protects the service and tells callers to back off.
+    teach: os.threads.thread-pools#04

@@ -1,0 +1,196 @@
+concept: os.threads.thread
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 4"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 26"
+  - "Java SE docs — java.lang.Thread"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.threads.thread#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Typing while it spell-checks
+    body: >
+      In a word processor, you keep typing while it checks spelling,
+      autosaves, and paginates in the background. That's one program, one
+      process, but several things clearly happen at once, all working on the
+      same document.
+
+
+      Each of those independent flows of work is a **thread**. Threads let one
+      program do several things concurrently while sharing the same memory.
+    tools: [java]
+    see: [os.process.process]
+
+  - id: os.threads.thread#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a thread is
+    body: >
+      A **thread** is a single sequence of execution inside a process. Each
+      thread has its **own**:
+
+
+      - **program counter** (where it is in the code),
+
+      - **registers**,
+
+      - **stack** (its own call chain and local variables).
+
+
+      All threads in a process **share**: the code, the heap, global data and
+      open files. Every process starts with one thread, the **main thread**,
+      and can create more.
+    tools: [java, python]
+    see: [os.process.memory-layout]
+
+  - id: os.threads.thread#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why threads, and the catch
+    body: >
+      Benefits:
+
+
+      - **Responsiveness**: a UI thread stays smooth while workers do slow
+        jobs.
+
+      - **Parallelism**: threads can run on different cores at once.
+
+      - **Cheap sharing**: they see the same objects, no copying.
+
+      - **Lighter** than processes to create and switch.
+
+
+      The catch: shared memory means **race conditions**. Two threads
+      updating the same data without coordination can corrupt it. And one
+      thread crashing usually **kills the whole process**.
+    tools: [java]
+    see: [os.sync.race-condition]
+
+  - id: os.threads.thread#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A server with worker threads
+    intro: >
+      A Java web server starts and receives three requests at once.
+    steps:
+      - text: "The main thread starts, loads config and opens the listening socket."
+        state: "1 thread"
+      - text: "It creates a pool of worker threads, each with its own stack."
+        state: "1 + 8 threads"
+      - text: "Three requests arrive; three workers each take one and run handler code."
+        state: "3 running in parallel"
+      - text: "All three read the same shared cache object on the heap."
+        state: "shared data ✓"
+    takeaway: >
+      Threads split the work but share the data, which is both the power and
+      the danger.
+    tools: [java, spring]
+
+  - id: os.threads.thread#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java and C#** servers traditionally use one thread per request from
+        a pool.
+
+      - **Android** forbids network calls on the main (UI) thread.
+
+      - **Browsers** run JavaScript on one main thread; **Web Workers** add
+        background threads.
+
+      - **Thread dumps** (jstack) show what every thread is doing, essential
+        for debugging hangs.
+    tools: [java, android, javascript, jvm]
+
+  - id: os.threads.thread#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Per-thread vs shared
+    columns: [Each thread has its own, Shared by all threads]
+    rows:
+      - [Execution state, Program counter and registers, Code]
+      - [Memory, Stack, Heap and globals]
+      - [Resources, Thread ID, Open files and sockets]
+    takeaway: >
+      Locals on the stack are private; anything on the heap may be shared.
+
+  - id: os.threads.thread#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A thread = one **flow of execution** in a process.
+
+      - Own **stack, registers, PC**; shares **heap, code, files**.
+
+      - Gains: responsiveness, parallelism, cheap sharing.
+
+      - Costs: **race conditions**; one crash kills all.
+
+  # ───────────── RECALL ─────────────
+  - id: os.threads.thread#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does each thread have to itself, and what does it share?
+    back: >
+      Its own **stack, registers and program counter**; it shares the
+      process's **heap, code, global data and open files**.
+    deeper: >
+      Because locals live on the private stack, they're safe. Objects on the
+      heap can be touched by any thread and need synchronisation.
+    teach: os.threads.thread#02
+
+  - id: os.threads.thread#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do GUI apps do slow work on background threads?
+    back: >
+      So the **UI thread** stays free to handle clicks and redraws; blocking
+      it freezes the app.
+    deeper: >
+      Android throws an error for network calls on the main thread for this
+      reason. Results are posted back to the UI thread when ready.
+    teach: os.threads.thread#03
+
+  - id: os.threads.thread#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If one thread crashes with a segfault, the other threads in the process keep running.
+    answer: false
+    explain: >
+      Threads share one process; a fatal crash usually ends the whole
+      process.
+    teach: os.threads.thread#03
+
+  - id: os.threads.thread#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two threads in one process each declare a local variable count. Which is true?
+    options:
+      - "They share one count"
+      - "Each has its own count on its own stack"
+      - "count goes on the heap"
+      - "The program won't compile"
+    answer: 1
+    explain: >
+      Local variables live on each thread's private stack.
+    teach: os.threads.thread#06

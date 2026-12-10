@@ -1,0 +1,186 @@
+concept: os.threads.gil
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Python docs — Glossary: global interpreter lock"
+  - "PEP 703 — Making the Global Interpreter Lock Optional in CPython"
+  - "Python 3.13 release notes — Free-threaded CPython"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.threads.gil#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Four threads, no speed-up
+    body: >
+      You split a number-crunching Python loop across 4 threads on a 4-core
+      machine, expecting a 4× speed-up. It runs at the same speed, sometimes
+      slower. Swap threads for 4 processes and it's nearly 4× faster.
+
+
+      The culprit is CPython's **Global Interpreter Lock (GIL)**: a single
+      lock that lets only **one thread run Python bytecode at a time**.
+    tools: [python]
+    see: [os.threads.concurrency-vs-parallelism]
+
+  - id: os.threads.gil#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What the GIL is
+    body: >
+      - CPython, the standard Python, has one lock around the interpreter.
+
+      - A thread must **hold the GIL** to run Python code.
+
+      - The GIL is **released** during blocking I/O and periodically switched
+        between threads.
+
+
+      Why it exists: CPython's memory management (reference counting) isn't
+      thread-safe. One big lock made the interpreter simple and single-thread
+      code fast. The cost: Python threads **can't run Python code in
+      parallel**.
+    tools: [python]
+
+  - id: os.threads.gil#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What to do about it
+    body: >
+      - **I/O-bound** work: threads or asyncio work fine; the GIL is released
+        while waiting.
+
+      - **CPU-bound** work: use **multiprocessing** (separate interpreters,
+        separate GILs).
+
+      - **NumPy, PyTorch** and other C extensions release the GIL inside heavy
+        loops, so they do run in parallel.
+
+      - **Free-threaded Python** (3.13+ optional build, PEP 703) removes the
+        GIL; library support is still maturing.
+    tools: [python, pytorch]
+
+  - id: os.threads.gil#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two threads, two workloads
+    intro: >
+      Two Python threads run on a 2-core machine.
+    steps:
+      - text: "Workload 1: both download files. Each releases the GIL while waiting."
+        state: "waits overlap ✓"
+      - text: "Downloads finish in about half the sequential time."
+        state: "≈ 2× faster"
+      - text: "Workload 2: both compute primes in pure Python. Only the GIL holder runs."
+        state: "one at a time"
+      - text: "Total time matches sequential, plus switching overhead."
+        state: "no speed-up ✗"
+    takeaway: >
+      The GIL blocks CPU parallelism, not I/O concurrency.
+    tools: [python]
+
+  - id: os.threads.gil#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Gunicorn and Celery** run multiple worker processes to use all
+        cores.
+
+      - **PyTorch DataLoader** uses worker processes for data loading.
+
+      - **concurrent.futures** offers both ThreadPoolExecutor and
+        ProcessPoolExecutor with the same interface.
+
+      - **Other runtimes**: Ruby's MRI has a similar lock; Java, Go and C#
+        have none.
+    tools: [python, pytorch]
+
+  - id: os.threads.gil#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Python threads vs processes
+    columns: [Threads, Processes]
+    rows:
+      - [CPU-bound speed-up, None (GIL), Near linear]
+      - [I/O-bound speed-up, Good, Good]
+      - [Memory sharing, Shared, Copied or IPC]
+      - [Start-up cost, Low, Higher]
+    takeaway: >
+      Threads for waiting, processes for computing.
+
+  - id: os.threads.gil#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - GIL: **one thread runs Python bytecode at a time**.
+
+      - Released during **I/O** and inside many C extensions.
+
+      - CPU-bound → **multiprocessing**; I/O-bound → threads or asyncio.
+
+      - Free-threaded builds (3.13+) are removing it.
+
+  # ───────────── RECALL ─────────────
+  - id: os.threads.gil#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is Python's GIL?
+    back: >
+      A lock in CPython that allows **only one thread to execute Python
+      bytecode at a time**.
+    deeper: >
+      It protects the interpreter's internals, especially reference counting.
+      It's released during blocking I/O and by C extensions doing heavy work.
+    teach: os.threads.gil#02
+
+  - id: os.threads.gil#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does multiprocessing speed up CPU-bound Python but threading doesn't?
+    back: >
+      Each process has its **own interpreter and GIL**, so they run truly in
+      parallel; threads all share one GIL.
+    deeper: >
+      The cost is higher memory and data passed via pickling or shared memory
+      rather than plain shared objects.
+    teach: os.threads.gil#03
+
+  - id: os.threads.gil#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Because of the GIL, threads are useless in Python.
+    answer: false
+    explain: >
+      Threads work well for I/O-bound tasks, since the GIL is released while
+      waiting.
+    teach: os.threads.gil#04
+
+  - id: os.threads.gil#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need to resize 50,000 images in pure Python using all 8 cores. Best tool?
+    options:
+      - "threading"
+      - "asyncio"
+      - "multiprocessing"
+      - "A bigger GIL timeout"
+    answer: 2
+    explain: >
+      Separate processes each get their own GIL and use separate cores.
+    teach: os.threads.gil#03
