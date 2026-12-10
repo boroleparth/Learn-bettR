@@ -1,0 +1,162 @@
+concept: dsa.graphs.union-find
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 19 (Data structures for disjoint sets)"
+  - "Tarjan — Efficiency of a good but not linear set union algorithm, JACM 22(2), 1975"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.5 (Union-find)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.graphs.union-find#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Are these two in the same group?
+    body: >
+      A fraud team links accounts that share a phone number, card or device.
+      Links arrive all day, and the question they keep asking is: "are these
+      two accounts in the **same cluster**?"
+
+
+      Re-running a graph search for every question would be slow. **Union-
+      Find**, also called a disjoint-set structure, answers "same group?"
+      and "merge these groups" in almost **constant time**, however many
+      links have been added.
+
+  - id: dsa.graphs.union-find#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Every group has a leader
+    body: >
+      Each item points to a **parent**; following parents leads to the
+      group's **root**, its leader.
+
+      - **find(x)**: follow parents up to the root.
+
+      - **union(a, b)**: find both roots; if they differ, point one root at
+        the other.
+
+      - Two items are in the same group if they have the **same root**.
+
+
+      Two tricks keep trees flat: **union by rank**, which attaches the
+      smaller tree under the bigger, and **path compression**, which points
+      every visited node straight at the root. Together they make each
+      operation **nearly O(1)**.
+
+  - id: dsa.graphs.union-find#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Merging account clusters
+    intro: >
+      Five accounts, A to E, each starting as its own group.
+    steps:
+      - text: "A and B share a card: union(A, B). B now points to A."
+        state: "{A, B} {C} {D} {E}"
+      - text: "C and D share a phone: union(C, D). D points to C."
+        state: "{A, B} {C, D} {E}"
+      - text: "B and D share a device: find(B) is A, find(D) is C. Different roots, so point C at A."
+        state: "{A, B, C, D} {E}"
+      - text: "Same cluster for B and C? Both roots are A: yes. For A and E? No."
+        state: "B ~ C ✓ · A ≁ E"
+    takeaway: >
+      Merging two groups only re-points one root, and asking "same group?"
+      just compares roots.
+
+  - id: dsa.graphs.union-find#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Union-Find on the job
+    body: >
+      - **Kruskal's algorithm** builds a minimum spanning tree, such as the
+        cheapest cable layout, by skipping edges whose ends are already
+        connected.
+
+      - **Identity and fraud systems** merge accounts into clusters as links
+        appear.
+
+      - **Image processing** labels connected regions of pixels.
+
+      - **Network tools** check whether two machines are connected as links
+        are added.
+
+      - **Interviews**: number of provinces, redundant connection, accounts
+        merge.
+
+  - id: dsa.graphs.union-find#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Each item points to a parent; the **root** names the group.
+
+      - **find** follows parents; **union** joins two roots.
+
+      - **Union by rank** and **path compression**: nearly **O(1)** per
+        operation.
+
+      - Best when links only **get added** and you ask "same group?".
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.graphs.union-find#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What two operations does Union-Find support?
+    back: >
+      **find(x)**: which group is x in, given by its root. **union(a, b)**:
+      merge the groups containing a and b.
+    deeper: >
+      Two items are connected if find returns the same root for both. With
+      union by rank and path compression, both operations are nearly
+      constant time.
+    teach: dsa.graphs.union-find#02
+
+  - id: dsa.graphs.union-find#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use Union-Find instead of running BFS for each "connected?" question?
+    back: >
+      BFS costs O(V + E) per question. Union-Find answers each question, and
+      each new link, in **nearly O(1)**.
+    deeper: >
+      It shines when links keep arriving and connectivity is checked
+      constantly. It can't easily remove a link, though, so it suits
+      add-only connections.
+    teach: dsa.graphs.union-find#01
+
+  - id: dsa.graphs.union-find#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Union-Find can efficiently split a group apart when a link is removed.
+    answer: false
+    explain: >
+      It only supports **merging**. Removing links needs a different approach,
+      such as rebuilding the structure.
+    teach: dsa.graphs.union-find#05
+
+  - id: dsa.graphs.union-find#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does path compression do during find?
+    options:
+      - "Deletes items that were found"
+      - "Points each visited item directly at the root"
+      - "Sorts each group's items"
+      - "Splits large groups in half"
+    answer: 1
+    explain: >
+      Later finds on those items then take one step, which keeps the trees
+      almost flat.
+    teach: dsa.graphs.union-find#02

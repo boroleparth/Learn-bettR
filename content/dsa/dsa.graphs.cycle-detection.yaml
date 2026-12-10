@@ -1,0 +1,153 @@
+concept: dsa.graphs.cycle-detection
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §20.3 (DFS edge classification, back edges)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §4.2 (Directed cycle detection)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.graphs.cycle-detection#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The circular dependency error
+    body: >
+      Your build fails: "circular dependency detected: auth → users → billing
+      → auth". Module A needs B, B needs C, and C needs A, so none can be
+      built or loaded first.
+
+
+      Package managers, build systems, spreadsheet engines and database lock
+      managers all have to spot these loops before they cause an infinite
+      wait or a crash. The technique behind those error messages is **cycle
+      detection** on a graph.
+
+  - id: dsa.graphs.cycle-detection#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three colours for directed graphs
+    body: >
+      In a **directed** graph, run DFS and give each vertex a state:
+
+      - **white**: not visited yet;
+
+      - **grey**: visiting, so it's on the current DFS path;
+
+      - **black**: finished, with all its descendants explored.
+
+
+      If DFS meets a **grey** vertex, it has looped back onto its own path:
+      that's a **cycle**. Meeting a black vertex is fine, because it's just a
+      shared dependency. It runs in **O(V + E)**.
+
+
+      In an **undirected** graph, it's simpler: reaching a visited vertex that
+      isn't your direct parent means a cycle.
+    see: [dsa.graphs.dfs]
+
+  - id: dsa.graphs.cycle-detection#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Catching a circular import
+    intro: >
+      auth imports users, users imports billing, and billing imports auth.
+    steps:
+      - text: "Start DFS at auth and mark it grey: it's on the current path."
+        state: "grey: auth"
+      - text: "Follow auth → users, mark it grey. Follow users → billing, mark it grey."
+        state: "grey: auth, users, billing"
+      - text: "billing imports auth, and auth is still grey: DFS has looped back onto its own path."
+        state: "grey neighbour found"
+      - text: "Report the cycle by tracing the path: auth → users → billing → auth."
+        state: "cycle detected ✓"
+    takeaway: >
+      Grey means "still on my path". Reaching a grey vertex again is exactly
+      what a loop is.
+
+  - id: dsa.graphs.cycle-detection#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Cycle detection on the job
+    body: >
+      - **Build tools and bundlers** report circular imports between modules.
+
+      - **Spreadsheets** flag circular references when formulas refer back to
+        themselves.
+
+      - **Databases** detect **deadlocks** by finding cycles in the graph of
+        which transaction waits for which.
+
+      - **Workflow schedulers** such as Airflow reject pipelines whose tasks
+        form a loop.
+    see: [os.deadlock.handling]
+
+  - id: dsa.graphs.cycle-detection#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Directed graphs: DFS with **white, grey, black** states.
+
+      - Reaching a **grey** vertex means a **cycle**; black is fine.
+
+      - Undirected graphs: a visited vertex that isn't your parent.
+
+      - **O(V + E)**; powers circular-import and deadlock detection.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.graphs.cycle-detection#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does DFS detect a cycle in a directed graph?
+    back: >
+      It marks vertices **grey** while they're on the current path. Reaching a
+      grey vertex again means the path has looped back: a **cycle**.
+    deeper: >
+      Vertices turn black once fully explored. Reaching a black vertex only
+      means two paths share a dependency, which is not a cycle.
+    teach: dsa.graphs.cycle-detection#02
+
+  - id: dsa.graphs.cycle-detection#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do build tools need cycle detection?
+    back: >
+      If modules depend on each other in a loop, **none can be built first**.
+      The tool must detect it and report the loop instead of hanging.
+    deeper: >
+      The same idea finds database deadlocks, where transactions wait on each
+      other in a circle, and circular spreadsheet formulas.
+    teach: dsa.graphs.cycle-detection#04
+
+  - id: dsa.graphs.cycle-detection#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In a directed graph, reaching any already-visited vertex during DFS means there's a cycle.
+    answer: false
+    explain: >
+      Only reaching a vertex **still on the current path** (grey) means a
+      cycle. A finished (black) vertex may simply be a shared dependency.
+    teach: dsa.graphs.cycle-detection#02
+
+  - id: dsa.graphs.cycle-detection#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A database finds transaction T1 waiting for T2, T2 for T3, and T3 for T1. What has it found?
+    options: ["A shared dependency", "A cycle, meaning a deadlock", "A valid execution order", "A tree"]
+    answer: 1
+    explain: >
+      The wait-for graph has a loop, so none can proceed. The database aborts
+      one transaction to break the deadlock.
+    teach: dsa.graphs.cycle-detection#04

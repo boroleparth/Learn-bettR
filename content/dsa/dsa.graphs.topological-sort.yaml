@@ -1,0 +1,158 @@
+concept: dsa.graphs.topological-sort
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §20.4 (Topological sort)"
+  - "Kahn — Topological sorting of large networks, Communications of the ACM 5(11), 1962"
+  - "npm documentation — package dependency installation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.graphs.topological-sort#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: What do you install first?
+    body: >
+      You run npm install. Your app needs express, express needs body-parser,
+      and body-parser needs bytes. Hundreds of packages, each depending on
+      others. Something must decide an order in which **every package comes
+      after everything it depends on**.
+
+
+      The same question appears in build systems, CI pipelines, database
+      migrations and course prerequisites. The answer is a **topological
+      sort**: a valid "do this first" order for a dependency graph.
+    tools: [npm]
+
+  - id: dsa.graphs.topological-sort#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: An order that respects every arrow
+    body: >
+      A **topological sort** lists the vertices of a directed graph so that
+      for every edge A → B, **A comes before B**. Here A → B means "do A
+      before B".
+
+      - It exists **only for DAGs**: a cycle means no valid order.
+
+      - There can be **many** valid orders.
+
+
+      **Kahn's algorithm**: count each vertex's incoming edges. Repeatedly
+      output a vertex with **zero** incoming edges, then remove its outgoing
+      edges, freeing up others. If vertices remain that never reach zero,
+      there's a cycle. Runs in **O(V + E)**.
+    see: [dsa.graphs.cycle-detection]
+
+  - id: dsa.graphs.topological-sort#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Ordering build steps
+    intro: >
+      Fetch must come before compile and test setup. Compile must come before
+      test. Test setup must come before test.
+    steps:
+      - text: "Count incoming edges: fetch 0, compile 1, setup 1, test 2."
+        state: "ready: fetch"
+      - text: "Output fetch and remove its edges. Compile and setup drop to 0."
+        state: "order: fetch · ready: compile, setup"
+      - text: "Output compile, then setup. Each removal lowers test's count, which reaches 0."
+        state: "order: fetch, compile, setup"
+      - text: "Output test. Every step comes after its prerequisites."
+        state: "fetch, compile, setup, test ✓"
+    takeaway: >
+      Anything with zero remaining prerequisites is ready to go, and items
+      that are ready together can even run in parallel.
+
+  - id: dsa.graphs.topological-sort#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Topological sort on the job
+    body: >
+      - **Package managers** such as npm work out an order to install and
+        link dependencies.
+
+      - **Build systems** like Make and Bazel compile targets after what they
+        depend on.
+
+      - **CI and workflow tools**, such as GitHub Actions jobs with needs, or
+        Airflow DAGs, schedule steps in dependency order.
+
+      - **Spreadsheets** recalculate cells after the cells they reference.
+    tools: [npm]
+
+  - id: dsa.graphs.topological-sort#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Topological order: for every edge A → B, **A comes first**.
+
+      - Only possible in a **DAG**; a cycle makes it impossible.
+
+      - **Kahn's algorithm**: repeatedly take vertices with **zero**
+        incoming edges.
+
+      - **O(V + E)**; many valid orders may exist.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.graphs.topological-sort#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a topological sort?
+    back: >
+      An ordering of a directed graph's vertices where, for every edge A → B,
+      **A comes before B**: everything comes after its prerequisites.
+    deeper: >
+      It's how dependency tools decide what to do first. It only exists for
+      DAGs, and usually more than one valid order exists.
+    teach: dsa.graphs.topological-sort#02
+
+  - id: dsa.graphs.topological-sort#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a topological sort need a graph with no cycles?
+    back: >
+      In a cycle, each vertex must come **before** another that must come
+      before it, so no order can satisfy every edge.
+    deeper: >
+      Kahn's algorithm detects this for free: vertices in a cycle never reach
+      zero incoming edges, so they're left over at the end.
+    teach: dsa.graphs.topological-sort#02
+
+  - id: dsa.graphs.topological-sort#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A dependency graph has exactly one valid topological order.
+    answer: false
+    explain: >
+      Often there are many. In the build example, compile and test setup can
+      go in either order, or run in parallel.
+    teach: dsa.graphs.topological-sort#03
+
+  - id: dsa.graphs.topological-sort#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: In Kahn's algorithm, which vertex can be output next?
+    options:
+      - "The one with the most outgoing edges"
+      - "Any vertex with zero remaining incoming edges"
+      - "The vertex added most recently"
+      - "Any vertex not yet output"
+    answer: 1
+    explain: >
+      Zero incoming edges means all its prerequisites are already done, so
+      it's safe to output now.
+    teach: dsa.graphs.topological-sort#02

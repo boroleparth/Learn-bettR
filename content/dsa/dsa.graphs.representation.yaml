@@ -1,0 +1,165 @@
+concept: dsa.graphs.representation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §20.1 (Representations of graphs)"
+  - "Skiena — The Algorithm Design Manual, 3rd ed., §7.2 (Data structures for graphs)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.graphs.representation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: How do you store a graph?
+    body: >
+      A social network has a billion users, and each user has a few hundred
+      friends. You need to store who's connected to whom, and answer two
+      questions fast: "who are this user's friends?" and "are these two users
+      friends?"
+
+
+      There are two standard ways to store a graph in memory, and picking the
+      wrong one can mean the difference between a few gigabytes and more
+      memory than exists.
+
+  - id: dsa.graphs.representation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Adjacency list vs adjacency matrix
+    body: >
+      - **Adjacency list**: each vertex keeps a **list of its neighbours**,
+        usually a map from vertex to list. Memory is **O(V + E)**: only edges
+        that exist cost anything. Listing neighbours is fast; checking one
+        specific edge means scanning a list.
+
+      - **Adjacency matrix**: a **V × V grid** where cell [a][b] says whether
+        a → b exists. Checking an edge is **O(1)**, but memory is **O(V²)**
+        whatever the number of edges.
+
+
+      Most real graphs are **sparse**, with far fewer edges than V², so the
+      adjacency list is the default.
+
+  - id: dsa.graphs.representation#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building an adjacency list
+    intro: >
+      An undirected graph has edges A–B, A–C and B–C, plus a vertex D with no
+      edges.
+    steps:
+      - text: "Start with an empty list for every vertex."
+        state: "A: · B: · C: · D:"
+      - text: "Edge A–B: add B to A's list and A to B's list, since it's undirected."
+        state: "A: B · B: A"
+      - text: "Add A–C and B–C the same way."
+        state: "A: B,C · B: A,C · C: A,B"
+      - text: "D stays empty. Six entries in total versus a 4 × 4 matrix of 16 cells."
+        state: "6 entries vs 16 cells"
+    takeaway: >
+      A list stores only edges that exist. A matrix stores every possible
+      pair, used or not.
+
+  - id: dsa.graphs.representation#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where each shows up
+    body: >
+      - **Social and web graphs** are very sparse: adjacency lists, often
+        sharded across many machines.
+
+      - In code, an adjacency list is usually a **dictionary of lists**, or a
+        dictionary of sets for fast edge checks.
+
+      - **Matrices** appear for small dense problems, like distance tables
+        between a few cities, and in maths-heavy graph analysis.
+
+      - In interviews, a grid problem is a graph too: each cell's neighbours
+        are the cells next to it.
+
+  - id: dsa.graphs.representation#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: List or matrix?
+    columns: [Adjacency list, Adjacency matrix]
+    rows:
+      - [Memory, "O(V + E)", "O(V²)"]
+      - ["Is a → b an edge?", "Scan a's list", "O(1)"]
+      - [List neighbours, "O(degree)", "O(V)"]
+      - [Best for, Sparse graphs, Small or dense graphs]
+    takeaway: >
+      Default to an adjacency list. Use a matrix only for small or very dense
+      graphs needing constant-time edge checks.
+
+  - id: dsa.graphs.representation#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Adjacency list**: neighbours per vertex, **O(V + E)** memory.
+
+      - **Adjacency matrix**: V × V grid, **O(1)** edge check, **O(V²)**
+        memory.
+
+      - Real graphs are **sparse**: lists are the default.
+
+      - A dictionary of sets gives both compact memory and fast edge checks.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.graphs.representation#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an adjacency list?
+    back: >
+      A graph representation where each vertex stores a **list of its
+      neighbours**, typically a map from vertex to list.
+    deeper: >
+      It uses O(V + E) memory, so only existing edges cost space. That makes
+      it the default for real-world graphs, which are usually sparse.
+    teach: dsa.graphs.representation#02
+
+  - id: dsa.graphs.representation#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is an adjacency matrix a bad fit for a social network?
+    back: >
+      It needs **V² cells**. With a billion users that's 10¹⁸ cells, almost all
+      empty, because each user has only a few hundred friends.
+    deeper: >
+      An adjacency list stores only the edges that exist, so memory grows with
+      actual friendships rather than every possible pair.
+    teach: dsa.graphs.representation#06
+
+  - id: dsa.graphs.representation#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Checking whether a specific edge exists is O(1) in a plain adjacency list.
+    answer: false
+    explain: >
+      You must scan the vertex's neighbour list. Storing neighbours in a
+      **set** instead of a list restores an average O(1) check.
+    teach: dsa.graphs.representation#06
+
+  - id: dsa.graphs.representation#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A graph has 10 vertices and nearly every pair is connected, and you check edges constantly. Which representation fits best?
+    options: ["Adjacency list", "Adjacency matrix", "A sorted array of vertices", "A linked list of edges"]
+    answer: 1
+    explain: >
+      Small and dense: the matrix's V² cost is tiny, and every edge check is
+      O(1).
+    teach: dsa.graphs.representation#06

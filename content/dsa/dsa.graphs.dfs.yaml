@@ -1,0 +1,157 @@
+concept: dsa.graphs.dfs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §20.3 (Depth-first search)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §4.1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.graphs.dfs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Follow one path to the end
+    body: >
+      You're exploring a maze. One strategy: keep going down a corridor until
+      you hit a dead end, then **back up** to the last junction and try the
+      next way. You'll eventually cover the whole maze.
+
+
+      That's **depth-first search** (DFS). It's the natural way to ask "can I
+      get from here to there?", "what's connected to this?" and "is there a
+      loop?", and it's the base of cycle detection and dependency ordering.
+
+  - id: dsa.graphs.dfs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Go deep, then backtrack
+    body: >
+      **DFS** starts at a vertex and keeps moving to an **unvisited
+      neighbour**, going as deep as it can. When a vertex has no unvisited
+      neighbours left, it **backtracks** to the previous one.
+
+      - Usually written with **recursion**, which uses the call stack, or an
+        explicit **stack**.
+
+      - A **visited** set stops it looping on cycles.
+
+      - Runs in **O(V + E)**, like BFS.
+
+
+      Unlike BFS, DFS does **not** find shortest paths: the first path it
+      finds may be a long detour.
+    see: [dsa.trees.dfs-traversals]
+
+  - id: dsa.graphs.dfs#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Exploring with DFS
+    intro: >
+      A links to B and C. B links to D. C links to D. Start at A, taking
+      neighbours in alphabetical order.
+    steps:
+      - text: "Visit A. Its first unvisited neighbour is B: go there."
+        state: "path A → B"
+      - text: "Visit B. Its unvisited neighbour is D: go deeper."
+        state: "path A → B → D"
+      - text: "Visit D. It has no unvisited neighbours: backtrack to B, then to A."
+        state: "back at A"
+      - text: "A's next unvisited neighbour is C. Visit it: D is already visited, so stop."
+        state: "order: A, B, D, C"
+    takeaway: >
+      DFS goes as deep as possible first, and the visited set keeps it from
+      exploring D twice.
+
+  - id: dsa.graphs.dfs#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: DFS on the job
+    body: >
+      - **Dependency tools** use DFS to detect circular imports and order
+        builds.
+
+      - **Garbage collectors** mark reachable objects by following references
+        depth-first.
+
+      - **File-system walkers**, like a recursive search, go deep into folders
+        first.
+
+      - **Puzzle solvers** and backtracking search build on it.
+
+      - **Interviews**: number of islands, connected components, path exists.
+
+  - id: dsa.graphs.dfs#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - DFS goes **deep first**, then **backtracks**.
+
+      - Uses **recursion** or an explicit **stack**, plus a **visited** set.
+
+      - **O(V + E)** time.
+
+      - Great for reachability, components and cycles, but **not** shortest
+        paths.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.graphs.dfs#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does depth-first search explore a graph?
+    back: >
+      It follows one path as deep as possible, then **backtracks** to the last
+      vertex with unvisited neighbours and continues from there.
+    deeper: >
+      It uses recursion or a stack, plus a visited set, and runs in O(V + E).
+      BFS uses a queue instead and explores ring by ring.
+    teach: dsa.graphs.dfs#02
+
+  - id: dsa.graphs.dfs#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might recursive DFS crash on a very large graph?
+    back: >
+      Each step deeper adds a call to the **call stack**. A very long path can
+      exceed the stack limit and cause a **stack overflow**.
+    deeper: >
+      Python's default recursion limit is about 1,000 calls. An explicit stack
+      on the heap avoids the problem.
+    teach: dsa.graphs.dfs#02
+
+  - id: dsa.graphs.dfs#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The first path DFS finds between two vertices is always the shortest.
+    answer: false
+    explain: >
+      DFS commits to one direction deeply, so its first path can be a long
+      detour. Use BFS for fewest-edges paths.
+    teach: dsa.graphs.dfs#02
+
+  - id: dsa.graphs.dfs#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need to count separate islands of land on a grid map. What's a natural approach?
+    options:
+      - "Sort the cells by position"
+      - "Run DFS from each unvisited land cell, counting each run"
+      - "Binary search on the grid"
+      - "Use a max-heap of cells"
+    answer: 1
+    explain: >
+      Each DFS marks a whole connected island as visited, so the number of
+      runs is the number of islands.
+    teach: dsa.graphs.dfs#04

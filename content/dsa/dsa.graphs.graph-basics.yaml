@@ -1,0 +1,156 @@
+concept: dsa.graphs.graph-basics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., Appendix B.4 and ch. 20 (Elementary graph algorithms)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., ch. 4 (Graphs)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.graphs.graph-basics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Everything connected is a graph
+    body: >
+      Who follows whom on a social network. Which services call which in a
+      microservice system. Which packages depend on which in your project.
+      Roads between cities. Links between web pages.
+
+
+      None of these is a list or a tree: anything can connect to anything,
+      and there can be loops. The structure that models all of them is the
+      **graph**, and a large share of real engineering problems, from route
+      planning to build ordering, are graph problems in disguise.
+
+  - id: dsa.graphs.graph-basics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Vertices, edges and their flavours
+    body: >
+      A **graph** is a set of **vertices** (nodes) joined by **edges**.
+
+      - **Undirected**: edges go both ways, like a mutual friendship.
+
+      - **Directed**: edges have a direction, like "A follows B" or "A depends
+        on B".
+
+      - **Weighted**: edges carry a number, like distance, cost or latency.
+
+      - A **cycle** is a path that returns to where it started. A **DAG** is a
+        directed graph with no cycles.
+
+
+      A tree is just a special graph: connected, with no cycles.
+    see: [dsa.trees.terminology]
+
+  - id: dsa.graphs.graph-basics#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Modelling a city map
+    intro: >
+      You're building a delivery app. Turn the city into a graph, one decision
+      at a time.
+    steps:
+      - text: "Places such as the warehouse, shops and homes become vertices."
+        state: "vertices: places"
+      - text: "Each road joining two places becomes an edge."
+        state: "edges: roads"
+      - text: "Some streets are one-way, so edges need a direction."
+        state: "directed graph"
+      - text: "Routes are chosen by travel time, so each edge gets a weight in minutes."
+        state: "directed + weighted"
+    takeaway: >
+      Deciding directed or undirected, weighted or not, is the first step of
+      every graph problem.
+
+  - id: dsa.graphs.graph-basics#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Graphs on the job
+    body: >
+      - **Maps and ride-sharing**: routes over weighted road graphs.
+
+      - **Service meshes and tracing tools** show services and their calls as
+        a dependency graph.
+
+      - **Build tools and package managers** order work along a dependency
+        graph.
+
+      - **Recommendation and fraud systems** look for connections between
+        users, devices and payments.
+
+      - **Graph databases** such as Neo4j store data as vertices and edges
+        directly.
+
+  - id: dsa.graphs.graph-basics#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A graph is **vertices** joined by **edges**.
+
+      - Edges can be **directed** or not, **weighted** or not.
+
+      - A **cycle** loops back; a **DAG** has none.
+
+      - Trees are graphs; many real problems are graph problems.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.graphs.graph-basics#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between a directed and an undirected graph?
+    back: >
+      In an **undirected** graph edges go both ways. In a **directed** graph
+      each edge points one way, from one vertex to another.
+    deeper: >
+      Mutual friendships are undirected. Following someone, calling a service
+      or depending on a package are directed, because the relation isn't
+      automatically returned.
+    teach: dsa.graphs.graph-basics#02
+
+  - id: dsa.graphs.graph-basics#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why model systems like package dependencies as graphs?
+    back: >
+      Their items can link to **any** other item, with shared dependencies and
+      even loops, which lists and trees can't represent.
+    deeper: >
+      Once it's a graph, standard algorithms answer real questions: what to
+      build first, whether there's a circular dependency, or what breaks if
+      one service fails.
+    teach: dsa.graphs.graph-basics#04
+
+  - id: dsa.graphs.graph-basics#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A DAG is any directed graph.
+    answer: false
+    explain: >
+      A **DAG** is a directed graph with **no cycles**. Many directed graphs,
+      like social follow graphs, have cycles and aren't DAGs.
+    teach: dsa.graphs.graph-basics#02
+
+  - id: dsa.graphs.graph-basics#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You're modelling a road network to find the fastest route, and some streets are one-way. Which graph fits?
+    options: ["Undirected, unweighted", "Undirected, weighted", "Directed, weighted", "A tree"]
+    answer: 2
+    explain: >
+      One-way streets need **directed** edges, and travel times need
+      **weights**.
+    teach: dsa.graphs.graph-basics#03

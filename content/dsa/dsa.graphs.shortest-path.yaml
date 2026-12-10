@@ -1,0 +1,153 @@
+concept: dsa.graphs.shortest-path
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 22 (Single-source shortest paths: Bellman-Ford, Dijkstra)"
+  - "Dijkstra — A note on two problems in connexion with graphs, Numerische Mathematik 1, 1959"
+  - "RFC 2328 — OSPF Version 2 (shortest-path-first calculation)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.graphs.shortest-path#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The fastest route, not the fewest turns
+    body: >
+      A maps app must find the fastest way across a city. A route with three
+      motorway roads can beat one with two jammed streets, so counting edges,
+      as BFS does, gives the wrong answer.
+
+
+      When edges have **weights** such as minutes, distance or cost, you need
+      a **shortest-path algorithm** that adds weights up. The same problem
+      appears in network routing, where routers pick the cheapest path for
+      every packet.
+
+  - id: dsa.graphs.shortest-path#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three tools for three situations
+    body: >
+      - **BFS**: all edges cost the same. O(V + E).
+
+      - **Dijkstra**: non-negative weights. Keep a **min-heap** of vertices by
+        best-known distance. Repeatedly take the closest unfinished vertex,
+        mark it final, and **relax** its edges: if going through it is
+        cheaper, update the neighbour. O((V + E) log V).
+
+      - **Bellman-Ford**: allows **negative** weights. Relax every edge V − 1
+        times. Slower, O(V × E), but it can also **detect negative cycles**.
+
+
+      Dijkstra is wrong with negative edges: a vertex marked final might later
+      get cheaper.
+    see: [dsa.heaps.priority-queue]
+
+  - id: dsa.graphs.shortest-path#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Dijkstra finds a cheaper detour
+    intro: >
+      Edges: A→B costs 4, A→C 1, C→B 2, B→D 1. Find the cheapest way from A
+      to D.
+    steps:
+      - text: "A costs 0. Relax its edges: B costs 4, C costs 1."
+        state: "A 0 · B 4 · C 1"
+      - text: "The heap gives C, the cheapest unfinished. Via C, B costs 1 + 2 = 3, beating 4, so update B."
+        state: "B 3 via C"
+      - text: "Take B, at 3. Relax B→D: D costs 3 + 1 = 4."
+        state: "D 4"
+      - text: "Take D. Cheapest route: A → C → B → D, total 4."
+        state: "A → C → B → D = 4"
+    takeaway: >
+      The direct edge A→B looked good, but the detour through C was cheaper.
+      Relaxation catches that.
+
+  - id: dsa.graphs.shortest-path#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Shortest paths on the job
+    body: >
+      - **Network routing**: OSPF routers run Dijkstra over link costs. Older
+        distance-vector protocols like RIP work in the Bellman-Ford style.
+
+      - **Maps and logistics** start from Dijkstra, adding speed-ups like A*,
+        which steers the search towards the goal.
+
+      - **Games** use A* for character pathfinding.
+
+      - **Finance**: a negative cycle in currency exchange rates is an
+        arbitrage opportunity, which Bellman-Ford can detect.
+
+  - id: dsa.graphs.shortest-path#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Unweighted: **BFS**.
+
+      - Non-negative weights: **Dijkstra** with a min-heap, O((V + E) log V).
+
+      - Negative weights: **Bellman-Ford**, O(V × E), detects negative
+        cycles.
+
+      - **Relaxing** an edge: take a cheaper route if one is found.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.graphs.shortest-path#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does Dijkstra's algorithm work?
+    back: >
+      It repeatedly takes the **closest unfinished vertex** from a min-heap,
+      marks it final, and **relaxes** its edges, updating neighbours when a
+      cheaper route is found.
+    deeper: >
+      With a binary heap it runs in O((V + E) log V). It's correct only when
+      all edge weights are non-negative.
+    teach: dsa.graphs.shortest-path#02
+
+  - id: dsa.graphs.shortest-path#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does Dijkstra fail with negative edge weights?
+    back: >
+      It marks a vertex **final** once it's the closest. A negative edge found
+      later could make that vertex cheaper, but it won't be revisited.
+    deeper: >
+      Bellman-Ford handles negative weights by relaxing every edge V − 1
+      times, and one more pass reveals any negative cycle.
+    teach: dsa.graphs.shortest-path#02
+
+  - id: dsa.graphs.shortest-path#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: BFS finds the cheapest route in a graph whose edges have different weights.
+    answer: false
+    explain: >
+      BFS minimises the **number of edges**, not total weight. Fewer edges can
+      cost more, so use Dijkstra.
+    teach: dsa.graphs.shortest-path#03
+
+  - id: dsa.graphs.shortest-path#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Edges represent currency exchange costs, and some are negative. Which algorithm fits?
+    options: ["BFS", "Dijkstra", "Bellman-Ford", "Topological sort"]
+    answer: 2
+    explain: >
+      Only Bellman-Ford handles negative weights, and it also detects negative
+      cycles, which signal arbitrage.
+    teach: dsa.graphs.shortest-path#04

@@ -1,0 +1,153 @@
+concept: dsa.graphs.bfs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §20.2 (Breadth-first search)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §4.1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.graphs.bfs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Degrees of separation
+    body: >
+      LinkedIn shows whether someone is a 1st, 2nd or 3rd-degree connection.
+      To work that out, it must explore your friends first, then their
+      friends, then theirs: **ring by ring** outwards from you.
+
+
+      That ring-by-ring exploration is **breadth-first search** (BFS). Because
+      it reaches nearer vertices before farther ones, it naturally finds the
+      **fewest-hops path** between two points, which is exactly what many
+      products need.
+
+  - id: dsa.graphs.bfs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Explore in rings with a queue
+    body: >
+      **BFS** starts at one vertex and visits vertices in order of
+      **distance**, measured in edges.
+
+      1. Put the start in a **queue** and mark it **visited**.
+
+      2. Take the front vertex; add each **unvisited** neighbour to the back,
+         marking it visited.
+
+      3. Repeat until the queue is empty.
+
+
+      The queue makes it go ring by ring; the **visited** set stops it looping
+      forever on cycles. It costs **O(V + E)**. In an **unweighted** graph,
+      the first time BFS reaches a vertex is via a shortest path.
+    see: [dsa.trees.level-order]
+
+  - id: dsa.graphs.bfs#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Finding the shortest hop count
+    intro: >
+      You know Ana and Ben. Ana knows Cal. Ben knows Cal and Dee. How far
+      away is Dee?
+    steps:
+      - text: "Start at You. Queue: You. Visited: You."
+        state: "distance 0: You"
+      - text: "Take You. Add Ana and Ben, both unvisited, at distance 1."
+        state: "queue: Ana, Ben"
+      - text: "Take Ana. Add Cal at distance 2. Take Ben: Cal is already visited, so only add Dee."
+        state: "queue: Cal, Dee"
+      - text: "Dee is reached at distance 2: a 2nd-degree connection."
+        state: "You → Ben → Dee"
+    takeaway: >
+      The visited check stopped Cal being added twice, and ring-by-ring order
+      guaranteed the shortest hop count.
+
+  - id: dsa.graphs.bfs#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: BFS on the job
+    body: >
+      - **Social features**: degrees of connection and "people you may know".
+
+      - **Web crawlers** discover pages a few links from a seed set, level by
+        level.
+
+      - **Networking**: broadcasting through a network, and finding the
+        fewest-hops route.
+
+      - **Garbage collectors** trace which objects are reachable.
+
+      - **Interviews**: shortest path in a grid or maze, word ladder, rotting
+        oranges.
+
+  - id: dsa.graphs.bfs#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - BFS explores **ring by ring** using a **queue**.
+
+      - A **visited** set prevents infinite loops on cycles.
+
+      - **O(V + E)** time.
+
+      - Finds **shortest paths** by edge count in **unweighted** graphs.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.graphs.bfs#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does breadth-first search explore a graph?
+    back: >
+      Ring by ring outwards from the start: all vertices 1 edge away, then 2,
+      and so on, using a **queue** and a **visited** set.
+    deeper: >
+      Each vertex and edge is handled once, so it runs in O(V + E). The queue
+      is what keeps nearer vertices ahead of farther ones.
+    teach: dsa.graphs.bfs#02
+
+  - id: dsa.graphs.bfs#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does BFS find shortest paths in an unweighted graph?
+    back: >
+      It reaches every vertex at distance d before any at distance d + 1, so
+      the first time it reaches a vertex is by a **fewest-edges** path.
+    deeper: >
+      With weighted edges, fewest edges isn't the cheapest route, so you need
+      Dijkstra's algorithm instead.
+    teach: dsa.graphs.bfs#03
+
+  - id: dsa.graphs.bfs#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: BFS on a graph with cycles still terminates even without a visited set.
+    answer: false
+    explain: >
+      Without marking visited vertices, BFS would re-add vertices around each
+      cycle forever. Mark vertices **when you enqueue them**.
+    teach: dsa.graphs.bfs#02
+
+  - id: dsa.graphs.bfs#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need the minimum number of moves to escape a maze where every move costs the same. Which algorithm fits?
+    options: ["Depth-first search", "Breadth-first search", "Binary search", "Sorting the cells"]
+    answer: 1
+    explain: >
+      Equal-cost moves make it an unweighted graph, so BFS finds the fewest
+      moves.
+    teach: dsa.graphs.bfs#02
