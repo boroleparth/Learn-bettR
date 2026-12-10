@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 build/
 reviews/attempts/
+app/node_modules/
+app/dist/
+app/public/content/
+app/*.tsbuildinfo

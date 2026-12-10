@@ -2,7 +2,7 @@
 
 > How the app itself is built and behaves. The product design (syllabus, content model, feed rules, accounts) is in [`DESIGN.md`](DESIGN.md); this document turns it into screens, gestures, data and code.
 >
-> Status: **design, v0.1 (2026-12-10)**. No app code yet.
+> Status: **v0.2 (2026-12-10)**. Step 2a (feed prototype) is built in [`app/`](../app/README.md); not yet deployed.
 
 ---
 
@@ -115,7 +115,7 @@ Swiping is implemented with **CSS scroll-snap** (`scroll-snap-type: y mandatory`
 The queue builder runs whenever the user is within ~5 cards of the end of the queue. It follows `DESIGN.md` §5.2:
 
 1. **Due reviews first.** Recall cards whose FSRS due date has passed, ordered by how overdue they are, and **interleaved** so two cards from the same concept are never next to each other (and the same domain rarely twice in a row).
-2. **A new lesson every ~6 reviews**, while today's new-concept limit (default **15**, a setting) isn't used up. The next concept is chosen by: domain rotation → tier (core first) → curriculum order → soft prerequisites already learned.
+2. **A new lesson every ~6 reviews**, while today's new-concept limit (default **15**, a setting) isn't used up. The next concept is chosen by domain rotation, then within that domain: stage → soft prerequisites already learned → tier (core first) → curriculum order. Only same-domain prerequisites count, because interleaving means another domain's order can't be controlled.
 3. **Fallbacks** when nothing is due and the daily limit is reached: early reviews of the weakest cards (lowest FSRS retrievability), then more new concepts beyond the limit, then "nothing due" with a "keep going anyway?" choice. The feed never hard-stops.
 
 **Same-session reinforcement:** FSRS's short "learning" steps bring a just-learned or missed card back within the session (around 10 minutes later), mixed between other cards.

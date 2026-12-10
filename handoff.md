@@ -14,13 +14,14 @@
 
 - **Runs as a PWA** on the owner's iPhone (and Android), with no App Store.
 - **Users:** invite-only login for at most 3–4 people, with local-first cloud sync (Supabase or Firebase, still undecided).
-- **App code:** not written yet. The app design is in `docs/APP-DESIGN.md` (React + TypeScript + Vite PWA, Supabase later, dark only, prototype first).
+- **App code:** step 2a (feed prototype, no backend) is built in `app/` (React + TypeScript + Vite PWA, Dexie, ts-fsrs, dark only). Design: `docs/APP-DESIGN.md`; how to run and deploy: `app/README.md`. Supabase login and sync (step 2b) come next.
 - **Owner's time:** about 1.5 h a day of learning, no deadline, fresher (entry) level.
 
 Key documents:
 | File | What it holds |
 |---|---|
 | `docs/DESIGN.md` | Full design: PWA, syllabus tree, feed, FSRS, app layout, accounts and sync, roadmap |
+| `app/` | **The PWA** (step 2a). `npm run dev`, `npm test` (23 tests), `npm run build`; see `app/README.md` |
 | `docs/APP-DESIGN.md` | **App design**: decisions, build steps, screens, gestures, queue builder, FSRS, storage, architecture, hosting |
 | `docs/CARD-TEMPLATE.md` | **The card contract (v2)**: slots, card types, fields, word limits, writing rules. Read before drafting |
 | `syllabus/*.yaml` | The syllabus tree: one file per domain, plus `tools.yaml` (the tool registry) |
@@ -222,9 +223,14 @@ cards:
 
 All 14 `ai.agents` packs are drafted, so the AI domain is complete (36/36). Facts used in them (MCP history, A2A launch, compounding-error maths) were the ones verified in the earlier plan.
 
-### 7.2 App: build the feed prototype (step 2a)
+### 7.2 App: step 2a built; deploy and try it
 
-The owner paused content to design the PWA. `docs/APP-DESIGN.md` is written; its §11 open questions (sign-in method, hosting, name, daily new limit, drafts in the prototype) await the owner. Next: confirm those, then scaffold `app/` and build step 2a.
+The feed prototype is in `app/` and passes typecheck, 23 Vitest tests and a Playwright run in an emulated iPhone (onboarding, lessons, steps, reviews, re-learn, Focus, Map, More, offline reload). Defaults used for the open questions: 15 new concepts a day, draft packs shown with a "draft" tag, name "Learn-bettR", Cloudflare Pages for hosting.
+
+Next:
+1. **Owner:** connect Cloudflare Pages (settings in `app/README.md`), install on the iPhone, and use it; collect feel/bug notes.
+2. Fix what the owner reports. Real-device checks still needed: scroll-snap feel, safe areas, Add to Home Screen, storage persistence.
+3. **Step 2b:** Supabase invite-only login + background sync (`docs/APP-DESIGN.md` §7.3). Needs the owner to create a Supabase project and choose the sign-in method.
 
 ### 7.3 Then continue other domains
 
