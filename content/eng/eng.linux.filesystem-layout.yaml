@@ -1,0 +1,187 @@
+concept: eng.linux.filesystem-layout
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Filesystem Hierarchy Standard 3.0 (refspecs.linuxfoundation.org)"
+  - "man 7 hier"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.filesystem-layout#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Where did Nginx put things?
+    body: >
+      You install Nginx on a server. Where is its config? Where are its logs?
+      Where did the program itself go?
+
+
+      On Windows you'd hunt through folders. On Linux there's a convention:
+      config lives in `/etc`, logs in `/var/log`, programs in `/usr/bin`.
+      Once you know the layout, you can find your way around **any** Linux
+      server, even one you've never seen before.
+    tools: [linux, nginx]
+
+  - id: eng.linux.filesystem-layout#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: One tree, starting at /
+    body: >
+      Linux has **one directory tree**. It starts at the **root**, written
+      `/`. There are no drive letters like `C:`; extra disks are **mounted**
+      as folders somewhere inside the tree.
+
+
+      Paths use forward slashes: `/home/asha/notes.txt`.
+
+      - An **absolute path** starts at `/`.
+
+      - A **relative path** starts from where you are, like `notes.txt`.
+
+      - `~` is shorthand for your home directory, `.` for here, and `..` for
+        the parent folder.
+
+
+      Names are **case-sensitive**: `Notes.txt` and `notes.txt` are two
+      different files.
+    tools: [linux]
+
+  - id: eng.linux.filesystem-layout#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The folders that matter
+    body: >
+      - `/etc`: system and app **configuration** (`/etc/nginx/nginx.conf`).
+
+      - `/var`: data that **varies**: logs in `/var/log`, databases in
+        `/var/lib`.
+
+      - `/home`: each user's personal folder; `/root` is the admin's.
+
+      - `/usr/bin` and `/bin`: installed **programs**; `/usr/local` for
+        software you install by hand.
+
+      - `/tmp`: temporary files, often cleared on reboot.
+
+      - `/opt`: self-contained third-party apps.
+
+      - `/proc` and `/dev`: not real files, but views of **running
+        processes** and **devices**, created by the kernel.
+    tools: [linux]
+
+  - id: eng.linux.filesystem-layout#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Debugging a broken site
+    intro: >
+      A site on an Ubuntu server returns 502 errors. You SSH in and use the layout to investigate.
+    steps:
+      - text: "which nginx shows the program at /usr/sbin/nginx."
+        state: "found: the binary"
+      - text: "You open /etc/nginx/sites-enabled/ to read the site's config."
+        state: "found: the config"
+      - text: "tail /var/log/nginx/error.log shows 'connect() failed' to port 8000."
+        state: "found: the error"
+      - text: "Your app logs in /var/log/myapp/ show it crashed on startup."
+        state: "found: the root cause"
+    takeaway: >
+      You never searched blindly. Knowing **/etc for config, /var/log for
+      logs** took you straight to the answer.
+    tools: [nginx, linux]
+
+  - id: eng.linux.filesystem-layout#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - The layout follows the **Filesystem Hierarchy Standard (FHS)**, so
+        Ubuntu, Red Hat and Alpine all look much the same.
+
+      - **Docker** images keep it: a container's config is still in `/etc`.
+        Apps usually go in a folder like `/app`.
+
+      - **Volumes** for persistent data are often mounted under `/var/lib`
+        (PostgreSQL keeps data in `/var/lib/postgresql`).
+
+      - Filling `/var/log` is a classic cause of "disk full" outages, so logs
+        are rotated with **logrotate**.
+
+      - `cat /proc/cpuinfo` and `/proc/meminfo` show hardware info.
+    tools: [docker, postgresql, linux]
+
+  - id: eng.linux.filesystem-layout#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - One tree from `/`; disks are **mounted** into it.
+
+      - **/etc** = config, **/var/log** = logs, **/home** = users.
+
+      - **/usr/bin** = programs, **/tmp** = temporary.
+
+      - Paths are **case-sensitive**; `~` is home, `..` is parent.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.filesystem-layout#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Where do you look for configuration files and for logs on a Linux server?
+    back: >
+      Configuration is in **/etc** (for example /etc/nginx). Logs are in
+      **/var/log**.
+    deeper: >
+      /var holds data that changes while the system runs: logs, caches, spool
+      files and databases under /var/lib. The convention comes from the
+      Filesystem Hierarchy Standard, so it holds across distributions.
+    teach: eng.linux.filesystem-layout#03
+
+  - id: eng.linux.filesystem-layout#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a standard filesystem layout help engineers?
+    back: >
+      You can find config, logs and programs on **any** Linux server without
+      knowing how it was set up.
+    deeper: >
+      The FHS is followed by all major distributions, and Docker images keep
+      it too. That predictability speeds up debugging on unfamiliar machines.
+    teach: eng.linux.filesystem-layout#04
+
+  - id: eng.linux.filesystem-layout#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: On Linux, Report.txt and report.txt refer to the same file.
+    answer: false
+    explain: >
+      Linux file names are case-sensitive, so they are two different files.
+      This often breaks code written on case-insensitive macOS or Windows.
+    teach: eng.linux.filesystem-layout#02
+
+  - id: eng.linux.filesystem-layout#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A server's disk is suddenly full. Which folder is the most likely culprit?
+    options:
+      - "/etc"
+      - "/usr/bin"
+      - "/var/log"
+      - "/proc"
+    answer: 2
+    explain: >
+      Logs grow constantly. Without rotation, /var/log can fill the disk.
+      /proc isn't on disk at all; the kernel generates it.
+    teach: eng.linux.filesystem-layout#05

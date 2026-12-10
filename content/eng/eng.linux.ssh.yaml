@@ -1,0 +1,194 @@
+concept: eng.linux.ssh
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 4251 — The Secure Shell (SSH) Protocol Architecture"
+  - "OpenSSH manual pages — ssh, ssh-keygen, sshd_config"
+  - "GitHub Docs — Connecting to GitHub with SSH"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.ssh#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Logging into a computer far away
+    body: >
+      Your server sits in a data centre in Mumbai. You're at home. You need
+      a shell on it, safely, over the public internet, where anyone might be
+      listening.
+
+
+      **SSH** (Secure Shell) does exactly that: an encrypted connection that
+      gives you a terminal on a remote machine. It's how engineers manage
+      servers, how CI deploys code, and how `git push` talks to GitHub. And
+      the best way to log in isn't a password at all, but a **key pair**.
+    tools: [openssh, github]
+    see: [net.crypto.symmetric-asymmetric]
+
+  - id: eng.linux.ssh#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What SSH gives you
+    body: >
+      `ssh deploy@203.0.113.10` opens a shell on that server as user
+      `deploy`. The server runs a program called **sshd** listening on
+      **port 22**.
+
+
+      Everything is **encrypted**, so passwords and commands can't be read
+      in transit.
+
+
+      On the first connection the server shows its **host key
+      fingerprint**. Your computer saves it in `~/.ssh/known_hosts`. If it
+      ever changes, SSH warns you loudly: it could be a reinstalled server, or
+      someone impersonating it.
+
+
+      The same channel also copies files (`scp`, `rsync`) and can forward
+      ports.
+    tools: [openssh]
+
+  - id: eng.linux.ssh#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Key pairs instead of passwords
+    body: >
+      `ssh-keygen -t ed25519` creates two files:
+
+      - a **private key** (`~/.ssh/id_ed25519`) that never leaves your
+        computer;
+
+      - a **public key** (`id_ed25519.pub`) that you can share freely.
+
+
+      You put the public key in the server's `~/.ssh/authorized_keys`. To
+      log in, the server sends a challenge that only the matching private
+      key can sign. Your private key is never sent.
+
+
+      Why better than passwords: keys can't be guessed by brute force, and
+      a leaked server list of public keys is harmless. Protect the private
+      key with a **passphrase** and `chmod 600`.
+    tools: [openssh]
+
+  - id: eng.linux.ssh#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Setting up key login
+    intro: >
+      You've been given a new cloud server and want password-free, secure access.
+    steps:
+      - text: "On your laptop, ssh-keygen -t ed25519 creates the key pair."
+        state: "laptop: private + public key"
+      - text: "ssh-copy-id deploy@server appends your public key to the server's authorized_keys."
+        state: "server: trusts your key"
+      - text: "ssh deploy@server now logs in by signing a challenge, with no password."
+        state: "logged in via key ✓"
+      - text: "You set PasswordAuthentication no in sshd_config and reload sshd."
+        state: "password logins disabled"
+    takeaway: >
+      Bots try to guess SSH passwords on every public server, all day.
+      Key-only login shuts that door.
+    tools: [openssh]
+
+  - id: eng.linux.ssh#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub**: add your public key in Settings, then clone with
+        `git@github.com:` URLs.
+
+      - **AWS EC2**: you download a key pair when launching an instance and
+        log in as `ec2-user` or `ubuntu`.
+
+      - **~/.ssh/config** stores shortcuts: `ssh prod` instead of a long
+        command.
+
+      - **CI/CD** deploys use a dedicated deploy key stored as a secret.
+
+      - **Port forwarding**: `ssh -L 5432:localhost:5432 server` reaches a
+        database that isn't exposed to the internet.
+
+      - Many companies now use **bastion hosts** or AWS Session Manager
+        instead of opening port 22 widely.
+    tools: [github, aws-ec2, postgresql, openssh]
+
+  - id: eng.linux.ssh#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - SSH = **encrypted remote shell**, server on **port 22**.
+
+      - **Private key** stays with you; **public key** goes on the server.
+
+      - Login signs a challenge; the private key is **never sent**.
+
+      - Prefer **key-only** login; heed changed host key warnings.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.ssh#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: In SSH key login, which key goes on the server and which stays with you?
+    back: >
+      The **public key** goes in the server's authorized_keys. The **private
+      key** stays on your computer and is never shared.
+    deeper: >
+      The server sends a challenge; your client signs it with the private
+      key, and the server checks the signature with the public key. Because
+      the private key never travels, a stolen public key is useless.
+    teach: eng.linux.ssh#03
+
+  - id: eng.linux.ssh#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are SSH keys safer than passwords for server login?
+    back: >
+      Keys **can't be brute-forced** like passwords, and the secret part is
+      **never sent** to the server.
+    deeper: >
+      Public servers get constant automated password-guessing attempts.
+      Disabling password authentication in sshd_config makes those attempts
+      pointless.
+    teach: eng.linux.ssh#04
+
+  - id: eng.linux.ssh#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: When SSH warns that a server's host key has changed, it's safe to delete the old entry and connect anyway.
+    answer: false
+    explain: >
+      It may just be a rebuilt server, but it can also mean someone is
+      impersonating it. Confirm the new fingerprint first.
+    teach: eng.linux.ssh#02
+
+  - id: eng.linux.ssh#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A PostgreSQL server only accepts local connections. How can you query it from your laptop?
+    options:
+      - "Open port 5432 to the internet"
+      - "Use an SSH tunnel with ssh -L"
+      - "Copy your private key to the database"
+      - "Disable the firewall"
+    answer: 1
+    explain: >
+      ssh -L forwards a local port through the encrypted SSH connection to
+      the server's localhost, without exposing the database.
+    teach: eng.linux.ssh#05

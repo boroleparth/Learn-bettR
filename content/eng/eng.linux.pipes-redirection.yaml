@@ -1,0 +1,189 @@
+concept: eng.linux.pipes-redirection
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "GNU Bash Reference Manual — 3.2.3 Pipelines, 3.6 Redirections"
+  - "William Shotts — The Linux Command Line, ch. 6 Redirection"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.pipes-redirection#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Small tools, snapped together
+    body: >
+      Your boss asks: "Which 3 IP addresses hit our server most today?" There's
+      no button for that. But on Linux one line answers it, by chaining small
+      programs: one reads the log, one picks the IP column, one sorts, one
+      counts, one shows the top.
+
+
+      That chaining is **pipes**, and saving or hiding output is
+      **redirection**. Together they turn a handful of simple commands into
+      a powerful toolkit, and they appear in nearly every shell script and
+      CI job.
+    tools: [bash]
+
+  - id: eng.linux.pipes-redirection#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three standard streams
+    body: >
+      Every program starts with three **streams**, numbered:
+
+      - **0, stdin**: input, usually the keyboard;
+
+      - **1, stdout**: normal output, usually the screen;
+
+      - **2, stderr**: error messages, also the screen.
+
+
+      Keeping errors on a **separate** stream matters: you can save the
+      results to a file while errors still appear on screen, or log errors
+      on their own.
+
+
+      Programs don't care where these streams point. The shell can connect
+      them to files or to other programs, which is what pipes and
+      redirection do.
+    tools: [bash, linux]
+
+  - id: eng.linux.pipes-redirection#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The operators
+    body: >
+      - `cmd > out.txt`: send stdout to a file, **overwriting** it.
+
+      - `cmd >> out.txt`: **append** to the file instead.
+
+      - `cmd 2> err.txt`: send **stderr** (stream 2) to a file.
+
+      - `cmd > all.txt 2>&1`: send both streams to the same file.
+
+      - `cmd > /dev/null`: discard output; `/dev/null` swallows everything.
+
+      - `cmd < in.txt`: feed a file as stdin.
+
+      - `cmd1 | cmd2`: a **pipe**: cmd1's stdout becomes cmd2's stdin. The
+        programs run at the same time, streaming data, with no temporary
+        file.
+    tools: [bash]
+
+  - id: eng.linux.pipes-redirection#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Top 3 visitors, one stage at a time
+    intro: >
+      access.log has one line per request, starting with the client IP.
+    steps:
+      - text: "cat access.log streams all 50,000 lines."
+        state: "50,000 lines"
+      - text: "| cut -d' ' -f1 keeps only the first field, the IP."
+        state: "50,000 IPs"
+      - text: "| sort groups identical IPs next to each other."
+        state: "50,000 IPs, sorted"
+      - text: "| uniq -c collapses each run into one line with a count."
+        state: "1,200 unique IPs, counted"
+      - text: "| sort -rn | head -3 sorts by count, biggest first, and keeps three."
+        state: "top 3 IPs ✓"
+    takeaway: >
+      Each tool does one small job. The pipe joins them into a data
+      pipeline, a core idea of the Unix philosophy.
+    tools: [bash]
+
+  - id: eng.linux.pipes-redirection#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Searching output**: `ps aux | grep python`, `docker ps | grep api`.
+
+      - **Cron jobs**: `backup.sh >> /var/log/backup.log 2>&1` keeps a full
+        log of every run.
+
+      - **Docker logs**: containers are expected to write logs to stdout and
+        stderr; Docker and Kubernetes collect them from there.
+
+      - **JSON**: `curl api.example.com | jq .items` pretty-prints API
+        responses.
+
+      - **Gotcha**: `sort file > file` empties the file, because `>`
+        truncates it before sort reads it.
+    tools: [bash, docker, kubernetes, curl]
+
+  - id: eng.linux.pipes-redirection#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Streams: **stdin 0, stdout 1, stderr 2**.
+
+      - `>` overwrites, `>>` appends, `2>` redirects errors.
+
+      - `2>&1` merges errors into output; `/dev/null` discards.
+
+      - `|` pipes one program's output into the next.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.pipes-redirection#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the pipe operator | do?
+    back: >
+      It connects the **stdout** of the command on the left to the **stdin**
+      of the command on the right, so data flows between them.
+    deeper: >
+      Both programs run at the same time and data streams through memory,
+      with no temporary file. That lets you build pipelines like
+      grep | sort | uniq -c from small single-purpose tools.
+    teach: eng.linux.pipes-redirection#03
+
+  - id: eng.linux.pipes-redirection#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do programs have a separate stderr stream instead of printing errors to stdout?
+    back: >
+      So results and errors can go to **different places**: save clean output
+      to a file or pipe it on, while errors still show or get logged.
+    deeper: >
+      If errors were mixed into stdout, a pipeline like cmd | sort would sort
+      error messages in with the data.
+    teach: eng.linux.pipes-redirection#02
+
+  - id: eng.linux.pipes-redirection#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: "\"cmd > log.txt\" adds the new output to the end of log.txt."
+    answer: false
+    explain: >
+      A single > overwrites the file. Use >> to append.
+    teach: eng.linux.pipes-redirection#03
+
+  - id: eng.linux.pipes-redirection#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A cron job should record both its normal output and its errors in backup.log, keeping old runs. Which works?
+    options:
+      - "backup.sh > backup.log"
+      - "backup.sh >> backup.log 2>&1"
+      - "backup.sh 2> backup.log"
+      - "backup.sh | backup.log"
+    answer: 1
+    explain: >
+      >> appends, and 2>&1 sends stderr to the same place as stdout. A pipe
+      needs a program on the right, not a file.
+    teach: eng.linux.pipes-redirection#05

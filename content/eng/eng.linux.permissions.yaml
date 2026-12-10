@@ -1,0 +1,191 @@
+concept: eng.linux.permissions
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "GNU Coreutils manual — chmod, chown, File permissions"
+  - "man 8 sudo"
+  - "William Shotts — The Linux Command Line, ch. 9 Permissions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.permissions#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "Permission denied"
+    body: >
+      You deploy a script and run it. The shell replies: `Permission
+      denied`. Or your web server can't read its own SSL key. Or a
+      Stack Overflow answer tells you to run `chmod 777` and it "works".
+
+
+      All of these come from Linux's **permission system**: who may read,
+      change or run each file. Understanding it fixes these errors properly,
+      and stops you from opening a security hole while doing it.
+    tools: [linux]
+
+  - id: eng.linux.permissions#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Owners, groups and everyone else
+    body: >
+      Every file has an **owner** (a user) and a **group**. Permissions are
+      set separately for three classes:
+
+      - **u**: the owning user;
+
+      - **g**: members of the file's group;
+
+      - **o**: others, meaning everyone else.
+
+
+      Each class can have three rights:
+
+      - **r** read: view the file (or list a folder);
+
+      - **w** write: change it (or add and delete files in a folder);
+
+      - **x** execute: run it as a program (or enter a folder).
+
+
+      The **root** user is the superuser and bypasses these checks.
+    tools: [linux]
+
+  - id: eng.linux.permissions#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Reading -rwxr-x--- and 750
+    body: >
+      `ls -l` shows permissions as 10 characters, like `-rwxr-x---`. The first
+      is the type (`-` file, `d` directory). Then three groups of three: user
+      `rwx`, group `r-x`, others `---`.
+
+
+      The same thing as **numbers**: r = 4, w = 2, x = 1, added per class.
+      So `rwx` = 7, `r-x` = 5, `---` = 0, giving **750**.
+
+
+      Common values:
+
+      - **644**: owner edits, everyone reads (normal files).
+
+      - **755**: owner edits, everyone runs (scripts, folders).
+
+      - **600**: only the owner reads and writes (private keys).
+    tools: [linux]
+
+  - id: eng.linux.permissions#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing a deploy script
+    intro: >
+      deploy.sh fails with "Permission denied". You fix it the right way.
+    steps:
+      - text: "ls -l deploy.sh shows -rw-r--r--, owner deploy: nobody may execute it."
+        state: "mode: 644"
+      - text: "chmod u+x deploy.sh adds execute for the owner only."
+        state: "mode: 744"
+      - text: "./deploy.sh now runs, but it must write to /etc/nginx, owned by root."
+        state: "error: cannot write /etc"
+      - text: "You run sudo ./deploy.sh, giving it root rights for this one command."
+        state: "runs as root ✓"
+    takeaway: >
+      Grant the **smallest** right that works. chmod 777 would also "fix" it,
+      but lets every user on the machine change your script.
+    tools: [linux, bash]
+
+  - id: eng.linux.permissions#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **SSH** refuses a private key that others can read: it must be
+        `chmod 600`.
+
+      - **sudo** runs one command as root; servers log every use of it.
+
+      - **chown** changes the owner: `chown www-data:www-data /var/www`
+        lets Nginx's user own the site files.
+
+      - **Services run as their own users** (`postgres`, `www-data`), so a
+        hacked web server can't read the database files.
+
+      - **Docker**: containers run as root by default; security guides
+        recommend a `USER` line in the Dockerfile to drop that.
+    tools: [openssh, nginx, postgresql, docker]
+
+  - id: eng.linux.permissions#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Three classes: **user, group, others**; three rights: **r, w, x**.
+
+      - Numbers: **r=4, w=2, x=1**; 644 files, 755 scripts, 600 keys.
+
+      - **chmod** sets rights, **chown** sets owner, **sudo** runs as root.
+
+      - Avoid **777**: grant the least access that works.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.permissions#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does chmod 755 mean?
+    back: >
+      Owner: read, write, execute (7). Group: read and execute (5). Others:
+      read and execute (5).
+    deeper: >
+      Each digit is a sum of r = 4, w = 2 and x = 1 for user, group and
+      others in that order. 755 is typical for scripts and directories:
+      everyone can run or enter, only the owner can change.
+    teach: eng.linux.permissions#03
+
+  - id: eng.linux.permissions#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do services like Nginx and PostgreSQL run as their own users instead of root?
+    back: >
+      **Least privilege**: if one service is hacked, the attacker gets only
+      that user's rights, not the whole machine.
+    deeper: >
+      Permissions then stop a compromised web server from reading database
+      files or system config it was never given access to.
+    teach: eng.linux.permissions#05
+
+  - id: eng.linux.permissions#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Running chmod 777 is a safe, standard fix for "Permission denied" errors.
+    answer: false
+    explain: >
+      777 lets every user read, change and run the file. Fix the owner with
+      chown or add only the missing right, like u+x.
+    teach: eng.linux.permissions#04
+
+  - id: eng.linux.permissions#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: SSH refuses to use your private key file, saying its permissions are too open. What should they be?
+    options:
+      - "777"
+      - "755"
+      - "644"
+      - "600"
+    answer: 3
+    explain: >
+      600 means only the owner can read and write it. SSH rejects keys that
+      other users can read.
+    teach: eng.linux.permissions#05

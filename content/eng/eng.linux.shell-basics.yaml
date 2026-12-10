@@ -1,0 +1,186 @@
+concept: eng.linux.shell-basics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "GNU Bash Reference Manual (gnu.org/software/bash/manual)"
+  - "GNU Coreutils manual (ls, cp, mv, rm)"
+  - "William Shotts — The Linux Command Line, 2nd ed., part 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.shell-basics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A server with no mouse
+    body: >
+      You SSH into a cloud server. There's no desktop, no file explorer, no
+      mouse. Just a blinking prompt like `asha@web-1:~$`.
+
+
+      Everything you need, finding a file, reading a log, restarting an app,
+      is a typed **command**. A dozen commands cover most daily work, and
+      they are the same on every Linux server, in every Docker container and
+      in every CI script. Learn them once and you can work anywhere.
+    tools: [bash, linux]
+
+  - id: eng.linux.shell-basics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What the shell is
+    body: >
+      A **terminal** is the window you type in. The **shell** is the program
+      inside it that reads your command, runs it and prints the result.
+      **Bash** is the most common shell on Linux; macOS defaults to **zsh**,
+      which is very similar.
+
+
+      A command has three parts: `ls -l /var/log`
+
+      - the **program**: `ls`;
+
+      - **options** (flags), usually starting with `-`: `-l` for long
+        format;
+
+      - **arguments**: what to act on, here `/var/log`.
+
+
+      `man ls` or `ls --help` shows a command's manual.
+    tools: [bash]
+
+  - id: eng.linux.shell-basics#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The essential dozen
+    body: >
+      - **Move around**: `pwd` (where am I), `ls` (list), `cd` (change
+        folder).
+
+      - **Files**: `cp` copy, `mv` move or rename, `rm` delete, `mkdir` make
+        a folder, `touch` create an empty file.
+
+      - **Read**: `cat` prints a file, `less` pages through it, `head` and
+        `tail` show the start or end; `tail -f` follows a growing log.
+
+      - **Search**: `grep "error" app.log` finds lines; `find . -name
+        "*.py"` finds files.
+
+
+      Two habits save time: **Tab** auto-completes names, and the **up
+      arrow** recalls earlier commands.
+    tools: [bash]
+
+  - id: eng.linux.shell-basics#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Finding an error in the logs
+    intro: >
+      Users report failed payments. You SSH into the app server to look.
+    steps:
+      - text: "pwd shows /home/deploy. cd /var/log/payments moves to the log folder."
+        state: "in: /var/log/payments"
+      - text: "ls -lh lists today's log, app.log, at 240 MB: too big to open."
+        state: "target: app.log"
+      - text: "grep -i \"timeout\" app.log | tail -5 shows the last five timeout lines."
+        state: "5 matching lines"
+      - text: "The lines all mention the bank API. tail -f app.log shows new errors live."
+        state: "cause: bank API timeouts"
+    takeaway: >
+      Four commands narrowed 240 MB of logs to one cause, with no editor and
+      no download.
+    tools: [bash]
+
+  - id: eng.linux.shell-basics#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Debugging servers**: `tail -f` and `grep` on logs are daily tools.
+
+      - **Docker**: `docker exec -it app bash` drops you into a shell inside
+        a container.
+
+      - **CI scripts**: GitHub Actions `run:` steps are shell commands.
+
+      - **Scripts**: a file of commands starting with `#!/bin/bash` automates
+        repeated work.
+
+      - **Danger zone**: `rm -rf` deletes without asking and there is no
+        recycle bin. Double-check the path before you press Enter.
+    tools: [bash, docker, github-actions]
+
+  - id: eng.linux.shell-basics#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - The **shell** (Bash, zsh) runs your typed commands.
+
+      - Command = **program + options + arguments**.
+
+      - **ls, cd, cp, mv, rm, cat, less, tail, grep, find** cover most work.
+
+      - `rm` is permanent; use **Tab** and `man` freely.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.shell-basics#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between a terminal and a shell?
+    back: >
+      The **terminal** is the window you type in. The **shell** (such as
+      Bash or zsh) is the program that interprets and runs your commands.
+    deeper: >
+      You can run different shells in the same terminal. Bash is the usual
+      default on Linux servers and in scripts; macOS switched its default to
+      zsh in 2019, which accepts nearly all the same commands.
+    teach: eng.linux.shell-basics#02
+
+  - id: eng.linux.shell-basics#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use grep and tail instead of opening a log file in an editor?
+    back: >
+      Server logs can be **hundreds of megabytes**. grep and tail pull out
+      just the lines you need, instantly, over SSH.
+    deeper: >
+      `tail -f` keeps following new lines as they are written, so you can
+      watch errors happen live while you reproduce a bug.
+    teach: eng.linux.shell-basics#04
+
+  - id: eng.linux.shell-basics#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Files deleted with rm on a Linux server go to a trash folder you can restore from.
+    answer: false
+    explain: >
+      rm deletes immediately with no recycle bin. rm -rf on the wrong path is
+      a classic way to destroy data.
+    teach: eng.linux.shell-basics#05
+
+  - id: eng.linux.shell-basics#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want to watch new lines appear in a log file as your app writes them. Which command?
+    options:
+      - "cat app.log"
+      - "head app.log"
+      - "tail -f app.log"
+      - "ls -l app.log"
+    answer: 2
+    explain: >
+      tail -f follows the file and prints new lines as they arrive. cat and
+      head print once and exit.
+    teach: eng.linux.shell-basics#03

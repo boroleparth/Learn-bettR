@@ -1,0 +1,191 @@
+concept: eng.linux.services-logs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "systemd documentation — systemctl(1), systemd.service(5), journalctl(1) (freedesktop.org)"
+  - "DigitalOcean — Understanding systemd units and unit files"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.services-logs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who restarts the app at 3 a.m.?
+    body: >
+      You start your API with `python app.py` over SSH. It works. Then you
+      log out, and it dies. Or the server reboots overnight and nothing comes
+      back up. Or it crashes, and stays crashed.
+
+
+      Real servers don't rely on someone typing commands. A **service
+      manager** starts programs at boot, restarts them when they crash and
+      collects their logs. On most Linux servers today that manager is
+      **systemd**.
+    tools: [linux]
+
+  - id: eng.linux.services-logs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: systemd and unit files
+    body: >
+      **systemd** is the first process the kernel starts (PID 1). It starts
+      and supervises everything else.
+
+
+      Each service is described by a **unit file**, such as
+      `/etc/systemd/system/myapp.service`, which says:
+
+      - which command to run (`ExecStart`);
+
+      - which user to run as (`User`);
+
+      - when to restart it (`Restart=on-failure`);
+
+      - what it depends on (`After=network.target`).
+
+
+      A long-running background program like this is called a **daemon**;
+      that's why names end in d: sshd, systemd.
+    tools: [linux]
+
+  - id: eng.linux.services-logs#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: systemctl and journalctl
+    body: >
+      **systemctl** controls services:
+
+      - `systemctl status nginx`: running? since when? last few log lines.
+
+      - `systemctl start`, `stop`, `restart`, `reload nginx`.
+
+      - `systemctl enable nginx`: start it **at boot**.
+
+
+      **journalctl** reads the logs systemd collects from every service's
+      stdout and stderr:
+
+      - `journalctl -u nginx`: one service's logs;
+
+      - `journalctl -u nginx -f`: follow live;
+
+      - `journalctl -u nginx --since` plus a time such as "1 hour ago": a time window.
+    tools: [linux, nginx]
+
+  - id: eng.linux.services-logs#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Turning a script into a service
+    intro: >
+      Your FastAPI app should survive logouts, crashes and reboots.
+    steps:
+      - text: "You write myapp.service with ExecStart, User=app and Restart=on-failure."
+        state: "unit file written"
+      - text: "systemctl daemon-reload makes systemd read the new file."
+        state: "systemd: knows myapp"
+      - text: "systemctl enable --now myapp starts it and enables it at boot."
+        state: "active (running)"
+      - text: "The app crashes on a bad request. systemd restarts it within seconds."
+        state: "restarted automatically ✓"
+      - text: "journalctl -u myapp shows the traceback from the crash."
+        state: "cause found in logs"
+    takeaway: >
+      Supervision plus central logs: the app recovers by itself, and you can
+      still find out what went wrong.
+    tools: [linux, fastapi]
+
+  - id: eng.linux.services-logs#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Ubuntu, Debian, Red Hat and Amazon Linux all use **systemd**.
+
+      - Installing Nginx or PostgreSQL with apt also installs their unit
+        files, so `systemctl status postgresql` works right away.
+
+      - **Containers** usually don't run systemd; Docker and Kubernetes do the
+        restarting, and `docker logs` plays journalctl's role.
+
+      - **"enabled" vs "active"**: active means running now; enabled means it
+        starts at boot. A classic surprise is a service that was started but
+        never enabled, so it vanishes after a reboot.
+    tools: [linux, nginx, postgresql, docker, kubernetes]
+
+  - id: eng.linux.services-logs#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **systemd** (PID 1) starts, supervises and restarts services.
+
+      - A **unit file** describes the command, user and restart policy.
+
+      - **systemctl** controls; **journalctl -u** reads logs.
+
+      - **enable** = start at boot; **start** = run now.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.services-logs#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does systemd do on a Linux server?
+    back: >
+      It's the **service manager** (PID 1): it starts services at boot,
+      restarts them when they fail and collects their logs.
+    deeper: >
+      Each service is defined by a unit file stating the command, the user,
+      dependencies and restart policy. systemctl controls services, and
+      journalctl reads the logs systemd's journal collects.
+    teach: eng.linux.services-logs#02
+
+  - id: eng.linux.services-logs#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why run an app as a systemd service instead of starting it from an SSH session?
+    back: >
+      A service **survives logouts and reboots**, is **restarted on crashes**
+      and has its **logs collected**. A shell-started process has none of
+      that.
+    deeper: >
+      Processes started in an SSH session can be killed when you disconnect.
+      systemd supervises the process independently of any login.
+    teach: eng.linux.services-logs#04
+
+  - id: eng.linux.services-logs#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: After systemctl start myapp, the service will also start automatically after a reboot.
+    answer: false
+    explain: >
+      start only runs it now. systemctl enable makes it start at boot;
+      enable --now does both.
+    teach: eng.linux.services-logs#05
+
+  - id: eng.linux.services-logs#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Nginx failed overnight. Which command shows its recent log messages?
+    options:
+      - "systemctl enable nginx"
+      - "journalctl -u nginx --since \"12 hours ago\""
+      - "ps aux"
+      - "apt install nginx"
+    answer: 1
+    explain: >
+      journalctl -u filters the journal to one unit, and --since limits the
+      time window.
+    teach: eng.linux.services-logs#03

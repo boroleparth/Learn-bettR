@@ -1,0 +1,195 @@
+concept: eng.linux.processes-signals
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "man 7 signal (Linux man-pages)"
+  - "man 1 ps, man 1 kill, man 1 top"
+  - "Kubernetes docs — Pod lifecycle: termination of Pods"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.processes-signals#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The app that won't stop
+    body: >
+      Your server is slow. Something is eating 100% CPU. You need to find
+      which program it is, and stop it, without corrupting data a
+      half-written file might hold.
+
+
+      On Linux every running program is a **process** with a number, and
+      you talk to processes by sending **signals**: "please stop", "reload
+      your config", "die now". Knowing the difference between a polite stop
+      and a forced kill matters every time you deploy or restart an app.
+    tools: [linux]
+    see: [os.process.process]
+
+  - id: eng.linux.processes-signals#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Seeing what's running
+    body: >
+      Each process has a **PID** (process ID) and a **parent** that started
+      it.
+
+
+      - `ps aux` lists every process with its PID, user, CPU and memory.
+
+      - `ps aux | grep node` finds a particular one.
+
+      - `top`, or the friendlier `htop`, shows a live, sorted view: press a
+        key to sort by CPU or memory.
+
+      - `pgrep nginx` prints just the PIDs of matching processes.
+
+
+      A **foreground** process holds your terminal; **Ctrl+C** stops it. A
+      command ending in `&` runs in the **background**, and `jobs` lists
+      those.
+    tools: [linux, bash]
+
+  - id: eng.linux.processes-signals#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Signals, polite and forced
+    body: >
+      A **signal** is a small message the kernel delivers to a process.
+
+      - **SIGTERM (15)**: "please shut down". The default for `kill`. The app
+        can catch it, finish requests, flush files and exit cleanly.
+
+      - **SIGINT (2)**: what **Ctrl+C** sends; also catchable.
+
+      - **SIGKILL (9)**: "die now". The kernel ends the process immediately.
+        It **can't be caught**, so no clean-up runs.
+
+      - **SIGHUP (1)**: often means "reload your config" (Nginx does this).
+
+
+      Rule: send SIGTERM, wait a few seconds, and use `kill -9` only if it
+      refuses to exit.
+    tools: [linux, nginx]
+
+  - id: eng.linux.processes-signals#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Stopping a runaway process
+    intro: >
+      top shows a Python worker at 100% CPU on a production box.
+    steps:
+      - text: "top lists PID 4211, python worker.py, at 100% CPU."
+        state: "PID 4211: running"
+      - text: "kill 4211 sends SIGTERM. The worker's handler starts finishing its current job."
+        state: "PID 4211: shutting down"
+      - text: "Ten seconds later ps shows it's still there: it's stuck in a loop."
+        state: "PID 4211: ignoring us"
+      - text: "kill -9 4211 sends SIGKILL. The kernel removes it at once."
+        state: "PID 4211: gone"
+      - text: "Its supervisor, systemd, notices and starts a fresh worker."
+        state: "new PID 4388: running ✓"
+    takeaway: >
+      Polite first, forced last. SIGKILL skips clean-up, so half-written
+      work can be lost.
+    tools: [linux, python]
+
+  - id: eng.linux.processes-signals#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Docker**: `docker stop` sends SIGTERM, waits 10 seconds, then
+        SIGKILL.
+
+      - **Kubernetes** does the same when it ends a pod, with a default
+        30-second grace period.
+
+      - **Graceful shutdown**: good servers catch SIGTERM, stop taking new
+        requests and finish the ones in flight, so deploys drop no traffic.
+
+      - `nginx -s reload` (or SIGHUP) reloads config without dropping
+        connections.
+
+      - **OOM killer**: when memory runs out, the kernel itself SIGKILLs a
+        process; exit code **137** in Docker is the clue.
+    tools: [docker, kubernetes, nginx, linux]
+
+  - id: eng.linux.processes-signals#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Every process has a **PID**; find it with `ps`, `top`, `pgrep`.
+
+      - **SIGTERM** asks politely and can be handled.
+
+      - **SIGKILL (-9)** can't be caught; no clean-up runs.
+
+      - Docker and Kubernetes send **SIGTERM, then SIGKILL** after a grace
+        period.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.processes-signals#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between SIGTERM and SIGKILL?
+    back: >
+      **SIGTERM** asks a process to exit and can be caught for a clean
+      shutdown. **SIGKILL** ends it immediately and cannot be caught or
+      ignored.
+    deeper: >
+      kill sends SIGTERM by default; kill -9 sends SIGKILL. Because SIGKILL
+      skips the app's handlers, buffers may not be flushed and in-flight
+      requests fail, so use it only when SIGTERM doesn't work.
+    teach: eng.linux.processes-signals#03
+
+  - id: eng.linux.processes-signals#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should a web server handle SIGTERM?
+    back: >
+      So it can **shut down gracefully**: stop accepting new requests and
+      finish in-flight ones before exiting, so deploys drop no traffic.
+    deeper: >
+      Docker and Kubernetes send SIGTERM first and wait a grace period (10 s
+      and 30 s by default) before SIGKILL. An app that ignores SIGTERM gets
+      killed mid-request.
+    teach: eng.linux.processes-signals#05
+
+  - id: eng.linux.processes-signals#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A well-written program can catch SIGKILL and save its work before exiting.
+    answer: false
+    explain: >
+      SIGKILL can't be caught, blocked or ignored. The kernel ends the
+      process at once. Only SIGTERM and similar signals can be handled.
+    teach: eng.linux.processes-signals#03
+
+  - id: eng.linux.processes-signals#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A container keeps exiting with code 137. What is the most likely cause?
+    options:
+      - "A syntax error in the code"
+      - "It was SIGKILLed, often by the OOM killer"
+      - "It exited normally"
+      - "A missing environment variable"
+    answer: 1
+    explain: >
+      137 is 128 + 9, meaning killed by signal 9 (SIGKILL). Running out of
+      memory is the most common reason.
+    teach: eng.linux.processes-signals#05

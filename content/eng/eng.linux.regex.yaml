@@ -1,0 +1,189 @@
+concept: eng.linux.regex
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Jeffrey Friedl — Mastering Regular Expressions, 3rd ed."
+  - "Python docs — re: Regular expression operations"
+  - "OWASP — Regular expression Denial of Service (ReDoS)"
+  - "Cloudflare blog — Details of the Cloudflare outage on July 2, 2019"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.regex#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Find every phone number
+    body: >
+      A file has 10,000 lines of messy text. You need every phone number in
+      it, or every line where an order ID looks like `ORD-` followed by six
+      digits. Plain search can find one exact string, but not "any six
+      digits".
+
+
+      A **regular expression** (regex) is a tiny pattern language for
+      exactly this: describing the *shape* of text. It works in grep, in your
+      editor's search box, and in Python, JavaScript and Java. It is
+      powerful, and famously easy to get wrong.
+    tools: [bash, python, javascript]
+
+  - id: eng.linux.regex#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The building blocks
+    body: >
+      - **Literal characters** match themselves: `cat` matches "cat".
+
+      - `.` matches **any one** character.
+
+      - **Classes**: `[aeiou]` one vowel, `[0-9]` one digit; `\d` is a digit,
+        `\w` a word character, `\s` whitespace.
+
+      - **Quantifiers** repeat the thing before them: `*` zero or more, `+`
+        one or more, `?` optional, **{6}** exactly six.
+
+      - **Anchors**: `^` start of line, `$` end of line.
+
+      - **Groups** `( )` bundle parts; `|` means "or".
+
+
+      So **^ORD-\d{6}$** means: a line that is exactly "ORD-" then six digits.
+    tools: [bash]
+
+  - id: eng.linux.regex#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building a pattern for ORD-123456
+    intro: >
+      You need lines that contain a valid order ID, and nothing that only looks similar.
+    steps:
+      - text: "Start literal: ORD- matches the prefix, but also ORD-12 and ORD-abc."
+        state: "too loose"
+      - text: "Add digits: ORD-[0-9]+ requires at least one digit."
+        state: "still allows ORD-12"
+      - text: "Fix the count: ORD-[0-9]{6} needs exactly six digits."
+        state: "ORD-1234567 still matches"
+      - text: "Add a word boundary, \\b, at both ends so extra digits fail."
+        state: "only valid IDs ✓"
+    takeaway: >
+      Build a regex in small steps and test it against examples that should
+      **and** shouldn't match. Sites like regex101 make this easy.
+    tools: [bash]
+
+  - id: eng.linux.regex#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Pitfalls that bite in production
+    body: >
+      - **Escaping**: `.` means "any character", so `1.5` also matches
+        "125". Write `1\.5` for a real dot.
+
+      - **Greedy matching**: `<.*>` on "<b>hi</b>" grabs the whole string,
+        not just "<b>". Add `?` for lazy: `<.*?>`.
+
+      - **Flavours differ**: grep's basic syntax, `grep -E`, Python and
+        JavaScript disagree on details.
+
+      - **Catastrophic backtracking**: patterns like `(a+)+$` can take
+        exponential time on certain inputs, freezing a server. This is
+        called **ReDoS**.
+
+      - **Wrong tool**: don't parse HTML or JSON with regex; use a parser.
+    tools: [python, javascript]
+
+  - id: eng.linux.regex#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - `grep -E "ERROR|FATAL" app.log` finds either word in a log.
+
+      - **Editors**: VS Code's find-and-replace has a regex mode with
+        capture groups like `$1`.
+
+      - **Validation**: form fields such as postcodes; for emails, a simple
+        check plus a confirmation email beats a giant regex.
+
+      - **Routing**: Nginx `location ~` blocks match URLs with regex.
+
+      - **Real outage**: in July 2019 a single badly backtracking regex in a
+        firewall rule pushed Cloudflare's CPUs to 100% and took many sites
+        offline for about 27 minutes.
+    tools: [bash, nginx, cloudflare]
+
+  - id: eng.linux.regex#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Regex describes the **shape** of text.
+
+      - `.` any char, `\d` digit, `*` `+` `?` **{n}** repeat, `^` `$` anchor.
+
+      - Escape special characters; quantifiers are **greedy** by default.
+
+      - Beware **ReDoS** and don't regex-parse HTML or JSON.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.regex#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the regex ^\d{3}-\d{4}$ match?
+    back: >
+      A whole line that is exactly **three digits, a hyphen, four digits**,
+      like 555-1234, and nothing else.
+    deeper: >
+      ^ and $ anchor the pattern to the start and end of the line, so
+      "x555-1234" or "555-12345" do not match. Without the anchors the
+      pattern could match inside a longer string.
+    teach: eng.linux.regex#02
+
+  - id: eng.linux.regex#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a regular expression take down a server?
+    back: >
+      Some patterns, like nested quantifiers (a+)+, **backtrack
+      exponentially** on certain inputs, burning CPU for seconds or more.
+    deeper: >
+      This is ReDoS (regular expression denial of service). An attacker can
+      send crafted input to trigger it. Cloudflare's 2019 outage came from
+      such a regex. Engines like RE2 avoid backtracking entirely.
+    teach: eng.linux.regex#04
+
+  - id: eng.linux.regex#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The regex 1.5 matches only the text "1.5".
+    answer: false
+    explain: >
+      An unescaped dot means any character, so it also matches "125" or
+      "1x5". Use 1\.5 for a literal dot.
+    teach: eng.linux.regex#04
+
+  - id: eng.linux.regex#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Applied to "<b>hi</b>", what does the pattern <.*> match?
+    options:
+      - "<b>"
+      - "</b>"
+      - "The whole string <b>hi</b>"
+      - "Nothing"
+    answer: 2
+    explain: >
+      * is greedy, so .* runs as far as it can and stops at the last >.
+      The lazy form <.*?> would match just "<b>".
+    teach: eng.linux.regex#04

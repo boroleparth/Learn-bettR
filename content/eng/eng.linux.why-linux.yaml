@@ -1,0 +1,190 @@
+concept: eng.linux.why-linux
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "The Linux Foundation — What is Linux? (linuxfoundation.org)"
+  - "W3Techs — Usage statistics of operating systems for websites"
+  - "Docker Docs — Docker overview (containers share the host kernel)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.why-linux#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The OS you'll deploy to
+    body: >
+      You write code on a Mac or a Windows laptop. But the moment you deploy
+      it, to AWS, a Docker container, a CI runner or a Kubernetes cluster, it
+      almost certainly runs on **Linux**.
+
+
+      Most web servers, nearly all cloud VMs, Android phones and the world's
+      top supercomputers run a Linux kernel. So when a deploy breaks at 2 a.m.,
+      you'll be staring at a Linux terminal. Knowing your way around it is a
+      baseline skill for any backend or DevOps role.
+    tools: [linux]
+
+  - id: eng.linux.why-linux#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Kernel plus distribution
+    body: >
+      **Linux** is strictly a **kernel**: the core that manages processes,
+      memory, files and devices. Linus Torvalds started it in 1991, and it is
+      open source.
+
+
+      What you install is a **distribution** (distro): the kernel plus tools,
+      a package manager and defaults.
+
+      - **Ubuntu** and **Debian**: common on servers and laptops, use `apt`.
+
+      - **Red Hat Enterprise Linux**, Rocky, Fedora: common in enterprises.
+
+      - **Alpine**: tiny, popular as a Docker base image.
+
+
+      Different distros, same kernel underneath, so the core commands work
+      everywhere.
+    tools: [linux, apt]
+
+  - id: eng.linux.why-linux#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why servers choose it
+    body: >
+      - **Free**: no licence cost per machine, which matters when you run
+        thousands.
+
+      - **Open source**: anyone can read, fix and tune it; huge community.
+
+      - **Stable and light**: runs for months without a reboot, and a server
+        needs no graphical desktop, so nearly all resources go to your app.
+
+      - **Scriptable**: everything is a text command, so it automates well.
+
+      - **Containers depend on it**: Docker containers use Linux kernel
+        features (namespaces and cgroups) and share the host's kernel. On a
+        Mac, Docker Desktop quietly runs a small Linux VM.
+    tools: [linux, docker]
+
+  - id: eng.linux.why-linux#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Your code's trip to Linux
+    intro: >
+      You push a Python API from a MacBook. Follow where it actually runs.
+    steps:
+      - text: You write and test the code locally on macOS.
+        state: "runs on: macOS"
+      - text: GitHub Actions runs the tests on an ubuntu-latest runner.
+        state: "runs on: Ubuntu VM"
+      - text: The Dockerfile builds an image starting FROM python:3.12-slim, a Debian base.
+        state: "image: Debian userland"
+      - text: AWS starts the container on an EC2 instance running Amazon Linux.
+        state: "runs on: Linux kernel"
+      - text: A bug appears. You SSH in and read logs with Linux commands.
+        state: "you: in a Linux shell"
+    takeaway: >
+      Every stage after your laptop was Linux. That's why job ads list
+      "comfortable with Linux" even for app developers.
+    tools: [github-actions, docker, aws-ec2, openssh]
+
+  - id: eng.linux.why-linux#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Cloud**: AWS, GCP and Azure VMs default to Linux images.
+
+      - **Containers**: base images like `ubuntu`, `debian` and `alpine` are
+        Linux userlands.
+
+      - **CI**: GitHub Actions' most-used runner is `ubuntu-latest`.
+
+      - **Android** runs a modified Linux kernel.
+
+      - **Windows developers** use **WSL** (Windows Subsystem for Linux) to
+        get a real Linux shell locally.
+
+      - **macOS** is Unix-like, not Linux, so most shell commands match but
+        some flags differ.
+    tools: [aws, github-actions, docker, android, macos]
+
+  - id: eng.linux.why-linux#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Linux is a **kernel**; Ubuntu, Debian, RHEL and Alpine are
+        **distributions**.
+
+      - Servers pick it because it's **free, open, stable and scriptable**.
+
+      - **Containers** rely on Linux kernel features.
+
+      - Your code almost certainly **runs on Linux** in production.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.why-linux#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between Linux and a Linux distribution?
+    back: >
+      **Linux** is the kernel. A **distribution** such as Ubuntu or Alpine
+      bundles that kernel with tools, a package manager and defaults.
+    deeper: >
+      Because every distro shares the same kernel, core commands and system
+      calls work the same everywhere; mainly the package manager and defaults
+      differ (apt on Debian and Ubuntu, dnf on Red Hat family, apk on Alpine).
+    teach: eng.linux.why-linux#02
+
+  - id: eng.linux.why-linux#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do most servers run Linux rather than a desktop OS?
+    back: >
+      It's **free** to run at scale, **open source**, **stable and
+      lightweight** with no GUI needed, and fully **scriptable**.
+    deeper: >
+      It is also what containers are built on: Docker uses Linux namespaces
+      and cgroups, so container platforms like Kubernetes run on Linux nodes.
+    teach: eng.linux.why-linux#03
+
+  - id: eng.linux.why-linux#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Docker containers on a Mac run directly on the macOS kernel.
+    answer: false
+    explain: >
+      Containers need a Linux kernel. Docker Desktop on macOS runs a
+      lightweight Linux VM, and the containers run inside it.
+    teach: eng.linux.why-linux#03
+
+  - id: eng.linux.why-linux#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You develop on a MacBook and deploy a Docker image to AWS. Where does the code run in production?
+    options:
+      - "On macOS, as on your laptop"
+      - "On a Linux kernel"
+      - "On Windows Server"
+      - "Directly on the CPU, with no OS"
+    answer: 1
+    explain: >
+      The container runs on an EC2 host with a Linux kernel. Only your
+      development happened on macOS.
+    teach: eng.linux.why-linux#04

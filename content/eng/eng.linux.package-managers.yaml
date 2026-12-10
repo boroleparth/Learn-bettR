@@ -1,0 +1,191 @@
+concept: eng.linux.package-managers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Debian Reference — ch. 2 Debian package management (apt)"
+  - "npm Docs — package.json, package-lock.json"
+  - "pip documentation — User guide, Requirements files; Python docs — venv"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.linux.package-managers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: No more downloading installers
+    body: >
+      To install software on Windows, you might search the web, download an
+      installer, click Next five times, then repeat for everything it needs.
+      Updating means doing it all again.
+
+
+      On Linux, and in every programming language, you type one command:
+      `apt install nginx` or `npm install express`. A **package manager**
+      finds the software, downloads it, installs everything it depends on,
+      and can update or remove it later. You'll use one every working day.
+    tools: [apt, npm]
+
+  - id: eng.linux.package-managers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Packages, repositories, dependencies
+    body: >
+      - A **package** is software bundled with metadata: name, version and
+        what it needs.
+
+      - A **repository** (registry) is a server hosting thousands of
+        packages, like the Ubuntu archive or npmjs.com.
+
+      - **Dependencies** are other packages it needs. The manager works out
+        the whole tree and installs it.
+
+
+      There are two kinds of package manager:
+
+      - **System**: installs programs for the whole OS. `apt` (Debian,
+        Ubuntu), `dnf` (Red Hat), `apk` (Alpine), Homebrew (macOS).
+
+      - **Language**: installs libraries for one project. `npm` (JavaScript),
+        `pip` (Python), Maven (Java).
+    tools: [apt, npm, pip]
+
+  - id: eng.linux.package-managers#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Setting up a Python API server
+    intro: >
+      A fresh Ubuntu server needs Nginx, and your Python project needs its libraries.
+    steps:
+      - text: "sudo apt update refreshes the list of available packages."
+        state: "package index: current"
+      - text: "sudo apt install nginx installs Nginx and the libraries it needs."
+        state: "system: nginx installed"
+      - text: "python3 -m venv .venv creates an isolated folder for this project's libraries."
+        state: "venv: empty"
+      - text: "pip install -r requirements.txt installs fastapi and its dependencies into .venv."
+        state: "venv: 14 packages"
+    takeaway: >
+      apt handled the **machine**; pip handled the **project**, inside its
+      own virtual environment so it can't clash with other projects.
+    tools: [apt, nginx, pip, python, fastapi]
+
+  - id: eng.linux.package-managers#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Manifests and lockfiles
+    body: >
+      Language package managers record what a project needs in a
+      **manifest**:
+
+      - npm: `package.json`, for example express at version "^4.19.0",
+        meaning 4.19 or any later 4.x.
+
+      - pip: `requirements.txt` or `pyproject.toml`.
+
+
+      A range lets new installs pick up newer versions, so two developers
+      could get different code. A **lockfile** fixes that by recording the
+      **exact** version of every package, dependencies included:
+      `package-lock.json`, `poetry.lock`.
+
+
+      **Commit the lockfile**, and use `npm ci` in CI to install exactly what
+      it lists.
+    tools: [npm, pip]
+
+  - id: eng.linux.package-managers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Dockerfiles** start with `apt-get install` for system tools, then
+        `npm ci` or `pip install`.
+
+      - **node_modules** is never committed; it's rebuilt from the lockfile.
+
+      - **Python**: always use a virtual environment; installing into the
+        system Python can break OS tools.
+
+      - **Security**: `npm audit` and GitHub's Dependabot flag packages with
+        known vulnerabilities.
+
+      - **Mixing up commands**: `apt` needs `sudo` because it changes the
+        system; `npm install` in a project should not.
+    tools: [docker, npm, pip, apt, github]
+
+  - id: eng.linux.package-managers#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A package manager installs software **and its dependencies**.
+
+      - **System** (apt, dnf, brew) vs **language** (npm, pip, Maven).
+
+      - Manifests list ranges; **lockfiles** pin exact versions: commit them.
+
+      - Use a **virtual environment** for Python projects.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.linux.package-managers#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a lockfile such as package-lock.json?
+    back: >
+      A file recording the **exact version** of every installed package,
+      including dependencies of dependencies, so every install is identical.
+    deeper: >
+      package.json allows version ranges like ^4.19.0, so installs on
+      different days can differ. The lockfile pins them. Commit it, and use
+      npm ci in CI to install exactly what it says.
+    teach: eng.linux.package-managers#04
+
+  - id: eng.linux.package-managers#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a Python virtual environment for each project?
+    back: >
+      It keeps each project's libraries **isolated**, so projects needing
+      different versions don't clash and the system Python stays untouched.
+    deeper: >
+      Some Linux tools are written in Python; upgrading a library in the
+      system Python can break them. python3 -m venv .venv creates a
+      project-local environment that pip installs into.
+    teach: eng.linux.package-managers#03
+
+  - id: eng.linux.package-managers#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You should commit the node_modules folder so teammates get the same packages.
+    answer: false
+    explain: >
+      Commit package.json and package-lock.json instead. node_modules is
+      large and is rebuilt exactly from the lockfile.
+    teach: eng.linux.package-managers#05
+
+  - id: eng.linux.package-managers#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is a system package manager rather than a language one?
+    options:
+      - "npm"
+      - "pip"
+      - "apt"
+      - "Maven"
+    answer: 2
+    explain: >
+      apt installs programs for the whole Debian or Ubuntu system. npm, pip
+      and Maven install libraries for one project.
+    teach: eng.linux.package-managers#02
