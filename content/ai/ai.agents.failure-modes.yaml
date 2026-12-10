@@ -1,0 +1,181 @@
+concept: ai.agents.failure-modes
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024"
+  - "Kapoor et al. — AI Agents That Matter, 2024"
+  - "Cemri et al. — Why Do Multi-Agent LLM Systems Fail?, 2025"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.failure-modes#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Great demo, flaky product
+    body: >
+      The agent demo was perfect: it fixed a bug in two minutes. In daily use
+      it sometimes loops for an hour, sometimes edits the wrong file, and
+      once reported "all tests pass" when they didn't.
+
+
+      Agents fail in **predictable ways**. Knowing them lets you design
+      around them, and "how would you make an agent reliable?" is now a
+      common interview question.
+    see: [ai.agents.agent-loop]
+
+  - id: ai.agents.failure-modes#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Errors compound
+    body: >
+      Each step an agent takes can go wrong, and one wrong step can spoil
+      every step after it.
+
+
+      If each step succeeds **95%** of the time, a **20-step** task succeeds
+      only about **36%** of the time (0.95 to the power 20 ≈ 0.36). At 99%
+      per step, it's about 82%.
+
+
+      So long tasks are fragile even with a strong model. The fixes:
+
+      - **Fewer steps**: smaller tasks, better tools that do more per call.
+
+      - **Verification** after key steps, so errors are caught early instead
+        of building on each other.
+    see: [ai.agents.planning]
+
+  - id: ai.agents.failure-modes#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The usual suspects
+    body: >
+      - **Loops**: repeating the same failing action again and again.
+
+      - **Drift**: wandering off-task, "improving" unrelated code.
+
+      - **Hallucinated tools or arguments**: calling a tool that doesn't
+        exist, or a file path it invented.
+
+      - **Context overflow**: long runs push out the original instructions.
+
+      - **Runaway cost**: many steps × large contexts = a big bill.
+
+      - **False "done"**: claiming success without checking.
+
+
+      Mitigations: **step, time and spend limits**; verification with tests;
+      **checkpoints** to roll back; clear, narrow tasks; and a human review
+      before anything ships.
+    see: [ai.agents.guardrails]
+
+  - id: ai.agents.failure-modes#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A loop, caught by a limit
+    intro: >
+      An agent is asked to fix a failing build. It has a limit of 25 steps.
+    steps:
+      - text: "It changes a config value and rebuilds. Same error."
+        state: "step 3: failing"
+      - text: "It tries the same change with a tiny variation, again and again."
+        state: "step 15: still failing"
+      - text: "Its context is now full of repeated error logs; the original goal is far back."
+        state: "context cluttered"
+      - text: "At step 25 the limit stops it and it reports what it tried."
+        state: "stopped by limit"
+      - text: "A developer reads the summary, spots a missing environment variable, and fixes it in minutes."
+        state: "fixed by human ✓"
+    takeaway: >
+      The limit turned an endless, costly loop into a short, useful report.
+
+  - id: ai.agents.failure-modes#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Coding agents** let you interrupt, rewind to a checkpoint, and set
+        turn or budget limits.
+
+      - **Teams watch cost and step counts** per task in dashboards.
+
+      - **Never trust "done"**: check the diff and run the tests yourself.
+
+      - **Break big asks** into smaller tasks you can verify one by one.
+    tools: [claude-code]
+
+  - id: ai.agents.failure-modes#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Errors **compound**: 95% per step → about 36% over 20 steps.
+
+      - Watch for **loops, drift, invented tools, false "done"**.
+
+      - Use **limits, verification and checkpoints**.
+
+      - Smaller, verifiable tasks are more reliable.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.failure-modes#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does "compounding errors" mean for agents?
+    back: >
+      Small per-step failure rates multiply over many steps: at **95%** per
+      step, a **20-step** task succeeds only about **36%** of the time.
+    deeper: >
+      Fewer steps and verification after key steps keep the overall success
+      rate up.
+    teach: ai.agents.failure-modes#02
+
+  - id: ai.agents.failure-modes#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should every agent have step, time or spend limits?
+    back: >
+      Agents can **loop** or drift indefinitely. A limit **stops runaway
+      cost** and returns control to a human.
+    deeper: >
+      A good agent reports what it tried when it hits the limit, which helps
+      the human finish the job.
+    teach: ai.agents.failure-modes#04
+
+  - id: ai.agents.failure-modes#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: When an agent says "all tests pass", you can trust that they do.
+    answer: false
+    explain: >
+      Agents can report a false "done". Check the diff and run the tests
+      yourself.
+    teach: ai.agents.failure-modes#03
+
+  - id: ai.agents.failure-modes#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An agent keeps retrying the same failing fix. Which failure mode is this?
+    options:
+      - "Drift"
+      - "A loop"
+      - "Context overflow"
+      - "Hallucinated tool"
+    answer: 1
+    explain: >
+      Repeating the same failing action is a loop. Limits and a different
+      approach break it.
+    teach: ai.agents.failure-modes#03

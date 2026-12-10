@@ -4,7 +4,7 @@
 >
 > **Keep it current:** at the end of each session, update §6 (Progress) and §7 (Next steps), add any new decisions to §2, then commit it with the rest of the work.
 >
-> Last updated: 2026-12-10, at commit `6645152`.
+> Last updated: 2026-12-10, after the agentic AI packs were completed.
 
 ---
 
@@ -186,7 +186,7 @@ cards:
 
 **Syllabus v0.5:** 541 concepts in 12 domains. 50 are brief and 491 full; 499 appear in the main feed. Tiers: 201 core · 249 important · 91 good. The tool registry has 101 tools.
 
-**Packs drafted: 203 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
+**Packs drafted: 211 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
 
 | Domain | Concepts | Drafted | Notes |
 |---|---|---|---|
@@ -194,7 +194,7 @@ cards:
 | oop | 42 | **42** ✅ | |
 | dsa | 68 | **68** ✅ | |
 | net (networks) | 44 | **44** ✅ | |
-| ai (AI for engineers) | 36 | **28** | ML 6 ✅, LLM 9 ✅, apps 7 ✅, agents 6 of 14 |
+| ai (AI for engineers) | 36 | **36** ✅ | ML 6, LLM 9, apps 7, agents 14 |
 | os | 46 | 1 | only the example pack `os.sync.semaphore` |
 | dbms | 52 | 1 | only the example pack `dbms.indexing.b-tree-index` |
 | web | 70 | 0 | |
@@ -203,7 +203,7 @@ cards:
 | apti (aptitude tab) | 24 | 0 | |
 | interview (interview tab) | 18 | 0 | |
 
-**Latest preview build:** 203 packs, 1,602 cards (`python3 -m pipeline build --include-drafts`).
+**Latest preview build:** 211 packs, 1,681 cards (`python3 -m pipeline build --include-drafts`).
 
 **Design artifact:** a design canvas of the card designs (Learn row and Review row) at https://claude.ai/artifact/LtxcMcijkWwaRn5LJ6Sdt1 (slug `a11ed661-c023-43fe-89eb-7aa4f650c536`).
 
@@ -211,48 +211,9 @@ cards:
 
 ## 7. Next steps (in order)
 
-### 7.1 Finish agentic AI: 8 packs left (`syllabus/ai.yaml`, topic `ai.agents`)
+### 7.1 Agentic AI: done
 
-Already done: `what-is-agent`, `tool-use`, `agent-loop`, `workflows-vs-agents`, `context-engineering`, `memory`. Plans for the rest (all full packs):
-
-1. **`ai.agents.planning`** — planning, task breakdown and self-correction.
-   - Content: the agent breaks the goal into steps (a to-do list) and revises the plan when results surprise it. Self-correction means checking its own work (running tests) and retrying differently after errors. Reasoning models help with this. Coding agents have a "plan mode" in which a human approves the plan before any edits.
-   - Walkthrough: a multi-step task where the agent's plan changes after a failed step.
-2. **`ai.agents.mcp`** — Model Context Protocol. Tools: `[mcp]`.
-   - The problem: N apps × M tools means custom integrations everywhere. MCP is one standard protocol.
-   - **Hosts** (Claude apps, ChatGPT, IDEs, Claude Code) run **clients** that connect to **MCP servers**, which expose **tools**, **resources** and **prompts**. The analogy is "USB-C for AI".
-   - **Transports:** local (stdio) and remote (HTTP).
-   - **History (verified):**
-     - Anthropic introduced MCP in November 2024.
-     - On 2025-12-09 it was donated to the **Agentic AI Foundation**, a directed fund under the Linux Foundation, co-founded by Anthropic, Block and OpenAI.
-     - There are more than 10,000 published MCP servers.
-   - **Security:** an MCP server is code you choose to trust. Tool descriptions can carry injected instructions, so apply least privilege.
-3. **`ai.agents.multi-agent`** — multi-agent systems and subagents. Tools: `[a2a]`.
-   - An orchestrator delegates subtasks to subagents, each with its own context window, often in parallel.
-   - Benefits: speed, an isolated (clean) context per subtask, specialisation. Costs: many more tokens, plus coordination errors.
-   - **A2A (verified):** the Agent2Agent protocol was created by Google, and the Linux Foundation project launched on 2025-06-23. It connects agents across vendors and complements MCP, which connects agents to tools.
-   - Walkthrough: a research question split across 3 subagents, then a lead agent synthesises their findings.
-4. **`ai.agents.frameworks`** — agent frameworks vs plain API calls. Tools: `[langgraph, langchain, claude-api]`.
-   - A basic loop is a few dozen lines of code.
-   - Frameworks (LangGraph, OpenAI Agents SDK, Claude Agent SDK, CrewAI) add state, persistence, retries, tracing and human-in-the-loop.
-   - The trade-off: hidden prompts and abstraction. Start simple.
-5. **`ai.agents.guardrails`** — guardrails, permissions and human-in-the-loop.
-   - Covers: permissions per tool (allow, ask or deny), sandboxing (containers, restricted files and network), human approval for irreversible actions, step and spend limits, input and output filters, audit logs.
-   - Walkthrough: a coding agent's permission setup.
-6. **`ai.agents.failure-modes`** — why agents fail.
-   - **Compounding errors:** at 95% per step, a 20-step task succeeds about 36% of the time (0.95²⁰ ≈ 0.36).
-   - Other failures: loops, drifting off-task, hallucinated tools or arguments, context overflow, runaway cost, a false "done".
-   - Mitigations: limits, verification steps, checkpoints, smaller tasks.
-7. **`ai.agents.evaluating-agents`** — evaluating and observing agents. Tools: `[opentelemetry]`.
-   - Grade **outcomes** (do the tests pass? is the end state right?), not the exact path taken.
-   - Traces record every model call and tool call. Metrics: success rate, steps, cost, time.
-   - Run several trials, because results vary between runs.
-   - Benchmarks such as SWE-bench. Tools like LangSmith and Langfuse, plus OpenTelemetry for traces.
-8. **`ai.agents.coding-agents`** — coding agents: how they work and using them responsibly. Tools: `[claude-code, github-copilot]`.
-   - How they work: the agent loop over tools to read and search files, edit, run shell and test commands, and use git, either locally or in cloud sandboxes. Examples: Claude Code, the GitHub Copilot coding agent, Cursor, OpenAI Codex.
-   - Using them well: clear tasks, CLAUDE.md or AGENTS.md for context, review every diff like a junior colleague's pull request, run the tests, watch for security problems and leaked secrets, never merge code you don't understand, keep permissions tight.
-
-Then commit, with a message like `Draft packs: agentic AI, remaining 8 (completing AI)`.
+All 14 `ai.agents` packs are drafted, so the AI domain is complete (36/36). Facts used in them (MCP history, A2A launch, compounding-error maths) were the ones verified in the earlier plan.
 
 ### 7.2 Then continue other domains
 
@@ -279,4 +240,4 @@ Then commit, with a message like `Draft packs: agentic AI, remaining 8 (completi
    - **v0.3:** hardware topics removed.
    - **v0.4:** company-grade tuning and brief/full depth.
    - **v0.5:** agentic AI topic and two LLM concepts added.
-5. **Packs drafted** in this order: cs → oop → dsa → net → ai (in progress).
+5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete).

@@ -1,0 +1,188 @@
+concept: ai.agents.coding-agents
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Claude Code documentation — docs.claude.com"
+  - "GitHub Docs — About Copilot coding agent"
+  - "agents.md — AGENTS.md format"
+  - "Jimenez et al. — SWE-bench, 2023"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.coding-agents#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your new teammate is an agent
+    body: >
+      In many teams, a developer now writes a task in a sentence, such as
+      "add pagination to the orders API, with tests", and an agent reads the
+      code, makes the change, runs the tests and opens a pull request.
+
+
+      Used well, coding agents save hours. Used carelessly, they ship bugs,
+      leak secrets and produce code nobody understands. Knowing **how they
+      work** and **how to supervise them** is now part of the job.
+    see: [ai.agents.agent-loop]
+
+  - id: ai.agents.coding-agents#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How a coding agent works
+    body: >
+      It's the **agent loop** with developer tools:
+
+      - **Read and search** files to understand the codebase.
+
+      - **Edit** files.
+
+      - **Run shell commands**: tests, builds, linters.
+
+      - **Use git**: diffs, commits, branches, pull requests.
+
+
+      It runs either **locally** in your terminal or IDE, or in a **cloud
+      sandbox** that works on a branch and opens a pull request.
+
+
+      Project context comes from files like **CLAUDE.md** or **AGENTS.md**:
+      build commands, conventions and things to avoid. The agent reads them
+      at the start of each session.
+    tools: [git, claude-code]
+
+  - id: ai.agents.coding-agents#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From task to pull request
+    intro: >
+      Task: "Add pagination to GET /orders, with tests."
+    steps:
+      - text: "It reads AGENTS.md for the test command, then searches for the orders route and similar pagination code."
+        state: "codebase explored"
+      - text: "It proposes a plan: add page and limit parameters, update the query, add tests."
+        state: "plan approved"
+      - text: "It edits 3 files and runs the tests. One fails: page 0 crashes."
+        state: "1 test failing"
+      - text: "It adds input validation, reruns the tests, and all 48 pass."
+        state: "tests pass"
+      - text: "It opens a pull request. A developer reviews the diff and asks for a maximum page size."
+        state: "human review ✓"
+    takeaway: >
+      The agent did the typing and testing; the human owned the plan and
+      the final review.
+
+  - id: ai.agents.coding-agents#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Tools you'll meet
+    body: >
+      - **Claude Code**: an agent in the terminal, IDE, desktop and web.
+
+      - **GitHub Copilot**: code completion and chat, plus a **coding agent**
+        you assign issues to; it works in the cloud and opens pull requests.
+
+      - **Cursor**: an AI-first code editor with an agent mode.
+
+      - **OpenAI Codex**: a coding agent for local and cloud tasks.
+
+
+      Most can connect to extra tools through **MCP**, and run in CI to fix
+      failing builds or review pull requests.
+    tools: [claude-code, github-copilot, github, mcp]
+
+  - id: ai.agents.coding-agents#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Using them responsibly
+    body: >
+      - **Write clear tasks** with a way to verify: "tests must pass".
+
+      - **Keep CLAUDE.md or AGENTS.md** current with commands and rules.
+
+      - **Review every diff** like a junior colleague's pull request: logic,
+        edge cases, security.
+
+      - **Run the tests yourself**; don't trust "done".
+
+      - **Watch for secrets** in code or logs, and for unknown new
+        dependencies.
+
+      - **Never merge code you don't understand.** You are still
+        accountable for it.
+
+      - **Keep permissions tight**: no auto-push to main.
+    see: [ai.agents.guardrails]
+
+  - id: ai.agents.coding-agents#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A coding agent = **agent loop + read, edit, run, git**.
+
+      - Give context in **CLAUDE.md or AGENTS.md**.
+
+      - **Review every diff** and run the tests yourself.
+
+      - You're accountable: **never merge what you don't understand**.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.coding-agents#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What tools does a typical coding agent use in its loop?
+    back: >
+      **Reading and searching** files, **editing** them, **running shell
+      commands** such as tests and builds, and **git**.
+    deeper: >
+      It runs locally in a terminal or IDE, or in a cloud sandbox that opens
+      a pull request.
+    teach: ai.agents.coding-agents#02
+
+  - id: ai.agents.coding-agents#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep a CLAUDE.md or AGENTS.md file in a repository?
+    back: >
+      The agent starts each session knowing nothing about your project. The
+      file gives it **build and test commands, conventions and rules**.
+    deeper: >
+      Keep it short and current; stale instructions mislead the agent.
+    teach: ai.agents.coding-agents#02
+
+  - id: ai.agents.coding-agents#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If an AI agent wrote the code and the tests pass, you don't need to understand it before merging.
+    answer: false
+    explain: >
+      You are accountable for what you merge. Tests miss things; review the
+      diff as you would a colleague's.
+    teach: ai.agents.coding-agents#05
+
+  - id: ai.agents.coding-agents#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In the pagination example, what did the human developer do?
+    options:
+      - "Wrote all the code"
+      - "Nothing; the agent merged it"
+      - "Approved the plan and reviewed the pull request"
+      - "Only ran the tests"
+    answer: 2
+    explain: >
+      The agent explored, edited and tested; the human approved the plan and
+      reviewed the final diff.
+    teach: ai.agents.coding-agents#03

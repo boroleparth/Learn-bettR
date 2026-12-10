@@ -1,0 +1,192 @@
+concept: ai.agents.multi-agent
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — How we built our multi-agent research system, 2025"
+  - "Anthropic — Building effective agents, 2024"
+  - "Linux Foundation — Agent2Agent (A2A) protocol project launch, June 2025"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.multi-agent#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One agent, too much to hold
+    body: >
+      Ask a single agent to compare 3 cloud databases on price, performance
+      and features. It reads dozens of pages, one after another. Its context
+      fills with half-relevant text, it slows down, and details from page 4
+      get lost by page 30.
+
+
+      A manager wouldn't do this alone. They'd hand each database to a
+      different teammate and combine the reports. **Multi-agent systems**
+      do exactly that with AI agents.
+    see: [ai.agents.context-engineering]
+
+  - id: ai.agents.multi-agent#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Orchestrator and subagents
+    body: >
+      - An **orchestrator** (lead agent) understands the goal, splits it into
+        subtasks and writes clear instructions for each.
+
+      - **Subagents** each get one subtask and their **own fresh context
+        window**. They often run **in parallel**.
+
+      - Each subagent returns a **short summary**, not everything it read.
+        The orchestrator combines the summaries into the answer.
+
+
+      Benefits:
+
+      - **Speed**: parallel work finishes sooner.
+
+      - **Clean context**: the lead sees conclusions, not clutter.
+
+      - **Specialisation**: each subagent can have its own prompt and tools.
+    see: [ai.agents.workflows-vs-agents]
+
+  - id: ai.agents.multi-agent#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The costs, and A2A
+    body: >
+      Multi-agent isn't free:
+
+      - **Tokens**: several agents each reading and thinking can use
+        **many times** more tokens than one agent.
+
+      - **Coordination errors**: vague instructions lead to duplicated work,
+        gaps, or subagents contradicting each other.
+
+      - **Harder debugging**: more agents means more traces to read.
+
+
+      Use it for wide, **parallelisable** tasks such as research, not for
+      tightly linked steps like editing one file.
+
+
+      **A2A (Agent2Agent)**, created by Google and a Linux Foundation project
+      since June 2025, is a protocol for agents from **different vendors** to
+      talk to each other. **MCP connects agents to tools; A2A connects agents
+      to agents.**
+    tools: [a2a, mcp]
+
+  - id: ai.agents.multi-agent#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Researching three databases at once
+    intro: >
+      Question: "Should our team choose PostgreSQL, MongoDB or DynamoDB?"
+    steps:
+      - text: "The lead agent plans 3 subtasks, one per database, each covering price, scaling and features."
+        state: "3 subtasks written"
+      - text: "Three subagents start in parallel, each with a fresh context and web search."
+        state: "3 agents running"
+      - text: "Each reads 10 to 15 pages and returns a summary of about 300 words."
+        state: "3 short reports"
+      - text: "The lead compares the summaries, notices a gap about backups, and sends one follow-up subtask."
+        state: "1 follow-up"
+      - text: "It writes the final comparison and recommendation."
+        state: "answer ✓"
+    takeaway: >
+      The lead never read the 40 pages; it read 4 summaries. That's the clean
+      context multi-agent systems buy, at the cost of more total tokens.
+    tools: [postgresql, mongodb, dynamodb]
+
+  - id: ai.agents.multi-agent#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Coding agents** such as Claude Code can launch **subagents** to
+        search a large codebase without filling the main context.
+
+      - **Deep research** features in AI chat apps use an orchestrator with
+        parallel searchers.
+
+      - **Frameworks** like LangGraph model agents as connected steps in a
+        graph.
+
+      - Rule of thumb: try **one agent** first. Add more only when the task
+        is wide and context or speed is the real limit.
+    tools: [claude-code, langgraph]
+
+  - id: ai.agents.multi-agent#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An **orchestrator** splits work; **subagents** do it.
+
+      - Each subagent has a **fresh context** and returns a summary.
+
+      - Gains: speed, clean context. Costs: **many more tokens**.
+
+      - **MCP**: agent to tool. **A2A**: agent to agent.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.multi-agent#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does an orchestrator–subagent system work?
+    back: >
+      A lead agent **splits the goal** into subtasks; **subagents** handle
+      them, often in parallel, each in its own context, and return summaries
+      the lead combines.
+    deeper: >
+      The lead reads conclusions, not everything the subagents read, so its
+      context stays clean.
+    teach: ai.agents.multi-agent#02
+
+  - id: ai.agents.multi-agent#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why not use multiple agents for every task?
+    back: >
+      They use **many more tokens** and add **coordination errors**. They pay
+      off only for wide, parallelisable work.
+    deeper: >
+      Tightly linked steps, like editing one file, suit a single agent
+      better.
+    teach: ai.agents.multi-agent#03
+
+  - id: ai.agents.multi-agent#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A2A and MCP are competing protocols that do the same job.
+    answer: false
+    explain: >
+      They complement each other. MCP connects agents to tools and data; A2A
+      connects agents to other agents.
+    teach: ai.agents.multi-agent#03
+
+  - id: ai.agents.multi-agent#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does each subagent usually send back to the lead agent?
+    options:
+      - "Every page it read"
+      - "Its full context window"
+      - "A short summary of its findings"
+      - "Nothing; it edits the answer directly"
+    answer: 2
+    explain: >
+      Returning short summaries keeps the lead agent's context small and
+      focused.
+    teach: ai.agents.multi-agent#04

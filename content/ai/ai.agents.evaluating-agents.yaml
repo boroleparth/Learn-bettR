@@ -1,0 +1,181 @@
+concept: ai.agents.evaluating-agents
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024"
+  - "LangSmith and Langfuse documentation — tracing and evaluation"
+  - "Jimenez et al. — SWE-bench: Can Language Models Resolve Real-World GitHub Issues?, 2023"
+  - "OpenTelemetry — Semantic conventions for generative AI"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.evaluating-agents#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"It seems better\" isn't a test"
+    body: >
+      You tweak your agent's prompt. You try three tasks by hand and they
+      look fine, so you ship. Next week, users report it now fails a whole
+      class of tasks it used to handle.
+
+
+      Agents take many steps and vary from run to run, so a few manual tries
+      prove little. Teams need **evals** to measure whether the agent works,
+      and **traces** to see why it didn't.
+    see: [ai.apps.evaluating]
+
+  - id: ai.agents.evaluating-agents#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Grade the outcome, not the path
+    body: >
+      An **eval** is a set of tasks, each with a way to check success.
+
+
+      - **Grade outcomes**: do the tests pass? Is the ticket refunded in the
+        database? Agents can reach a correct result by different routes, so
+        don't require one exact sequence of steps.
+
+      - **Run several trials** per task: the same agent may pass twice and
+        fail once. Report a success **rate**.
+
+      - **Track more than success**: number of steps, cost, time, and safety
+        problems.
+
+      - **Graders** can be code checks, an LLM judge with a clear rubric,
+        or human review.
+
+
+      Run the eval on every change to the prompt, tools or model.
+    see: [ai.apps.evaluating]
+
+  - id: ai.agents.evaluating-agents#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Traces show what happened
+    body: >
+      A **trace** records one agent run: every model call with its prompt
+      and output, every tool call with arguments and result, plus timings,
+      tokens and cost.
+
+
+      When an eval task fails, the trace shows **where**: a wrong tool
+      choice at step 4, a confusing tool error, or context that lost the
+      instructions.
+
+
+      Traces are usually built from **spans**, the same idea used to trace
+      web requests, and **OpenTelemetry** has conventions for AI spans.
+      Tools like **LangSmith** and **Langfuse** store and display them.
+    tools: [opentelemetry]
+
+  - id: ai.agents.evaluating-agents#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Checking a prompt change
+    intro: >
+      A support agent has an eval of 50 tasks. Each is run 3 times.
+    steps:
+      - text: "Baseline: 129 of 150 runs succeed, an 86% success rate, averaging 7 steps."
+        state: "baseline: 86%"
+      - text: "A new prompt is tried. Success rises to 90%, but refund tasks drop from 9 of 12 to 4 of 12."
+        state: "overall up, refunds down"
+      - text: "Traces of failed refund runs show the agent now skips the order lookup tool."
+        state: "cause found in traces"
+      - text: "The prompt is fixed to mention the lookup step, and the eval runs again."
+        state: "91%, refunds 11 of 12 ✓"
+    takeaway: >
+      The eval caught a hidden regression; the traces explained it.
+
+  - id: ai.agents.evaluating-agents#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Public benchmarks** such as SWE-bench test coding agents on real
+        GitHub issues, graded by whether the project's tests pass.
+
+      - But **your own eval**, built from your real tasks, matters more than
+        any leaderboard.
+
+      - **Observability tools**: LangSmith, Langfuse, and OpenTelemetry
+        traces sent to existing dashboards.
+
+      - **Production monitoring**: watch success, cost and step counts on
+        live traffic, and turn real failures into new eval tasks.
+    tools: [opentelemetry, github, grafana]
+
+  - id: ai.agents.evaluating-agents#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Evals** measure; **traces** explain.
+
+      - Grade the **outcome**, not the exact path.
+
+      - Run **several trials**; report a success rate.
+
+      - Track steps, cost and time, not just success.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.evaluating-agents#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does an agent trace record?
+    back: >
+      Every **model call** (prompt and output) and every **tool call**
+      (arguments and result) in one run, plus timings, tokens and cost.
+    deeper: >
+      Traces are built from spans; OpenTelemetry, LangSmith and Langfuse
+      collect and show them.
+    teach: ai.agents.evaluating-agents#03
+
+  - id: ai.agents.evaluating-agents#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why run each eval task several times?
+    back: >
+      Agents are **non-deterministic**: the same task can pass on one run and
+      fail on the next. Several trials give a reliable success rate.
+    deeper: >
+      One lucky pass can hide a task that fails a third of the time.
+    teach: ai.agents.evaluating-agents#02
+
+  - id: ai.agents.evaluating-agents#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A good agent eval checks that the agent followed the exact expected sequence of steps.
+    answer: false
+    explain: >
+      Agents can succeed by different routes. Grade the outcome, such as
+      tests passing or the right end state.
+    teach: ai.agents.evaluating-agents#02
+
+  - id: ai.agents.evaluating-agents#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Overall success rose, but refund tasks got worse. How was the cause found?
+    options:
+      - "By guessing"
+      - "By reading traces of the failed runs"
+      - "By checking a public leaderboard"
+      - "By running one task by hand"
+    answer: 1
+    explain: >
+      Traces of failing runs showed the agent skipping the order lookup
+      tool.
+    teach: ai.agents.evaluating-agents#04

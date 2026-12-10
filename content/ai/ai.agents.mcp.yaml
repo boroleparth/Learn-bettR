@@ -1,0 +1,195 @@
+concept: ai.agents.mcp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Model Context Protocol specification — modelcontextprotocol.io"
+  - "Anthropic — Introducing the Model Context Protocol, November 2024"
+  - "Linux Foundation — Agentic AI Foundation announcement, December 2025"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.mcp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Every app, every tool, custom glue
+    body: >
+      You want your AI assistant to read GitHub issues, query PostgreSQL and
+      search Slack. Each AI app would need its own integration for each
+      tool. With 5 apps and 20 tools, that's **100 custom integrations**,
+      all slightly different, all needing maintenance.
+
+
+      **MCP, the Model Context Protocol**, fixes this the way USB-C fixed
+      chargers: one standard plug. Build a tool once as an MCP server, and
+      any MCP-capable app can use it.
+    tools: [mcp]
+
+  - id: ai.agents.mcp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Hosts, clients and servers
+    body: >
+      - **Host**: the AI app you use, such as Claude Desktop, ChatGPT, an
+        IDE or Claude Code.
+
+      - **Client**: a connector inside the host; it holds **one connection
+        to one server**.
+
+      - **Server**: a small program that wraps a system, such as GitHub, a
+        database or your files, and exposes it in the standard format.
+
+
+      Servers offer three things:
+
+      - **Tools**: actions the model can call, like create_issue.
+
+      - **Resources**: data the app can read, like a file or table.
+
+      - **Prompts**: reusable templates a user can pick.
+
+
+      So the N × M problem becomes N + M: each app speaks MCP once, each
+      tool speaks MCP once.
+    tools: [mcp]
+    see: [ai.agents.tool-use]
+
+  - id: ai.agents.mcp#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Local and remote servers
+    body: >
+      MCP messages are JSON-RPC, carried over one of two **transports**:
+
+      - **stdio** (local): the host starts the server as a process on your
+        machine and talks through standard input and output. Good for
+        files, local git and dev tools.
+
+      - **HTTP** (remote): the server runs on the web, usually with OAuth
+        sign-in. Good for SaaS products like issue trackers or CRMs.
+
+
+      **History**: Anthropic introduced MCP in **November 2024**. Other AI
+      companies adopted it, and in **December 2025** it was donated to the
+      **Agentic AI Foundation**, under the Linux Foundation, co-founded by
+      Anthropic, Block and OpenAI. Over 10,000 MCP servers have been
+      published.
+    tools: [mcp]
+
+  - id: ai.agents.mcp#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Asking an agent about GitHub issues
+    intro: >
+      Claude Code has a GitHub MCP server configured. You ask: "Which open
+      bugs mention login?"
+    steps:
+      - text: "At start-up the client connects to the GitHub server and asks which tools it offers."
+        state: "tools listed"
+      - text: "The tool descriptions, including search_issues, are added to the model's context."
+        state: "model sees the tools"
+      - text: "The model calls search_issues with the query \"login\" and label \"bug\"."
+        state: "tool call sent"
+      - text: "The server calls the GitHub API with your token and returns 3 matching issues."
+        state: "3 issues returned"
+      - text: "The model summarises the 3 bugs for you."
+        state: "answer ✓"
+    takeaway: >
+      MCP is just tool use with a standard plug: the server does the real
+      work, and the model decides when to call it.
+
+  - id: ai.agents.mcp#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: MCP on the job
+    body: >
+      - **Official servers** exist for GitHub, databases, browsers,
+        filesystems and many SaaS products.
+
+      - **Writing your own** server for an internal API takes an SDK (Python,
+        TypeScript and others) and a few tool definitions.
+
+      - **Security**: a server is code you choose to trust, with your
+        credentials. Tool descriptions and results can carry **injected
+        instructions**.
+
+      - So install servers from trusted sources, give them the **least
+        privilege** they need, and require approval for risky tools.
+    tools: [mcp, github, claude-code]
+    see: [ai.apps.security-privacy]
+
+  - id: ai.agents.mcp#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - MCP is a **standard plug** between AI apps and tools.
+
+      - **Host** → **client** → **server**; servers offer tools, resources,
+        prompts.
+
+      - Transports: **stdio** locally, **HTTP** remotely.
+
+      - Treat servers as trusted code: **least privilege**.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.mcp#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three main things an MCP server can expose?
+    back: >
+      **Tools** (actions the model calls), **resources** (data the app reads)
+      and **prompts** (reusable templates).
+    deeper: >
+      A host app runs one client per server connection; the client relays
+      these to the model.
+    teach: ai.agents.mcp#02
+
+  - id: ai.agents.mcp#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a shared protocol like MCP save so much work?
+    back: >
+      Without it, every app needs custom code for every tool (N × M). With
+      it, each side implements MCP **once** (N + M).
+    deeper: >
+      Build a server for your internal API once and every MCP-capable host
+      can use it.
+    teach: ai.agents.mcp#02
+
+  - id: ai.agents.mcp#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Any published MCP server is safe to install because the protocol is standardised.
+    answer: false
+    explain: >
+      The protocol is standard; the server's code isn't vetted. It runs with
+      your credentials and can carry injected instructions.
+    teach: ai.agents.mcp#05
+
+  - id: ai.agents.mcp#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want an agent to use a git tool on your laptop. Which MCP transport fits best?
+    options:
+      - "stdio, as a local process"
+      - "Remote HTTP with OAuth"
+      - "Email"
+      - "WebRTC"
+    answer: 0
+    explain: >
+      Local servers run as a process started by the host and talk over
+      standard input and output.
+    teach: ai.agents.mcp#03

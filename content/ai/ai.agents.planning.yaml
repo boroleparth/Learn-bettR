@@ -1,0 +1,187 @@
+concept: ai.agents.planning
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Yao et al. — ReAct: Synergizing Reasoning and Acting in Language Models, 2022"
+  - "Shinn et al. — Reflexion: Language Agents with Verbal Reinforcement Learning, 2023"
+  - "Anthropic — Building effective agents, 2024"
+  - "Claude Code documentation — Plan mode"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.planning#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Big goals need a plan
+    body: >
+      Ask a new teammate to "add dark mode to the app" and a good one won't
+      start typing. They'll find where colours live, list the screens to
+      change, decide the order, and adjust when something turns out harder
+      than expected.
+
+
+      Agents face the same problem. A big goal can't be done in one model
+      call. **Planning** breaks it into steps, and **self-correction**
+      notices when a step went wrong and tries again differently.
+    see: [ai.agents.agent-loop]
+
+  - id: ai.agents.planning#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Plan, act, check, revise
+    body: >
+      - **Task breakdown**: the agent writes a short **to-do list** of
+        concrete steps, often visible to the user, and ticks them off.
+
+      - **Act**: it works on one step at a time using tools.
+
+      - **Check**: it verifies the result with real evidence, such as
+        running the tests or reading the output, not just trusting itself.
+
+      - **Revise**: when a result surprises it, it **updates the plan**:
+        adds a step, reorders, or tries another approach.
+
+
+      **Reasoning models** help because they think through steps before
+      acting. A plan is a guide, not a contract: good agents change it when
+      the facts change.
+    see: [ai.llm.reasoning-models]
+
+  - id: ai.agents.planning#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Self-correction needs real feedback
+    body: >
+      An agent asked "is your code correct?" will usually say yes. Models
+      are poor judges of their own work **without new information**.
+
+
+      Self-correction works when the agent gets **external signals**:
+
+      - a failing test or compiler error;
+
+      - an API returning an error message;
+
+      - a linter, type checker or a second "reviewer" model with fresh
+        context.
+
+
+      Each error goes back into context, and the agent tries a **different**
+      fix, not the same one again. This is why good tool errors and good
+      tests make agents far more reliable.
+    see: [ai.agents.tool-use]
+
+  - id: ai.agents.planning#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A plan that changes midway
+    intro: >
+      Goal: "Upgrade the app's date library to the new major version."
+    steps:
+      - text: "The agent plans: 1) update the package, 2) fix code that breaks, 3) run tests."
+        state: "3-step to-do list"
+      - text: "It updates the package. Running the tests shows 12 failures, all about a renamed format function."
+        state: "12 tests failing"
+      - text: "It revises the plan: add step 2a, find every call to the old function name."
+        state: "plan updated"
+      - text: "It renames 9 calls. Tests run again: 1 failure left, caused by a time-zone change."
+        state: "1 test failing"
+      - text: "It reads the library's migration guide, fixes the time-zone call, and reruns the tests."
+        state: "all tests pass ✓"
+    takeaway: >
+      The tests, not the model's confidence, told the agent when to change
+      the plan and when it was done.
+
+  - id: ai.agents.planning#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Planning in real tools
+    body: >
+      - **Coding agents** such as Claude Code show a live **to-do list** as
+        they work.
+
+      - **Plan mode**: the agent explores and proposes a plan, and a human
+        **approves it before any file is edited**. Cheap to fix a plan,
+        expensive to fix a wrong change.
+
+      - **Checkpoints** let you roll back when a step goes badly.
+
+      - On the job, ask the agent for a plan first on big tasks, and give it
+        a way to **verify**: tests, a build command, a screenshot.
+    tools: [claude-code]
+
+  - id: ai.agents.planning#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Break the goal** into a visible list of steps.
+
+      - **Check each step** with real evidence like tests.
+
+      - **Revise the plan** when results surprise you.
+
+      - Self-correction needs **external feedback**, not self-belief.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.planning#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does planning mean for an AI agent?
+    back: >
+      Breaking a big goal into a **list of concrete steps**, working through
+      them one by one, and **revising the list** when results surprise it.
+    deeper: >
+      Many coding agents show this as a live to-do list, and plan mode lets
+      a human approve the plan before edits start.
+    teach: ai.agents.planning#02
+
+  - id: ai.agents.planning#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does self-correction need external feedback?
+    back: >
+      Models judge their own work poorly. **New evidence**, such as a failing
+      test or an error message, tells the agent what actually went wrong.
+    deeper: >
+      That's why good tests and clear tool errors make agents much more
+      reliable.
+    teach: ai.agents.planning#03
+
+  - id: ai.agents.planning#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Once an agent has made a plan, it should stick to it until the end.
+    answer: false
+    explain: >
+      A plan is a guide. Good agents update it when a step fails or reveals
+      something new.
+    teach: ai.agents.planning#02
+
+  - id: ai.agents.planning#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In plan mode, when does a human step in?
+    options:
+      - "After every file edit"
+      - "Before any edits, to approve the plan"
+      - "Only when tests fail"
+      - "Never; the agent runs alone"
+    answer: 1
+    explain: >
+      Plan mode shows the proposed plan first, so a human approves or fixes
+      it before any change is made.
+    teach: ai.agents.planning#05

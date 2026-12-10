@@ -1,0 +1,177 @@
+concept: ai.agents.frameworks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024"
+  - "LangGraph documentation — langchain-ai.github.io/langgraph"
+  - "OpenAI Agents SDK documentation"
+  - "Claude Agent SDK documentation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.agents.frameworks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Do you need a framework?
+    body: >
+      Search "build an AI agent" and you'll find a dozen frameworks, each
+      promising agents in ten lines. Then you hit a bug, and the prompt the
+      model actually received is buried three layers deep in someone
+      else's code.
+
+
+      Yet an agent loop is only a few dozen lines with a plain API. Knowing
+      **what a framework adds** and **what it hides** helps you pick the
+      right tool, and explain your choice in an interview.
+    see: [ai.agents.agent-loop]
+
+  - id: ai.agents.frameworks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What frameworks add
+    body: >
+      A plain loop: call the model, run any tool calls, append results,
+      repeat until done. Real products soon need more:
+
+      - **State and persistence**: save progress, so a long task survives a
+        crash or resumes tomorrow.
+
+      - **Retries and timeouts** when an API or tool fails.
+
+      - **Human-in-the-loop**: pause for approval, then continue.
+
+      - **Tracing**: see every model and tool call.
+
+      - **Multi-agent wiring** and ready-made tool integrations.
+
+
+      Frameworks provide these so you don't rebuild them.
+    see: [ai.agents.evaluating-agents]
+
+  - id: ai.agents.frameworks#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: When a team outgrows its loop
+    intro: >
+      A team builds a support agent with a 60-line loop on a model API.
+    steps:
+      - text: "Version 1 answers questions with 3 tools. The plain loop works well and is easy to debug."
+        state: "60-line loop ✓"
+      - text: "Refunds need a manager's approval, which can take hours. The loop can't pause that long."
+        state: "need pause and resume"
+      - text: "Crashes mid-task lose all progress, and failed tool calls aren't retried."
+        state: "need persistence, retries"
+      - text: "The team moves to LangGraph: steps become graph nodes, with saved state and an approval pause."
+        state: "framework adopted"
+    takeaway: >
+      The framework earned its place by solving real problems the team
+      actually hit.
+    tools: [langgraph]
+
+  - id: ai.agents.frameworks#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Frameworks you'll meet
+    body: >
+      - **LangGraph**: agents as a graph of steps with saved state; from the
+        **LangChain** team.
+
+      - **OpenAI Agents SDK** and **Claude Agent SDK**: lightweight
+        toolkits from the model makers. The Claude Agent SDK is the engine
+        behind Claude Code.
+
+      - **CrewAI**: role-based teams of agents.
+
+      - Whatever you pick, make sure you can **see the exact prompts** and
+        trace every call. Model APIs change fast, so avoid deep lock-in.
+    tools: [langgraph, langchain, claude-api, openai-api]
+
+  - id: ai.agents.frameworks#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Plain API calls or a framework?
+    columns: [Plain API loop, Framework]
+    rows:
+      - [Setup, Write the loop yourself, Ready-made pieces]
+      - [Prompts, Fully visible, Some hidden inside]
+      - [Persistence and retries, Build it yourself, Built in]
+      - [Debugging, Your own code, "Extra layers to learn"]
+      - [Best for, "Simple agents, learning", "Long-running, complex flows"]
+    takeaway: >
+      Start simple; adopt a framework when you need what it adds, not
+      before.
+
+  - id: ai.agents.frameworks#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A basic agent loop is **a few dozen lines**.
+
+      - Frameworks add **state, retries, approvals, tracing**.
+
+      - The cost: **hidden prompts** and extra abstraction.
+
+      - **Start simple**; adopt a framework when you need it.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.agents.frameworks#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do agent frameworks typically add over a plain API loop?
+    back: >
+      **Saved state and persistence**, retries, **human approval pauses**,
+      tracing and multi-agent wiring.
+    deeper: >
+      Examples: LangGraph, OpenAI Agents SDK, Claude Agent SDK and CrewAI.
+    teach: ai.agents.frameworks#02
+
+  - id: ai.agents.frameworks#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is "start without a framework" common advice?
+    back: >
+      A plain loop keeps **every prompt visible** and is easy to debug.
+      Frameworks add layers that can hide what the model received.
+    deeper: >
+      Adopt one when you hit problems it solves, such as long pauses for
+      approval or crash recovery.
+    teach: ai.agents.frameworks#05
+
+  - id: ai.agents.frameworks#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You need a framework like LangChain to build a working AI agent.
+    answer: false
+    explain: >
+      A working agent loop is a few dozen lines with a model API.
+      Frameworks are optional helpers.
+    teach: ai.agents.frameworks#02
+
+  - id: ai.agents.frameworks#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which need most clearly justified the team's move to a framework?
+    options:
+      - "Answering simple questions"
+      - "Pausing hours for approval and resuming after crashes"
+      - "Using three tools"
+      - "Making the code shorter"
+    answer: 1
+    explain: >
+      Long pauses and crash recovery need persisted state, which a framework
+      like LangGraph provides.
+    teach: ai.agents.frameworks#03
