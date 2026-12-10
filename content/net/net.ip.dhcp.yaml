@@ -1,0 +1,152 @@
+concept: net.ip.dhcp
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 2131 — Dynamic Host Configuration Protocol"
+  - "RFC 3927 — Dynamic Configuration of IPv4 Link-Local Addresses (169.254.0.0/16)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.ip.dhcp#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who gave my laptop its address?
+    body: >
+      You open your laptop in a café, join the Wi-Fi, and within a second you
+      have an IP address, a router to send traffic through and a DNS server
+      to use. You typed none of it.
+
+
+      That's **DHCP** at work. It hands out network settings automatically,
+      in every home, office, café and cloud network. When it fails, devices
+      end up with odd addresses and "connected, no internet".
+
+  - id: net.ip.dhcp#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Automatic settings on a lease
+    body: >
+      **DHCP** (Dynamic Host Configuration Protocol) gives a joining device:
+
+      - an **IP address** and subnet mask;
+
+      - the **default gateway**, meaning the router;
+
+      - **DNS servers** to use.
+
+
+      Addresses are **leased** for a time, such as 24 hours. The device
+      renews before expiry; if it leaves, the address returns to the pool.
+
+
+      Servers usually get **reserved** or static addresses so they never
+      change. If no DHCP server answers, a device gives itself a
+      **169.254.x.x** address, a sign something is wrong.
+
+  - id: net.ip.dhcp#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Joining a network
+    intro: >
+      A laptop joins Wi-Fi with no address yet. DHCP's four messages spell
+      DORA.
+    steps:
+      - text: "Discover: the laptop broadcasts \"is there a DHCP server here?\""
+        state: "Discover"
+      - text: "Offer: the router's DHCP server offers 192.168.1.42 plus gateway and DNS."
+        state: "Offer 192.168.1.42"
+      - text: "Request: the laptop asks to take that offer."
+        state: "Request"
+      - text: "Acknowledge: the server confirms a 24-hour lease. The laptop is online."
+        state: "Ack · lease 24 h ✓"
+    takeaway: >
+      Discover, Offer, Request, Acknowledge: one broadcast and three replies
+      set up everything automatically.
+
+  - id: net.ip.dhcp#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: DHCP on the job
+    body: >
+      - **Home routers** run a DHCP server for every device.
+
+      - **Cloud providers** assign private IPs to new instances automatically
+        through DHCP, along with DNS settings.
+
+      - **Docker** gives containers addresses from a pool in a similar,
+        automatic way.
+
+      - **Troubleshooting**: a 169.254.x.x address means DHCP failed, so
+        check the network, not the app.
+    tools: [aws-ec2, docker]
+
+  - id: net.ip.dhcp#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - DHCP hands out **IP, gateway and DNS** automatically.
+
+      - Addresses are **leased** and renewed.
+
+      - **DORA**: Discover, Offer, Request, Acknowledge.
+
+      - **169.254.x.x** means DHCP failed.
+
+  # ───────────── RECALL ─────────────
+  - id: net.ip.dhcp#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does DHCP give a device that joins a network?
+    back: >
+      An **IP address**, a **default gateway** and **DNS servers**,
+      automatically and on a time-limited **lease**.
+    deeper: >
+      The device renews its lease while it stays. When it leaves, the address
+      goes back into the pool for someone else.
+    teach: net.ip.dhcp#02
+
+  - id: net.ip.dhcp#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are DHCP addresses leased rather than given permanently?
+    back: >
+      Devices come and go. Leases let **unused addresses return** to the pool
+      so a limited range can serve many visitors.
+    deeper: >
+      A café with 254 addresses can serve thousands of customers a week
+      because each lease expires after they leave.
+    teach: net.ip.dhcp#02
+
+  - id: net.ip.dhcp#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A laptop showing a 169.254.x.x address has successfully joined the network.
+    answer: false
+    explain: >
+      169.254.x.x is self-assigned when no DHCP server replies. It usually
+      means no working network connection.
+    teach: net.ip.dhcp#02
+
+  - id: net.ip.dhcp#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the first message a new device sends in DHCP?
+    options: ["Offer", "Discover", "Request", "Acknowledge"]
+    answer: 1
+    explain: >
+      With no address yet, the device broadcasts a Discover to find any DHCP
+      server on the network.
+    teach: net.ip.dhcp#03

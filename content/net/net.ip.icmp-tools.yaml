@@ -1,0 +1,149 @@
+concept: net.ip.icmp-tools
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 792 — Internet Control Message Protocol"
+  - "traceroute(8) and ping(8) manual pages"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.ip.icmp-tools#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Is it up? Where does it break?
+    body: >
+      A service seems unreachable. Before digging into code, engineers ask
+      two quick questions: can I reach the machine at all, and if not,
+      **where** along the way does traffic stop?
+
+
+      **ping** and **traceroute** answer those in seconds. Both use **ICMP**,
+      the internet's built-in messaging protocol for errors and diagnostics.
+
+  - id: net.ip.icmp-tools#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: ICMP, ping and traceroute
+    body: >
+      **ICMP** carries control messages alongside IP, such as "destination
+      unreachable" or "time exceeded".
+
+      - **ping** sends ICMP **echo requests** and times the **echo replies**:
+        it shows reachability, round-trip time and packet loss.
+
+      - **traceroute** (tracert on Windows) reveals each **router hop**. It
+        sends packets with a TTL of 1, 2, 3 and so on. Each router lowers the
+        TTL; the one that hits zero sends back "time exceeded", revealing
+        itself.
+
+
+      Many firewalls **block ICMP**, so a silent ping doesn't always mean the
+      host is down.
+
+  - id: net.ip.icmp-tools#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How traceroute finds each hop
+    intro: >
+      You run traceroute to a server three routers away.
+    steps:
+      - text: "Send a packet with TTL 1. The first router lowers it to 0, drops it and replies \"time exceeded\"."
+        state: "hop 1 found"
+      - text: "Send TTL 2. It passes router 1 and expires at router 2, which replies."
+        state: "hop 2 found"
+      - text: "Send TTL 3. Router 3 replies the same way."
+        state: "hop 3 found"
+      - text: "TTL 4 reaches the server itself, which replies. The path is complete."
+        state: "destination ✓"
+    takeaway: >
+      Raising the TTL one step at a time makes each router along the path
+      identify itself.
+
+  - id: net.ip.icmp-tools#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ping** is the first check in almost every network incident.
+
+      - **traceroute** and **mtr**, a continuous version, pinpoint which hop
+        adds latency or drops packets.
+
+      - **Cloud security groups** often block ICMP by default, so pings to a
+        new instance fail even when it's healthy.
+
+      - **TTL** also stops packets looping forever if routes are
+        misconfigured.
+    tools: [linux, aws-ec2]
+
+  - id: net.ip.icmp-tools#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **ICMP** carries network control and error messages.
+
+      - **ping**: reachability, round-trip time, packet loss.
+
+      - **traceroute**: each hop, found by increasing the **TTL**.
+
+      - Blocked ICMP ≠ host down.
+
+  # ───────────── RECALL ─────────────
+  - id: net.ip.icmp-tools#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does ping tell you?
+    back: >
+      Whether a host **replies**, the **round-trip time**, and how many
+      packets are **lost**, using ICMP echo request and reply.
+    deeper: >
+      It only tests IP-level reachability. A host can answer ping while its
+      web server is down, or ignore ping while its website works.
+    teach: net.ip.icmp-tools#02
+
+  - id: net.ip.icmp-tools#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does traceroute send packets with increasing TTL values?
+    back: >
+      Each router lowers the TTL; the one where it reaches zero replies with
+      "time exceeded", **revealing itself**. Raising the TTL maps one hop at a
+      time.
+    deeper: >
+      The time to each reply also shows where latency builds up along the
+      path.
+    teach: net.ip.icmp-tools#03
+
+  - id: net.ip.icmp-tools#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If a server doesn't answer ping, it must be offline.
+    answer: false
+    explain: >
+      Many firewalls and cloud security groups block ICMP. The server may be
+      fine; test its real port instead.
+    teach: net.ip.icmp-tools#02
+
+  - id: net.ip.icmp-tools#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Pages load slowly, and you want to see which router along the path adds delay. Which tool fits?
+    options: ["ping", "traceroute", "DHCP", "ARP"]
+    answer: 1
+    explain: >
+      traceroute times each hop, showing where latency jumps. ping only gives
+      the total round trip.
+    teach: net.ip.icmp-tools#04

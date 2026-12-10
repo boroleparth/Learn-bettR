@@ -1,0 +1,155 @@
+concept: net.ip.ipv4
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 791 — Internet Protocol"
+  - "IANA — IPv4 Address Space Registry and exhaustion (2011)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.ip.ipv4#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Four numbers that find any machine
+    body: >
+      Every config file, firewall rule and log line you'll read is full of
+      addresses like 10.0.3.17 or 142.250.72.46. They identify machines, and
+      routers use them to forward every packet on the internet.
+
+
+      Reading them fluently, and knowing why there aren't enough of them, is
+      basic working knowledge for anyone touching servers, cloud networks or
+      backend logs.
+
+  - id: net.ip.ipv4#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: 32 bits in dotted decimal
+    body: >
+      An **IPv4 address** is **32 bits**, written as four numbers from **0 to
+      255** separated by dots. Each number is one **octet** (8 bits).
+
+      - That gives about **4.3 billion** addresses in total.
+
+      - An address has a **network part** and a **host part**. Machines on
+        the same network share the network part.
+
+      - Special ranges: **127.0.0.1** is localhost, your own machine; private
+        ranges like **10.x.x.x** and **192.168.x.x** are for internal
+        networks.
+
+
+      The world ran out of new IPv4 blocks around 2011, which drove NAT and
+      IPv6.
+
+  - id: net.ip.ipv4#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Reading 192.168.1.10
+    intro: >
+      Break down a typical home address.
+    steps:
+      - text: "Four octets: 192, 168, 1 and 10. Each fits in 8 bits, so each is 0 to 255."
+        state: "192 · 168 · 1 · 10"
+      - text: "In binary, 192 is 11000000. All four octets together make 32 bits."
+        state: "32 bits total"
+      - text: "On a typical home network the first three octets, 192.168.1, are the network part."
+        state: "network: 192.168.1"
+      - text: "The last octet, 10, picks this device out of up to 254 hosts on that network."
+        state: "host: 10"
+    takeaway: >
+      Devices sharing the network part are on the same local network and talk
+      directly; anything else goes through a router.
+
+  - id: net.ip.ipv4#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: IPv4 on the job
+    body: >
+      - **localhost**, 127.0.0.1, is where your dev server runs.
+
+      - **0.0.0.0** in a server config means "listen on every interface",
+        which is why Docker containers often bind to it.
+
+      - **Cloud VPCs** on AWS use private IPv4 ranges like 10.0.0.0/16.
+
+      - **Logs and rate limiters** identify clients by IP.
+
+      - Public IPv4 addresses now **cost money** on AWS because they're
+        scarce.
+    tools: [aws, docker]
+
+  - id: net.ip.ipv4#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - IPv4: **32 bits**, four octets of **0–255**.
+
+      - About **4.3 billion** addresses, effectively used up.
+
+      - **Network part + host part**.
+
+      - 127.0.0.1 is localhost; 0.0.0.0 means all interfaces.
+
+  # ───────────── RECALL ─────────────
+  - id: net.ip.ipv4#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does an IPv4 address consist of?
+    back: >
+      **32 bits**, written as four octets from 0 to 255, such as
+      192.168.1.10, split into a **network part** and a **host part**.
+    deeper: >
+      Devices with the same network part are on one local network. The host
+      part identifies the individual machine within it.
+    teach: net.ip.ipv4#02
+
+  - id: net.ip.ipv4#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why did the world run short of IPv4 addresses?
+    back: >
+      32 bits gives only about **4.3 billion** addresses, fewer than the
+      number of devices now online.
+    deeper: >
+      The last free blocks were handed out around 2011. NAT stretched the
+      supply by letting many devices share one public address, and IPv6 is
+      the long-term fix.
+    teach: net.ip.ipv4#02
+
+  - id: net.ip.ipv4#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: 192.168.1.300 is a valid IPv4 address.
+    answer: false
+    explain: >
+      Each octet is 8 bits, so it can only be 0 to 255. 300 doesn't fit.
+    teach: net.ip.ipv4#03
+
+  - id: net.ip.ipv4#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your dev server listens on 127.0.0.1. Who can connect to it?
+    options:
+      - "Anyone on the internet"
+      - "Only programs on the same machine"
+      - "Anyone on your Wi-Fi network"
+      - "Only other servers in your cloud account"
+    answer: 1
+    explain: >
+      127.0.0.1 is localhost. To accept outside connections, a server must
+      listen on 0.0.0.0 or a real interface address.
+    teach: net.ip.ipv4#04

@@ -1,0 +1,156 @@
+concept: net.ip.routing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., ch. 4–5 (Network layer)"
+  - "RFC 4271 — A Border Gateway Protocol 4 (BGP-4)"
+  - "Meta Engineering — More details about the October 4 outage (2021)"
+  - "AWS documentation — VPC route tables"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.ip.routing#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: How a packet finds its way
+    body: >
+      In October 2021, Facebook, Instagram and WhatsApp vanished from the
+      internet for about six hours. The servers were running fine. A
+      configuration change had withdrawn the **routes** that told the rest of
+      the internet how to reach them.
+
+
+      Every packet depends on routers knowing where to send it next. Knowing
+      how that works explains cloud route tables, "no route to host" errors
+      and outages like that one.
+
+  - id: net.ip.routing#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Routing tables and the default gateway
+    body: >
+      A **routing table** lists destination ranges (CIDRs) and where to send
+      matching packets next.
+
+      - **Longest prefix match**: if several entries match, the **most
+        specific** one wins. A /24 beats a /16.
+
+      - **Default route**, 0.0.0.0/0: used when nothing else matches. It
+        points to the **default gateway**, usually your router.
+
+
+      Each router only decides the **next hop**, not the whole path. Between
+      the internet's big networks, **BGP** spreads which address ranges each
+      network can reach.
+
+  - id: net.ip.routing#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Reading a cloud route table
+    intro: >
+      A subnet's routes: 10.0.0.0/16 → local, 10.0.5.0/24 → VPN, 0.0.0.0/0 →
+      internet gateway.
+    steps:
+      - text: "A packet for 10.0.2.8 matches 10.0.0.0/16 and the default. /16 is more specific: deliver locally."
+        state: "10.0.2.8 → local"
+      - text: "A packet for 10.0.5.9 matches all three. /24 is the most specific: send to the VPN."
+        state: "10.0.5.9 → VPN"
+      - text: "A packet for 8.8.8.8 only matches 0.0.0.0/0: send to the internet gateway."
+        state: "8.8.8.8 → internet"
+      - text: "Delete the default route, and that subnet can no longer reach the internet."
+        state: "no route ✗"
+    takeaway: >
+      The most specific matching entry decides, and the default route catches
+      everything else.
+
+  - id: net.ip.routing#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Routing on the job
+    body: >
+      - **AWS route tables** decide whether a subnet is public, by routing to
+        an internet gateway, or private, by routing through a NAT gateway.
+
+      - **BGP** connects internet providers and clouds; misconfigured BGP has
+        caused major outages.
+
+      - **Kubernetes and Docker** add routes so containers on different hosts
+        can reach each other.
+
+      - **"No route to host"** errors usually mean a missing route or a
+        firewall.
+    tools: [aws, kubernetes]
+
+  - id: net.ip.routing#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **routing table** maps destination ranges to a next hop.
+
+      - **Longest prefix match**: the most specific route wins.
+
+      - **0.0.0.0/0** is the default route to the **gateway**.
+
+      - **BGP** shares routes between the internet's networks.
+
+  # ───────────── RECALL ─────────────
+  - id: net.ip.routing#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a default gateway?
+    back: >
+      The router a device sends packets to when no more specific route
+      matches, using the default route **0.0.0.0/0**.
+    deeper: >
+      On a home network it's your router. In a cloud subnet it's often an
+      internet gateway or a NAT gateway.
+    teach: net.ip.routing#02
+
+  - id: net.ip.routing#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a router only decide the next hop, not the whole path?
+    back: >
+      No router knows the whole internet's layout. Each one just forwards
+      packets **one step closer**, using its own table.
+    deeper: >
+      This keeps routing scalable and lets paths adapt when links fail. BGP
+      spreads reachability between networks so each table stays current.
+    teach: net.ip.routing#02
+
+  - id: net.ip.routing#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: When several routes match a destination, the router picks the first one listed.
+    answer: false
+    explain: >
+      Routers use **longest prefix match**: the most specific route, the one
+      with the biggest /number, wins, whatever the order.
+    teach: net.ip.routing#03
+
+  - id: net.ip.routing#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Routes exist for 10.0.0.0/16 and 10.0.5.0/24. Where does a packet for 10.0.5.20 go?
+    options:
+      - "The 10.0.0.0/16 route"
+      - "The 10.0.5.0/24 route"
+      - "The default route"
+      - "It's dropped"
+    answer: 1
+    explain: >
+      Both match, but /24 is more specific, so it wins.
+    teach: net.ip.routing#03

@@ -1,0 +1,153 @@
+concept: net.ip.mac-vs-ip
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "IEEE 802 — MAC address format (EUI-48)"
+  - "RFC 826 — An Ethernet Address Resolution Protocol (ARP)"
+  - "Kurose & Ross — Computer Networking: A Top-Down Approach, 8th ed., §6.4"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.ip.mac-vs-ip#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why two addresses?
+    body: >
+      Your laptop has two addresses at once. One looks like 3c:22:fb:9a:10:4e
+      and stays with the network hardware. The other looks like 192.168.1.23
+      and changes when you move from home to a café.
+
+
+      It seems redundant, but each solves a different problem: one gets data
+      across the **room**, the other across the **world**. Mixing them up is
+      a classic interview slip.
+
+  - id: net.ip.mac-vs-ip#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Local delivery vs global delivery
+    body: >
+      - **MAC address**: a 48-bit **hardware** identifier for a network
+        interface, written in hex. Used at **layer 2** to deliver frames
+        **within one local network**. Switches use it.
+
+      - **IP address**: a **logical** address assigned by the network you
+        join. Used at **layer 3** to route packets **across networks**.
+        Routers use it.
+
+
+      **ARP** links them: on a local network, a device broadcasts "who has IP
+      192.168.1.1?" and the owner replies with its MAC.
+
+
+      Modern phones and laptops often **randomise** their MAC per Wi-Fi
+      network for privacy.
+
+  - id: net.ip.mac-vs-ip#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Sending to a website across the world
+    intro: >
+      Your laptop, 192.168.1.23, sends a packet to a web server on another
+      continent.
+    steps:
+      - text: "The server is outside your network, so the packet must go to your router first."
+        state: "next hop: router"
+      - text: "ARP asks for the router's MAC. The router replies with its address."
+        state: "router MAC learned"
+      - text: "The frame goes to the router's MAC, but the IP packet inside is addressed to the server."
+        state: "MAC: router · IP: server"
+      - text: "Each router along the way re-frames it with new MACs. The destination IP never changes."
+        state: "IP end to end ✓"
+    takeaway: >
+      MAC addresses carry data one hop at a time; the IP address carries it
+      all the way.
+
+  - id: net.ip.mac-vs-ip#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll meet each
+    body: >
+      - **Cloud servers** have private and public IPs you configure; their
+        virtual interfaces also have MACs you rarely touch.
+
+      - **Wi-Fi networks** sometimes allow-list device MACs, which MAC
+        randomisation can break.
+
+      - **DHCP servers** hand out IPs, often remembering devices by MAC.
+
+      - **Wireshark** shows both in every captured frame.
+    tools: [wireshark, aws-ec2]
+
+  - id: net.ip.mac-vs-ip#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **MAC**: hardware address, layer 2, **one local network**.
+
+      - **IP**: logical address, layer 3, **across networks**.
+
+      - **ARP** finds the MAC for a local IP.
+
+      - MACs change every hop; the IP stays end to end.
+
+  # ───────────── RECALL ─────────────
+  - id: net.ip.mac-vs-ip#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a MAC address and an IP address?
+    back: >
+      A **MAC** identifies a network interface for delivery **within one
+      local network**. An **IP** address is assigned by the network and used
+      to route **between networks**.
+    deeper: >
+      Switches forward frames by MAC at layer 2. Routers forward packets by IP
+      at layer 3. ARP translates between the two locally.
+    teach: net.ip.mac-vs-ip#02
+
+  - id: net.ip.mac-vs-ip#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can't the internet route by MAC address alone?
+    back: >
+      MAC addresses don't reveal **where** a device is. IP addresses are
+      grouped by network, so routers can forward whole ranges at once.
+    deeper: >
+      A router stores a few hundred thousand IP prefixes, not billions of
+      individual hardware addresses, which is what makes global routing
+      possible.
+    teach: net.ip.mac-vs-ip#02
+
+  - id: net.ip.mac-vs-ip#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A device's MAC address is always fixed and can never change.
+    answer: false
+    explain: >
+      Many phones and laptops randomise their MAC per Wi-Fi network for
+      privacy, and it can also be changed in software.
+    teach: net.ip.mac-vs-ip#02
+
+  - id: net.ip.mac-vs-ip#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which protocol finds the MAC address that belongs to an IP on the local network?
+    options: ["DNS", "DHCP", "ARP", "ICMP"]
+    answer: 2
+    explain: >
+      ARP broadcasts "who has this IP?" and the owner replies with its MAC.
+      DNS maps names to IPs instead.
+    teach: net.ip.mac-vs-ip#02

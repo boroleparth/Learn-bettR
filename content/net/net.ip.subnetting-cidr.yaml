@@ -1,0 +1,157 @@
+concept: net.ip.subnetting-cidr
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 4632 — Classless Inter-domain Routing (CIDR)"
+  - "AWS documentation — VPC CIDR blocks and subnet sizing (5 reserved addresses per subnet)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.ip.subnetting-cidr#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: What does /24 mean?
+    body: >
+      You create a network on AWS and the console asks for a "CIDR block",
+      suggesting 10.0.0.0/16. Then it asks for subnets like 10.0.1.0/24.
+      Security group rules say 0.0.0.0/0. Every cloud setup speaks this
+      notation.
+
+
+      **CIDR** is a compact way to write a **range** of IP addresses. Once
+      you can read the number after the slash, network configs stop looking
+      like magic.
+    tools: [aws]
+
+  - id: net.ip.subnetting-cidr#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The slash counts fixed bits
+    body: >
+      In **10.0.1.0/24**, the **/24** means the first **24 bits** are the
+      fixed **network part**. The remaining **8 bits** vary, giving **2⁸ =
+      256** addresses: 10.0.1.0 to 10.0.1.255.
+
+      - Smaller number after the slash = **bigger** range. /16 gives 65,536
+        addresses; /28 gives 16.
+
+      - **0.0.0.0/0** fixes no bits: it means **every** IPv4 address.
+
+      - **/32** is exactly one address.
+
+
+      **Subnetting** splits a big range into smaller ones, such as public
+      and private subnets in a cloud network.
+
+  - id: net.ip.subnetting-cidr#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Planning a cloud network
+    intro: >
+      You get 10.0.0.0/16 for a new AWS network and need separate public and
+      private subnets.
+    steps:
+      - text: "/16 leaves 16 bits for hosts: 65,536 addresses, from 10.0.0.0 to 10.0.255.255."
+        state: "VPC: 65,536 addresses"
+      - text: "Carve /24 subnets: 10.0.1.0/24 for public servers, 10.0.2.0/24 for databases."
+        state: "2 × 256 addresses"
+      - text: "AWS reserves 5 addresses in each subnet, so each /24 has 251 usable."
+        state: "251 usable each"
+      - text: "Make sure subnets never overlap, or routing becomes ambiguous."
+        state: "no overlaps ✓"
+    takeaway: >
+      Pick a big range for the whole network, then slice it into
+      non-overlapping subnets sized for each purpose.
+
+  - id: net.ip.subnetting-cidr#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: CIDR on the job
+    body: >
+      - **Cloud networks** on AWS, GCP and Azure are defined as CIDR blocks.
+
+      - **Security groups and firewalls** allow ranges, such as an office
+        203.0.113.0/24, or 0.0.0.0/0 for everyone.
+
+      - **Kubernetes** assigns pod and service IP ranges as CIDRs.
+
+      - **Overlapping ranges** are a common pain when connecting two company
+        networks or a VPN.
+
+      - Terraform configs are full of cidr_block settings.
+    tools: [aws, kubernetes, terraform]
+
+  - id: net.ip.subnetting-cidr#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **/n** = first n bits fixed; addresses = **2^(32 − n)**.
+
+      - /24 → 256, /16 → 65,536, /32 → one address.
+
+      - **0.0.0.0/0** means everything.
+
+      - Subnets split a range; they must **not overlap**.
+
+  # ───────────── RECALL ─────────────
+  - id: net.ip.subnetting-cidr#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the /24 in 10.0.1.0/24 mean?
+    back: >
+      The first **24 bits** are the fixed network part, leaving 8 bits for
+      hosts: **256 addresses**, from 10.0.1.0 to 10.0.1.255.
+    deeper: >
+      In general, /n leaves 32 − n host bits, so the range holds 2 to the
+      power of (32 − n) addresses.
+    teach: net.ip.subnetting-cidr#02
+
+  - id: net.ip.subnetting-cidr#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must subnets in the same network not overlap?
+    back: >
+      If two subnets contain the same address, routers can't tell **which
+      one** a packet belongs to, so traffic goes to the wrong place.
+    deeper: >
+      The same problem bites when connecting two company networks or adding a
+      VPN: plan ranges so they'll never collide.
+    teach: net.ip.subnetting-cidr#03
+
+  - id: net.ip.subnetting-cidr#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A /28 range contains more addresses than a /24.
+    answer: false
+    explain: >
+      A bigger number after the slash fixes more bits, leaving fewer for
+      hosts. /28 has 16 addresses; /24 has 256.
+    teach: net.ip.subnetting-cidr#02
+
+  - id: net.ip.subnetting-cidr#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A security group allows inbound traffic from 0.0.0.0/0 on port 22. What does that mean?
+    options:
+      - "Only localhost can connect"
+      - "Anyone on the internet can try to connect over SSH"
+      - "No one can connect"
+      - "Only the private network can connect"
+    answer: 1
+    explain: >
+      0.0.0.0/0 matches every IPv4 address. Opening SSH to everyone is a
+      common security mistake.
+    teach: net.ip.subnetting-cidr#04

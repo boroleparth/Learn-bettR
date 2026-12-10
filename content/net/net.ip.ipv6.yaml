@@ -1,0 +1,150 @@
+concept: net.ip.ipv6
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 8200 — Internet Protocol, Version 6 (IPv6) Specification"
+  - "RFC 5952 — A Recommendation for IPv6 Address Text Representation"
+  - "Google — IPv6 adoption statistics"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.ip.ipv6#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: An address for every grain of sand
+    body: >
+      IPv4's 4.3 billion addresses ran out, and NAT has been holding things
+      together ever since. Billions of phones, sensors and cloud servers need
+      addresses, and NAT makes direct connections awkward.
+
+
+      **IPv6** fixes the shortage for good. You'll see its long hex addresses
+      in logs, DNS records and cloud consoles, and many mobile networks
+      already run mainly on it.
+
+  - id: net.ip.ipv6#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: 128 bits, written in hex
+    body: >
+      An **IPv6 address** is **128 bits**, about 3.4 × 10³⁸ addresses: enough
+      to give every device a **globally unique** address, with no NAT needed.
+
+      - Written as **eight groups** of four hex digits, separated by colons:
+        2001:0db8:0000:0000:0000:0000:0000:0001.
+
+      - **Shortening**: drop leading zeros in each group, and replace **one**
+        run of all-zero groups with "::". That address becomes 2001:db8::1.
+
+      - **::1** is localhost.
+
+
+      IPv4 and IPv6 don't talk directly, so most systems run **both**: this
+      is called **dual-stack**.
+
+  - id: net.ip.ipv6#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Shortening an IPv6 address
+    intro: >
+      Shorten fe80:0000:0000:0000:0204:61ff:fe9d:f156.
+    steps:
+      - text: "Drop leading zeros in each group: 0000 becomes 0, and 0204 becomes 204."
+        state: "fe80:0:0:0:204:61ff:fe9d:f156"
+      - text: "Find the longest run of zero groups: three in a row after fe80."
+        state: "zeros: groups 2–4"
+      - text: "Replace that run with a double colon."
+        state: "fe80::204:61ff:fe9d:f156"
+      - text: "Only one :: is allowed, or the number of missing groups would be ambiguous."
+        state: "one :: only ✓"
+    takeaway: >
+      Leading zeros go, and one run of zero groups collapses to "::".
+
+  - id: net.ip.ipv6#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: IPv6 on the job
+    body: >
+      - **DNS AAAA records** map names to IPv6 addresses.
+
+      - **Mobile carriers** run large IPv6 networks, and roughly half of
+        Google's users reach it over IPv6.
+
+      - **Cloud providers** offer IPv6 subnets, partly because public IPv4
+        now costs extra.
+
+      - **Bugs**: code that stores IPs in a 15-character field, or splits on
+        dots, breaks on IPv6.
+    tools: [aws]
+    see: [net.app.dns-records]
+
+  - id: net.ip.ipv6#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - IPv6: **128 bits**, practically unlimited addresses.
+
+      - Eight hex groups; drop leading zeros; one **::** for zeros.
+
+      - Unique addresses for all, so **no NAT needed**.
+
+      - Runs alongside IPv4 as **dual-stack**; ::1 is localhost.
+
+  # ───────────── RECALL ─────────────
+  - id: net.ip.ipv6#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How big is an IPv6 address, and how is it written?
+    back: >
+      **128 bits**, written as eight groups of four hex digits separated by
+      colons, such as 2001:db8::1 in shortened form.
+    deeper: >
+      That's about 3.4 × 10³⁸ addresses, compared with IPv4's 4.3 billion, so
+      every device can have its own public address.
+    teach: net.ip.ipv6#02
+
+  - id: net.ip.ipv6#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why was IPv6 created?
+    back: >
+      IPv4's 32-bit space, about 4.3 billion addresses, **ran out**. IPv6's
+      128 bits give every device a unique address without relying on NAT.
+    deeper: >
+      NAT kept IPv4 alive but complicates peer-to-peer connections and adds
+      state to routers. IPv6 restores direct end-to-end addressing.
+    teach: net.ip.ipv6#01
+
+  - id: net.ip.ipv6#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An IPv6 address may contain "::" more than once to shorten it further.
+    answer: false
+    explain: >
+      Only one "::" is allowed. With two, you couldn't tell how many zero
+      groups each one stands for.
+    teach: net.ip.ipv6#03
+
+  - id: net.ip.ipv6#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the IPv6 localhost address?
+    options: ["127.0.0.1", "::1", "fe80::", "0.0.0.0"]
+    answer: 1
+    explain: >
+      ::1 is IPv6 loopback, shorthand for seven zero groups followed by 1.
+      127.0.0.1 is its IPv4 equivalent.
+    teach: net.ip.ipv6#02

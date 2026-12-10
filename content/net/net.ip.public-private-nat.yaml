@@ -1,0 +1,158 @@
+concept: net.ip.public-private-nat
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "RFC 1918 — Address Allocation for Private Internets"
+  - "RFC 3022 — Traditional IP Network Address Translator (NAT)"
+  - "AWS documentation — NAT gateways"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: net.ip.public-private-nat#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Millions of homes, all 192.168.1.x
+    body: >
+      Your laptop's address is probably 192.168.1.something. So is your
+      neighbour's, and so are millions of others. Yet websites send replies
+      to the right one every time.
+
+
+      The trick is that those are **private** addresses, valid only inside
+      each home. A router translates them to one **public** address on the
+      way out. This translation, **NAT**, is how the internet survived the
+      IPv4 shortage, and it shapes how cloud servers reach the internet.
+
+  - id: net.ip.public-private-nat#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Private inside, public outside
+    body: >
+      **Private ranges** are reserved for internal networks and never routed
+      on the internet:
+
+      - **10.0.0.0/8**, **172.16.0.0/12**, **192.168.0.0/16**.
+
+
+      **Public** addresses are globally unique and reachable from the
+      internet.
+
+
+      **NAT** (network address translation) lets many private devices share
+      one public IP. The router rewrites each outgoing packet's source to its
+      public IP and a port, remembers the mapping, and translates replies
+      back.
+
+
+      Side effect: outsiders **can't start** connections to devices behind
+      NAT unless a port is forwarded.
+
+  - id: net.ip.public-private-nat#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A request through NAT
+    intro: >
+      Your laptop, 192.168.1.23, opens a website. Your router's public IP is
+      203.0.113.5.
+    steps:
+      - text: "The laptop sends from 192.168.1.23 port 51000 to the website."
+        state: "src 192.168.1.23:51000"
+      - text: "The router rewrites the source to 203.0.113.5 port 62001 and records the mapping."
+        state: "src 203.0.113.5:62001"
+      - text: "The website replies to 203.0.113.5:62001, the only address it ever saw."
+        state: "reply to public IP"
+      - text: "The router looks up 62001 in its table and forwards the reply to the laptop."
+        state: "→ 192.168.1.23 ✓"
+    takeaway: >
+      The NAT table maps each outgoing connection to a unique public port, so
+      replies find their way back.
+
+  - id: net.ip.public-private-nat#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: NAT on the job
+    body: >
+      - **Cloud networks**: servers in private subnets reach the internet for
+        updates through an **AWS NAT gateway**, while staying unreachable
+        from outside.
+
+      - **Home routers** NAT every device; hosting a game server needs **port
+        forwarding**.
+
+      - **Mobile carriers** often use carrier-grade NAT, sharing one public IP
+        among many customers.
+
+      - **Video calls and peer-to-peer apps** need tricks like STUN to connect
+        through NAT.
+    tools: [aws]
+
+  - id: net.ip.public-private-nat#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Private: **10/8, 172.16/12, 192.168/16**; not internet-routable.
+
+      - **NAT** shares one public IP among many private devices.
+
+      - The router tracks a **table** to send replies back.
+
+      - Outsiders can't initiate connections in without **port forwarding**.
+
+  # ───────────── RECALL ─────────────
+  - id: net.ip.public-private-nat#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does NAT do?
+    back: >
+      It rewrites private source addresses to a **shared public IP** on the
+      way out, and translates replies back to the right private device.
+    deeper: >
+      The router keeps a table mapping each connection to a public port.
+      That's how one public IP can serve a whole home or office.
+    teach: net.ip.public-private-nat#02
+
+  - id: net.ip.public-private-nat#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do cloud architects put databases in private subnets?
+    back: >
+      Private addresses **can't be reached** from the internet, so the
+      database is shielded from direct attacks.
+    deeper: >
+      If those servers need outbound access, for updates for example, a NAT
+      gateway lets them connect out without allowing anyone in.
+    teach: net.ip.public-private-nat#04
+
+  - id: net.ip.public-private-nat#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Anyone on the internet can connect directly to 192.168.1.23.
+    answer: false
+    explain: >
+      192.168.x.x is a private range, never routed on the internet. Outsiders
+      can only reach it through the router's NAT or port forwarding.
+    teach: net.ip.public-private-nat#02
+
+  - id: net.ip.public-private-nat#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which of these is a private IP address?
+    options: ["8.8.8.8", "10.4.2.7", "142.250.72.46", "203.0.113.5"]
+    answer: 1
+    explain: >
+      10.0.0.0/8 is a private range. The others are public, or reserved for
+      documentation in the case of 203.0.113.x.
+    teach: net.ip.public-private-nat#02
