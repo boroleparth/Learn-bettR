@@ -1,0 +1,59 @@
+concept: dsa.recursion.recursion-cost
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Python documentation — sys.getrecursionlimit (default 1000) and RecursionError"
+  - "Java SE documentation — java -Xss (thread stack size) and StackOverflowError"
+  - "Scala documentation — scala.annotation.tailrec"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.recursion.recursion-cost#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Every call costs a stack frame
+    body: >
+      Each recursive call adds a **frame** to the call stack, and the stack
+      is limited. Very deep recursion causes a **stack overflow**: a
+      RecursionError in Python, whose default limit is 1,000 calls, or a
+      StackOverflowError in Java.
+
+
+      A **tail call** is a recursive call that's the very last thing a
+      function does. Some languages reuse the frame for it, called tail-call
+      optimisation, but **Java and Python don't**.
+
+
+      If input can be deep, such as a long linked list or a degenerate tree,
+      rewrite the recursion as a **loop**, with your own stack if needed.
+    tools: [python, java]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.recursion.recursion-cost#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Why can deep recursion crash a program?
+    back: >
+      Each call adds a frame to the **call stack**, which has limited space.
+      Too many nested calls exhaust it: a stack overflow.
+    deeper: >
+      Python stops at about 1,000 levels by default; Java's limit depends on
+      the thread's stack size. Converting recursion to a loop with an
+      explicit stack removes the limit.
+    teach: dsa.recursion.recursion-cost#01
+
+  - id: dsa.recursion.recursion-cost#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Python optimises tail calls, so deep tail recursion is safe in Python.
+    answer: false
+    explain: >
+      Python **doesn't** do tail-call optimisation, and neither does Java.
+      Deep recursion still hits the limit; use a loop instead.
+    teach: dsa.recursion.recursion-cost#01

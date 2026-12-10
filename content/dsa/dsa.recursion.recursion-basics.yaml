@@ -1,0 +1,65 @@
+concept: dsa.recursion.recursion-basics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Abelson & Sussman — Structure and Interpretation of Computer Programs, 2nd ed., §1.2"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §1.1 (Recursion)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.recursion.recursion-basics#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A function that calls itself
+    body: >
+      **Recursion** solves a problem by calling the same function on a
+      **smaller version** of it. Every recursive function needs:
+
+      - a **base case**: the smallest version, answered directly, which stops
+        the calls;
+
+      - a **recursive case**: shrink the problem and call itself, moving
+        towards the base case.
+
+
+      Example: a folder's total size is the size of its own files plus the
+      total size of each subfolder; an empty folder is the base case.
+
+
+      Recursion fits naturally shaped data: folders, JSON, trees, and
+      organisation charts.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.recursion.recursion-basics#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What two parts does every recursive function need?
+    back: >
+      A **base case** that's answered directly and stops the recursion, and a
+      **recursive case** that calls the function on a smaller problem.
+    deeper: >
+      Each recursive call must move closer to the base case. If it doesn't,
+      or the base case is missing, the calls never stop until the stack
+      overflows.
+    teach: dsa.recursion.recursion-basics#01
+
+  - id: dsa.recursion.recursion-basics#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A recursive function crashes with a stack overflow on every input. What's the most likely bug?
+    options:
+      - "It uses too many variables"
+      - "It has no base case, or never reaches it"
+      - "It returns a value"
+      - "It's called from a loop"
+    answer: 1
+    explain: >
+      Without a reachable base case, the function keeps calling itself until
+      the call stack runs out of space.
+    teach: dsa.recursion.recursion-basics#01

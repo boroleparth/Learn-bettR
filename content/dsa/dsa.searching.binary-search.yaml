@@ -1,0 +1,64 @@
+concept: dsa.searching.binary-search
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Knuth — The Art of Computer Programming, vol. 3, §6.2.1"
+  - "Bloch — Extra, Extra: Read All About It: Nearly All Binary Searches and Mergesorts are Broken (Google Research blog, 2006)"
+  - "Python documentation — bisect module; Java SE API docs — Arrays.binarySearch"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.searching.binary-search#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Halve the search every step
+    body: >
+      **Binary search** finds an item in **sorted** data by checking the
+      middle. If the target is smaller, discard the right half; if bigger,
+      the left. Each step halves what's left, so it takes **O(log n)**: about
+      30 steps for a billion items.
+
+
+      It's famously easy to get subtly wrong: off-by-one errors at the edges,
+      and computing the middle as low + high, which can overflow fixed-size
+      integers. That overflow bug sat in Java's own library for years.
+
+
+      In practice use the built-ins: Python's **bisect**, Java's
+      **Arrays.binarySearch**.
+    tools: [python, java]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.searching.binary-search#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does binary search work, and what does it require?
+    back: >
+      It checks the middle of **sorted** data and discards the half that
+      can't contain the target, repeating until found: **O(log n)**.
+    deeper: >
+      On unsorted data it gives wrong answers, because discarding a half is
+      only safe when order is guaranteed. Sorting first costs O(n log n),
+      worth it only for many searches.
+    teach: dsa.searching.binary-search#01
+
+  - id: dsa.searching.binary-search#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Binary search for 23 in 3, 8, 15, 23, 42, 57, 81. The middle is 23 at the first check. What if the target were 50?
+    options:
+      - "Search the left half: 3, 8, 15"
+      - "Search the right half: 42, 57, 81"
+      - "Start again from the beginning"
+      - "Binary search can't find 50"
+    answer: 1
+    explain: >
+      50 is bigger than the middle value, 23, so only the right half can
+      contain it. (50 isn't there, so the search ends with "not found".)
+    teach: dsa.searching.binary-search#01

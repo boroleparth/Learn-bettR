@@ -1,0 +1,158 @@
+concept: dsa.recursion.divide-and-conquer
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §2.3 and ch. 4 (Divide-and-conquer)"
+  - "Dean & Ghemawat — MapReduce: Simplified Data Processing on Large Clusters, OSDI 2004"
+  - "Java SE API docs — java.util.Arrays.parallelSort; java.util.concurrent.ForkJoinPool"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.recursion.divide-and-conquer#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Too big to do in one go
+    body: >
+      Sorting a million records by comparing everything with everything takes
+      about a trillion steps. Counting words across a petabyte of web pages
+      won't fit on one machine at all.
+
+
+      Both are solved the same way: **split** the problem into smaller pieces
+      of the same kind, **solve each piece**, then **combine** the answers.
+      That strategy, **divide and conquer**, is behind the fastest sorts,
+      binary search, and the big-data systems that process the web.
+
+  - id: dsa.recursion.divide-and-conquer#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Divide, conquer, combine
+    body: >
+      **Divide and conquer** has three steps:
+
+      1. **Divide** the problem into smaller subproblems of the same type.
+
+      2. **Conquer** each subproblem, usually recursively, until they're small
+         enough to solve directly.
+
+      3. **Combine** the sub-answers into the full answer.
+
+
+      Merge sort, quicksort and binary search all work this way. Splitting in
+      half gives about **log n levels**; if each level does O(n) work, the
+      total is **O(n log n)**.
+
+
+      The subproblems are **independent**, which also makes them easy to run in
+      parallel.
+    see: [dsa.sorting.merge-sort]
+
+  - id: dsa.recursion.divide-and-conquer#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Merge sort on 5, 2, 8, 1
+    intro: >
+      Sort four numbers by dividing, sorting the halves and combining.
+    steps:
+      - text: "Divide the list into two halves: 5, 2 and 8, 1."
+        state: "[5, 2] [8, 1]"
+      - text: "Divide again into single items. A single item is already sorted: the base case."
+        state: "[5] [2] [8] [1]"
+      - text: "Combine pairs by merging them in order."
+        state: "[2, 5] [1, 8]"
+      - text: "Merge the two sorted halves, always taking the smaller front item."
+        state: "[1, 2, 5, 8] ✓"
+    takeaway: >
+      Splitting makes each piece trivial; combining sorted pieces is cheap.
+      log n levels of n work each gives O(n log n).
+
+  - id: dsa.recursion.divide-and-conquer#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Divide and conquer at scale
+    body: >
+      - **MapReduce and Spark** split huge datasets across many machines,
+        process each piece, then combine the results.
+
+      - **Java's Arrays.parallelSort** splits an array across CPU cores and
+        merges the sorted parts; its fork/join framework is built for this
+        style of work.
+
+      - **Binary search** is divide and conquer that only needs to keep one
+        half.
+
+      - **Interviews**: merge sort, quicksort, "count inversions", and
+        "maximum subarray" are classic examples.
+    tools: [java]
+
+  - id: dsa.recursion.divide-and-conquer#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Divide** into same-type subproblems, **conquer** each, **combine**.
+
+      - Halving gives **log n levels**; O(n) per level makes **O(n log n)**.
+
+      - Subproblems are **independent**: easy to parallelise.
+
+      - Merge sort, quicksort, binary search, MapReduce.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.recursion.divide-and-conquer#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three steps of divide and conquer?
+    back: >
+      **Divide** the problem into smaller subproblems of the same kind,
+      **conquer** each one (usually recursively), and **combine** the results.
+    deeper: >
+      Merge sort divides a list in half, sorts each half and merges them.
+      Binary search divides too, but only one half needs further work, so
+      there's nothing to combine.
+    teach: dsa.recursion.divide-and-conquer#02
+
+  - id: dsa.recursion.divide-and-conquer#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do many divide-and-conquer algorithms run in O(n log n)?
+    back: >
+      Halving the problem repeatedly creates about **log n levels**, and each
+      level does **O(n)** total work splitting or combining.
+    deeper: >
+      Compare that with O(n²) for comparing everything with everything. For a
+      million items, that's roughly 20 million steps instead of a trillion.
+    teach: dsa.recursion.divide-and-conquer#03
+
+  - id: dsa.recursion.divide-and-conquer#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In divide and conquer, the same subproblems are solved many times over.
+    answer: false
+    explain: >
+      Divide-and-conquer subproblems are **independent** and don't repeat.
+      Overlapping, repeated subproblems are the sign of dynamic programming.
+    teach: dsa.recursion.divide-and-conquer#02
+
+  - id: dsa.recursion.divide-and-conquer#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which of these is a divide-and-conquer algorithm?
+    options: ["Linear search", "Merge sort", "Bubble sort", "Reading a file line by line"]
+    answer: 1
+    explain: >
+      Merge sort splits the list, sorts the halves recursively and merges
+      them. The others work through the data one step at a time.
+    teach: dsa.recursion.divide-and-conquer#03

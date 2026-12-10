@@ -1,0 +1,168 @@
+concept: dsa.recursion.backtracking
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Skiena — The Algorithm Design Manual, 3rd ed., ch. 9 (Combinatorial search)"
+  - "Knuth — The Art of Computer Programming, vol. 4B, §7.2.2 (Backtrack programming)"
+  - "OWASP — Regular expression Denial of Service (ReDoS)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.recursion.backtracking#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Searching through choices
+    body: >
+      Solve a Sudoku. Seat ten guests so certain pairs aren't side by side.
+      Find every combination of products that fits a budget exactly.
+
+
+      These problems have **huge numbers of possible arrangements**. Trying
+      each one in full would take forever. Yet you can often tell **halfway
+      through** that a choice can't work: two equal numbers in a Sudoku row
+      already break the rules.
+
+
+      **Backtracking** builds a solution one choice at a time and abandons a
+      path the moment it's hopeless.
+
+  - id: dsa.recursion.backtracking#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Choose, explore, undo
+    body: >
+      **Backtracking** explores choices step by step:
+
+      1. **Choose** an option for the next step.
+
+      2. **Explore**: if the partial solution is still valid, continue
+         recursively; if it's complete, record it.
+
+      3. **Undo** the choice and try the next option. That undo is the
+         "backtrack".
+
+
+      Its power comes from **pruning**: stopping as soon as a partial solution
+      breaks a rule, which skips everything that would have followed.
+
+
+      It's still **exponential in the worst case**, but pruning makes many real
+      problems fast enough. Permutations, subsets, Sudoku and N-Queens are the
+      classics.
+
+  - id: dsa.recursion.backtracking#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Items that add up to exactly 10
+    intro: >
+      Items cost 3, 5 and 7. Find a set of them costing exactly 10.
+    steps:
+      - text: "Choose 3, then 5: total 8, still under 10, so keep going."
+        state: "path 3, 5 · total 8"
+      - text: "Add 7: total 15, over budget. Dead end, so undo 7."
+        state: "15 > 10 · backtrack"
+      - text: "3 + 5 alone is 8, not 10. Undo 5 as well."
+        state: "path 3 · total 3"
+      - text: "Try 3 then 7: total 10. Record it."
+        state: "3 + 7 = 10 ✓"
+      - text: "Undo and try paths without 3: 5 + 7 is 12, over budget. Nothing else fits."
+        state: "search done · 1 answer"
+    takeaway: >
+      Abandon a path the moment it can't work, and much of the search is never
+      explored at all.
+
+  - id: dsa.recursion.backtracking#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Backtracking in real systems
+    body: >
+      - **Regular expression engines** in many languages backtrack. Certain
+        patterns on certain inputs make them try an exponential number of
+        paths, freezing a server: a known attack called **ReDoS**.
+
+      - **Scheduling and timetabling** tools and constraint solvers search
+        choices with heavy pruning.
+
+      - **Puzzle solvers**: Sudoku, crosswords, and route planning with rules.
+
+      - **Interviews**: permutations, subsets, combination sum, N-Queens and
+        word search.
+    see: [eng.linux.regex]
+
+  - id: dsa.recursion.backtracking#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Choose, explore, undo**: try options one step at a time.
+
+      - **Prune** as soon as a partial solution breaks a rule.
+
+      - Still **exponential** in the worst case.
+
+      - Permutations, subsets, Sudoku, N-Queens, and regex engines.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.recursion.backtracking#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is backtracking?
+    back: >
+      Building a solution one choice at a time, and **undoing the last choice**
+      to try another as soon as the current path can't lead to a valid
+      answer.
+    deeper: >
+      It's a recursive search through a tree of choices. Each undo returns to
+      the previous decision point, which is why it's called backtracking.
+    teach: dsa.recursion.backtracking#02
+
+  - id: dsa.recursion.backtracking#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is pruning what makes backtracking practical?
+    back: >
+      Stopping a path the moment it breaks a rule **skips every arrangement
+      that would have followed it**, often most of the search space.
+    deeper: >
+      Without pruning, backtracking is just trying every combination. With
+      good pruning, a Sudoku that has an astronomical number of possible
+      fillings is solved in milliseconds.
+    teach: dsa.recursion.backtracking#03
+
+  - id: dsa.recursion.backtracking#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Backtracking guarantees a fast, polynomial-time solution.
+    answer: false
+    explain: >
+      Its worst case is still **exponential**. Pruning helps in practice but
+      offers no guarantee.
+    teach: dsa.recursion.backtracking#02
+
+  - id: dsa.recursion.backtracking#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A server freezes for minutes while matching a regular expression against one long, unusual input string. What's the likely cause?
+    options:
+      - "The input is too large to store"
+      - "The regex engine is backtracking through an exponential number of paths"
+      - "The garbage collector is running"
+      - "The string encoding is wrong"
+    answer: 1
+    explain: >
+      Some patterns make backtracking regex engines explore paths
+      exponentially. This is ReDoS; the fix is a safer pattern or a
+      non-backtracking engine.
+    teach: dsa.recursion.backtracking#04

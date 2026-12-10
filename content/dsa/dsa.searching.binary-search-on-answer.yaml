@@ -1,0 +1,152 @@
+concept: dsa.searching.binary-search-on-answer
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Knuth — The Art of Computer Programming, vol. 3, §6.2.1"
+  - "Git documentation — git-bisect"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.searching.binary-search-on-answer#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Searching for a number, not an item
+    body: >
+      "What's the smallest daily capacity that ships all these parcels in two
+      days?" "Which of these 500 commits introduced the bug?" "What's the
+      lowest server count that keeps response times under a target?"
+
+
+      There's no list to search here: the answer is a **number in a range**.
+      But checking any **one guess** is easy: try a capacity and see if it
+      works. When the checks behave in a consistent way, binary search can
+      hunt down the answer with only a handful of guesses.
+
+  - id: dsa.searching.binary-search-on-answer#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Binary search over possible answers
+    body: >
+      If a yes/no check is **monotonic**, meaning once an answer works every
+      larger one works too (or every smaller one), the answers split into a
+      "no" region and a "yes" region with one boundary.
+
+
+      **Binary search** finds that boundary: test the middle of the range,
+      keep the half where the boundary must be, repeat.
+
+
+      Cost: **O(log(range) × cost of one check)**. The hard part isn't the
+      search; it's noticing that the answer space is monotonic and writing
+      the check.
+
+  - id: dsa.searching.binary-search-on-answer#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Smallest capacity for two days
+    intro: >
+      Parcels weighing 4, 8, 2 and 6 ship in order over 2 days. The capacity
+      must be between 8 (the heaviest parcel) and 20 (everything).
+    steps:
+      - text: "Try 14: day 1 takes 4, 8, 2 (14), day 2 takes 6. Two days: works, so try smaller."
+        state: "14 ✓ · range 8–14"
+      - text: "Try 11: day 1 takes 4, day 2 takes 8 and 2, day 3 takes 6. Three days: fails."
+        state: "11 ✗ · range 12–14"
+      - text: "Try 13: day 1 takes 4 and 8 (12), day 2 takes 2 and 6. Works."
+        state: "13 ✓ · range 12–13"
+      - text: "Try 12: same split, 12 then 8. Works, and nothing smaller is left."
+        state: "answer 12"
+    takeaway: >
+      Four checks instead of trying every capacity, because "works" only ever
+      flips once from no to yes.
+
+  - id: dsa.searching.binary-search-on-answer#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it's used
+    body: >
+      - **git bisect** binary searches your commit history: mark one commit
+        good and one bad, test the middle, and it finds the commit that
+        introduced a bug in about log₂ n tests.
+
+      - **Capacity planning**: the smallest instance count or memory size
+        that meets a target.
+
+      - **Interviews**: ship packages within D days, eating speed ("Koko
+        eating bananas"), split an array to minimise the largest sum.
+    tools: [git]
+
+  - id: dsa.searching.binary-search-on-answer#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - When the answer is a **number in a range** and one guess is easy to
+        **check**.
+
+      - Needs a **monotonic** check: no → no → yes → yes.
+
+      - Binary search the boundary: **O(log range × check cost)**.
+
+      - **git bisect** applies it to commit history.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.searching.binary-search-on-answer#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is "binary search on the answer"?
+    back: >
+      Binary searching a **range of possible answers**, using a yes/no check
+      for each guess, to find the smallest (or largest) one that works.
+    deeper: >
+      You never list the answers; you just test the middle of the remaining
+      range each time. It turns "try every capacity" into a few dozen checks
+      at most.
+    teach: dsa.searching.binary-search-on-answer#02
+
+  - id: dsa.searching.binary-search-on-answer#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must the check be monotonic for this to work?
+    back: >
+      Binary search discards half the range each step. That's only safe if
+      answers flip **once** from "no" to "yes", so the boundary is known to be
+      on one side.
+    deeper: >
+      If a capacity of 12 works, any larger capacity also works. If results
+      could flip back and forth, discarding a half might throw away the true
+      answer.
+    teach: dsa.searching.binary-search-on-answer#03
+
+  - id: dsa.searching.binary-search-on-answer#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Binary search on the answer requires the input data itself to be sorted.
+    answer: false
+    explain: >
+      It searches the **range of answers**, not the data. What it needs is a
+      monotonic yes/no check.
+    teach: dsa.searching.binary-search-on-answer#02
+
+  - id: dsa.searching.binary-search-on-answer#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A bug appeared somewhere in the last 1,000 commits. About how many commits must git bisect test to find the culprit?
+    options: ["About 10", "About 100", "About 500", "All 1,000"]
+    answer: 0
+    explain: >
+      Each test halves the remaining commits, and 2¹⁰ is 1,024, so about 10
+      tests are enough.
+    teach: dsa.searching.binary-search-on-answer#04

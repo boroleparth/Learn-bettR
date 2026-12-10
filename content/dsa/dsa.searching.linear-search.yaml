@@ -1,0 +1,60 @@
+concept: dsa.searching.linear-search
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Knuth — The Art of Computer Programming, vol. 3, §6.1 (Sequential searching)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.searching.linear-search#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Check every item, one by one
+    body: >
+      **Linear search** checks each item in turn until it finds a match or
+      runs out. It's **O(n)**: twice the data, twice the time.
+
+
+      Its strength is that it works on **anything**: unsorted lists, linked
+      lists, streams. For small collections, or a single search, it's often the
+      simplest and fastest choice.
+
+
+      Its weakness shows when you search **repeatedly**. Then it pays to
+      prepare: put the items in a **hash set or map** for O(1) lookups, or sort
+      them once and use binary search.
+    see: [dsa.hashing.hash-table]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.searching.linear-search#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is linear search, and when is it the right choice?
+    back: >
+      Checking items one by one until you find a match: **O(n)**. It's right
+      for **small or unsorted** data and one-off searches.
+    deeper: >
+      For many lookups over the same data, build a hash set or map once
+      (O(1) per lookup), or sort once and binary search (O(log n) per lookup).
+    teach: dsa.searching.linear-search#01
+
+  - id: dsa.searching.linear-search#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A service checks 50,000 incoming IDs against a list of 1 million blocked IDs. What should it do?
+    options:
+      - "Linear search the list for every ID"
+      - "Load the blocked IDs into a hash set once"
+      - "Shuffle the list first"
+      - "Search the list backwards"
+    answer: 1
+    explain: >
+      A hash set makes each check O(1). Linear search would cost up to a
+      million comparisons per ID.
+    teach: dsa.searching.linear-search#01
