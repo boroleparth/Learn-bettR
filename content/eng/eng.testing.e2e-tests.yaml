@@ -1,0 +1,186 @@
+concept: eng.testing.e2e-tests
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Playwright docs — Writing tests; Auto-waiting; Locators"
+  - "Selenium documentation — WebDriver"
+  - "Google Testing Blog — Just Say No to More End-to-End Tests (2015)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.e2e-tests#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A robot that uses your app
+    body: >
+      Before every release someone clicks through the site: sign up, log in,
+      add to cart, pay. It takes an hour, and they skip steps when tired.
+
+
+      An **end-to-end (E2E) test** hands that job to a robot. It drives a
+      **real browser** (or a real mobile app) like a user would: typing,
+      clicking, waiting for pages. Everything runs for real, front end,
+      back end and database, so when the test passes, the main user journey
+      truly works.
+    tools: [playwright, selenium]
+
+  - id: eng.testing.e2e-tests#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Testing like a user
+    body: >
+      An E2E test treats the system as a **black box**: it only touches what
+      a user can see.
+
+      - It **finds** elements the way a user would: by role, label or
+        visible text, such as the "Place order" button.
+
+      - It **acts**: click, type, choose.
+
+      - It **asserts** what appears: "Order confirmed" is visible.
+
+
+      It checks the whole stack at once: HTML, JavaScript, API, database,
+      authentication. That's its strength, and why it's **slow** (seconds to
+      minutes) and fragile when anything changes.
+    tools: [playwright]
+
+  - id: eng.testing.e2e-tests#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A checkout test in Playwright
+    intro: >
+      The test runs against a staging site with a seeded test account.
+    steps:
+      - text: "The browser opens /login and fills in the test user's email and password."
+        state: "logged in"
+      - text: "It searches for \"desk lamp\" and clicks Add to cart."
+        state: "cart: 1 item"
+      - text: "It pays with a test card number from the payment provider's sandbox."
+        state: "payment submitted"
+      - text: "It waits until \"Order confirmed\" is visible, then passes."
+        state: "journey works ✓"
+    takeaway: >
+      One test covered login, search, cart, payment and order storage: high
+      confidence, but 30 seconds long.
+    tools: [playwright]
+
+  - id: eng.testing.e2e-tests#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Taming flakiness
+    body: >
+      E2E tests are notorious for being **flaky**: passing and failing on the
+      same code. Usual causes and fixes:
+
+      - **Timing**: clicking before the page is ready. Use the tool's
+        **auto-waiting**, never fixed sleeps.
+
+      - **Brittle selectors**: a CSS class changed. Select by role, label or
+        a dedicated test ID.
+
+      - **Shared data**: two tests use one account. Create fresh data per
+        test.
+
+      - **Real third parties**: use sandboxes or stubs.
+
+
+      Keep E2E tests **few**: cover the critical journeys, like sign-up and
+      checkout, not every edge case.
+    tools: [playwright]
+
+  - id: eng.testing.e2e-tests#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Playwright** (Microsoft) and **Cypress** are the modern favourites;
+        **Selenium** is older and still common in enterprises and QA teams.
+
+      - Playwright runs Chromium, Firefox and WebKit, records traces and
+        screenshots on failure.
+
+      - **Mobile**: Appium, Detox, XCUITest, Espresso.
+
+      - **Smoke tests**: a handful of E2E checks run right after a deploy.
+
+      - Many companies have dedicated QA or SDET roles writing these suites.
+    tools: [playwright, selenium]
+
+  - id: eng.testing.e2e-tests#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - E2E tests drive the **real app like a user**, through the full stack.
+
+      - Highest confidence, but **slow and flaky**.
+
+      - Use **auto-waits**, stable selectors and isolated data.
+
+      - Keep them **few**: only critical user journeys.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.e2e-tests#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an end-to-end test?
+    back: >
+      A test that drives the **whole application like a real user**, for
+      example through a browser, checking a complete journey across front
+      end, back end and database.
+    deeper: >
+      Tools like Playwright, Cypress and Selenium automate the browser. They
+      give the most realistic confidence but are the slowest, costliest tests
+      in the pyramid.
+    teach: eng.testing.e2e-tests#02
+
+  - id: eng.testing.e2e-tests#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep the number of E2E tests small?
+    back: >
+      They're **slow, flaky and expensive to maintain**, and failures are
+      hard to diagnose. Cover critical journeys only.
+    deeper: >
+      Edge cases are better tested with fast unit and integration tests. A
+      few E2E tests prove the pieces connect for the flows that matter most.
+    teach: eng.testing.e2e-tests#04
+
+  - id: eng.testing.e2e-tests#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding a fixed 5-second sleep before each click is a good fix for flaky E2E tests.
+    answer: false
+    explain: >
+      Fixed sleeps are slow and still flaky. Use auto-waiting for elements or
+      conditions instead.
+    teach: eng.testing.e2e-tests#04
+
+  - id: eng.testing.e2e-tests#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An E2E test breaks every time designers rename CSS classes. What's the best fix?
+    options:
+      - "Stop designers renaming classes"
+      - "Select elements by role, label or test ID"
+      - "Delete the test"
+      - "Add retries"
+    answer: 1
+    explain: >
+      User-facing roles, labels and dedicated test IDs stay stable when
+      styling changes.
+    teach: eng.testing.e2e-tests#04

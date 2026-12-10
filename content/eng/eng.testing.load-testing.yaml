@@ -1,0 +1,163 @@
+concept: eng.testing.load-testing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Grafana k6 documentation — Load test types"
+  - "Apache JMeter User Manual"
+  - "Brendan Gregg — Systems Performance, 2nd ed., ch. 12 Benchmarking"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.load-testing#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Fine for ten, dead at ten thousand
+    body: >
+      Your ticket-booking site works perfectly in testing. Then a popular
+      concert goes on sale, 50,000 people arrive in one minute, and the site
+      collapses. Every functional test had passed. None of them asked: **how
+      does it behave under heavy traffic?**
+
+
+      **Load and performance testing** answers that before real users do,
+      by simulating thousands of users and measuring speed, errors and the
+      point where things break.
+    tools: [grafana]
+
+  - id: eng.testing.load-testing#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Kinds of performance test
+    body: >
+      - **Load test**: expected peak traffic, say 2,000 users. Does it meet
+        targets?
+
+      - **Stress test**: push beyond the peak until it breaks. Where's the
+        limit, and does it fail gracefully?
+
+      - **Spike test**: a sudden jump, like a sale starting.
+
+      - **Soak test**: normal load for hours, to find memory leaks and slow
+        degradation.
+
+
+      You measure **throughput** (requests per second), **latency**
+      (response time) and **error rate**. Report latency as
+      **percentiles**: p95 = 300 ms means 95% of requests finished within
+      300 ms.
+    tools: [grafana]
+
+  - id: eng.testing.load-testing#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Load testing a booking API
+    intro: >
+      Target: 1,000 requests per second with p95 under 300 ms. You run k6 against staging.
+    steps:
+      - text: "Ramp to 200 req/s: p95 is 120 ms, no errors."
+        state: "healthy"
+      - text: "At 600 req/s, p95 jumps to 900 ms. Dashboards show database CPU at 100%."
+        state: "bottleneck: database"
+      - text: "Query logs show a missing index on bookings.event_id. You add it."
+        state: "fix deployed to staging"
+      - text: "Rerun: 1,000 req/s at p95 180 ms, 0.1% errors."
+        state: "target met ✓"
+    takeaway: >
+      Load tests find the **bottleneck** under realistic traffic, when fixing
+      it is cheap and calm.
+    tools: [postgresql, grafana]
+
+  - id: eng.testing.load-testing#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Tools**: k6 (scripts in JavaScript), Apache JMeter, Gatling, Locust
+        (Python).
+
+      - **Test a production-like environment**: a tiny staging box gives
+        misleading numbers.
+
+      - **Watch the whole system** during the run with Prometheus and
+        Grafana: CPU, memory, database connections, queue lengths.
+
+      - **Averages hide pain**: look at p95 and p99.
+
+      - **Never** load test third-party APIs or production without
+        permission; it can look like an attack.
+    tools: [prometheus, grafana, python, javascript]
+
+  - id: eng.testing.load-testing#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Load** = expected peak; **stress** = until it breaks.
+
+      - **Spike** = sudden jump; **soak** = long run for leaks.
+
+      - Measure **throughput, latency percentiles, error rate**.
+
+      - Use production-like environments and find the **bottleneck**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.load-testing#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a load test and a stress test?
+    back: >
+      A **load test** checks behaviour at **expected** peak traffic. A
+      **stress test** pushes **beyond** it to find the breaking point.
+    deeper: >
+      Spike tests add a sudden burst, and soak tests hold normal load for
+      hours to reveal leaks and slow degradation.
+    teach: eng.testing.load-testing#02
+
+  - id: eng.testing.load-testing#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why report p95 or p99 latency instead of the average?
+    back: >
+      Averages **hide slow requests**. p95 shows what the slowest 5% of
+      users experience, which is often what they complain about.
+    deeper: >
+      An average of 100 ms can hide 5% of requests taking 3 seconds. At high
+      traffic, that's thousands of frustrated users.
+    teach: eng.testing.load-testing#02
+
+  - id: eng.testing.load-testing#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If all functional tests pass, the app will handle a traffic spike.
+    answer: false
+    explain: >
+      Functional tests check correctness with a few requests. Capacity limits
+      only show up under load.
+    teach: eng.testing.load-testing#01
+
+  - id: eng.testing.load-testing#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your service slowly uses more memory over 8 hours at normal traffic until it crashes. Which test would have found this?
+    options:
+      - "Spike test"
+      - "Unit test"
+      - "Soak test"
+      - "Stress test for 2 minutes"
+    answer: 2
+    explain: >
+      A soak test runs normal load for hours to reveal leaks and gradual
+      degradation.
+    teach: eng.testing.load-testing#02

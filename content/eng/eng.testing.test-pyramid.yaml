@@ -1,0 +1,160 @@
+concept: eng.testing.test-pyramid
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Mike Cohn — Succeeding with Agile (2009), the test automation pyramid"
+  - "Ham Vocke — The Practical Test Pyramid (martinfowler.com, 2018)"
+  - "Google Testing Blog — Just Say No to More End-to-End Tests (2015)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.test-pyramid#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Testing a car
+    body: >
+      A carmaker tests each bolt and sensor on its own, quickly and in their
+      thousands. It tests whole engines less often. And it test-drives
+      finished cars only a few times, because each drive is slow and costly.
+
+
+      Software tests work the same way. Some check tiny pieces in
+      milliseconds; some check the whole app through a real browser in
+      minutes. The **test pyramid** is the rule of thumb for how many of
+      each kind to write.
+    tools: [playwright]
+
+  - id: eng.testing.test-pyramid#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three layers
+    body: >
+      - **Unit tests** (the wide base): one function or class, in isolation.
+        Milliseconds each. Thousands of them.
+
+      - **Integration tests** (the middle): several parts together, like your
+        code plus a real database. Seconds each. Hundreds.
+
+      - **End-to-end (E2E) tests** (the narrow top): the whole system through
+        its real interface, like a browser clicking through checkout.
+        Minutes each. Tens.
+
+
+      Going **up** the pyramid, tests give more **confidence** that the real
+      thing works, but become **slower, costlier and flakier**, and a failure
+      points less precisely at the cause.
+    tools: [junit, playwright]
+
+  - id: eng.testing.test-pyramid#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Where should this test go?
+    intro: >
+      You're adding a "10% off for students" rule to an online store.
+    steps:
+      - text: "The discount maths, including edge cases like a 0 total, goes in unit tests."
+        state: "unit: 8 tests, 20 ms"
+      - text: "Saving the discounted order to PostgreSQL goes in an integration test."
+        state: "integration: 1 test, 2 s"
+      - text: "One E2E test: a student logs in, checks out and sees 10% off."
+        state: "E2E: 1 test, 40 s"
+      - text: "You don't add an E2E test for every edge case; units already cover them."
+        state: "pyramid shape ✓"
+    takeaway: >
+      Test each detail at the **lowest layer** that can catch it, and use the
+      top layer only to prove the pieces connect.
+    tools: [postgresql]
+
+  - id: eng.testing.test-pyramid#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Anti-pattern, the ice-cream cone**: mostly manual and E2E tests, few
+        unit tests. Suites take hours and break constantly.
+
+      - **Google's** guidance suggested roughly 70% unit, 20% integration and
+        10% E2E as a starting point.
+
+      - **The testing trophy**, popular in front-end work, puts more weight on
+        integration tests. The core idea stays: many fast tests, few slow
+        ones.
+
+      - CI often runs unit tests on every push and the slow E2E suite before
+        deploys.
+    tools: [playwright]
+
+  - id: eng.testing.test-pyramid#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Many unit**, some **integration**, few **E2E** tests.
+
+      - Higher up = more confidence, but **slower and flakier**.
+
+      - Test each detail at the **lowest layer** that catches it.
+
+      - Avoid the **ice-cream cone** of mostly slow tests.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.test-pyramid#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the test pyramid recommend?
+    back: >
+      **Many** fast unit tests at the base, **fewer** integration tests in
+      the middle and **only a few** slow end-to-end tests at the top.
+    deeper: >
+      Higher layers give more realistic confidence but are slower, costlier
+      to maintain and flakier. A rough starting split is 70/20/10.
+    teach: eng.testing.test-pyramid#02
+
+  - id: eng.testing.test-pyramid#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why not test everything with end-to-end tests, since they're the most realistic?
+    back: >
+      They're **slow, expensive and flaky**, and a failure doesn't pinpoint
+      the cause. A suite built mainly from them becomes unusable.
+    deeper: >
+      Unit tests run in milliseconds and fail exactly where the bug is.
+      Use a few E2E tests to prove the main flows connect end to end.
+    teach: eng.testing.test-pyramid#02
+
+  - id: eng.testing.test-pyramid#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A healthy test suite has more end-to-end tests than unit tests.
+    answer: false
+    explain: >
+      That's the ice-cream cone anti-pattern. The base of many fast unit
+      tests should be the largest layer.
+    teach: eng.testing.test-pyramid#04
+
+  - id: eng.testing.test-pyramid#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where should you test that a tax function handles a negative amount?
+    options:
+      - "An end-to-end browser test"
+      - "A unit test"
+      - "A manual test before release"
+      - "A load test"
+    answer: 1
+    explain: >
+      It's pure logic in one function: a millisecond unit test catches it
+      precisely.
+    teach: eng.testing.test-pyramid#03

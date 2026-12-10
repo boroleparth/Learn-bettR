@@ -1,0 +1,194 @@
+concept: eng.testing.unit-tests
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "pytest documentation — Get started; How to use fixtures; Parametrizing tests"
+  - "JUnit 5 User Guide; Jest docs — Getting started"
+  - "Vladimir Khorikov — Unit Testing Principles, Practices, and Patterns, ch. 2–3"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.unit-tests#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Checking one brick at a time
+    body: >
+      A builder checks each brick before it goes into the wall. A cracked
+      brick is easy to spot alone, and almost impossible to find once it's
+      inside a finished building.
+
+
+      A **unit test** checks one small piece of code, a single function or
+      class, on its own. Because it's so small and fast, you can have
+      thousands of them, run them every few seconds while you code, and know
+      **exactly** which brick cracked when one fails.
+    tools: [pytest, jest, junit]
+
+  - id: eng.testing.unit-tests#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What makes a good unit test
+    body: >
+      - **Small**: tests one behaviour of one unit.
+
+      - **Fast**: milliseconds. No real network, database or disk.
+
+      - **Isolated**: doesn't depend on other tests or their order.
+
+      - **Deterministic**: same result every run. No randomness or real
+        clock.
+
+      - **Readable**: the name says the behaviour, like
+        `test_discount_is_zero_for_empty_cart`.
+
+
+      Test **behaviour, not implementation**: check what the function
+      returns, not which private helpers it called. Then refactoring doesn't
+      break tests needlessly.
+    tools: [pytest]
+
+  - id: eng.testing.unit-tests#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Edge cases are the point
+    body: >
+      Testing only the happy path, a normal input, catches few bugs. Most bugs
+      live at the **edges**:
+
+      - empty inputs: an empty list, an empty string;
+
+      - zero, negative numbers, very large numbers;
+
+      - **boundaries**: exactly at a limit, like the 100th item when the cap
+        is 100;
+
+      - missing values: None or null;
+
+      - invalid input that should raise an error.
+
+
+      Frameworks help test many cases at once: pytest's **parametrize**,
+      JUnit's **parameterized tests** and Jest's `test.each` run one test
+      body over a table of inputs and expected outputs.
+    tools: [pytest, junit, jest]
+
+  - id: eng.testing.unit-tests#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Testing a free-shipping rule
+    intro: >
+      Rule: orders of 500 rupees or more ship free; below that, shipping costs 40.
+    steps:
+      - text: "Happy path: an order of 800 gives shipping 0. Passes."
+        state: "1 test ✓"
+      - text: "Below the line: 300 gives 40. Passes."
+        state: "2 tests ✓"
+      - text: "Boundary: exactly 500 should be free, but returns 40. Fails!"
+        state: "bug found: > instead of >="
+      - text: "You fix the comparison and add 0 and 499.99 as cases. All pass."
+        state: "5 tests ✓"
+    takeaway: >
+      The bug sat exactly on the **boundary**, where the happy-path tests
+      never looked.
+    tools: [pytest]
+
+  - id: eng.testing.unit-tests#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **pytest**: plain `assert` statements and **fixtures** for shared
+        setup.
+
+      - **JUnit 5** with assertions like assertEquals in Java and Spring
+        projects.
+
+      - **Jest** or **Vitest** for JavaScript and TypeScript; `npm test`
+        runs them.
+
+      - **Watch mode** reruns affected tests on every save.
+
+      - Dependencies like databases or HTTP clients are replaced with
+        **mocks or fakes** so the unit stays isolated.
+
+      - A unit test that takes seconds is usually secretly an integration
+        test.
+    tools: [pytest, junit, jest, spring, npm]
+
+  - id: eng.testing.unit-tests#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A unit test checks **one small unit in isolation**.
+
+      - Keep them **fast, isolated, deterministic, readable**.
+
+      - Test **behaviour**, not internal details.
+
+      - Hunt **edge cases and boundaries**; parametrize them.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.unit-tests#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a unit test?
+    back: >
+      A fast, automated test of **one small unit**, usually a function or
+      class, **in isolation** from databases, networks and other units.
+    deeper: >
+      Good unit tests run in milliseconds, give the same result every time,
+      don't depend on each other and test behaviour rather than
+      implementation details.
+    teach: eng.testing.unit-tests#02
+
+  - id: eng.testing.unit-tests#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why test behaviour rather than implementation details?
+    back: >
+      Then you can **refactor** the internals freely, and tests only fail
+      when the **visible result** actually changes.
+    deeper: >
+      Tests that assert which private helpers were called break on every
+      cleanup, even when the output is still correct, so people stop trusting
+      them.
+    teach: eng.testing.unit-tests#02
+
+  - id: eng.testing.unit-tests#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If the normal, happy-path cases pass, a function's edge cases are probably fine too.
+    answer: false
+    explain: >
+      Many bugs sit at boundaries, empty inputs and zero. Test those
+      explicitly.
+    teach: eng.testing.unit-tests#03
+
+  - id: eng.testing.unit-tests#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: "Rule: free delivery for 500 or more. Which single test input is most likely to expose an off-by-one bug?"
+    options:
+      - "100"
+      - "500"
+      - "1,000"
+      - "10,000"
+    answer: 1
+    explain: >
+      500 sits exactly on the boundary, where > versus >= makes the
+      difference.
+    teach: eng.testing.unit-tests#04

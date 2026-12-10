@@ -1,0 +1,161 @@
+concept: eng.testing.tdd
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kent Beck — Test-Driven Development: By Example (Addison-Wesley, 2002)"
+  - "Martin Fowler — TestDrivenDevelopment (martinfowler.com/bliki)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.tdd#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Write the exam before the essay
+    body: >
+      Most people write code, then (maybe) write tests for it. **Test-driven
+      development** flips the order: you write a **failing test first**,
+      describing what the code should do, and only then write the code to
+      make it pass.
+
+
+      It sounds backwards. But it forces you to decide exactly what "done"
+      means before you start, and it leaves you with a full test suite as a
+      side effect. Interviewers often ask about it, so know how it works even
+      if your team doesn't use it strictly.
+    tools: [pytest]
+
+  - id: eng.testing.tdd#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Red, green, refactor
+    body: >
+      TDD repeats a short cycle, often every few minutes:
+
+      - **Red**: write one small test for behaviour that doesn't exist yet.
+        Run it and watch it **fail**, which proves the test can fail.
+
+      - **Green**: write the **simplest** code that makes it pass. Ugly is
+        fine.
+
+      - **Refactor**: clean up the code (and tests) while all tests stay
+        green.
+
+
+      Then pick the next small behaviour and repeat. The code grows in tiny
+      steps, each one covered by a test.
+    tools: [pytest]
+
+  - id: eng.testing.tdd#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: TDD for a password rule
+    intro: >
+      Requirement: passwords need at least 8 characters and one digit.
+    steps:
+      - text: "Red: test that \"abc1\" is rejected. is_valid doesn't exist, so it fails."
+        state: "red"
+      - text: "Green: is_valid returns False if length < 8. Test passes."
+        state: "green"
+      - text: "Red: test that \"abcdefgh\" (no digit) is rejected. Fails."
+        state: "red"
+      - text: "Green: add a check for any digit. Both tests pass."
+        state: "green"
+      - text: "Refactor: tidy into a list of rules; tests stay green."
+        state: "clean + covered ✓"
+    takeaway: >
+      Each rule started as a failing test, so every behaviour is proven by a
+      test that once failed.
+    tools: [pytest]
+
+  - id: eng.testing.tdd#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Strengths**: clear requirements, high coverage, simpler designs
+        (code written to be tested tends to be loosely coupled).
+
+      - **Great for bug fixes**: write a failing test that reproduces the bug,
+        then fix it.
+
+      - **Harder for exploration**: when you don't yet know what to build,
+        such as UI layout or a research spike, strict TDD feels slow.
+
+      - **Reality**: few teams require strict TDD, but "test first for bug
+        fixes and tricky logic" is very common.
+    tools: [pytest]
+
+  - id: eng.testing.tdd#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - TDD = **test first**, then code.
+
+      - Cycle: **red** (failing test), **green** (pass), **refactor**.
+
+      - Seeing the test fail first proves it **can** fail.
+
+      - Strong for logic and bug fixes; weaker for exploration.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.tdd#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the red-green-refactor cycle?
+    back: >
+      **Red**: write a failing test. **Green**: write the simplest code to
+      pass it. **Refactor**: clean up while tests stay green. Repeat.
+    deeper: >
+      It's the core loop of test-driven development, described by Kent Beck.
+      Each cycle is small, often just minutes, so the code grows in tested
+      steps.
+    teach: eng.testing.tdd#02
+
+  - id: eng.testing.tdd#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why watch a new test fail before writing the code?
+    back: >
+      It proves the test **actually checks something**. A test that passes
+      before the code exists may be testing nothing.
+    deeper: >
+      Typos, wrong assertions or tests that never run can all pass
+      silently. The red step catches them.
+    teach: eng.testing.tdd#02
+
+  - id: eng.testing.tdd#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In the green step of TDD, you should write the cleanest, most general solution.
+    answer: false
+    explain: >
+      Green means the simplest code that passes. Cleaning up comes in the
+      refactor step.
+    teach: eng.testing.tdd#02
+
+  - id: eng.testing.tdd#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A bug report says totals are wrong for refunds. Following TDD, what do you do first?
+    options:
+      - "Fix the code, then test manually"
+      - "Write a failing test that reproduces the refund bug"
+      - "Refactor the totals module"
+      - "Add logging"
+    answer: 1
+    explain: >
+      Red first: a failing test proves the bug and later proves the fix.
+    teach: eng.testing.tdd#04

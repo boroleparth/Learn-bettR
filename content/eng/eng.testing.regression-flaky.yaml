@@ -1,0 +1,183 @@
+concept: eng.testing.regression-flaky
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Google Testing Blog — Flaky Tests at Google and How We Mitigate Them (2016)"
+  - "Martin Fowler — Eradicating Non-Determinism in Tests (martinfowler.com, 2011)"
+  - "Luo et al. — An Empirical Analysis of Flaky Tests (FSE 2014)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.regression-flaky#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The test that cried wolf
+    body: >
+      A test fails. You rerun CI and it passes. Next day, same thing. Soon
+      everybody just clicks "re-run" whenever it's red, until the day it's
+      red because of a **real** bug, and nobody looks.
+
+
+      Two ideas keep a test suite trustworthy: **regression tests**, which
+      make sure fixed bugs stay fixed, and fighting **flaky tests**, which
+      pass and fail randomly on the same code. One builds trust in the suite;
+      the other destroys it.
+    tools: [github-actions]
+
+  - id: eng.testing.regression-flaky#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Regression tests
+    body: >
+      A **regression** is a feature that used to work and broke after a
+      change. **Regression testing** means re-running existing tests after
+      every change to catch that.
+
+
+      The key habit: every time you fix a bug, first add a test that
+      **reproduces** it. The test fails before the fix and passes after. From
+      then on, if anyone reintroduces the bug, CI catches it.
+
+
+      Over time, the suite becomes a record of every way the system has
+      broken before, which is extremely valuable.
+    tools: [pytest]
+
+  - id: eng.testing.regression-flaky#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why tests go flaky
+    body: >
+      A **flaky test** passes or fails on the **same code** without any
+      change. Common causes:
+
+      - **Timing and async**: waiting a fixed time instead of for a condition.
+
+      - **Order dependence**: one test leaves data that another relies on.
+
+      - **Shared state**: a database, file or global variable reused across
+        tests.
+
+      - **Real time and randomness**: tests that break at midnight or on a
+        random seed.
+
+      - **External services**: network calls to real APIs.
+
+      - **Concurrency**: race conditions in the code or the test.
+    tools: [pytest]
+
+  - id: eng.testing.regression-flaky#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Hunting a flaky test
+    intro: >
+      test_report_totals fails about 1 in 20 CI runs.
+    steps:
+      - text: "You rerun it alone 200 times locally: never fails."
+        state: "alone: always passes"
+      - text: "You run the whole suite in random order: it fails sometimes."
+        state: "suspect: order dependence"
+      - text: "Another test inserts orders and doesn't clean up when it runs first."
+        state: "cause: shared data"
+      - text: "Wrapping each test in a rolled-back transaction fixes it."
+        state: "500 runs, 0 failures ✓"
+    takeaway: >
+      Flakiness almost always has a real cause. Find it; don't just add
+      retries.
+    tools: [pytest]
+
+  - id: eng.testing.regression-flaky#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Google** reported that about 16% of its tests showed some flakiness.
+
+      - **Quarantine**: move a flaky test out of the blocking suite, file a
+        ticket, and fix it soon. Don't let it rot.
+
+      - **pytest-randomly** and Jest's randomised order expose order
+        dependence.
+
+      - **Freeze time** and seed random generators.
+
+      - Automatic **retries** hide symptoms; use them sparingly and track how
+        often they trigger.
+    tools: [pytest, jest]
+
+  - id: eng.testing.regression-flaky#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Regression tests**: re-run everything; add a test per fixed bug.
+
+      - **Flaky test**: passes and fails on the same code.
+
+      - Causes: **timing, shared state, order, time, network**.
+
+      - Flaky tests destroy trust: **quarantine and fix**, don't ignore.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.regression-flaky#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a flaky test?
+    back: >
+      A test that **sometimes passes and sometimes fails** on the same code,
+      with nothing changed.
+    deeper: >
+      Typical causes are timing and async waits, shared state, test order
+      dependence, real clocks or randomness, external services and race
+      conditions.
+    teach: eng.testing.regression-flaky#03
+
+  - id: eng.testing.regression-flaky#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why add a test when you fix a bug?
+    back: >
+      So the bug **can't come back unnoticed**: the test fails if anyone
+      reintroduces it.
+    deeper: >
+      Write the test first and watch it fail, which confirms it reproduces
+      the bug, then fix the code and watch it pass.
+    teach: eng.testing.regression-flaky#02
+
+  - id: eng.testing.regression-flaky#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding automatic retries is a complete fix for flaky tests.
+    answer: false
+    explain: >
+      Retries hide the symptom. The underlying cause, which can also be a
+      real bug, remains. Find and fix it.
+    teach: eng.testing.regression-flaky#05
+
+  - id: eng.testing.regression-flaky#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A test always passes alone but sometimes fails in the full suite. What's the likely cause?
+    options:
+      - "A slow laptop"
+      - "Shared state or test-order dependence"
+      - "The test framework is broken"
+      - "Too much coverage"
+    answer: 1
+    explain: >
+      Another test leaves data or state behind. Running in random order and
+      isolating data reveals and fixes it.
+    teach: eng.testing.regression-flaky#04

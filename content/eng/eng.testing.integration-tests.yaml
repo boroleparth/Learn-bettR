@@ -1,0 +1,182 @@
+concept: eng.testing.integration-tests
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — IntegrationTest (martinfowler.com/bliki, 2018)"
+  - "Testcontainers documentation (testcontainers.com)"
+  - "Ham Vocke — The Practical Test Pyramid: Integration Tests"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.integration-tests#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Every part works, the whole doesn't
+    body: >
+      Your function builds a perfect SQL query; its unit tests pass. The
+      database driver works; it's used by millions. Yet the app crashes on
+      save: the column is called `created_at` in the database and
+      `createdAt` in your query.
+
+
+      Each piece was fine **alone**. The bug lived in the **seam** between
+      them. **Integration tests** check that pieces work **together**: your
+      code with a real database, a real message queue or another service.
+    tools: [postgresql]
+
+  - id: eng.testing.integration-tests#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What they check
+    body: >
+      An **integration test** exercises two or more parts together, usually
+      including real infrastructure:
+
+      - your repository code against a **real database**;
+
+      - an HTTP endpoint through the framework's routing, validation and
+        serialisation;
+
+      - a producer and consumer through a real **queue** like Kafka.
+
+
+      They catch what unit tests miss: wrong SQL, mismatched field names,
+      misconfigured routes, transactions, serialisation and driver
+      behaviour.
+
+
+      They're slower, seconds instead of milliseconds, so you write fewer of
+      them, focused on the boundaries.
+    tools: [postgresql, kafka]
+
+  - id: eng.testing.integration-tests#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Testing an endpoint with a real database
+    intro: >
+      You test POST /orders in a FastAPI app with pytest and a throwaway PostgreSQL container.
+    steps:
+      - text: "A fixture starts PostgreSQL in Docker and runs the migrations."
+        state: "fresh DB, empty tables"
+      - text: "The test calls POST /orders through the app's test client."
+        state: "request through real routing"
+      - text: "It asserts a 201 response, then queries the orders table directly."
+        state: "1 row saved ✓"
+      - text: "The fixture rolls back the transaction so the next test starts clean."
+        state: "DB clean again"
+    takeaway: >
+      Real database, real routing, isolated data: the seams are tested, and
+      tests can't interfere with each other.
+    tools: [fastapi, pytest, postgresql, docker]
+
+  - id: eng.testing.integration-tests#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Testcontainers** (Java, Python, Node.js, Go) starts real
+        databases and brokers in Docker for each test run.
+
+      - **Don't swap engines**: testing against SQLite when production uses
+        PostgreSQL misses real differences.
+
+      - **Spring Boot** has test slices like @DataJpaTest and @WebMvcTest.
+
+      - **GitHub Actions service containers** provide a database to CI jobs.
+
+      - **Contract tests** (Pact) check that two services still agree on an
+        API, without running both.
+
+      - Keep **test data isolated**: transactions, unique IDs, or a fresh
+        schema.
+    tools: [docker, spring, github-actions, sqlite, postgresql]
+
+  - id: eng.testing.integration-tests#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Unit vs integration tests
+    columns: [Unit, Integration]
+    rows:
+      - [Scope, One function or class, Several parts together]
+      - [Dependencies, Faked or mocked, Real database or service]
+      - [Speed, Milliseconds, Seconds]
+      - [Catches, Logic errors, Wiring and contract errors]
+    takeaway: >
+      You need both: units for the logic, integration tests for the seams.
+
+  - id: eng.testing.integration-tests#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Integration tests check that parts work **together**.
+
+      - They use **real infrastructure**, such as the same database engine.
+
+      - They catch **seam bugs**: SQL, mappings, config, serialisation.
+
+      - Keep data **isolated**; Testcontainers makes it easy.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.integration-tests#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an integration test?
+    back: >
+      A test that checks **several components working together**, often with
+      real infrastructure such as a database or message queue.
+    deeper: >
+      It sits in the middle of the test pyramid: slower than unit tests but
+      able to catch errors in the connections between parts, like wrong SQL
+      or mismatched field names.
+    teach: eng.testing.integration-tests#02
+
+  - id: eng.testing.integration-tests#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why aren't unit tests enough on their own?
+    back: >
+      They test pieces **in isolation** with fakes, so bugs in how pieces
+      **connect**, like SQL, config or serialisation, go unnoticed.
+    deeper: >
+      A mocked database always returns what the test told it to, so a typo
+      in a real column name can pass every unit test.
+    teach: eng.testing.integration-tests#01
+
+  - id: eng.testing.integration-tests#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Running integration tests against SQLite is a fine stand-in when production uses PostgreSQL.
+    answer: false
+    explain: >
+      The engines differ in types, SQL features and locking. Test with the
+      same engine and major version, for example with Testcontainers.
+    teach: eng.testing.integration-tests#04
+
+  - id: eng.testing.integration-tests#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Tests pass alone but fail when run together, because one test's rows show up in another. What's the fix?
+    options:
+      - "Run tests in a fixed order"
+      - "Isolate test data, for example roll back each test's transaction"
+      - "Delete the failing tests"
+      - "Use more mocks"
+    answer: 1
+    explain: >
+      Each test should start from a clean, known state. Order-dependent tests
+      are fragile.
+    teach: eng.testing.integration-tests#03

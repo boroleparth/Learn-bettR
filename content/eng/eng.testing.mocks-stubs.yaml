@@ -1,0 +1,183 @@
+concept: eng.testing.mocks-stubs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — Mocks Aren't Stubs (martinfowler.com, 2007)"
+  - "Gerard Meszaros — xUnit Test Patterns (2007): Test Double"
+  - "Python docs — unittest.mock; Mockito documentation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.mocks-stubs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Don't charge a real card in a test
+    body: >
+      Your `place_order` function charges a card through a payment API, then
+      emails a receipt. To unit test it, do you really charge a card and send
+      an email, every run, thousands of times a day?
+
+
+      No. You swap the real payment client and email sender for **stand-ins**
+      that behave how you tell them to. These stand-ins are called **test
+      doubles**, after stunt doubles in films, and mocks, stubs and fakes
+      are the main kinds.
+    tools: [pytest]
+    see: [oop.relations.dependency-injection]
+
+  - id: eng.testing.mocks-stubs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Stubs, mocks and fakes
+    body: >
+      - A **stub** returns **canned answers**: "payment.charge() returns
+        success". You then check your code's **output**.
+
+      - A **mock** also **records calls**, so you can assert how it was used:
+        "email.send was called once with the customer's address".
+
+      - A **fake** is a **working lightweight version**: an in-memory
+        database or repository that really stores and returns data.
+
+
+      Rule of thumb: stub what you **read from**, mock what you need to
+      verify was **told to do something**, and fake when realistic behaviour
+      matters.
+    tools: [pytest]
+
+  - id: eng.testing.mocks-stubs#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Testing a declined payment
+    intro: >
+      place_order receives its payment client and mailer as constructor arguments (dependency injection).
+    steps:
+      - text: "A stub payment client is set to return declined."
+        state: "payment: always declines"
+      - text: "A mock mailer records any calls made to it."
+        state: "mailer: 0 calls"
+      - text: "The test calls place_order with these doubles."
+        state: "order result: failed"
+      - text: "It asserts the result is failed and the mock mailer was never called."
+        state: "no receipt sent ✓"
+    takeaway: >
+      A declined payment, hard to trigger for real, took one line to set up,
+      and no real money or email was involved.
+    tools: [pytest]
+
+  - id: eng.testing.mocks-stubs#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: When mocking goes wrong
+    body: >
+      - **Over-mocking**: if every collaborator is a mock, the test just
+        repeats the implementation. Refactor anything and it breaks, even if
+        behaviour is fine.
+
+      - **Mocks that lie**: a mock returns whatever you said, even if the real
+        API changed. Back them with integration or contract tests.
+
+      - **Mocking what you don't own**: wrap a third-party SDK in your own
+        small interface and mock that instead.
+
+
+      Mock at the **edges** of your system (network, payment, email, clock),
+      and keep real objects inside.
+    tools: [pytest]
+
+  - id: eng.testing.mocks-stubs#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Python**: `unittest.mock` and pytest's monkeypatch fixture.
+
+      - **Java**: **Mockito** creates mocks and verifies calls; Spring Boot
+        adds @MockitoBean (formerly @MockBean).
+
+      - **JavaScript**: Jest's `jest.fn()` and module mocks; MSW fakes HTTP
+        APIs.
+
+      - **Time**: freeze or fake the clock so date logic is deterministic.
+
+      - **Dependency injection** makes swapping doubles easy; hard-coded
+        `new PaymentClient()` inside a function makes it painful.
+    tools: [python, java, spring, jest, javascript]
+
+  - id: eng.testing.mocks-stubs#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Test doubles** replace real dependencies in tests.
+
+      - **Stub** = canned answers; **mock** = verifies calls; **fake** =
+        working light version.
+
+      - Mock at the **edges**: network, payments, email, time.
+
+      - **Over-mocking** makes brittle tests that can lie.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.mocks-stubs#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a stub and a mock?
+    back: >
+      A **stub** returns canned data so you can check your code's output. A
+      **mock** also records calls so you can **verify how it was used**.
+    deeper: >
+      Example: stub a payment client to return "declined"; mock a mailer to
+      assert send was never called. A fake is a third kind: a working
+      lightweight implementation, like an in-memory repository.
+    teach: eng.testing.mocks-stubs#02
+
+  - id: eng.testing.mocks-stubs#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use test doubles in unit tests?
+    back: >
+      To keep tests **fast, isolated and deterministic**, and to trigger
+      hard cases, like a declined payment, without real side effects.
+    deeper: >
+      Real networks, payments and emails are slow, costly and unpredictable.
+      Dependency injection makes it easy to pass doubles in.
+    teach: eng.testing.mocks-stubs#03
+
+  - id: eng.testing.mocks-stubs#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The more dependencies you mock, the better your unit tests become.
+    answer: false
+    explain: >
+      Over-mocking ties tests to the implementation and can hide real
+      integration bugs. Mock the edges only.
+    teach: eng.testing.mocks-stubs#04
+
+  - id: eng.testing.mocks-stubs#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need to check that sign-up sends exactly one welcome email. Which double fits?
+    options:
+      - "A stub that returns nothing"
+      - "A mock email sender you can assert calls on"
+      - "The real email service"
+      - "No double; read the logs"
+    answer: 1
+    explain: >
+      You're verifying an interaction, how many times send was called and
+      with what, which is what mocks record.
+    teach: eng.testing.mocks-stubs#02

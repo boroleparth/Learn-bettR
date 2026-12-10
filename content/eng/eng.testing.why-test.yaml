@@ -1,0 +1,187 @@
+concept: eng.testing.why-test
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Vladimir Khorikov — Unit Testing Principles, Practices, and Patterns (Manning, 2020), ch. 1"
+  - "Martin Fowler — Self Testing Code (martinfowler.com/bliki)"
+  - "Google — Software Engineering at Google (O'Reilly, 2020), ch. 11 Testing Overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.why-test#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Fixing one bug, making two
+    body: >
+      You fix a discount bug in the checkout code. You click through the
+      checkout once: works. You ship. Next day, gift cards are broken,
+      because your fix touched a function they also used. Nobody clicked
+      through gift cards.
+
+
+      As code grows, checking everything by hand after every change becomes
+      impossible. **Automated tests** are small programs that check your
+      program, in seconds, every time, so a change that breaks something
+      far away is caught before it ships.
+    tools: [jest, pytest]
+
+  - id: eng.testing.why-test#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What an automated test is
+    body: >
+      A **test** is code that runs a piece of your code with known inputs and
+      checks the result against an **expected** value. A typical test has
+      three parts, often called **Arrange, Act, Assert**:
+
+      - **Arrange**: set up the inputs, such as a cart with two items.
+
+      - **Act**: call the code, such as computing the total.
+
+      - **Assert**: check the result equals what you expect, say 450.
+
+
+      A **test runner** (JUnit, pytest, Jest) runs hundreds of tests and
+      reports which pass and which fail.
+    tools: [junit, pytest, jest]
+
+  - id: eng.testing.why-test#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What tests buy you
+    body: >
+      - **Catch regressions**: a **regression** is something that used to
+        work and broke. Tests rerun every old check on every change.
+
+      - **Refactor with confidence**: you can clean up code and know at once
+        if behaviour changed.
+
+      - **Faster feedback**: seconds, instead of a bug report weeks later.
+
+      - **Living documentation**: tests show exactly how code is meant to be
+        used.
+
+      - **Cheaper bugs**: a bug found before merge costs minutes; in
+        production it costs customers, data and late nights.
+
+
+      Tests can't prove code is bug-free. They prove the cases you thought of
+      still work.
+    tools: [junit]
+
+  - id: eng.testing.why-test#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The gift card bug, with tests
+    intro: >
+      Same team, same discount fix, but now the project has 600 automated tests that run in CI.
+    steps:
+      - text: "You change the shared rounding function to fix discounts."
+        state: "change made"
+      - text: "You run the test suite: 598 pass, 2 fail."
+        state: "2 failing tests"
+      - text: "The failures are test_gift_card_partial_payment and test_gift_card_balance."
+        state: "gift cards affected"
+      - text: "You adjust the fix so both discounts and gift cards round correctly."
+        state: "600 pass ✓"
+    takeaway: >
+      The bug never reached a customer. It took 40 seconds of test time
+      instead of a day of firefighting.
+    tools: [pytest]
+
+  - id: eng.testing.why-test#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Most teams require tests with every pull request; CI blocks merges
+        when tests fail.
+
+      - **Bug fix rule**: first write a test that reproduces the bug, then
+        fix it, so it can never come back unnoticed.
+
+      - Frameworks: **JUnit** (Java), **pytest** (Python), **Jest** and
+        Vitest (JavaScript), Playwright for browsers.
+
+      - Interviewers often ask "how would you test this?" after a coding
+        question.
+
+      - Slow or flaky suites get ignored; keep tests fast and reliable.
+    tools: [junit, pytest, jest, playwright]
+
+  - id: eng.testing.why-test#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A test runs code with known input and **asserts** the expected
+        result.
+
+      - **Arrange, Act, Assert** is the common shape.
+
+      - Tests catch **regressions** and make refactoring safe.
+
+      - Tests show cases work; they **don't prove** there are no bugs.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.why-test#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a regression?
+    back: >
+      A bug where something that **used to work breaks** because of a later
+      change.
+    deeper: >
+      Automated tests are the main defence: they re-check old behaviour on
+      every change. Writing a test for each fixed bug stops it returning.
+    teach: eng.testing.why-test#03
+
+  - id: eng.testing.why-test#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why write automated tests instead of testing by hand?
+    back: >
+      They re-check **everything, in seconds, on every change**, catching
+      breakage far from your edit that manual checks would miss.
+    deeper: >
+      They also make refactoring safe, document intended behaviour and find
+      bugs when they're cheapest to fix, before merging.
+    teach: eng.testing.why-test#01
+
+  - id: eng.testing.why-test#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If all tests pass, the code has no bugs.
+    answer: false
+    explain: >
+      Tests only check the cases someone wrote. Passing tests mean those
+      cases work, not that the code is bug-free.
+    teach: eng.testing.why-test#03
+
+  - id: eng.testing.why-test#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In Arrange, Act, Assert, which part checks that a cart total equals 450?
+    options:
+      - "Arrange"
+      - "Act"
+      - "Assert"
+      - "The test runner"
+    answer: 2
+    explain: >
+      Arrange sets up the cart, Act calls the total function, Assert compares
+      the result with 450.
+    teach: eng.testing.why-test#02

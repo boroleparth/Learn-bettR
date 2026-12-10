@@ -1,0 +1,164 @@
+concept: eng.testing.coverage
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — TestCoverage (martinfowler.com/bliki, 2012)"
+  - "coverage.py documentation — Branch coverage measurement"
+  - "Google Testing Blog — Code Coverage Best Practices (2020)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.testing.coverage#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "100% covered, still broken"
+    body: >
+      A team proudly hits 100% code coverage. A week later production
+      crashes on a divide-by-zero in a fully "covered" function.
+
+
+      **Code coverage** measures which lines your tests **ran**, not
+      whether the tests **checked** anything useful. It's a great tool for
+      spotting code nobody tests at all, and a terrible target to chase. You
+      need to understand both sides, because CI dashboards and managers
+      will show you the number.
+    tools: [pytest, jest]
+
+  - id: eng.testing.coverage#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What coverage measures
+    body: >
+      A coverage tool watches your tests run and records what executed:
+
+      - **Line (statement) coverage**: the share of lines run at least once.
+
+      - **Branch coverage**: the share of decision outcomes taken, so for an
+        if-statement, both the true **and** the false path.
+
+
+      Branch coverage is stricter. A function with `if discount: total -= 10`
+      gets 100% line coverage from a single test with a discount, but only 50%
+      branch coverage, because the "no discount" path never ran.
+
+
+      Reports highlight uncovered lines in red, which shows you exactly what
+      is untested.
+    tools: [pytest]
+
+  - id: eng.testing.coverage#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Covered but not tested
+    intro: >
+      divide(a, b) returns a / b. One test calls divide(10, 2) and asserts the result is 5.
+    steps:
+      - text: "The coverage report shows 100% of lines run."
+        state: "coverage: 100%"
+      - text: "Nobody tested b = 0. In production, divide(5, 0) crashes."
+        state: "bug in covered code"
+      - text: "A second test that only calls divide(3, 1) without asserting adds nothing."
+        state: "still 100%, no new checks"
+      - text: "A test expecting a clear error for b = 0 finds the bug."
+        state: "bug caught ✓"
+    takeaway: >
+      Coverage tells you code **ran**. Only good assertions and edge cases
+      tell you it's **right**.
+    tools: [pytest]
+
+  - id: eng.testing.coverage#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Tools**: coverage.py (pytest-cov), Jest's built-in coverage, JaCoCo
+        for Java; Codecov shows coverage changes on pull requests.
+
+      - **Useful**: find untested areas, and check new code in a PR comes with
+        tests.
+
+      - **Typical targets**: many teams aim for roughly 70–80% and focus on
+        **critical paths**, not 100%.
+
+      - **Goodhart's law**: when a measure becomes a target, it stops being a
+        good measure. Teams forced to hit a number write assertion-free tests.
+
+      - **Mutation testing** checks test quality by breaking code on purpose.
+    tools: [pytest, jest, java]
+
+  - id: eng.testing.coverage#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Coverage = share of code **executed** by tests.
+
+      - **Branch** coverage is stricter than **line** coverage.
+
+      - High coverage **doesn't mean** good tests.
+
+      - Use it to find **gaps**, not as a target to game.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.testing.coverage#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between line coverage and branch coverage?
+    back: >
+      **Line** coverage counts lines run at least once. **Branch** coverage
+      counts decision outcomes taken, so both paths of every if.
+    deeper: >
+      One test with a discount runs every line of "if discount: subtract",
+      giving 100% line coverage, but the no-discount path never ran, so
+      branch coverage is 50%.
+    teach: eng.testing.coverage#02
+
+  - id: eng.testing.coverage#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is chasing 100% coverage a poor goal?
+    back: >
+      Coverage measures what ran, **not what was checked**. Chasing the
+      number leads to weak tests that execute code without asserting
+      anything useful.
+    deeper: >
+      Goodhart's law: a measure that becomes a target stops measuring well.
+      Coverage is best for spotting untested code and reviewing new changes.
+    teach: eng.testing.coverage#04
+
+  - id: eng.testing.coverage#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Code with 100% line coverage cannot contain bugs that tests would catch.
+    answer: false
+    explain: >
+      Lines can run without being checked, and edge cases like zero or empty
+      input may never be tried.
+    teach: eng.testing.coverage#03
+
+  - id: eng.testing.coverage#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is coverage most useful for?
+    options:
+      - "Proving the code is correct"
+      - "Finding code that no test runs at all"
+      - "Measuring developer productivity"
+      - "Replacing code review"
+    answer: 1
+    explain: >
+      Red, uncovered lines show where tests are missing. Coverage can't prove
+      correctness.
+    teach: eng.testing.coverage#04
