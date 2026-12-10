@@ -1,0 +1,160 @@
+concept: oop.patterns.behavioral.strategy
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Strategy"
+  - "Java SE API docs — java.util.Comparator and List.sort"
+  - "Passport.js documentation — Strategies"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.behavioral.strategy#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The if/else that keeps growing
+    body: >
+      A delivery app computes fees in one method: standard, express, free for
+      members, discounted on weekends, and now a festival offer. Each rule is
+      another branch in an if/else that has grown to two hundred lines.
+      Changing one rule risks the others, and testing any single rule means
+      wading through all of them.
+
+
+      The rules are really **interchangeable ways of doing the same job**. The
+      **Strategy** pattern gives each one its own class and lets the app pick
+      one at runtime.
+
+  - id: oop.patterns.behavioral.strategy#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Interchangeable algorithms behind one interface
+    body: >
+      The **Strategy** pattern defines a family of algorithms, puts each in
+      its own class behind a **shared interface**, and lets the calling code
+      choose one **at runtime**.
+
+
+      The caller, called the context, holds a strategy and calls it, without
+      knowing which one it has.
+
+
+      Benefits:
+
+      - each algorithm is **small and testable** on its own;
+
+      - new algorithms are **new classes**, not new branches;
+
+      - the choice can depend on user, region, config or experiment.
+
+
+      In languages with first-class functions, a strategy is often just a
+      function you pass in.
+    see: [oop.solid.ocp]
+
+  - id: oop.patterns.behavioral.strategy#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Refactoring delivery fees
+    intro: >
+      One method holds every delivery-fee rule in a long if/else.
+    steps:
+      - text: "Define a FeeStrategy interface with one method: compute the fee for an order."
+        state: "interface: compute fee"
+      - text: "Move each rule into its own class: StandardFee, ExpressFee, MemberFreeFee."
+        state: "1 class per rule"
+      - text: "Checkout picks a strategy for the user and order, then calls it."
+        state: "chosen at runtime"
+      - text: "The festival offer arrives as one new class, FestivalFee, with its own tests."
+        state: "+1 class · others untouched"
+    takeaway: >
+      When several algorithms do the same job, give each its own class and
+      choose between them at runtime.
+
+  - id: oop.patterns.behavioral.strategy#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Strategies you already use
+    body: >
+      - **Java's Comparator**: passing a comparator to sort is handing it a
+        sorting strategy.
+
+      - **Passport.js** calls its authentication methods, such as Google or
+        local password login, "strategies".
+
+      - **Pricing, tax, routing and retry policies** are classic strategies in
+        business apps.
+
+      - **A/B tests** often switch between two strategies by experiment group.
+    tools: [java, javascript]
+
+  - id: oop.patterns.behavioral.strategy#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Strategy: **interchangeable algorithms** behind one interface.
+
+      - The caller **chooses one at runtime** and calls it.
+
+      - Replaces growing **if/else chains**; each rule is small and testable.
+
+      - A passed-in function can be a strategy too.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.behavioral.strategy#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Strategy pattern do?
+    back: >
+      It puts each of several **interchangeable algorithms** in its own class
+      behind a shared interface, so the caller can pick one at runtime.
+    deeper: >
+      The caller only knows the interface. Swapping a pricing rule or sort
+      order means passing a different strategy object, without changing the
+      calling code.
+    teach: oop.patterns.behavioral.strategy#02
+
+  - id: oop.patterns.behavioral.strategy#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why replace a big if/else of business rules with strategies?
+    back: >
+      Each rule becomes a **small, separately testable class**, and new rules
+      are **added** as classes instead of editing a growing, risky method.
+    deeper: >
+      A long conditional mixes every rule together, so changing one can break
+      another. Strategies isolate them and follow the open/closed principle.
+    teach: oop.patterns.behavioral.strategy#01
+
+  - id: oop.patterns.behavioral.strategy#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In languages with first-class functions, the Strategy pattern always needs a separate class for each strategy.
+    answer: false
+    explain: >
+      A strategy can simply be a **function** passed in, such as a comparison
+      function given to sort.
+    teach: oop.patterns.behavioral.strategy#02
+
+  - id: oop.patterns.behavioral.strategy#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: An app sorts search results by price, rating or distance depending on what the user picks. Which pattern fits?
+    options: ["Strategy", "Singleton", "Facade", "Proxy"]
+    answer: 0
+    explain: >
+      Each sort order is an interchangeable algorithm chosen at runtime, the
+      essence of Strategy.
+    teach: oop.patterns.behavioral.strategy#03

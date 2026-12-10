@@ -1,0 +1,160 @@
+concept: oop.patterns.behavioral.iterator
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Iterator"
+  - "Java SE API docs — java.util.Iterator, java.lang.Iterable, ConcurrentModificationException"
+  - "Python documentation — Iterator types; Generators"
+  - "Stripe API documentation — Auto-pagination"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.behavioral.iterator#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Looping without knowing what's inside
+    body: >
+      An API returns customers a hundred at a time, across thousands of
+      pages. Every piece of code that wants "all customers" ends up writing
+      the same fiddly loop: fetch a page, process it, check for a next page,
+      fetch again.
+
+
+      Meanwhile, the simple for-each loops you write every day work the same
+      way whether the collection is a list, a set or a tree.
+
+
+      Both rely on the **Iterator** pattern: a standard way to go through
+      items one at a time without knowing how they're stored.
+
+  - id: oop.patterns.behavioral.iterator#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: One item at a time, structure hidden
+    body: >
+      An **Iterator** gives access to the elements of a collection **one by
+      one**: is there a next item, and what is it? The collection's internal
+      structure, such as an array, a tree or a remote API, stays hidden.
+
+
+      Languages build it in:
+
+      - **Java**'s for-each loop uses Iterable and Iterator.
+
+      - **Python**'s for loop uses its iteration protocol.
+
+      - **JavaScript** has iterators and for-of loops.
+
+
+      Iterators can also be **lazy**: produce each item only when asked, so
+      you can loop over huge or endless data without loading it all.
+      **Generators** make lazy iterators easy to write.
+
+  - id: oop.patterns.behavioral.iterator#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Hiding pagination behind an iterator
+    intro: >
+      A customers API returns 100 customers per page, with a link to the next
+      page.
+    steps:
+      - text: "The iterator fetches page 1 and hands out its customers one at a time."
+        state: "page 1 · item 1 of 100"
+      - text: "After the 100th customer, it sees there's a next page and fetches it automatically."
+        state: "page 2 fetched on demand"
+      - text: "The calling code is just a plain loop over customers, with no pagination logic."
+        state: "caller: simple loop"
+      - text: "When there's no next page, the iterator reports it's finished and the loop ends."
+        state: "done"
+    takeaway: >
+      An iterator turns any source, including paged APIs, into a simple loop,
+      and fetches lazily as you go.
+
+  - id: oop.patterns.behavioral.iterator#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Iterators on the job
+    body: >
+      - **Stripe's SDKs** offer auto-pagination: loop over all charges and the
+        SDK fetches pages as needed. AWS SDKs have similar paginators.
+
+      - **Python generators** stream large files or query results one row at
+        a time instead of loading everything.
+
+      - **Java** throws a ConcurrentModificationException if you change a
+        list while a for-each loop is iterating over it; use the iterator's
+        own remove method instead.
+    tools: [java, python]
+
+  - id: oop.patterns.behavioral.iterator#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - An Iterator walks a collection **one item at a time**, hiding its
+        structure.
+
+      - **For-each loops** in Java, Python and JavaScript use iterators.
+
+      - Iterators can be **lazy**: great for big data and paged APIs.
+
+      - Don't change a collection while looping over it.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.behavioral.iterator#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Iterator pattern do?
+    back: >
+      It provides a standard way to go through a collection's items **one at
+      a time** without exposing how the collection stores them.
+    deeper: >
+      The same loop works for lists, sets, trees or remote APIs. It's built
+      into modern languages, so every for-each loop you write uses it.
+    teach: oop.patterns.behavioral.iterator#02
+
+  - id: oop.patterns.behavioral.iterator#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are lazy iterators useful for large data?
+    back: >
+      They produce items **only when asked**, so you can process huge files,
+      query results or paged APIs without loading everything into memory.
+    deeper: >
+      A generator that yields one row at a time keeps memory use flat however
+      big the data is. The same idea lets SDKs fetch the next page only when
+      your loop needs it.
+    teach: oop.patterns.behavioral.iterator#03
+
+  - id: oop.patterns.behavioral.iterator#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In Java, removing items from an ArrayList inside a for-each loop over that same list is safe.
+    answer: false
+    explain: >
+      It throws a **ConcurrentModificationException**. Use the iterator's own
+      remove method, or the list's removeIf.
+    teach: oop.patterns.behavioral.iterator#04
+
+  - id: oop.patterns.behavioral.iterator#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: An SDK lets you loop over "all invoices" while it fetches more pages in the background as needed. Which pattern is this?
+    options: ["Iterator", "Facade", "Builder", "Command"]
+    answer: 0
+    explain: >
+      The SDK hides pagination behind an iterator that fetches pages lazily as
+      the loop moves forward.
+    teach: oop.patterns.behavioral.iterator#03

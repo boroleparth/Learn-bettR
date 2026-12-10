@@ -1,0 +1,173 @@
+concept: oop.patterns.behavioral.observer
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Observer"
+  - "MDN Web Docs — EventTarget.addEventListener and removeEventListener"
+  - "Node.js documentation — Events (EventEmitter)"
+  - "Spring Framework documentation — Standard and custom events"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.behavioral.observer#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Everyone wants to know when an order ships
+    body: >
+      When an order ships, the customer gets an email, analytics records it,
+      the loyalty system awards points and the warehouse updates stock. If
+      the shipping code calls all four directly, every new reaction means
+      editing shipping, and a failing analytics call can block a shipment.
+
+
+      Shipping shouldn't need to know who cares. It should just **announce**
+      that something happened. That's the **Observer** pattern, the idea
+      behind every event listener you've ever written.
+
+  - id: oop.patterns.behavioral.observer#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Subscribe, then get notified
+    body: >
+      In the **Observer** pattern, a **subject** keeps a list of
+      **observers** (also called listeners or subscribers). When something
+      happens, it notifies each one. Observers subscribe and unsubscribe
+      whenever they like.
+
+
+      The subject knows nothing about what observers do, so you add
+      reactions without touching it: **one-to-many** and loosely coupled.
+
+
+      Watch for:
+
+      - **forgotten listeners** that are never removed, a common memory leak;
+
+      - **ordering**: don't rely on which observer runs first;
+
+      - a slow or failing observer delaying the others.
+
+  - id: oop.patterns.behavioral.observer#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Wiring the order-shipped event
+    intro: >
+      Shipping currently calls email, analytics and loyalty code directly.
+    steps:
+      - text: "Shipping becomes a subject that publishes an order-shipped event."
+        state: "subject: shipping"
+      - text: "Email, analytics and loyalty each subscribe to that event at start-up."
+        state: "3 observers"
+      - text: "An order ships. Shipping notifies its observers, without knowing what any of them do."
+        state: "1 announcement · 3 reactions"
+      - text: "Product adds an SMS alert: one new observer subscribes, and shipping code doesn't change."
+        state: "+1 observer · shipping untouched"
+    takeaway: >
+      The subject announces; observers decide how to react. New reactions are
+      just new subscribers.
+
+  - id: oop.patterns.behavioral.observer#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Observers everywhere
+    body: >
+      - **Browsers**: addEventListener subscribes to clicks and other events;
+        removeEventListener unsubscribes.
+
+      - **Node.js**: EventEmitter is the observer pattern, used by streams and
+        servers.
+
+      - **Spring** publishes application events that any bean can listen to.
+
+      - **Across services**, the same idea becomes **publish/subscribe**
+        messaging with brokers such as Kafka.
+    tools: [javascript, nodejs, spring]
+    see: [sd.async.pub-sub]
+
+  - id: oop.patterns.behavioral.observer#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **subject** notifies its **observers** when something happens.
+
+      - One-to-many and **loosely coupled**: add reactions without editing the
+        subject.
+
+      - **Unsubscribe** listeners you no longer need, or they leak memory.
+
+      - Event listeners and pub/sub are this pattern.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.behavioral.observer#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Observer pattern do?
+    back: >
+      A **subject** keeps a list of **observers** and notifies them all when
+      something happens, without knowing what each one does.
+    deeper: >
+      It's a one-to-many relationship. Observers subscribe and unsubscribe at
+      runtime, so new reactions can be added without changing the subject.
+    teach: oop.patterns.behavioral.observer#02
+
+  - id: oop.patterns.behavioral.observer#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is the Observer pattern better than calling every interested system directly?
+    back: >
+      The subject stays **unaware of its observers**, so new reactions are
+      added without editing it, and each observer can change independently.
+    deeper: >
+      Direct calls tie the announcing code to every reaction. With observers,
+      shipping just announces "order shipped", and email, analytics or SMS
+      plug in on their own.
+    teach: oop.patterns.behavioral.observer#03
+
+  - id: oop.patterns.behavioral.observer#08
+    phase: recall
+    slot: how
+    type: flashcard
+    front: How can event listeners cause a memory leak?
+    back: >
+      If a listener is never **removed**, the subject keeps a reference to it,
+      and everything the listener refers to, so none of it can be garbage
+      collected.
+    deeper: >
+      Common example: a page component subscribes to a global event and is
+      removed from the screen without unsubscribing. Its listener, and the
+      component's data, stay in memory forever.
+    teach: oop.patterns.behavioral.observer#02
+
+  - id: oop.patterns.behavioral.observer#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Observers are always notified in a guaranteed, meaningful order that code can rely on.
+    answer: false
+    explain: >
+      Don't depend on notification order. If one reaction must happen before
+      another, make that dependency explicit.
+    teach: oop.patterns.behavioral.observer#02
+
+  - id: oop.patterns.behavioral.observer#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: When a user signs up, several systems must react, and more will be added over time. Which pattern fits?
+    options: ["Singleton", "Builder", "Observer", "Adapter"]
+    answer: 2
+    explain: >
+      A sign-up event with many independent subscribers lets new reactions be
+      added without changing the sign-up code.
+    teach: oop.patterns.behavioral.observer#03

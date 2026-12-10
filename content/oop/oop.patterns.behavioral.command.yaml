@@ -1,0 +1,157 @@
+concept: oop.patterns.behavioral.command
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Command"
+  - "Redux documentation — Actions"
+  - "Fowler — CQRS (martinfowler.com, 2011)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.behavioral.command#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Undo, queues and retries
+    body: >
+      A design tool needs undo and redo for every edit. A backend needs to
+      queue "send welcome email" jobs and retry them if the mail server is
+      down. An admin panel needs an audit log of every action taken.
+
+
+      All three need the same trick: treat an **action** as a **thing** you
+      can store, pass around, run later, run again or reverse.
+
+
+      That trick is the **Command** pattern.
+
+  - id: oop.patterns.behavioral.command#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: An action wrapped in an object
+    body: >
+      The **Command** pattern packages a request as an **object** that holds
+      everything needed to carry it out: what to do and with which data.
+
+
+      Once an action is an object, you can:
+
+      - **queue** it to run later or on another machine;
+
+      - **log** it for auditing or replay;
+
+      - **retry** it after a failure;
+
+      - **undo** it, if each command also knows how to reverse itself.
+
+
+      The code that triggers an action no longer needs to know how it's
+      performed, only how to hand over the command.
+
+  - id: oop.patterns.behavioral.command#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Undo in an editor
+    intro: >
+      A text editor turns every edit into a command with "do" and "undo".
+    steps:
+      - text: "The user types a word. An InsertText command runs and is pushed onto a history stack."
+        state: "history: Insert"
+      - text: "The user makes a word bold. A MakeBold command runs and is pushed too."
+        state: "history: Insert, Bold"
+      - text: "The user presses undo. The editor pops MakeBold and calls its undo."
+        state: "history: Insert · bold removed"
+      - text: "Redo runs the popped command again; new edits clear the redo list."
+        state: "redo available"
+    takeaway: >
+      Because each action is an object that knows how to do and undo itself,
+      undo is just a stack of commands.
+
+  - id: oop.patterns.behavioral.command#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Commands in real systems
+    body: >
+      - **Background job queues** store each job, such as "send email to user
+        7", as a command object that workers run and retry.
+
+      - **Redux actions** are plain objects describing what happened; reducers
+        apply them, which enables time-travel debugging.
+
+      - **CQRS** architectures name write requests "commands", such as
+        PlaceOrder or CancelOrder.
+
+      - **Buttons and keyboard shortcuts** in desktop apps often trigger the
+        same command object.
+    tools: [redux]
+
+  - id: oop.patterns.behavioral.command#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Command: an **action packaged as an object** with its data.
+
+      - Enables **queues, logging, retries and undo**.
+
+      - The trigger doesn't need to know how the action runs.
+
+      - Job queues, Redux actions and CQRS commands use it.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.behavioral.command#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Command pattern do?
+    back: >
+      It wraps a request or action in an **object** containing everything
+      needed to perform it, so it can be stored, queued, logged or undone.
+    deeper: >
+      Turning "do this" into a value separates deciding to act from carrying
+      it out, which is what makes undo stacks and background job queues
+      possible.
+    teach: oop.patterns.behavioral.command#02
+
+  - id: oop.patterns.behavioral.command#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do job queues represent work as command objects?
+    back: >
+      A command object can be **stored, sent to another worker and retried**,
+      because it holds both what to do and the data it needs.
+    deeper: >
+      If the email server is down, the "send welcome email" job stays in the
+      queue and runs again later. A plain function call would simply be lost.
+    teach: oop.patterns.behavioral.command#01
+
+  - id: oop.patterns.behavioral.command#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every command automatically supports undo.
+    answer: false
+    explain: >
+      Undo works only if each command also implements how to **reverse**
+      itself, and some actions, like sending an email, can't be reversed.
+    teach: oop.patterns.behavioral.command#02
+
+  - id: oop.patterns.behavioral.command#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A drawing app needs multi-level undo and redo for every edit. Which pattern is the natural fit?
+    options: ["Command", "Singleton", "Adapter", "Factory"]
+    answer: 0
+    explain: >
+      Each edit becomes a command that can undo itself, kept on a history
+      stack.
+    teach: oop.patterns.behavioral.command#03

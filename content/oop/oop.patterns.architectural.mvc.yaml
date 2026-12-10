@@ -1,0 +1,160 @@
+concept: oop.patterns.architectural.mvc
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Fowler — Patterns of Enterprise Application Architecture, ch. 14 (Model View Controller)"
+  - "Spring Framework documentation — Web MVC"
+  - "Django documentation — FAQ: Django appears to be an MVC framework, but you call the controller the view"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.architectural.mvc#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When everything lives in one file
+    body: >
+      An early web app handles a request in one long function: read the form,
+      run SQL, apply business rules and build the HTML, all mixed together.
+      Changing the page's design risks the business logic; testing the logic
+      means rendering pages; a mobile app wanting the same data needs a copy.
+
+
+      **Model–View–Controller (MVC)** splits those jobs apart. Most backend
+      frameworks you'll use at work, such as Spring MVC, Rails and Django,
+      are built around it.
+
+  - id: oop.patterns.architectural.mvc#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three roles
+    body: >
+      - **Model**: the data and the **business rules**: orders, prices,
+        validation.
+
+      - **View**: **presentation**: an HTML page, or the JSON an API returns.
+
+      - **Controller**: handles the **incoming request**, calls the model,
+        and picks the view.
+
+
+      Each part changes for a different reason, so each can change
+      independently. A new design touches views; a new pricing rule touches
+      the model; a new endpoint adds a controller.
+
+
+      Rule of thumb: keep controllers **thin**. Business rules belong in the
+      model, or in services behind it, never in views.
+    see: [web.backend.layered-backend]
+
+  - id: oop.patterns.architectural.mvc#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One request through MVC
+    intro: >
+      A browser asks a Spring MVC app for order 42.
+    steps:
+      - text: "The framework routes the request to the matching method on OrderController."
+        state: "route → controller"
+      - text: "The controller asks the model side, an order service, to load order 42 and apply any rules."
+        state: "controller → model"
+      - text: "The model returns the order data. The controller passes it to a view."
+        state: "model → controller → view"
+      - text: "The view renders it as an HTML page, or as JSON for an API, and the response goes back."
+        state: "view → response"
+    takeaway: >
+      The controller coordinates, the model decides, the view presents, so
+      each can change without touching the others.
+
+  - id: oop.patterns.architectural.mvc#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: MVC in real frameworks
+    body: >
+      - **Spring MVC** has controllers, a model, and views such as templates;
+        REST controllers return JSON as their view.
+
+      - **Ruby on Rails** is one of the best-known MVC frameworks.
+
+      - **Django** follows the same split but names it model–template–view:
+        its "view" plays the controller's role.
+
+      - **Frontend** frameworks use related patterns, such as MVVM.
+    tools: [spring, django]
+
+  - id: oop.patterns.architectural.mvc#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Model**: data and business rules. **View**: presentation.
+        **Controller**: handles requests and coordinates.
+
+      - Each part changes for a different reason.
+
+      - Keep **controllers thin** and business logic out of views.
+
+      - Spring MVC, Rails and Django all use it.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.architectural.mvc#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three parts of MVC and what does each do?
+    back: >
+      **Model**: data and business rules. **View**: presentation, such as HTML
+      or JSON. **Controller**: handles requests, calls the model, chooses the
+      view.
+    deeper: >
+      The split lets designers change views, developers change rules, and new
+      endpoints be added, each without disturbing the others.
+    teach: oop.patterns.architectural.mvc#02
+
+  - id: oop.patterns.architectural.mvc#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why separate an app into model, view and controller?
+    back: >
+      Each part changes for a different reason, so separating them lets
+      **design, business rules and request handling change independently**
+      and be tested on their own.
+    deeper: >
+      It also lets one model serve several views: the same order logic can
+      power a web page, a JSON API and an admin screen.
+    teach: oop.patterns.architectural.mvc#01
+
+  - id: oop.patterns.architectural.mvc#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In MVC, it's fine to put business rules inside views, since that's where the data is shown.
+    answer: false
+    explain: >
+      Business rules belong in the **model** or the services behind it. Views
+      should only present data.
+    teach: oop.patterns.architectural.mvc#02
+
+  - id: oop.patterns.architectural.mvc#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a Spring MVC app, which part should decide whether an order qualifies for free delivery?
+    options:
+      - "The view template"
+      - "The controller method"
+      - "The model or a service behind it"
+      - "The browser"
+    answer: 2
+    explain: >
+      Free-delivery rules are business logic, so they belong in the model or
+      its services. Controllers coordinate, and views display.
+    teach: oop.patterns.architectural.mvc#03
