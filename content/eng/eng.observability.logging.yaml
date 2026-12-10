@@ -1,0 +1,186 @@
+concept: eng.observability.logging
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "The Twelve-Factor App — XI. Logs"
+  - "Python docs — logging HOWTO (log levels)"
+  - "Elastic docs — Elastic Common Schema; OWASP Logging Cheat Sheet"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.observability.logging#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Searching ten million lines
+    body: >
+      A customer says their order vanished. Your logs hold ten million lines
+      from today, each like `order failed for user`. Which user? Which order?
+      Which server? The log doesn't say, and grep can't help.
+
+
+      Good logging is a skill. **Structured logs** with the right **level**
+      and context turn that haystack into a database you can query: "show
+      every error for order 88231 in the last hour", answered in a second.
+    tools: [elk]
+
+  - id: eng.observability.logging#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Log levels
+    body: >
+      Each log line has a **level** saying how important it is:
+
+      - **DEBUG**: fine detail for developers; usually off in production.
+
+      - **INFO**: normal events worth recording: "order 88231 placed".
+
+      - **WARN**: something odd but handled: "payment retry 1 of 3".
+
+      - **ERROR**: an operation failed: "payment declined, order cancelled".
+
+      - **FATAL** (or CRITICAL): the app can't continue.
+
+
+      Production usually logs INFO and above. Pick levels honestly: if
+      everything is ERROR, real errors drown.
+    tools: [python, java]
+
+  - id: eng.observability.logging#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Structured logging
+    body: >
+      **Unstructured**: a free-text sentence. Easy to write, hard to search.
+
+
+      **Structured**: each line is a record, usually **JSON**, with named
+      fields:
+
+      `level`, `msg`, `order_id`, `user_id`, `trace_id`, `duration_ms`,
+      `service`.
+
+
+      Log tools can then **filter and aggregate** by field: all errors where
+      service is payments and duration_ms is over 1000.
+
+
+      Always include **context**: request or trace ID, user or entity ID, and
+      what was attempted. A message without context is barely useful.
+    tools: [elk]
+
+  - id: eng.observability.logging#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Finding the lost order
+    intro: >
+      Services write JSON logs to stdout; they're shipped to a central search tool.
+    steps:
+      - text: "You search order_id 88231 across all services."
+        state: "6 matching lines"
+      - text: "The checkout service logged INFO order placed, with trace_id a91f."
+        state: "order created"
+      - text: "Filtering by trace_id a91f shows an ERROR in inventory: stock reservation timed out."
+        state: "failure found"
+      - text: "The same field shows 340 similar errors in the last hour."
+        state: "it's widespread → incident"
+    takeaway: >
+      Structured fields and a shared trace ID turned a vague complaint into a
+      precise root cause in minutes.
+    tools: [elk]
+
+  - id: eng.observability.logging#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Write to stdout**; Docker, Kubernetes or an agent ships logs to a
+        central store (ELK, Loki, Datadog, CloudWatch).
+
+      - **Libraries**: Python logging with a JSON formatter or structlog,
+        Java SLF4J with Logback, Node.js pino.
+
+      - **Never log secrets**: passwords, tokens, full card numbers, personal
+        data. It's a real breach source and a legal problem.
+
+      - **Cost**: log storage is billed by volume; noisy DEBUG logs in
+        production get expensive.
+
+      - **Retention** rules decide how long logs are kept.
+    tools: [docker, kubernetes, elk, python, nodejs]
+
+  - id: eng.observability.logging#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Levels: **DEBUG, INFO, WARN, ERROR, FATAL**; be honest with them.
+
+      - **Structured (JSON)** logs can be filtered by field.
+
+      - Include **context**: trace ID, entity IDs, what was attempted.
+
+      - Log to stdout, centralise, and **never log secrets**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.observability.logging#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is structured logging?
+    back: >
+      Writing each log entry as a **record with named fields**, usually JSON,
+      instead of a free-text sentence.
+    deeper: >
+      Fields like level, service, order_id and trace_id let log tools filter
+      and aggregate precisely, such as every error for one order across all
+      services.
+    teach: eng.observability.logging#03
+
+  - id: eng.observability.logging#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why include a trace or request ID in every log line?
+    back: >
+      It **links every log line from one request** across services, so you can
+      follow a single failure end to end.
+    deeper: >
+      Without it, lines from thousands of concurrent requests are mixed
+      together. With it, one filter shows the whole story of one request.
+    teach: eng.observability.logging#04
+
+  - id: eng.observability.logging#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Logging full request bodies, including passwords, is fine because logs are internal.
+    answer: false
+    explain: >
+      Logs are copied to many systems and people. Secrets and personal data
+      in logs are a common breach and compliance problem.
+    teach: eng.observability.logging#05
+
+  - id: eng.observability.logging#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: "A payment API call failed, then succeeded on automatic retry. Which level fits the first failure?"
+    options:
+      - "DEBUG"
+      - "WARN"
+      - "ERROR"
+      - "FATAL"
+    answer: 1
+    explain: >
+      Something went wrong but was handled. ERROR is for operations that
+      actually failed.
+    teach: eng.observability.logging#02

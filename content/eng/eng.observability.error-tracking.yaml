@@ -1,0 +1,164 @@
+concept: eng.observability.error-tracking
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Sentry docs — Product overview; Issue grouping; Releases; Source maps"
+  - "Sentry docs — Data scrubbing (sensitive data)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.observability.error-tracking#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Users rarely report bugs
+    body: >
+      When an app crashes on a user's phone, they rarely write a bug report.
+      They just close it, maybe for good. On the server side, an exception in
+      one rarely used endpoint might sit in the logs for months, unseen.
+
+
+      **Error tracking** tools catch every unhandled exception, in the browser,
+      the phone app or the server, group identical ones together, and tell you
+      which errors are new, which are frequent, and exactly which line of code
+      threw them.
+    tools: [sentry]
+
+  - id: eng.observability.error-tracking#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What an error tracker does
+    body: >
+      An SDK in your app catches exceptions and sends an **event** with:
+
+      - the **stack trace** (which function and line);
+
+      - **context**: browser or OS, app version, user ID, request URL;
+
+      - **breadcrumbs**: the clicks, requests and logs just before the crash.
+
+
+      The tracker then **groups** events with the same cause into one
+      **issue**, so 10,000 crashes from one bug are one item, with a count
+      and the number of users affected.
+
+
+      You can **assign** issues, mark them resolved, and get alerted when a
+      resolved one **regresses**.
+    tools: [sentry]
+
+  - id: eng.observability.error-tracking#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A new release breaks checkout
+    intro: >
+      A React web shop uses Sentry with release tracking and source maps.
+    steps:
+      - text: "Release 4.2.0 goes out. Minutes later Sentry alerts: a new issue."
+        state: "new issue in 4.2.0"
+      - text: "TypeError: cannot read 'price' of undefined in CartSummary, 1,300 users."
+        state: "impact: 1,300 users"
+      - text: "Source maps show the exact original line; breadcrumbs show it after removing the last item."
+        state: "cause: empty cart case"
+      - text: "A fix ships in 4.2.1; the issue is marked resolved in that release."
+        state: "resolved ✓"
+    takeaway: >
+      The team knew about the bug before any customer complained, and knew
+      exactly where to look.
+    tools: [sentry, react]
+
+  - id: eng.observability.error-tracking#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Sentry** is the most common tool; others include Rollbar, Bugsnag,
+        and Firebase Crashlytics for mobile apps.
+
+      - **Source maps** turn minified JavaScript stack traces back into your
+        real code.
+
+      - **Release tracking** links errors to the deploy that introduced them.
+
+      - **Scrub sensitive data**: SDKs can strip passwords, tokens and
+        personal details before sending.
+
+      - Triage weekly: an inbox of 5,000 ignored issues is as useless as no
+        tool.
+    tools: [sentry, javascript]
+
+  - id: eng.observability.error-tracking#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Error trackers catch **unhandled exceptions** everywhere.
+
+      - Events carry **stack trace, context, breadcrumbs**.
+
+      - Identical errors are **grouped into issues** with counts.
+
+      - Use **releases and source maps**; scrub sensitive data.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.observability.error-tracking#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does an error tracking tool like Sentry do?
+    back: >
+      It captures **unhandled exceptions** with stack traces and context,
+      **groups** repeats into issues, and alerts the team.
+    deeper: >
+      Each event includes the stack trace, environment, release, user and
+      breadcrumbs of what happened just before. Grouping shows which bugs
+      affect the most users.
+    teach: eng.observability.error-tracking#02
+
+  - id: eng.observability.error-tracking#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do web apps upload source maps to the error tracker?
+    back: >
+      Production JavaScript is **minified**, so stack traces point at
+      meaningless code. Source maps translate them back to **real files and
+      lines**.
+    deeper: >
+      Without them a stack trace might say line 1, column 48,213 of
+      main.a8f3.js, which tells you nothing.
+    teach: eng.observability.error-tracking#04
+
+  - id: eng.observability.error-tracking#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If users aren't reporting crashes, the app probably isn't crashing.
+    answer: false
+    explain: >
+      Most users never report bugs; they just leave. Error tracking shows
+      crashes nobody tells you about.
+    teach: eng.observability.error-tracking#01
+
+  - id: eng.observability.error-tracking#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What helps you see the user's actions just before a crash?
+    options:
+      - "Breadcrumbs"
+      - "Source maps"
+      - "Grouping"
+      - "Log levels"
+    answer: 0
+    explain: >
+      Breadcrumbs record recent clicks, navigation, requests and logs leading
+      up to the error.
+    teach: eng.observability.error-tracking#02

@@ -1,0 +1,192 @@
+concept: eng.observability.incidents
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Google SRE Book — ch. 14 Managing Incidents; ch. 15 Postmortem Culture"
+  - "Atlassian — Incident management handbook (severity levels, roles)"
+  - "PagerDuty — Incident Response documentation (response.pagerduty.com)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.observability.incidents#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Everything is on fire
+    body: >
+      It's Friday evening. Payments are failing for everyone. Ten engineers
+      jump into a chat; three restart different servers at once, nobody
+      tells customer support, and two hours later nobody can say what
+      actually fixed it.
+
+
+      An **incident process** turns that chaos into calm: clear roles, one
+      place to talk, a focus on **stopping the damage first**, and afterwards
+      a **blameless postmortem** so it doesn't happen again.
+    tools: [jira]
+
+  - id: eng.observability.incidents#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Severity and roles
+    body: >
+      Teams rate incidents by **severity**, for example:
+
+      - **SEV1**: major outage or data loss for many users; all hands.
+
+      - **SEV2**: significant feature broken or degraded.
+
+      - **SEV3**: minor issue with a workaround.
+
+
+      For big incidents, people take **roles**:
+
+      - **Incident commander**: coordinates and decides; doesn't fix things
+        personally.
+
+      - **Communications lead**: updates support, status page and leaders.
+
+      - **Responders**: investigate and fix.
+
+      - A **scribe** keeps a timeline.
+    tools: [jira]
+
+  - id: eng.observability.incidents#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A well-run SEV1
+    intro: >
+      At 18:02, the payment error rate alert pages the on-call engineer.
+    steps:
+      - text: "On-call confirms impact, declares SEV1 and opens an incident channel."
+        state: "18:05 · SEV1 declared"
+      - text: "An incident commander assigns roles; comms posts on the status page."
+        state: "18:10 · users informed"
+      - text: "Graphs show errors began with the 17:58 deploy. They roll it back."
+        state: "18:18 · mitigated"
+      - text: "Error rate returns to normal; incident marked resolved."
+        state: "18:25 · resolved ✓"
+      - text: "Next week the team holds a blameless postmortem."
+        state: "lessons → action items"
+    takeaway: >
+      They **mitigated first** with a rollback, and found the root cause
+      later, calmly.
+    tools: [jira]
+
+  - id: eng.observability.incidents#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Blameless postmortems
+    body: >
+      A **postmortem** is a written review after an incident:
+
+      - **timeline** of what happened and when;
+
+      - **impact**: who was affected and for how long;
+
+      - **root causes and contributing factors**;
+
+      - what went well and what didn't;
+
+      - **action items** with owners and dates.
+
+
+      **Blameless** means it asks "how did our system allow this?", not "who
+      messed up?". If people fear blame, they hide mistakes, and the real
+      fixes (missing tests, risky tooling, unclear alerts) never happen.
+    tools: [jira]
+
+  - id: eng.observability.incidents#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Tools**: PagerDuty, Opsgenie, incident.io; Slack channels per
+        incident; Statuspage for customers.
+
+      - **Public postmortems**: Cloudflare, GitHub and AWS publish detailed
+        ones, great reading for interviews.
+
+      - **Metrics**: time to detect, time to mitigate, time to resolve.
+
+      - **Action items** usually go into Jira and are tracked like features.
+
+      - Interview favourite: "Tell me about a time something broke in
+        production."
+    tools: [jira, cloudflare, github, aws]
+
+  - id: eng.observability.incidents#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Rate by **severity**; assign an **incident commander**.
+
+      - **Mitigate first** (rollback, failover), root-cause later.
+
+      - Communicate early with users and support.
+
+      - **Blameless postmortem** with owned action items.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.observability.incidents#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a blameless postmortem focus on?
+    back: >
+      **How the system allowed the failure** and what will prevent it, not
+      who made the mistake.
+    deeper: >
+      It records the timeline, impact, root causes, what went well and badly,
+      and action items with owners. Without blame, people share what really
+      happened, so the real weaknesses get fixed.
+    teach: eng.observability.incidents#04
+
+  - id: eng.observability.incidents#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why mitigate before finding the root cause during an incident?
+    back: >
+      Every minute of outage hurts users. A rollback or failover **stops the
+      damage fast**; deep investigation can happen calmly afterwards.
+    deeper: >
+      Root-causing under pressure is slow and error-prone. Mitigation buys
+      time and reduces impact, and the postmortem finds the real cause.
+    teach: eng.observability.incidents#03
+
+  - id: eng.observability.incidents#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The incident commander should be the person most actively debugging the problem.
+    answer: false
+    explain: >
+      The commander coordinates, decides and keeps the big picture. Debugging
+      at the same time makes them lose track.
+    teach: eng.observability.incidents#02
+
+  - id: eng.observability.incidents#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Errors started right after a deploy 10 minutes ago. What's the best first move?
+    options:
+      - "Read the whole diff line by line"
+      - "Roll back the deploy"
+      - "Wait to see if it fixes itself"
+      - "Write the postmortem"
+    answer: 1
+    explain: >
+      Rolling back is the fastest mitigation. Investigate the change once
+      users are safe.
+    teach: eng.observability.incidents#03

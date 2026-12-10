@@ -1,0 +1,186 @@
+concept: eng.observability.profiling
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Brendan Gregg — Flame Graphs (brendangregg.com/flamegraphs.html)"
+  - "Python docs — The Python Profilers (cProfile); py-spy documentation"
+  - "Chrome DevTools docs — Analyze runtime performance; Memory panel"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.observability.profiling#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Don't guess, measure
+    body: >
+      An endpoint takes 3 seconds. A developer is sure it's the database and
+      spends two days adding caching. No change. The real culprit was a
+      JSON serialisation loop nobody suspected.
+
+
+      Humans are famously bad at guessing where programs spend time. A
+      **profiler** measures it: which functions use the most CPU time and
+      memory. It turns "I think it's slow because..." into "73% of the time
+      is in this one function".
+    tools: [python, chrome-devtools]
+
+  - id: eng.observability.profiling#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a profiler tells you
+    body: >
+      A **CPU profiler** records which functions are running, and who called
+      them, while your code executes.
+
+      - **Sampling** profilers check the call stack many times a second.
+        Low overhead, safe even in production (py-spy, async-profiler).
+
+      - **Instrumenting** profilers record every function call. Exact counts
+        but slower (cProfile).
+
+
+      A **memory profiler** shows what is allocating memory and what is never
+      freed. A **memory leak** is memory that keeps growing because objects
+      stay referenced, such as an ever-growing cache or event listeners never
+      removed.
+    tools: [python, java]
+
+  - id: eng.observability.profiling#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Reading a flame graph
+    body: >
+      A **flame graph** (invented by Brendan Gregg) is the standard way to
+      view a CPU profile:
+
+      - each box is a **function**;
+
+      - a box sits **on top of** the function that called it, so the stack
+        grows upwards;
+
+      - a box's **width** is the share of total time spent in it, including
+        what it called.
+
+
+      Colours and left-to-right order usually don't mean anything. Look for
+      **wide plateaus near the top**: a function that is itself burning lots
+      of time is your hotspot.
+    tools: [chrome-devtools]
+
+  - id: eng.observability.profiling#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Profiling a slow endpoint
+    intro: >
+      GET /reports takes 3 s. You attach py-spy to the running Python worker and record 30 seconds.
+    steps:
+      - text: "The flame graph shows handle_report as nearly full width, as expected."
+        state: "100% under handle_report"
+      - text: "Above it, the database query box is only 10% wide."
+        state: "DB: not the problem"
+      - text: "A wide plateau is format_rows, which re-parses a date string on every row."
+        state: "hotspot: 70% in format_rows"
+      - text: "Parsing once and reusing the result drops the endpoint to 0.9 s."
+        state: "3 s → 0.9 s ✓"
+    takeaway: >
+      The fix took ten minutes once the profiler pointed at it. Measure
+      before optimising.
+    tools: [python]
+
+  - id: eng.observability.profiling#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Python**: cProfile, py-spy, Scalene, memray for memory.
+
+      - **Java**: JDK Flight Recorder, async-profiler, VisualVM.
+
+      - **Browsers**: Chrome DevTools Performance panel for slow pages,
+        Memory panel and heap snapshots for leaks.
+
+      - **Node.js**: --inspect with DevTools, or clinic.js.
+
+      - **Continuous profiling** tools (Pyroscope, Datadog) profile
+        production all the time at low cost.
+
+      - Knuth's warning: premature optimisation is the root of much evil.
+        Profile first.
+    tools: [python, java, chrome-devtools, nodejs]
+
+  - id: eng.observability.profiling#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A profiler **measures** where time and memory go.
+
+      - **Sampling** = low overhead; **instrumenting** = exact but slow.
+
+      - Flame graph: **width = time**; look for wide plateaus at the top.
+
+      - **Memory leak** = memory still referenced and growing.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.observability.profiling#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: In a flame graph, what does the width of a box mean?
+    back: >
+      The **share of total sampled time** spent in that function, including
+      the functions it called.
+    deeper: >
+      Boxes stack on top of their callers. Wide boxes near the top of a stack
+      are functions burning time themselves: the hotspots. Colour and
+      horizontal order usually carry no meaning.
+    teach: eng.observability.profiling#03
+
+  - id: eng.observability.profiling#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why profile before optimising?
+    back: >
+      People **guess wrong** about where time goes. A profiler shows the real
+      hotspot, so effort goes where it actually helps.
+    deeper: >
+      Optimising code that accounts for 2% of runtime can't improve speed by
+      more than 2%, however clever the change.
+    teach: eng.observability.profiling#04
+
+  - id: eng.observability.profiling#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Languages with garbage collection, like Java and Python, cannot have memory leaks.
+    answer: false
+    explain: >
+      Objects that stay referenced, like an unbounded cache or forgotten
+      listeners, are never collected, so memory keeps growing.
+    teach: eng.observability.profiling#02
+
+  - id: eng.observability.profiling#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need to profile a production service with minimal slowdown. Which kind of profiler fits?
+    options:
+      - "An instrumenting profiler that records every call"
+      - "A sampling profiler"
+      - "Adding print statements"
+      - "A unit test"
+    answer: 1
+    explain: >
+      Sampling profilers inspect the stack periodically, keeping overhead low
+      enough for production.
+    teach: eng.observability.profiling#02

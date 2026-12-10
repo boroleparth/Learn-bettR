@@ -1,0 +1,179 @@
+concept: eng.observability.tracing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OpenTelemetry docs — Traces; Context propagation"
+  - "W3C Recommendation — Trace Context (traceparent header)"
+  - "Sigelman et al. — Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Google, 2010)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.observability.tracing#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One click, twelve services
+    body: >
+      A user taps "Pay". Behind the scenes, that one request passes through
+      an API gateway, checkout, pricing, inventory, payments, a fraud check,
+      a database and a queue. It takes 4 seconds. Which hop was slow?
+
+
+      Each service has its own logs, but none sees the whole journey.
+      **Distributed tracing** follows a single request across every service
+      it touches and draws its path as a timeline, like a parcel tracker for
+      requests.
+    tools: [opentelemetry]
+
+  - id: eng.observability.tracing#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Traces and spans
+    body: >
+      - A **trace** is the full journey of one request, with a unique
+        **trace ID**.
+
+      - A **span** is one unit of work inside it: "checkout handles POST
+        /pay", "SELECT from orders". Each span has a start time, a
+        duration, a name and attributes.
+
+      - Spans have **parents**: the checkout span is the parent of the spans
+        it caused, forming a tree.
+
+
+      Viewed as a **waterfall**, spans line up on a timeline, so long bars and
+      waiting gaps stand out at once.
+    tools: [opentelemetry]
+
+  - id: eng.observability.tracing#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Passing the trace along
+    body: >
+      How does the payments service know it's part of the same trace?
+      **Context propagation**: each outgoing call carries the trace ID and
+      parent span ID in a header. The standard is the W3C **traceparent**
+      HTTP header.
+
+
+      Instrumentation libraries, such as OpenTelemetry's, add and read this
+      header automatically for common frameworks, HTTP clients, databases and
+      queues.
+
+
+      Storing every trace is expensive, so systems **sample**: for example,
+      keep 10% of normal traces but all slow or failed ones.
+    tools: [opentelemetry]
+
+  - id: eng.observability.tracing#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Finding the slow hop
+    intro: >
+      A 4-second Pay request shows up in Jaeger. You open its waterfall.
+    steps:
+      - text: "The root span, gateway POST /pay, spans the full 4.0 s."
+        state: "total: 4.0 s"
+      - text: "Child spans: checkout 3.9 s, pricing 0.1 s, inventory 0.2 s."
+        state: "time inside checkout"
+      - text: "Inside checkout, fraud-check takes 3.4 s, with three retries visible."
+        state: "hotspot: fraud-check"
+      - text: "Its attributes show each try timing out at about 1.1 s before retrying."
+        state: "cause: timeouts + retries"
+    takeaway: >
+      Without the trace, five teams would each check their own logs. The
+      waterfall pointed at one service in a minute.
+    tools: [opentelemetry]
+
+  - id: eng.observability.tracing#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **OpenTelemetry** is the standard for creating traces; it grew from
+        OpenTracing and OpenCensus.
+
+      - **Backends**: Jaeger, Grafana Tempo, Zipkin, AWS X-Ray, Datadog APM,
+        Honeycomb.
+
+      - Google's **Dapper** paper (2010) inspired most of these tools.
+
+      - **Link logs to traces**: add the trace ID to every log line.
+
+      - Traces also reveal **architecture**: service maps drawn from real
+        traffic.
+    tools: [opentelemetry, aws, grafana]
+
+  - id: eng.observability.tracing#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **trace** follows one request across services.
+
+      - It's made of **spans** with timings, forming a parent-child tree.
+
+      - **Context propagation** passes the trace ID in headers.
+
+      - **Sampling** keeps costs down; keep errors and slow traces.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.observability.tracing#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a span in distributed tracing?
+    back: >
+      One **timed unit of work** within a trace, such as a service handling a
+      request or a database query, with a parent span.
+    deeper: >
+      Spans carry a name, start time, duration and attributes. Together they
+      form a tree under one trace ID, shown as a waterfall timeline.
+    teach: eng.observability.tracing#02
+
+  - id: eng.observability.tracing#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do services need context propagation for tracing?
+    back: >
+      Without passing the **trace ID** along with each call, every service
+      would start a separate trace and the request's path couldn't be joined.
+    deeper: >
+      The W3C traceparent header carries the trace and parent span IDs.
+      OpenTelemetry instrumentation adds and reads it automatically.
+    teach: eng.observability.tracing#03
+
+  - id: eng.observability.tracing#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Tracing systems usually store every single trace in full.
+    answer: false
+    explain: >
+      That's too expensive at scale. They sample, often keeping all errors and
+      slow traces and a fraction of normal ones.
+    teach: eng.observability.tracing#03
+
+  - id: eng.observability.tracing#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A trace waterfall shows one child span taking 90% of the request time. What does it tell you?
+    options:
+      - "The whole system is overloaded"
+      - "Where the request spent its time: that service or call"
+      - "That logs are missing"
+      - "That the trace is sampled"
+    answer: 1
+    explain: >
+      The long span pinpoints the slow hop to investigate first.
+    teach: eng.observability.tracing#04

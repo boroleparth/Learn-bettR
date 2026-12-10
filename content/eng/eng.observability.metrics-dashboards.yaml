@@ -1,0 +1,190 @@
+concept: eng.observability.metrics-dashboards
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Prometheus docs — Metric types; Querying basics"
+  - "Google SRE Book — ch. 6 Monitoring Distributed Systems (the four golden signals)"
+  - "Tom Wilkie — The RED Method (Grafana Labs, 2018)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.observability.metrics-dashboards#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A car's dashboard for your app
+    body: >
+      A car doesn't print a log of every spark plug firing. It shows a few
+      gauges: speed, fuel, temperature. One glance tells you if something's
+      wrong.
+
+
+      **Metrics** do that for software: a handful of numbers, sampled over
+      time, drawn as graphs on a **dashboard**. During an incident, the
+      dashboard is usually the first thing an engineer opens, and the graphs
+      on it decide where they look next.
+    tools: [grafana]
+
+  - id: eng.observability.metrics-dashboards#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a metric is
+    body: >
+      A **metric** is a named number recorded over time, with **labels**:
+      `http_requests_total` with labels service=checkout, status=500.
+
+
+      Common types (Prometheus names):
+
+      - **Counter**: only goes up, like total requests. You graph its
+        **rate** per second.
+
+      - **Gauge**: goes up and down, like memory in use or queue length.
+
+      - **Histogram**: counts values into buckets, like request durations,
+        so you can compute **percentiles** such as p95.
+
+
+      Beware **high cardinality**: a label like user_id creates millions of
+      series and can overload the system.
+    tools: [prometheus]
+
+  - id: eng.observability.metrics-dashboards#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Which numbers to watch
+    body: >
+      Google's SRE book names **four golden signals** for any service:
+
+      - **Latency**: how long requests take (watch p95 and p99).
+
+      - **Traffic**: how many requests, per second.
+
+      - **Errors**: the rate of failing requests.
+
+      - **Saturation**: how full the system is: CPU, memory, connections,
+        queue length.
+
+
+      A simpler version for request-driven services is **RED**: Rate, Errors,
+      Duration. Put these at the top of every service dashboard; deeper
+      graphs go below.
+    tools: [prometheus, grafana]
+
+  - id: eng.observability.metrics-dashboards#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Reading a dashboard in an incident
+    intro: >
+      An alert fires for the orders service. You open its Grafana dashboard.
+    steps:
+      - text: "Traffic is normal: 800 requests per second."
+        state: "not a traffic spike"
+      - text: "Error rate jumped from 0.1% to 12% at 09:42."
+        state: "errors: way up"
+      - text: "Saturation: database connections are at the pool maximum, 100 of 100."
+        state: "connection pool exhausted"
+      - text: "A deploy marker at 09:41 shows a release that holds connections longer."
+        state: "suspect: the 09:41 deploy → roll back"
+    takeaway: >
+      Four golden-signal graphs plus a deploy marker pointed to the cause in
+      under two minutes.
+    tools: [grafana]
+
+  - id: eng.observability.metrics-dashboards#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Prometheus** scrapes a `/metrics` endpoint from each service every
+        few seconds and stores time series.
+
+      - **Grafana** draws dashboards from Prometheus, CloudWatch, Datadog and
+        more.
+
+      - **PromQL** queries metrics, for example the 5-minute rate of 500
+        errors.
+
+      - **Business metrics** matter too: orders per minute, sign-ups,
+        payments, often the first sign of trouble.
+
+      - Show **deploy markers** on graphs; many incidents start with a
+        deploy.
+    tools: [prometheus, grafana, aws]
+
+  - id: eng.observability.metrics-dashboards#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Metrics = **named numbers over time**, with labels.
+
+      - **Counter** goes up, **gauge** goes up and down, **histogram**
+        gives percentiles.
+
+      - Watch the **golden signals**: latency, traffic, errors, saturation.
+
+      - Avoid **high-cardinality** labels like user IDs.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.observability.metrics-dashboards#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the four golden signals?
+    back: >
+      **Latency**, **traffic**, **errors** and **saturation**: the key
+      metrics for any user-facing service.
+    deeper: >
+      From Google's SRE book. Latency is best viewed as percentiles,
+      saturation covers how full resources are (CPU, memory, connection pools,
+      queues). RED (rate, errors, duration) is a simpler variant.
+    teach: eng.observability.metrics-dashboards#03
+
+  - id: eng.observability.metrics-dashboards#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should you avoid a user_id label on a metric?
+    back: >
+      Every distinct label value creates a **new time series**. Millions of
+      users means millions of series, which overloads the metrics system.
+    deeper: >
+      This is the high-cardinality problem. Per-user detail belongs in logs or
+      traces; metrics should use labels with a small, fixed set of values like
+      status code or endpoint.
+    teach: eng.observability.metrics-dashboards#02
+
+  - id: eng.observability.metrics-dashboards#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A counter metric like total requests is best graphed as its raw value.
+    answer: false
+    explain: >
+      A counter only grows, so the raw line just climbs. Graph its rate per
+      second to see traffic changes.
+    teach: eng.observability.metrics-dashboards#02
+
+  - id: eng.observability.metrics-dashboards#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which metric type fits the current length of a job queue?
+    options:
+      - "Counter"
+      - "Gauge"
+      - "Histogram"
+      - "Log"
+    answer: 1
+    explain: >
+      Queue length goes up and down, which is exactly what a gauge records.
+    teach: eng.observability.metrics-dashboards#02

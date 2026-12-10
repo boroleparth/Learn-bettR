@@ -1,0 +1,162 @@
+concept: eng.observability.three-pillars
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cindy Sridharan — Distributed Systems Observability (O'Reilly, 2018), ch. 4 The Three Pillars"
+  - "OpenTelemetry docs — Observability primer; Signals"
+  - "Majors, Fong-Jones & Miranda — Observability Engineering (O'Reilly, 2022)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.observability.three-pillars#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Flying blind in production
+    body: >
+      Users say checkout "feels slow". You can't attach a debugger to
+      production, and you can't reproduce it on your laptop. All you have is
+      what the running system tells you about itself.
+
+
+      **Observability** is how well you can answer "what is happening, and
+      why?" from a system's outputs. Engineers collect three kinds of
+      output, often called the **three pillars**: **logs**, **metrics** and
+      **traces**. Each answers a different question.
+    tools: [opentelemetry]
+
+  - id: eng.observability.three-pillars#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Logs, metrics, traces
+    body: >
+      - **Logs**: timestamped records of **individual events**. "Payment
+        4417 failed: card declined." Rich detail, but huge volume.
+
+      - **Metrics**: **numbers over time**, aggregated. Requests per second,
+        error rate, p95 latency, CPU. Cheap to store, great for graphs and
+        alerts, but no per-request detail.
+
+      - **Traces**: the **path of one request** through many services,
+        with timing for each step. Shows where the time went.
+
+
+      Metrics tell you **something is wrong**, traces tell you **where**, logs
+      tell you **why**.
+    tools: [opentelemetry]
+
+  - id: eng.observability.three-pillars#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Debugging "checkout is slow"
+    intro: >
+      An online shop runs five services. You use all three pillars.
+    steps:
+      - text: "A metrics dashboard shows checkout p95 latency rose from 300 ms to 2.5 s at 14:10."
+        state: "what: checkout slow"
+      - text: "A slow trace shows 2.1 s spent in the inventory service's database call."
+        state: "where: inventory DB"
+      - text: "Inventory logs at 14:10 show a new deploy and \"full table scan on stock\"."
+        state: "why: missing index"
+      - text: "The index is restored; p95 drops back to 300 ms."
+        state: "fixed ✓"
+    takeaway: >
+      Each pillar answered one question. With only logs, you'd have searched
+      millions of lines blindly.
+    tools: [opentelemetry]
+
+  - id: eng.observability.three-pillars#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **OpenTelemetry** is the open standard for producing all three
+        signals from your code.
+
+      - **Logs**: ELK (Elasticsearch, Logstash, Kibana), Loki, CloudWatch Logs.
+
+      - **Metrics**: Prometheus with Grafana dashboards.
+
+      - **Traces**: Jaeger, Tempo, Zipkin.
+
+      - **All-in-one** platforms: Datadog, New Relic, Grafana Cloud,
+        Honeycomb.
+
+      - **Link them**: put the trace ID in every log line so you can jump
+        from a slow trace to its logs.
+    tools: [opentelemetry, elk, prometheus, grafana]
+
+  - id: eng.observability.three-pillars#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Logs**: individual events with detail.
+
+      - **Metrics**: numbers over time; cheap, for dashboards and alerts.
+
+      - **Traces**: one request's path and timing across services.
+
+      - Metrics = **what**, traces = **where**, logs = **why**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.observability.three-pillars#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three pillars of observability?
+    back: >
+      **Logs** (individual events), **metrics** (numbers over time) and
+      **traces** (a request's path through services).
+    deeper: >
+      Together they let you find that something is wrong (metrics), where it
+      happens (traces) and why (logs). OpenTelemetry is the standard way to
+      emit all three.
+    teach: eng.observability.three-pillars#02
+
+  - id: eng.observability.three-pillars#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use metrics for alerting rather than searching logs?
+    back: >
+      Metrics are **compact numbers over time**, cheap to store and fast to
+      query, so they're ideal for graphs and threshold alerts.
+    deeper: >
+      Logs are high-volume and detailed: perfect for explaining one failure,
+      too slow and costly to scan constantly for trends.
+    teach: eng.observability.three-pillars#02
+
+  - id: eng.observability.three-pillars#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With good enough logs, you don't need traces in a system of many services.
+    answer: false
+    explain: >
+      Logs are per service. A trace connects one request across services and
+      shows where the time went, which logs alone can't easily do.
+    teach: eng.observability.three-pillars#03
+
+  - id: eng.observability.three-pillars#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which signal shows that a request spent 2 seconds in the payment service out of 2.4 total?
+    options:
+      - "A log line"
+      - "A CPU metric"
+      - "A distributed trace"
+      - "A config file"
+    answer: 2
+    explain: >
+      Traces record each step of one request with its timing across
+      services.
+    teach: eng.observability.three-pillars#02

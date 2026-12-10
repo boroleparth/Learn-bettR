@@ -1,0 +1,184 @@
+concept: eng.observability.alerting
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Google SRE Book — ch. 6 Monitoring Distributed Systems; ch. 4 Service Level Objectives"
+  - "Google SRE Workbook — ch. 5 Alerting on SLOs"
+  - "Prometheus docs — Alerting rules; Alertmanager"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.observability.alerting#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The alert nobody reads
+    body: >
+      A team has 300 alerts. Phones buzz all night: CPU at 81%, disk at 70%,
+      one slow request. Most need nothing. Soon everyone mutes them, and when
+      the database actually dies, the real alert is lost in the noise.
+
+
+      Good **alerting** wakes a human **only when users are hurt, or soon
+      will be, and a human must act**. Fewer, better alerts are one of the
+      clearest signs of a mature engineering team.
+    tools: [prometheus]
+
+  - id: eng.observability.alerting#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Alert on symptoms
+    body: >
+      - **Symptoms** are what users feel: errors, slowness, outages. "5% of
+        checkout requests are failing."
+
+      - **Causes** are internal: high CPU, a full queue. They may or may not
+        hurt users.
+
+
+      Page people on **symptoms**. Show causes on dashboards to help
+      diagnose.
+
+
+      Every paging alert should be:
+
+      - **actionable**: there's something a human must do;
+
+      - **urgent**: it can't wait until morning;
+
+      - **linked to a runbook** explaining what to check first.
+
+
+      Non-urgent issues become **tickets**, not 3 a.m. pages.
+    tools: [prometheus]
+
+  - id: eng.observability.alerting#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: SLOs and error budgets
+    body: >
+      - An **SLI** (service level indicator) is a measured number, such as
+        the share of requests that succeed within 300 ms.
+
+      - An **SLO** (objective) is the target for it: 99.9% over 30 days.
+
+      - An **SLA** is a contract with customers, with penalties, usually
+        looser than the SLO.
+
+
+      99.9% allows 0.1% failures: about **43 minutes** of downtime a month.
+      That allowance is the **error budget**. Alerts fire when the budget is
+      **burning too fast**, which catches real problems and ignores harmless
+      blips.
+    tools: [prometheus]
+
+  - id: eng.observability.alerting#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Cleaning up a noisy setup
+    intro: >
+      A team gets about 40 pages a week, and almost all are ignored.
+    steps:
+      - text: "They delete cause-based pages like CPU over 80% and keep them as dashboard graphs."
+        state: "pages: 40 → 12 a week"
+      - text: "They define an SLO: 99.9% of checkout requests succeed."
+        state: "SLO set"
+      - text: "One page remains: error budget burning 14× too fast for an hour."
+        state: "pages: about 1 a week"
+      - text: "Each alert links a runbook; disk-space warnings become tickets."
+        state: "every page matters ✓"
+    takeaway: >
+      When an alert fires now, people trust it and act on it.
+    tools: [prometheus]
+
+  - id: eng.observability.alerting#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Prometheus Alertmanager** groups, silences and routes alerts.
+
+      - **PagerDuty** and **Opsgenie** run on-call rotations and phone calls.
+
+      - **On-call**: engineers take turns being reachable, often a week at a
+        time, with a backup; good teams keep it humane.
+
+      - **Alert fatigue** is a recognised cause of missed incidents.
+
+      - Freshers often join on-call after shadowing a senior engineer.
+    tools: [prometheus, grafana]
+
+  - id: eng.observability.alerting#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Page on **user-facing symptoms**, not internal causes.
+
+      - Every page: **actionable, urgent, with a runbook**.
+
+      - **SLO** = target; **error budget** = allowed failure.
+
+      - Too many alerts cause **alert fatigue**; prune ruthlessly.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.observability.alerting#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an error budget?
+    back: >
+      The amount of failure an **SLO allows**. A 99.9% monthly SLO allows 0.1%
+      bad requests, about 43 minutes of full downtime a month.
+    deeper: >
+      Teams alert when the budget burns too fast, and when it's spent they
+      slow risky releases and focus on reliability.
+    teach: eng.observability.alerting#03
+
+  - id: eng.observability.alerting#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why alert on symptoms rather than causes like high CPU?
+    back: >
+      Symptoms mean **users are actually hurting**. High CPU often harms no
+      one, so paging on it creates noise and alert fatigue.
+    deeper: >
+      Causes still belong on dashboards to help diagnosis once a symptom
+      alert fires.
+    teach: eng.observability.alerting#02
+
+  - id: eng.observability.alerting#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: More alerts always make a system safer.
+    answer: false
+    explain: >
+      Too many alerts train people to ignore them, so real problems get
+      missed. That's alert fatigue.
+    teach: eng.observability.alerting#01
+
+  - id: eng.observability.alerting#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Disk usage will reach 90% in about 10 days. How should this be handled?
+    options:
+      - "Page the on-call engineer now"
+      - "Create a ticket for working hours"
+      - "Ignore it"
+      - "Restart the server"
+    answer: 1
+    explain: >
+      It needs action but isn't urgent. Pages are for problems that can't
+      wait.
+    teach: eng.observability.alerting#02
