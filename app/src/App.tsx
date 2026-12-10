@@ -12,6 +12,7 @@ import { MapScreen } from "./ui/screens/MapScreen";
 import { MoreScreen } from "./ui/screens/MoreScreen";
 import { Onboarding } from "./ui/screens/Onboarding";
 import { FlagSheet, RelearnSheet } from "./ui/screens/Sheets";
+import { FeedIcon, MapIcon, MoreIcon } from "./ui/icons";
 
 type Tab = "feed" | "map" | "more";
 
@@ -95,7 +96,7 @@ export function App() {
         <nav className="tabbar">
           {(["feed", "map", "more"] as const).map((t) => (
             <button key={t} className={tab === t ? "tab on" : "tab"} onClick={() => setTab(t)}>
-              <span className="tab-icon">{t === "feed" ? "▤" : t === "map" ? "◈" : "☰"}</span>
+              <span className="tab-icon">{t === "feed" ? <FeedIcon /> : t === "map" ? <MapIcon /> : <MoreIcon />}</span>
               {t === "feed" ? "Feed" : t === "map" ? "Map" : "More"}
               {t === "more" && needRefresh && <span className="badge" />}
             </button>

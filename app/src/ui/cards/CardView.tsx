@@ -81,7 +81,8 @@ function Steps({ card, ui, setUi }: CardViewProps & { card: StepsCard }) {
       </ol>
       {current?.state && (
         <div className="state-chip" key={shown}>
-          <span className="state-label">State</span> {current.state}
+          <span className="state-label">state</span>
+          <span>{current.state}</span>
         </div>
       )}
       {done && card.takeaway && <Markdown className="takeaway md" text={card.takeaway} />}
@@ -209,7 +210,10 @@ function Mcq(props: CardViewProps & { card: McqCard }) {
           else if (answered && i === ui.choice) cls += " wrong";
           return (
             <button key={i} className={cls} disabled={answered} onClick={() => answer(props, i === card.answer, i)}>
-              <Inline text={opt} />
+              <span className="option-key">{"ABCDEF"[i]}</span>
+              <span>
+                <Inline text={opt} />
+              </span>
             </button>
           );
         })}
@@ -257,7 +261,7 @@ function Result({ card, ui, onRelearn }: CardViewProps) {
   const right = ui.result === "right";
   return (
     <div className={`result ${ui.result}`}>
-      <span>{right ? "✓ Nice. It'll come back later." : "✗ It'll come back soon."}</span>
+      <span>{right ? "Right. You'll see it again later." : "Not quite. You'll see it again soon."}</span>
       {!right && card.teach && onRelearn && (
         <button className="chip primary" onClick={() => onRelearn(card.teach!)}>
           Re-learn this

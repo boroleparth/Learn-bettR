@@ -42,7 +42,11 @@ export function Onboarding() {
     <div className="overlay onboarding">
       {step === 0 && (
         <div className="onb">
-          <div className="notice-big">▮▮▮</div>
+          <div className="onb-spines" aria-hidden>
+            {["#5eb0ff", "#ffb547", "#ff7aa8", "#8f86ff", "#9bd35a"].map((c) => (
+              <span key={c} style={{ background: c }} />
+            ))}
+          </div>
           <h1>Learn-bettR</h1>
           <p>Swap mindless scrolling for a feed that teaches computer science for your next job.</p>
           <ul className="onb-points">

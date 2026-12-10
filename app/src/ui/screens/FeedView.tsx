@@ -89,7 +89,7 @@ export function FeedView({ active }: { active: boolean }) {
               ) : (
                 <CardFrame
                   cardId={item.cardId}
-                  label={item.kind === "lesson" ? `Lesson ${item.index + 1}/${item.total}` : item.early ? "Extra review" : "Review"}
+                  label={item.kind === "lesson" ? `Lesson ${item.index + 1} of ${item.total}` : item.early ? "Extra review" : "Review"}
                   progress={item.kind === "lesson" ? { index: item.index, total: item.total } : undefined}
                 >
                   <CardView
