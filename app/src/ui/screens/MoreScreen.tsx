@@ -7,6 +7,8 @@ import { mainDomains } from "../../content/load";
 import { useApp } from "../app-context";
 import { domainColor } from "../theme";
 import { InstallHelp, isStandalone } from "./Onboarding";
+import { AccountSection } from "./AccountSection";
+import { replaceRemoteProgress, useSyncStatus } from "../../sync/sync";
 
 const NEW_PER_DAY = [5, 10, 15, 20, 30];
 
@@ -20,6 +22,8 @@ export function MoreScreen({ active, needRefresh, onUpdate }: { active: boolean;
     learned: await db.conceptState.count(),
   }), []);
   const fileInput = useRef<HTMLInputElement>(null);
+  const sync = useSyncStatus();
+  const signedIn = sync.phase !== "off" && sync.phase !== "signed-out";
   if (!settings) return null;
 
   const nodes = content.syllabus.nodes;
@@ -33,6 +37,7 @@ export function MoreScreen({ active, needRefresh, onUpdate }: { active: boolean;
       const backup = parseBackup(await file.text());
       if (!confirm(`Replace all progress on this device with the backup from ${backup.exportedAt.slice(0, 10)}?`)) return;
       await importBackup(backup);
+      await replaceRemoteProgress().catch(() => toast("Restored here; couldn't update the synced copy."));
       toast("Progress restored. Reloading…");
       setTimeout(() => location.reload(), 800);
     } catch (e) {
@@ -49,6 +54,8 @@ export function MoreScreen({ active, needRefresh, onUpdate }: { active: boolean;
           A new version is ready. Tap to update.
         </button>
       )}
+
+      <AccountSection />
 
       <section className="group">
         <h3>New concepts per day</h3>
@@ -118,7 +125,10 @@ export function MoreScreen({ active, needRefresh, onUpdate }: { active: boolean;
 
       <section className="group">
         <h3>Backup</h3>
-        <p className="muted small">Your progress lives on this device. Export a backup now and then; sync comes later.</p>
+        <p className="muted small">
+          {signedIn
+            ? "Your progress syncs to your account. A backup file is still handy now and then."
+            : "Your progress lives on this device. Export a backup now and then, or sign in to sync."}</p>
         <div className="chips">
           <button className="chip primary" onClick={() => void exportBackup().then(shareOrDownload)}>
             Export progress
@@ -157,8 +167,10 @@ export function MoreScreen({ active, needRefresh, onUpdate }: { active: boolean;
         <button
           className="chip danger"
           onClick={() => {
-            if (confirm("Erase all progress on this device? Settings are kept.") && confirm("Really erase? This can't be undone without a backup.")) {
-              void resetProgress().then(() => location.reload());
+            if (confirm(signedIn ? "Erase all progress on this device and in your account? Settings are kept." : "Erase all progress on this device? Settings are kept.") && confirm("Really erase? This can't be undone without a backup.")) {
+              void resetProgress()
+                .then(() => replaceRemoteProgress())
+                .finally(() => location.reload());
             }
           }}
         >

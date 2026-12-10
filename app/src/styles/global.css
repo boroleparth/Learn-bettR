@@ -287,3 +287,14 @@ table.compare { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
 @keyframes up { from { transform: translateY(40px); opacity: 0.5; } to { transform: none; opacity: 1; } }
 @keyframes shake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* sign-in (step 2b) */
+.signin { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.signin .chip { align-self: flex-start; }
+.field {
+  font: inherit; font-size: 16px; /* 16px stops iOS zooming in */
+  color: inherit; background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; outline: none;
+}
+.field:focus { border-color: var(--accent); }
+.error-text { color: var(--wrong); margin: 0; }

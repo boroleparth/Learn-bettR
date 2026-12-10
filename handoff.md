@@ -14,14 +14,14 @@
 
 - **Runs as a PWA** on the owner's iPhone (and Android), with no App Store.
 - **Users:** invite-only login for at most 3–4 people, with local-first cloud sync (Supabase or Firebase, still undecided).
-- **App code:** step 2a (feed prototype, no backend) is built in `app/` (React + TypeScript + Vite PWA, Dexie, ts-fsrs, dark only). Design: `docs/APP-DESIGN.md`; how to run and deploy: `app/README.md`. Supabase login and sync (step 2b) come next.
+- **App code:** step 2a (feed prototype, no backend) is built in `app/` (React + TypeScript + Vite PWA, Dexie, ts-fsrs, dark only). Design: `docs/APP-DESIGN.md`; how to run and deploy: `app/README.md`. Step 2b (Supabase email + password login and sync) is coded on the work branch; it switches on once the owner's Supabase project URL and publishable key are set in Cloudflare.
 - **Owner's time:** about 1.5 h a day of learning, no deadline, fresher (entry) level.
 
 Key documents:
 | File | What it holds |
 |---|---|
 | `docs/DESIGN.md` | Full design: PWA, syllabus tree, feed, FSRS, app layout, accounts and sync, roadmap |
-| `app/` | **The PWA** (step 2a). `npm run dev`, `npm test` (23 tests), `npm run build`; see `app/README.md` |
+| `app/` | **The PWA** (step 2a + 2b sync). `npm run dev`, `npm test` (27 tests), `npm run build`; see `app/README.md` |
 | `docs/APP-DESIGN.md` | **App design**: decisions, build steps, screens, gestures, queue builder, FSRS, storage, architecture, hosting |
 | `docs/CARD-TEMPLATE.md` | **The card contract (v2)**: slots, card types, fields, word limits, writing rules. Read before drafting |
 | `syllabus/*.yaml` | The syllabus tree: one file per domain, plus `tools.yaml` (the tool registry) |
@@ -50,7 +50,8 @@ Key documents:
 
 **App (decided 2026-12-10)**
 - **React + TypeScript**, Vite, `vite-plugin-pwa`, Dexie, ts-fsrs.
-- **Supabase** for invite-only login and sync (step 2b).
+- **Supabase** for invite-only login and sync (step 2b), sign-in by **email + password**; sign-in is optional.
+- **Deploys:** Cloudflare Pages from `main`; update `main` only on the owner's OK.
 - **Dark only**, reels-style.
 - **Prototype first:** step 2a is the full feed with no backend; accounts and sync come in 2b.
 
@@ -229,10 +230,15 @@ All 14 `ai.agents` packs are drafted, so the AI domain is complete (36/36). Fact
 
 The feed prototype is in `app/` and passes typecheck, 23 Vitest tests and a Playwright run in an emulated iPhone (onboarding, lessons, steps, reviews, re-learn, Focus, Map, More, offline reload). Defaults used for the open questions: 15 new concepts a day, draft packs shown with a "draft" tag, name "Learn-bettR", Cloudflare Pages for hosting.
 
+Deploy status (2026-12-10, app thread):
+- **Cloudflare Pages:** the owner is connecting it, production branch `main`. The owner chose to deploy `main` as it is (it stops at the step 2a commit, without the DBMS and remaining Git packs). Don't fast-forward `main` without asking.
+- **Step 2b coded** (not yet tried against a real Supabase project): optional sign-in with email + password (owner's choice), local-first push/pull sync of one `user_rows` table, server trigger keeps the newest row. Setup steps for the owner: `app/README.md` → "Login and sync". 27 Vitest tests pass.
+
 Next:
-1. **Owner:** connect Cloudflare Pages (settings in `app/README.md`), install on the iPhone, and use it; collect feel/bug notes.
-2. Fix what the owner reports. Real-device checks still needed: scroll-snap feel, safe areas, Add to Home Screen, storage persistence.
-3. **Step 2b:** Supabase invite-only login + background sync (`docs/APP-DESIGN.md` §7.3). Needs the owner to create a Supabase project and choose the sign-in method.
+1. **Owner:** finish the Cloudflare connection, install on the iPhone, and use it; collect feel/bug notes.
+2. **Owner:** create the Supabase project, run `app/supabase/schema.sql`, turn off sign-ups, add users, and give the Project URL + publishable key (set as `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` in Cloudflare). The owner created the project and sent the publishable key on 2026-12-10; the URL is still to come.
+3. Test sync end to end on two devices; fix what the owner reports. Real-device checks still needed: scroll-snap feel, safe areas, Add to Home Screen, storage persistence.
+4. Step 2b ships to the live app only when `main` is updated, which needs the owner's OK.
 
 ### 7.3 Then continue other domains
 

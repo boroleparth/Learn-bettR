@@ -7,3 +7,5 @@ app/node_modules/
 app/dist/
 app/public/content/
 app/*.tsbuildinfo
+.env.local
+.env.*.local

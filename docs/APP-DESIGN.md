@@ -162,12 +162,13 @@ At ~540 packs the total is roughly 3 MB, so **all content is cached on the devic
 
 Every row carries `updatedAt`, and append-only rows use UUIDs, so step 2b can sync them without a schema change. On first open the app calls `navigator.storage.persist()` to reduce the chance of iOS clearing storage, and Settings offers **export/import** of all user state as one JSON file.
 
-### 7.3 Sync (step 2b, outline)
+### 7.3 Sync (step 2b)
 
-- Supabase **Auth** with sign-up disabled; the owner invites up to 4 users from the Supabase dashboard. Sign-in method still open (magic link is simplest; email + password works offline-friendlier).
-- One Postgres table per user-state table above, each with a `user_id` column and **row-level security** (`user_id = auth.uid()`).
-- **Local-first**: the app reads and writes IndexedDB only; a background sync pushes rows changed since the last sync and pulls newer ones. Conflicts: latest `updatedAt` wins per row; review logs are append-only, so they never conflict.
-- Flags from every user go to one table the owner can read, feeding the review queue.
+- Supabase **Auth**, **email + password** (owner's choice, 2026-12-10: Supabase's built-in mailer only reaches the project's own team, so email links or codes would need a separate email service). Sign-up is disabled; the owner creates up to 4 users in the dashboard. Signing in is optional: the app works device-only without it.
+- One Postgres table, `user_rows (user_id, tbl, key, data jsonb, updated_at, server_at)`, with **row-level security** (`user_id = auth.uid()`). Schema: `app/supabase/schema.sql`.
+- **Local-first**: the app reads and writes IndexedDB only; sync pushes rows changed since the last push and pulls rows the server stamped since the last pull. Conflicts: latest `updatedAt` wins per row (a trigger ignores older writes); review logs are append-only, so they never conflict. `history` is not synced.
+- When a different user signs in on a device, its local progress is cleared first. Reset and backup import replace the synced progress too.
+- Flags from every user can be read by the owner with `select * from public.all_flags` in the SQL Editor.
 
 ---
 

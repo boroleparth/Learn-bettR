@@ -84,6 +84,14 @@ export class LearnDB extends Dexie {
       history: "id, seenAt",
       settings: "key",
     });
+    // step 2b: index updatedAt so sync can find changed rows quickly
+    this.version(2).stores({
+      cardState: "cardId, due, updatedAt",
+      conceptState: "conceptId, learnedAt, updatedAt",
+      bookmarks: "cardId, createdAt, updatedAt",
+      flags: "id, cardId, createdAt, updatedAt",
+      settings: "key, updatedAt",
+    });
   }
 }
 
