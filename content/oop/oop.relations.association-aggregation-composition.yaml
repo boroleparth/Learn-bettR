@@ -1,0 +1,158 @@
+concept: oop.relations.association-aggregation-composition
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Fowler — UML Distilled, 3rd ed., ch. 3 and 5 (associations, aggregation and composition)"
+  - "Evans — Domain-Driven Design, ch. 6 (Aggregates)"
+  - "Hibernate ORM documentation — Cascading and orphan removal"
+  - "PostgreSQL documentation — Foreign keys: ON DELETE CASCADE"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.relations.association-aggregation-composition#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who owns whom?
+    body: >
+      When a customer deletes their account, should their orders vanish?
+      When an order is cancelled, what happens to its line items? To the
+      products in it?
+
+
+      These questions come up in every real system, and getting them wrong
+      means orphaned data or, worse, deleting things that should have
+      survived. They're all about **relationships between classes**, and
+      especially about **ownership**: whether one object's life depends on
+      another's. Interviewers ask about it too, as "association vs
+      aggregation vs composition".
+
+  - id: oop.relations.association-aggregation-composition#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three kinds of "has-a"
+    body: >
+      - **Association**: objects know about or use each other, with
+        independent lives. A teacher and a student.
+
+      - **Aggregation**: a whole is made of parts that can **exist on their
+        own**. A team and its players: disband the team and the players
+        remain.
+
+      - **Composition**: **strong ownership**. The parts are created with the
+        whole and **die with it**. An order and its order lines.
+
+
+      All three are **has-a** relationships. Inheritance, by contrast, is
+      **is-a**.
+
+  - id: oop.relations.association-aggregation-composition#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Modelling a shop's orders
+    intro: >
+      Decide the relationship for each pair in an online shop.
+    steps:
+      - text: "A customer places an order. Both exist independently, and the customer outlives any one order."
+        state: "Customer – Order: association"
+      - text: "An order contains order lines. A line means nothing without its order, so deleting the order deletes its lines."
+        state: "Order owns lines: composition"
+      - text: "Each order line refers to a product. Products exist on their own and appear in many orders."
+        state: "Line → Product: association"
+      - text: "A warehouse holds a stock of products, but the products exist without that warehouse."
+        state: "Warehouse has products: aggregation"
+    takeaway: >
+      Ask: does the part live and die with the whole? If yes, it's
+      composition; if it can exist alone, it's aggregation or association.
+
+  - id: oop.relations.association-aggregation-composition#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where the difference shows up
+    body: >
+      - **UML class diagrams** draw composition as a filled diamond and
+        aggregation as a hollow one.
+
+      - **Databases**: composition maps to a foreign key with **ON DELETE
+        CASCADE**, so deleting an order removes its lines.
+
+      - **ORMs**: Hibernate's cascade and orphan-removal settings tell it to
+        save and delete owned children along with their parent.
+
+      - **Domain-driven design** calls a whole with its owned parts an
+        **aggregate**, changed only through its root, such as the order.
+    tools: [postgresql, hibernate]
+
+  - id: oop.relations.association-aggregation-composition#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Association**: objects use each other; independent lives.
+
+      - **Aggregation**: whole and parts, but parts survive alone.
+
+      - **Composition**: parts are owned and **die with the whole**.
+
+      - All are **has-a**; inheritance is **is-a**.
+
+      - Ownership decides **cascading deletes** in databases and ORMs.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.relations.association-aggregation-composition#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between aggregation and composition?
+    back: >
+      In **aggregation** the parts can exist on their own. In **composition**
+      the parts are owned by the whole and are created and destroyed with it.
+    deeper: >
+      A playlist aggregates songs: delete the playlist and the songs remain.
+      An invoice is composed of its lines: delete the invoice and its lines
+      go too.
+    teach: oop.relations.association-aggregation-composition#02
+
+  - id: oop.relations.association-aggregation-composition#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does the difference between composition and association matter in real code?
+    back: >
+      It decides **what gets deleted or saved together**: owned parts should
+      cascade with their parent, independent objects must not.
+    deeper: >
+      Model a product as owned by an order and cancelling an order could
+      delete the product for everyone. Model order lines as independent and
+      cancelled orders leave orphaned rows behind.
+    teach: oop.relations.association-aggregation-composition#01
+
+  - id: oop.relations.association-aggregation-composition#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Aggregation and composition are both kinds of is-a relationship.
+    answer: false
+    explain: >
+      Both are **has-a** relationships between a whole and its parts. is-a
+      describes inheritance.
+    teach: oop.relations.association-aggregation-composition#02
+
+  - id: oop.relations.association-aggregation-composition#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Deleting a blog post must also delete all of its comments. Which relationship is this?
+    options: ["Association", "Aggregation", "Composition", "Inheritance"]
+    answer: 2
+    explain: >
+      The comments can't exist without their post and go when it goes, which
+      is composition. In the database that's a cascading delete.
+    teach: oop.relations.association-aggregation-composition#03

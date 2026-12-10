@@ -1,0 +1,175 @@
+concept: oop.relations.coupling-cohesion
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Stevens, Myers & Constantine — Structured Design, IBM Systems Journal 13(2), 1974"
+  - "Martin — Clean Architecture, ch. 7 (SRP) and ch. 13 (Component cohesion)"
+  - "Newman — Building Microservices, 2nd ed., ch. 1–2 (coupling and cohesion)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.relations.coupling-cohesion#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why did changing billing break emails?
+    body: >
+      A developer tweaks how invoices are calculated, and the order
+      confirmation emails break. Another wants to change an email's wording
+      and has to retest the whole checkout. Soon the team is scared to touch
+      anything.
+
+
+      This is what poorly structured code feels like day to day. Two ideas,
+      **coupling** and **cohesion**, describe exactly what went wrong, and
+      they guide almost every design decision, from a single class to how a
+      company splits its microservices.
+
+  - id: oop.relations.coupling-cohesion#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Low coupling, high cohesion
+    body: >
+      - **Coupling** is how much one module depends on another's details.
+        Aim **low**: modules talk through small, stable interfaces, so a
+        change in one doesn't ripple into others.
+
+      - **Cohesion** is how focused one module is on a single purpose. Aim
+        **high**: everything inside belongs together.
+
+
+      Warning signs: code reaching into other objects' fields, shared global
+      state, depending on concrete classes (tight coupling); classes named
+      Utils or Manager that do unrelated jobs (low cohesion).
+
+
+      A useful rule: **keep together what changes together**, and separate
+      what changes for different reasons.
+
+  - id: oop.relations.coupling-cohesion#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Untangling an OrderService
+    intro: >
+      One class, OrderService, has grown to 2,000 lines.
+    steps:
+      - text: "OrderService validates orders, charges cards, writes database queries and formats confirmation emails."
+        state: "1 class · 4 jobs"
+      - text: "Every wording change in an email means editing, and retesting, the order code."
+        state: "low cohesion"
+      - text: "Split it: OrderValidator, PaymentService, OrderRepository, EmailComposer."
+        state: "4 focused classes"
+      - text: "OrderService now coordinates them through small interfaces, without touching their internals."
+        state: "loose coupling"
+      - text: "An email wording change now touches EmailComposer only."
+        state: "change stays local"
+    takeaway: >
+      Focused modules that talk through small interfaces keep each change
+      small, safe and easy to review.
+
+  - id: oop.relations.coupling-cohesion#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Coupling at company scale
+    body: >
+      - **Microservices** are split by business capability, such as
+        payments or search, to keep each service cohesive.
+
+      - The classic tight coupling between services is a **shared
+        database**: one team's schema change silently breaks another team's
+        service.
+
+      - **Code review** catches coupling early: a small feature that touches
+        ten files is a warning sign.
+
+      - Static analysis tools report coupling metrics, highlighting classes
+        that depend on too many others.
+    see: [sd.architecture.monolith-vs-microservices]
+
+  - id: oop.relations.coupling-cohesion#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Coupling vs cohesion
+    columns: [Coupling, Cohesion]
+    rows:
+      - [Measures, "Ties between modules", "Focus within a module"]
+      - [Aim for, "Low", "High"]
+      - [Bad sign, "Changes ripple everywhere", "Grab-bag Utils classes"]
+    takeaway: >
+      Good design is high cohesion inside modules and low coupling between
+      them.
+
+  - id: oop.relations.coupling-cohesion#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Coupling**: dependence between modules. Keep it **low**.
+
+      - **Cohesion**: focus within a module. Keep it **high**.
+
+      - Keep together what **changes together**.
+
+      - Talk through **small interfaces**, not internals.
+
+      - Shared databases are the classic tight coupling between services.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.relations.coupling-cohesion#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are coupling and cohesion, and what should you aim for?
+    back: >
+      **Coupling** is how much modules depend on each other's details: aim
+      low. **Cohesion** is how focused a module is: aim high.
+    deeper: >
+      Low coupling means a change stays inside one module. High cohesion means
+      you know exactly where a change belongs. Together they make code safe to
+      change.
+    teach: oop.relations.coupling-cohesion#02
+
+  - id: oop.relations.coupling-cohesion#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does tight coupling make a codebase hard to work on?
+    back: >
+      A change in one place **ripples** into others, so small edits need wide
+      retesting and break things unexpectedly. Teams become afraid to change
+      code.
+    deeper: >
+      Tightly coupled modules also can't be tested, reused or deployed
+      separately. That slows every team that touches them.
+    teach: oop.relations.coupling-cohesion#01
+
+  - id: oop.relations.coupling-cohesion#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Splitting code into more files automatically lowers coupling.
+    answer: false
+    explain: >
+      Files that still reach into each other's details stay tightly coupled.
+      What lowers coupling is depending on **small, stable interfaces**.
+    teach: oop.relations.coupling-cohesion#02
+
+  - id: oop.relations.coupling-cohesion#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A class called Utils contains date formatting, payment retries and PDF export. What is its main problem?
+    options: ["Tight coupling", "Low cohesion", "Too much inheritance", "Missing interfaces"]
+    answer: 1
+    explain: >
+      It mixes unrelated jobs, so it has low cohesion. Each concern belongs in
+      its own focused module.
+    teach: oop.relations.coupling-cohesion#02

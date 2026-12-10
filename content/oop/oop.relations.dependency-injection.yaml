@@ -1,0 +1,196 @@
+concept: oop.relations.dependency-injection
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Fowler — Inversion of Control Containers and the Dependency Injection pattern (martinfowler.com, 2004)"
+  - "Spring Framework documentation — Dependency injection (constructor-based DI recommended)"
+  - "Angular documentation — Dependency injection"
+  - "FastAPI documentation — Dependencies (Depends)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.relations.dependency-injection#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The service you can't test
+    body: >
+      An OrderService creates what it needs inside itself: a new Stripe
+      client, a new database connection. It works, until someone tries to
+      write a test. Every test run now charges a real card and needs a real
+      database.
+
+
+      Then the business adds a second payment provider, and every place that
+      created a Stripe client has to change.
+
+
+      The problem isn't what the service uses, it's that the service
+      **creates** what it uses. **Dependency injection** fixes exactly that.
+
+  - id: oop.relations.dependency-injection#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Receive dependencies, don't create them
+    body: >
+      With **dependency injection (DI)**, an object **receives** the things it
+      depends on from outside, usually through its constructor, instead of
+      creating them itself.
+
+
+      Who creates and connects the objects then? Your setup code, or a **DI
+      container** that builds everything from configuration. Handing that
+      control to something else is called **inversion of control**.
+
+
+      The benefits:
+
+      - **Testing**: pass in fakes instead of real services.
+
+      - **Swapping**: change implementations without editing the class.
+
+      - **Clarity**: a constructor lists exactly what a class needs.
+
+  - id: oop.relations.dependency-injection#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Making OrderService injectable
+    intro: >
+      Refactor an OrderService that creates its own Stripe client.
+    steps:
+      - text: "Before: the constructor creates a StripeClient itself."
+        state: "hard-wired to Stripe"
+      - text: "Change the constructor to accept any PaymentGateway as a parameter."
+        state: "dependency passed in"
+      - text: "Production setup passes in a StripeGateway."
+        state: "production → Stripe"
+      - text: "Tests pass in a FakeGateway that records charges without touching the network."
+        state: "tests → fake, no network"
+      - text: "A DI container such as Spring can now build and pass these in automatically from configuration."
+        state: "container wires it"
+    takeaway: >
+      A class declares what it needs; something outside decides what it
+      gets.
+
+  - id: oop.relations.dependency-injection#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: DI in real frameworks
+    body: >
+      - **Spring** (Java) is built around DI: it creates your services and
+        injects them. Its documentation recommends **constructor injection**.
+
+      - **Angular** injects services into components through its providers.
+
+      - **FastAPI** (Python) injects dependencies such as database sessions
+        into route handlers using `Depends`.
+
+      - **.NET** has a built-in DI container, and NestJS brings the same idea
+        to Node.js.
+    tools: [spring, angular, fastapi]
+
+  - id: oop.relations.dependency-injection#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Creating dependencies vs injecting them
+    columns: [Creates its own, Receives them]
+    rows:
+      - [Testing, "Hits real services", "Pass in fakes"]
+      - [Switching provider, "Edit the class", "Change the setup"]
+      - [What it needs, "Hidden inside", "Listed in constructor"]
+    takeaway: >
+      Injection keeps classes testable and swappable at almost no cost.
+
+  - id: oop.relations.dependency-injection#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Dependency injection**: objects receive what they need instead of
+        creating it.
+
+      - Prefer **constructor injection**: needs are explicit and required.
+
+      - Makes classes **testable** with fakes and **swappable** by config.
+
+      - A **DI container** (Spring, Angular, .NET) wires objects for you.
+
+      - Inversion of control: something else decides what you get.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.relations.dependency-injection#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is dependency injection?
+    back: >
+      Giving an object its dependencies **from outside**, usually through its
+      constructor, instead of letting it create them itself.
+    deeper: >
+      The object only states what it needs, often as interfaces. Setup code or
+      a DI container decides which real implementations to pass in, so the
+      same class works in production, tests and different environments.
+    teach: oop.relations.dependency-injection#02
+
+  - id: oop.relations.dependency-injection#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does dependency injection make code easier to test?
+    back: >
+      Tests can pass in **fakes**, such as a payment gateway that just records
+      calls, so they run fast without real networks, databases or charges.
+    deeper: >
+      When a class creates its own dependencies, a test can't replace them,
+      so every test drags in real services. Injection turns those into
+      parameters a test controls.
+    teach: oop.relations.dependency-injection#01
+
+  - id: oop.relations.dependency-injection#09
+    phase: recall
+    slot: how
+    type: flashcard
+    front: Why is constructor injection usually preferred over setting dependencies later?
+    back: >
+      The object is **complete from the moment it's created**: required
+      dependencies can't be forgotten, and the fields can be final.
+    deeper: >
+      With setter or field injection, an object can exist half-wired and fail
+      later. Spring's documentation recommends constructor injection for
+      required dependencies for this reason.
+    teach: oop.relations.dependency-injection#04
+
+  - id: oop.relations.dependency-injection#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You need a framework like Spring to use dependency injection.
+    answer: false
+    explain: >
+      DI is just passing dependencies in, for example through a constructor.
+      Frameworks only **automate the wiring** in big applications.
+    teach: oop.relations.dependency-injection#02
+
+  - id: oop.relations.dependency-injection#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A test for OrderService keeps sending real emails. What's the cleanest fix?
+    options:
+      - "Delete the email code during tests"
+      - "Inject the email sender, and pass a fake one in tests"
+      - "Add an if-statement that checks whether a test is running"
+      - "Run the tests only at night"
+    answer: 1
+    explain: >
+      With the sender injected, the test passes a fake that records emails
+      instead of sending them. Test checks inside production code are fragile.
+    teach: oop.relations.dependency-injection#03

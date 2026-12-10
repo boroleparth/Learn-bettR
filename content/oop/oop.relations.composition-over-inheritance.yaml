@@ -1,0 +1,203 @@
+concept: oop.relations.composition-over-inheritance
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma, Helm, Johnson & Vlissides — Design Patterns, ch. 1 (Favor object composition over class inheritance)"
+  - "Bloch — Effective Java, 3rd ed., Item 18 (Favor composition over inheritance)"
+  - "Oracle — Java I/O tutorial (wrapping streams)"
+  - "React documentation — Composition vs inheritance"
+  - "The Go Programming Language Specification — Struct types (embedded fields) and interfaces"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.relations.composition-over-inheritance#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When the class tree explodes
+    body: >
+      A team builds notifications with inheritance: EmailNotifier and
+      SmsNotifier extend Notifier. Then they need retries:
+      RetryingEmailNotifier, RetryingSmsNotifier. Then logging:
+      LoggingRetryingEmailNotifier…
+
+
+      Every new feature **doubles** the number of classes, and a change to the
+      base class can break every child, because each one depends on its
+      parent's internals.
+
+
+      Experienced developers have a rule of thumb for this: **favour
+      composition over inheritance**.
+
+  - id: oop.relations.composition-over-inheritance#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Has-a instead of is-a
+    body: >
+      With **composition**, an object gets behaviour by **holding other
+      objects** and passing work to them, rather than by inheriting it.
+
+
+      Why it usually wins:
+
+      - **Mix and match**: combine small pieces in any way, even at runtime.
+
+      - **Smaller classes**, each with one job.
+
+      - **Looser coupling**: you use a piece through its interface, not its
+        internals. Inheritance exposes the parent's internals to every child,
+        so parent changes break children, called the **fragile base class**
+        problem.
+
+
+      Inheritance still fits a genuine **is-a** relationship with a stable
+      parent.
+
+  - id: oop.relations.composition-over-inheritance#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Refactoring the notifiers
+    intro: >
+      Two channels (email, SMS) and two extras (retry, logging) have grown
+      into eight subclasses.
+    steps:
+      - text: "Inheritance version: every combination of channel, retry and logging is its own subclass."
+        state: "8 subclasses"
+      - text: "Extract the channel: a Notifier now holds a Channel object, either Email or SMS."
+        state: "Notifier has a Channel"
+      - text: "Retry and logging become small wrappers that hold another channel and add one behaviour."
+        state: "RetryingChannel, LoggingChannel"
+      - text: "At setup, stack the pieces you want: logging around retrying around email."
+        state: "4 small classes · any combination"
+      - text: "Adding WhatsApp means one new channel class, and retry and logging work with it for free."
+        state: "+1 class instead of +4"
+    takeaway: >
+      Composition grows by adding pieces; deep inheritance grows by
+      multiplying classes.
+
+  - id: oop.relations.composition-over-inheritance#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Composition in real code
+    body: >
+      - **Java I/O** wraps streams inside each other: a BufferedReader holds a
+        FileReader and adds buffering.
+
+      - **React** recommends composing components, passing pieces as children
+        and props, rather than building component class hierarchies.
+
+      - **Go** has no class inheritance at all: types embed other types and
+        satisfy interfaces.
+
+      - The **Strategy** and **Decorator** design patterns are composition
+        given a name.
+    tools: [java, react, go]
+    see: [oop.patterns.structural.decorator, oop.patterns.behavioral.strategy]
+
+  - id: oop.relations.composition-over-inheritance#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: Inheritance vs composition
+    columns: [Inheritance, Composition]
+    rows:
+      - [Relationship, "is-a", "has-a"]
+      - [Behaviour fixed, "At compile time", "Can change at runtime"]
+      - [Coupling, "To the parent's internals", "To an interface only"]
+      - [Good for, "True subtypes, stable parents", "Combining behaviours"]
+    takeaway: >
+      Reach for composition first; keep inheritance for genuine, stable is-a
+      relationships.
+
+  - id: oop.relations.composition-over-inheritance#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Composition**: build behaviour by holding and delegating to other
+        objects.
+
+      - It avoids **class explosion** and the **fragile base class** problem.
+
+      - Wrap objects to **add behaviour** instead of subclassing.
+
+      - Keep inheritance for true **is-a** relationships.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.relations.composition-over-inheritance#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does "favour composition over inheritance" mean?
+    back: >
+      Build behaviour by having objects **hold and delegate to** other objects
+      (has-a), rather than by inheriting it from a parent class (is-a).
+    deeper: >
+      Composed pieces can be combined freely and changed at runtime, and each
+      stays small. Inheritance is still right for a true is-a relationship
+      with a stable parent, just not as the default way to reuse code.
+    teach: oop.relations.composition-over-inheritance#02
+
+  - id: oop.relations.composition-over-inheritance#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: What is the fragile base class problem?
+    back: >
+      Subclasses depend on their parent's internals, so a seemingly safe
+      change to the **base class can break subclasses** in ways nobody
+      expected.
+    deeper: >
+      The more classes inherit from a base, the riskier it is to change.
+      Composition limits the blast radius, because pieces only use each other
+      through interfaces.
+    teach: oop.relations.composition-over-inheritance#02
+
+  - id: oop.relations.composition-over-inheritance#09
+    phase: recall
+    slot: how
+    type: flashcard
+    front: How can you add retry behaviour to several notifier types without subclassing each one?
+    back: >
+      **Wrap** them: write one retrying wrapper that holds any channel and
+      adds retries around its calls.
+    deeper: >
+      Because the wrapper uses the same interface as what it wraps, wrappers
+      stack: logging around retrying around email. This is the Decorator
+      pattern.
+    teach: oop.relations.composition-over-inheritance#03
+
+  - id: oop.relations.composition-over-inheritance#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Favouring composition over inheritance means you should never use inheritance.
+    answer: false
+    explain: >
+      It's a default, not a ban. Inheritance fits a genuine **is-a**
+      relationship with a stable parent class.
+    teach: oop.relations.composition-over-inheritance#05
+
+  - id: oop.relations.composition-over-inheritance#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Each new combination of features keeps forcing a new subclass, and the class count keeps multiplying. What's the best fix?
+    options:
+      - "Add another level to the class hierarchy"
+      - "Split features into small objects and combine them by composition"
+      - "Copy the shared code into each subclass"
+      - "Make all the methods static"
+    answer: 1
+    explain: >
+      Composed pieces combine freely, so each feature is written once. Deeper
+      hierarchies and copied code make the explosion worse.
+    teach: oop.relations.composition-over-inheritance#03
