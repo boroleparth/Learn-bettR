@@ -1,0 +1,197 @@
+concept: eng.process.code-review
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Google Engineering Practices — Code Review Developer Guide (google.github.io/eng-practices)"
+  - "Sadowski et al. — Modern Code Review: A Case Study at Google (ICSE-SEIP 2018)"
+  - "GitHub Docs — About pull request reviews"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.code-review#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A second pair of eyes
+    body: >
+      Writers have editors; pilots run checklists with a co-pilot. In software,
+      before code joins the main branch, another engineer reads it. That's
+      **code review**.
+
+
+      It catches bugs, but that's not even its main value. It spreads
+      knowledge so more than one person understands each part, keeps the code
+      consistent, and is how juniors learn fastest. As a fresher you'll
+      receive reviews from week one, and soon give them.
+    tools: [github]
+    see: [eng.git.pull-requests]
+
+  - id: eng.process.code-review#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What reviewers look for
+    body: >
+      In rough order of importance:
+
+      - **Design**: does this belong here? Does it fit the system?
+
+      - **Correctness**: does it do what it should? Edge cases, errors,
+        concurrency?
+
+      - **Tests**: are there good tests for the change?
+
+      - **Readability**: clear names, simple logic, comments where the "why"
+        isn't obvious.
+
+      - **Security and performance**: injection, secrets, N+1 queries.
+
+
+      **Style** nits like spacing should be left to formatters and linters.
+      Google's guide: approve once the change **improves overall code
+      health**, even if it isn't perfect.
+    tools: [github]
+
+  - id: eng.process.code-review#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Being a good author and reviewer
+    body: >
+      **As the author**:
+
+      - keep pull requests **small** (a few hundred lines at most);
+
+      - write a description: what, why, how to test;
+
+      - review your own diff first;
+
+      - don't take comments personally; the code is being reviewed, not you.
+
+
+      **As the reviewer**:
+
+      - respond **quickly**, ideally within a working day;
+
+      - be kind and specific; ask questions rather than command;
+
+      - label minor points as **"nit:"** so the author knows they're optional;
+
+      - praise good things too.
+    tools: [github]
+
+  - id: eng.process.code-review#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A review, comment by comment
+    intro: >
+      You review a teammate's 180-line PR adding coupon codes.
+    steps:
+      - text: "You read the description and tests first to understand the intent."
+        state: "context understood"
+      - text: "Question: what happens if two orders use a single-use coupon at the same time?"
+        state: "blocking: race condition"
+      - text: "Suggestion: the name apply2 is unclear; maybe apply_percentage_coupon?"
+        state: "readability"
+      - text: "nit: typo in a comment. Plus: nice test for expired coupons!"
+        state: "optional + praise"
+      - text: "After a fix with a database constraint, you approve."
+        state: "approved ✓"
+    takeaway: >
+      Comments were ranked by importance, and the author knew exactly which
+      ones blocked the merge.
+    tools: [github]
+
+  - id: eng.process.code-review#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub and GitLab** pull requests are the usual place; Gerrit is
+        common at some large companies.
+
+      - **Branch protection** often requires one or two approvals and green
+        CI.
+
+      - **CODEOWNERS** files auto-request reviews from the right team.
+
+      - **AI review assistants** like GitHub Copilot now add automated
+        comments; a human still approves.
+
+      - **Studies** of review at Google found knowledge sharing and
+        readability were key benefits, alongside finding defects.
+    tools: [github, github-copilot]
+
+  - id: eng.process.code-review#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Review checks **design, correctness, tests, readability**.
+
+      - Leave **style** to tools; mark minor points as **nit**.
+
+      - Authors: **small PRs**, clear descriptions.
+
+      - Reviewers: **fast, kind, specific**; approve if it improves the code.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.code-review#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What should a code reviewer focus on first?
+    back: >
+      **Design and correctness**: whether the change belongs and works,
+      including edge cases. Then tests, readability and security.
+    deeper: >
+      Formatting and style should be automated. Google's guidance is to
+      approve when the change improves overall code health, even if it isn't
+      perfect.
+    teach: eng.process.code-review#02
+
+  - id: eng.process.code-review#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep pull requests small?
+    back: >
+      Small PRs are **reviewed faster and more carefully**, and bugs in them
+      are easier to spot and to roll back.
+    deeper: >
+      Reviewers skim huge diffs and approve them with fewer real comments.
+      Splitting work into a series of small PRs gives better feedback.
+    teach: eng.process.code-review#03
+
+  - id: eng.process.code-review#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The main purpose of code review is finding bugs.
+    answer: false
+    explain: >
+      Finding defects matters, but knowledge sharing, consistency and better
+      design are equally big benefits.
+    teach: eng.process.code-review#05
+
+  - id: eng.process.code-review#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You notice an optional, minor wording improvement in a PR. How should you phrase it?
+    options:
+      - "Block the PR until it's changed"
+      - "Prefix it with \"nit:\" so it's clearly optional"
+      - "Say nothing ever"
+      - "Rewrite the code yourself and push"
+    answer: 1
+    explain: >
+      Labelling minor points as nit tells the author they're optional and
+      won't block approval.
+    teach: eng.process.code-review#03

@@ -1,0 +1,186 @@
+concept: eng.process.debugging
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "David Agans — Debugging: The 9 Indispensable Rules (AMACOM, 2002)"
+  - "Andreas Zeller — Why Programs Fail, 2nd ed. (2009)"
+  - "Git documentation — git-bisect"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.debugging#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Stop changing random things
+    body: >
+      A bug appears. The tempting response: change something, rerun, change
+      something else, rerun. Two hours later the bug is gone, and nobody knows
+      why, or whether it'll be back.
+
+
+      Experienced engineers debug like detectives: **reproduce** the problem,
+      **narrow down** where it lives, **understand** the cause, **fix** it,
+      then make sure it can't come back. It's a method, not luck, and
+      interviewers often ask you to walk through it.
+    tools: [chrome-devtools]
+
+  - id: eng.process.debugging#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four steps
+    body: >
+      - **Reproduce**: make the bug happen on demand, ideally as a failing
+        test. A bug you can't reproduce, you can't confirm fixed.
+
+      - **Isolate**: shrink the search space. Which input, which commit,
+        which function? Form a **hypothesis**, test it, rule things out.
+
+      - **Fix the root cause**: not just the symptom. If a value is null,
+        ask why it was null.
+
+      - **Prevent**: keep the failing test as a regression test; ask whether
+        similar bugs exist elsewhere.
+
+
+      Read the **actual error message and stack trace** first; they often name
+      the exact line.
+    tools: [chrome-devtools]
+
+  - id: eng.process.debugging#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Tools for narrowing down
+    body: >
+      - **Debugger**: set a **breakpoint**, pause the program, inspect
+        variables, **step** line by line. Far faster than guessing.
+
+      - **Logging and prints**: quick, and work where debuggers can't, like
+        production.
+
+      - **Binary search**: comment out or skip half the logic, or use `git
+        bisect` to find which commit introduced a bug by halving the range.
+
+      - **Minimal reproduction**: strip the case down until removing anything
+        makes the bug vanish.
+
+      - **Rubber duck**: explaining the code line by line, even to a toy duck,
+        often reveals the wrong assumption.
+    tools: [git, chrome-devtools]
+
+  - id: eng.process.debugging#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Hunting a wrong total
+    intro: >
+      Some users see a cart total 1 rupee off. It worked last month.
+    steps:
+      - text: "Reproduce: a cart with 3 items at 33.33 gives 99.98 instead of 99.99."
+        state: "failing test written"
+      - text: "git bisect over 120 commits finds the culprit in 7 steps."
+        state: "commit a4e1: rounding change"
+      - text: "Breakpoint in calculate_total: each line is rounded before summing."
+        state: "root cause: early rounding"
+      - text: "Fix: sum exact values, round once at the end. Test passes."
+        state: "fixed ✓"
+      - text: "You search for the same pattern elsewhere and find it in refunds too."
+        state: "similar bug prevented"
+    takeaway: >
+      Reproduce, isolate, fix the cause, prevent. Each step had evidence
+      behind it; nothing was guesswork.
+    tools: [git]
+
+  - id: eng.process.debugging#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **IDE debuggers**: VS Code, IntelliJ, PyCharm; `breakpoint()` in Python.
+
+      - **Chrome DevTools**: Sources panel breakpoints, Network panel for
+        failed requests, Console for errors.
+
+      - **Production bugs**: start from logs, traces and error trackers;
+        reproduce locally with the same input.
+
+      - **Ask for help** after a focused attempt, with what you tried: "I
+        reproduced it, ruled out X and Y" gets answers fast.
+
+      - **Heisenbugs** vanish when observed, often timing or concurrency
+        issues.
+    tools: [chrome-devtools, python, sentry]
+
+  - id: eng.process.debugging#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Reproduce → isolate → fix root cause → prevent**.
+
+      - Read the **error and stack trace** first.
+
+      - Use **breakpoints**, logs, **git bisect**, minimal repros.
+
+      - Keep the failing case as a **regression test**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.debugging#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does git bisect do?
+    back: >
+      It **binary-searches your commit history** to find which commit
+      introduced a bug, by testing the midpoint commit at each step.
+    deeper: >
+      You mark one commit good and one bad; Git checks out the middle, you
+      test and mark it, and it halves the range. About 7 steps cover 120
+      commits. It can also run a test script automatically.
+    teach: eng.process.debugging#03
+
+  - id: eng.process.debugging#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why reproduce a bug before trying to fix it?
+    back: >
+      Without a reliable reproduction you **can't confirm the cause** or
+      **prove the fix** works.
+    deeper: >
+      A failing test that reproduces the bug becomes the proof of the fix and
+      a regression test that stops it coming back.
+    teach: eng.process.debugging#02
+
+  - id: eng.process.debugging#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Once the symptom disappears, the bug is fixed.
+    answer: false
+    explain: >
+      The symptom may vanish while the root cause remains, or because of an
+      unrelated change. Understand the cause and test the fix.
+    teach: eng.process.debugging#02
+
+  - id: eng.process.debugging#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A feature worked in version 2.0 and is broken in 2.5, with 300 commits between them. What's the fastest way to find the bad commit?
+    options:
+      - "Read all 300 diffs"
+      - "git bisect"
+      - "Rewrite the feature"
+      - "Ask every teammate"
+    answer: 1
+    explain: >
+      Bisecting halves the range each time: about 9 tests for 300 commits.
+    teach: eng.process.debugging#03

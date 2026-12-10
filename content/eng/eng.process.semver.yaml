@@ -1,0 +1,185 @@
+concept: eng.process.semver
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Semantic Versioning 2.0.0 (semver.org)"
+  - "npm Docs — About semantic versioning; package.json dependencies (caret and tilde ranges)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.semver#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Is it safe to upgrade?
+    body: >
+      A library you depend on goes from 4.2.1 to 4.3.0. Another goes from
+      4.3.0 to 5.0.0. Can you upgrade without breaking your app?
+
+
+      If both follow **semantic versioning**, the numbers themselves answer
+      the question: the first upgrade should be safe, the second probably
+      needs code changes. Three numbers, one promise about compatibility.
+      Package managers like npm rely on it every time you install.
+    tools: [semver, npm]
+
+  - id: eng.process.semver#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: MAJOR.MINOR.PATCH
+    body: >
+      A version like **4.3.1** has three parts:
+
+      - **MAJOR** (4): bumped for **breaking changes**, anything that could
+        make existing users' code fail, like removing a function.
+
+      - **MINOR** (3): new features added in a **backward-compatible** way.
+
+      - **PATCH** (1): **backward-compatible bug fixes** only.
+
+
+      Bumping one resets those to its right: 4.3.1 → 4.4.0 → 5.0.0.
+
+
+      **0.x** versions mean early development: anything may change at any
+      time. Pre-releases look like `2.0.0-beta.1`.
+    tools: [semver]
+
+  - id: eng.process.semver#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Releasing a library
+    intro: >
+      You maintain a date library at version 2.4.0.
+    steps:
+      - text: "You fix a bug in leap-year handling."
+        state: "2.4.0 → 2.4.1 (patch)"
+      - text: "You add a new function, add_business_days."
+        state: "2.4.1 → 2.5.0 (minor)"
+      - text: "You rename format to format_date and remove the old name."
+        state: "2.5.0 → 3.0.0 (major)"
+      - text: "Users on version range ^2.4.0 get 2.5.0 automatically, but not 3.0.0."
+        state: "breaking change opt-in ✓"
+    takeaway: >
+      The version number told users exactly what each release could do to
+      their code.
+    tools: [semver, npm]
+
+  - id: eng.process.semver#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Version ranges in npm
+    body: >
+      In package.json, dependencies usually use **ranges**:
+
+      - **Caret** `^4.3.1`: any 4.x.x from 4.3.1 up, so minor and patch
+        updates, not 5.0.0. npm's default.
+
+      - **Tilde** `~4.3.1`: patch updates only: 4.3.x.
+
+      - **Exact** `4.3.1`: only that version.
+
+
+      With **0.x** versions the caret is stricter: `^0.3.1` allows only
+      0.3.x, because minor bumps may break things before 1.0.
+
+
+      Ranges trust the library to follow semver. The **lockfile** pins exact
+      versions so installs are reproducible anyway.
+    tools: [npm, semver]
+
+  - id: eng.process.semver#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **npm, pip, Cargo and Maven** ecosystems use semver-style versions.
+
+      - **Changelogs** list what changed in each release; read the major ones
+        before upgrading.
+
+      - **Dependabot and Renovate** open PRs for updates and label major
+        bumps.
+
+      - **Semver is a promise, not a guarantee**: maintainers sometimes break
+        things in minor releases by accident. Tests and lockfiles protect you.
+
+      - **APIs** use the same idea: a breaking change goes to /v2.
+    tools: [npm, pip, github]
+
+  - id: eng.process.semver#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **MAJOR** = breaking, **MINOR** = new compatible features, **PATCH**
+        = fixes.
+
+      - **0.x** = unstable; anything may change.
+
+      - `^` allows minor + patch; `~` allows patch only.
+
+      - Semver is a **promise**; keep lockfiles and tests.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.semver#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: In semantic versioning, what does each number in MAJOR.MINOR.PATCH mean?
+    back: >
+      **MAJOR**: breaking changes. **MINOR**: new backward-compatible
+      features. **PATCH**: backward-compatible bug fixes.
+    deeper: >
+      Bumping one resets those to its right, so 1.4.2 becomes 1.5.0 or 2.0.0.
+      Versions below 1.0.0 signal early development where anything may
+      change.
+    teach: eng.process.semver#02
+
+  - id: eng.process.semver#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does semantic versioning matter to package managers?
+    back: >
+      It lets them **auto-install safe updates** within a range, like all 4.x
+      releases, while never jumping to a **breaking** major version.
+    deeper: >
+      npm's default caret range trusts that minor and patch releases won't
+      break your code. Lockfiles still pin exact versions for repeatable
+      installs.
+    teach: eng.process.semver#04
+
+  - id: eng.process.semver#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In npm, ^0.3.1 accepts version 0.4.0.
+    answer: false
+    explain: >
+      For 0.x versions the caret allows only patch updates within 0.3.x,
+      because minor bumps may break things before 1.0.
+    teach: eng.process.semver#04
+
+  - id: eng.process.semver#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A library at 3.2.5 removes a deprecated function. What should the next version be?
+    options:
+      - "3.2.6"
+      - "3.3.0"
+      - "4.0.0"
+      - "3.2.5-fix"
+    answer: 2
+    explain: >
+      Removing a function can break users' code, so it's a major bump.
+    teach: eng.process.semver#02

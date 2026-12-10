@@ -1,0 +1,186 @@
+concept: eng.process.documentation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Michael Nygard — Documenting Architecture Decisions (cognitect.com, 2011)"
+  - "Google SRE Book — ch. 11 Being On-Call (playbooks)"
+  - "Diátaxis documentation framework (diataxis.fr)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.documentation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why did we do it this way?
+    body: >
+      You join a team. To run the project you ask three people and still
+      miss a step. You find a strange design choice and nobody remembers why
+      it was made. At 2 a.m. the queue backs up and the on-call engineer has
+      no idea what to check first.
+
+
+      Three short documents fix these: a **README** to get started, **ADRs**
+      to remember why decisions were made, and **runbooks** for what to do
+      when things break. Good engineers write all three.
+    tools: [github]
+
+  - id: eng.process.documentation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: README
+    body: >
+      A **README** is the front door of a repository. A good one answers:
+
+      - **What** is this and why does it exist?
+
+      - **How to run it** locally: prerequisites and the exact commands.
+
+      - **How to test** it.
+
+      - **How to deploy** or where it runs.
+
+      - **Who owns it** and where to ask questions.
+
+
+      Test it by following it on a fresh machine. If a newcomer can't get it
+      running in under an hour with only the README, it needs work.
+    tools: [github]
+
+  - id: eng.process.documentation#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: ADRs and runbooks
+    body: >
+      An **architecture decision record (ADR)** is a short document, often in
+      a `docs/adr/` folder, recording one significant decision:
+
+      - **Context**: the situation and forces at play;
+
+      - **Decision**: what was chosen;
+
+      - **Consequences**: trade-offs accepted.
+
+      ADRs are never edited later; a new one supersedes the old.
+
+
+      A **runbook** (or playbook) is step-by-step instructions for an
+      operational task or alert: "Queue backlog alert: check consumer pods,
+      then the dead-letter queue, then scale consumers." Each paging alert
+      should link one.
+    tools: [github]
+
+  - id: eng.process.documentation#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An ADR saves a debate
+    intro: >
+      A year after launch, a new engineer asks why the team uses PostgreSQL rather than MongoDB.
+    steps:
+      - text: "They find ADR 004: Use PostgreSQL for orders, dated last year."
+        state: "decision found"
+      - text: "Context: orders need multi-table transactions and complex reports."
+        state: "reasons clear"
+      - text: "Consequences: schema migrations needed; accepted."
+        state: "trade-offs clear"
+      - text: "The engineer sees the reasons still hold. No hour-long meeting needed."
+        state: "debate avoided ✓"
+    takeaway: >
+      Ten minutes of writing at decision time saved hours of re-arguing a
+      year later.
+    tools: [postgresql, mongodb]
+
+  - id: eng.process.documentation#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Docs as code**: Markdown in the repo, reviewed in PRs, so docs
+        change with the code.
+
+      - **API docs** are generated from code or OpenAPI specs.
+
+      - **Wikis** (Confluence, Notion) hold team processes; they rot fastest.
+
+      - **Comments** explain why; docs explain how the pieces fit.
+
+      - **Stale docs mislead**: update docs in the same PR as the change.
+
+      - A well-written README is a strong signal in portfolio projects
+        recruiters look at.
+    tools: [github]
+
+  - id: eng.process.documentation#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **README**: what it is, run, test, deploy, owner.
+
+      - **ADR**: context, decision, consequences; never edited, superseded.
+
+      - **Runbook**: steps for an alert or operational task.
+
+      - Keep docs **in the repo** and update them with the code.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.documentation#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an architecture decision record (ADR)?
+    back: >
+      A short document recording **one significant decision**: its
+      **context**, the **decision** and its **consequences**.
+    deeper: >
+      ADRs live in the repo, are numbered and are not edited later; a new ADR
+      supersedes an old one. They preserve the reasons behind decisions after
+      people move on.
+    teach: eng.process.documentation#03
+
+  - id: eng.process.documentation#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should every paging alert link to a runbook?
+    back: >
+      At 2 a.m., the on-call engineer may not know that system. A runbook
+      gives **clear first steps**, so they can act fast and correctly.
+    deeper: >
+      Runbooks spread operational knowledge beyond the people who built the
+      system and shorten incidents.
+    teach: eng.process.documentation#03
+
+  - id: eng.process.documentation#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: When a decision changes, you should edit the original ADR to match.
+    answer: false
+    explain: >
+      ADRs are a historical record. Write a new ADR that supersedes the old
+      one, so the history stays visible.
+    teach: eng.process.documentation#03
+
+  - id: eng.process.documentation#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A new teammate can't get the project running locally. Which document should you fix?
+    options:
+      - "An ADR"
+      - "The README"
+      - "A runbook"
+      - "The changelog"
+    answer: 1
+    explain: >
+      Setup steps belong in the README, the first thing a newcomer reads.
+    teach: eng.process.documentation#02

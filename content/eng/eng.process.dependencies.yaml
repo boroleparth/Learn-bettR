@@ -1,0 +1,186 @@
+concept: eng.process.dependencies
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "npm Docs — package-lock.json; npm ci; npm audit"
+  - "CISA — Apache Log4j Vulnerability Guidance (CVE-2021-44228)"
+  - "CISA / NVD — XZ Utils backdoor (CVE-2024-3094)"
+  - "OpenSSF — Scorecard and SLSA framework (openssf.org, slsa.dev)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.dependencies#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Most of your app isn't your code
+    body: >
+      A small React app lists 20 packages in package.json. Run `npm install`
+      and node_modules fills with hundreds more: the dependencies of your
+      dependencies. Most of the code you ship was written by strangers.
+
+
+      That's a huge productivity win, and a real risk. In December 2021 a flaw
+      in **Log4j**, a Java logging library buried deep in thousands of
+      products, let attackers run code on servers worldwide. Managing
+      dependencies is part of every engineer's job.
+    tools: [npm, java]
+
+  - id: eng.process.dependencies#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Direct, transitive, locked
+    body: >
+      - **Direct dependencies**: what you list yourself, like express.
+
+      - **Transitive dependencies**: what they depend on, often many levels
+        deep. You inherit their bugs and vulnerabilities.
+
+      - **Lockfile** (`package-lock.json`, `poetry.lock`): records the
+        **exact** version of every package in the tree, with integrity
+        hashes. Commit it, and install with `npm ci` in CI for identical,
+        tamper-checked builds.
+
+
+      Without a lockfile, two installs on different days can pull different
+      code into production.
+    tools: [npm, pip]
+    see: [eng.linux.package-managers, eng.process.semver]
+
+  - id: eng.process.dependencies#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Supply-chain risks
+    body: >
+      A **software supply-chain attack** targets the packages and tools you
+      build with:
+
+      - **Known vulnerabilities** (CVEs) in old versions, like Log4Shell.
+
+      - **Typosquatting**: a malicious package named `reqeusts` instead of
+        `requests`.
+
+      - **Hijacked maintainers**: an attacker publishes a bad version of a
+        popular package.
+
+      - **Long-game backdoors**: in 2024 a backdoor was found in **XZ Utils**,
+        a Linux compression library, planted over about two years by a
+        contributor who gained maintainer trust.
+
+      - **Install scripts** that run code on `npm install`.
+    tools: [npm, pip, linux]
+
+  - id: eng.process.dependencies#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Responding to a vulnerable package
+    intro: >
+      Dependabot opens an alert: a high-severity CVE in a transitive package of your API.
+    steps:
+      - text: "npm ls shows the package comes in through your logging library."
+        state: "path found"
+      - text: "The advisory says versions below 2.3.4 are affected; you have 2.3.1."
+        state: "vulnerable: yes"
+      - text: "Updating the logging library pulls 2.3.4; the lockfile updates."
+        state: "patched version locked"
+      - text: "CI tests pass; the fix ships the same day."
+        state: "resolved ✓"
+    takeaway: >
+      Automated alerts, a lockfile and good tests turned a scary CVE into a
+      one-hour task.
+    tools: [npm, github]
+
+  - id: eng.process.dependencies#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Scanning**: Dependabot, Renovate, `npm audit`, `pip-audit`, Snyk.
+
+      - **Choosing packages**: check maintenance activity, downloads,
+        licence and open security issues before adding one.
+
+      - **Fewer is safer**: don't add a package for a five-line function.
+
+      - **SBOM** (software bill of materials) lists everything you ship;
+        some governments now require them from suppliers.
+
+      - **Pin CI actions** and Docker base images to exact versions or
+        digests.
+    tools: [github, npm, pip, docker, github-actions]
+
+  - id: eng.process.dependencies#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Transitive** dependencies are most of your code.
+
+      - **Commit lockfiles**; install with `npm ci` in CI.
+
+      - Risks: **CVEs, typosquats, hijacks, backdoors**.
+
+      - Scan automatically, update promptly, add packages sparingly.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.dependencies#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a transitive dependency?
+    back: >
+      A package your app depends on **indirectly**, because one of your
+      dependencies (or theirs) needs it.
+    deeper: >
+      They usually far outnumber direct dependencies. You inherit their bugs
+      and vulnerabilities, as many teams discovered with Log4j, which was
+      often several levels deep.
+    teach: eng.process.dependencies#02
+
+  - id: eng.process.dependencies#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use npm ci rather than npm install in CI pipelines?
+    back: >
+      npm ci installs **exactly** what the lockfile lists and fails if it
+      doesn't match package.json, giving reproducible builds.
+    deeper: >
+      It also starts from a clean node_modules and verifies package integrity
+      hashes, so a changed package can't slip in silently.
+    teach: eng.process.dependencies#02
+
+  - id: eng.process.dependencies#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If you only use well-known packages, you are safe from supply-chain attacks.
+    answer: false
+    explain: >
+      Popular packages can be hijacked or backdoored, as with XZ Utils, and
+      their transitive dependencies may be obscure.
+    teach: eng.process.dependencies#03
+
+  - id: eng.process.dependencies#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A teammate wants to add a package with one maintainer, no updates in 4 years, to pad a string. Best response?
+    options:
+      - "Add it; it's tiny"
+      - "Write the few lines yourself or use the standard library"
+      - "Add it without a lockfile"
+      - "Copy it into the repo unread"
+    answer: 1
+    explain: >
+      Every dependency adds risk. For trivial code, avoiding an unmaintained
+      package is safer.
+    teach: eng.process.dependencies#05

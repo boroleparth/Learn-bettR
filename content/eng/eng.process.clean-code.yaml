@@ -1,0 +1,189 @@
+concept: eng.process.clean-code
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — Refactoring, 2nd ed. (Addison-Wesley, 2018), ch. 3 Bad Smells in Code"
+  - "Robert C. Martin — Clean Code (Prentice Hall, 2008), ch. 2–3"
+  - "John Ousterhout — A Philosophy of Software Design, 2nd ed. (2021)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.clean-code#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Code is read far more than written
+    body: >
+      You write a function once. Over the next five years, teammates read it
+      dozens of times: to fix bugs, add features, review changes. If each
+      read takes 20 minutes of puzzling instead of 2, that cost adds up fast.
+
+
+      **Readable code** says what it does, plainly. It isn't about
+      cleverness or fewer lines; it's about the next person, often you in
+      six months, understanding it quickly and changing it safely.
+    tools: [python]
+
+  - id: eng.process.clean-code#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Names and small functions
+    body: >
+      - **Names reveal intent**: `days_until_expiry`, not `d` or `temp2`.
+        Booleans read as questions: `is_active`, `has_discount`.
+
+      - **Functions do one thing**: if you need "and" to describe it, split
+        it. Short functions with good names read like a summary.
+
+      - **Avoid magic numbers**: `MAX_LOGIN_ATTEMPTS = 5` instead of a bare 5.
+
+      - **Comments explain why**, not what. Good code shows what; a comment
+        says why an odd choice was made.
+
+      - **Consistency**: follow the codebase's existing patterns.
+    tools: [python]
+
+  - id: eng.process.clean-code#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Code smells
+    body: >
+      A **code smell** is a surface sign that something may be wrong (a term
+      popularised by Martin Fowler). Common ones:
+
+      - **Long function** or **large class** doing too much;
+
+      - **Duplicated code**: the same logic copy-pasted in several places;
+
+      - **Long parameter list**: seven arguments to one function;
+
+      - **Deep nesting**: ifs inside loops inside ifs;
+
+      - **Feature envy**: a method mostly using another class's data;
+
+      - **Dead code**: never called, never deleted.
+
+
+      A smell isn't always a bug. It's a prompt to look closer and maybe
+      **refactor**.
+    tools: [python]
+
+  - id: eng.process.clean-code#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Refactoring a messy function
+    intro: >
+      process(d) is 80 lines: it validates an order, computes a price, saves it and emails the user.
+    steps:
+      - text: "Tests exist and pass, so behaviour can be checked after each step."
+        state: "safety net ✓"
+      - text: "Rename process(d) to place_order(order)."
+        state: "intent clear"
+      - text: "Extract validate_order, calculate_total, save_order and send_confirmation."
+        state: "4 small functions"
+      - text: "Replace nested ifs in validation with early returns."
+        state: "nesting: 4 levels → 1"
+      - text: "Tests still pass after every step."
+        state: "same behaviour, readable ✓"
+    takeaway: >
+      **Refactoring** changes structure, not behaviour, in small steps, with
+      tests confirming nothing broke.
+    tools: [python]
+
+  - id: eng.process.clean-code#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **IDEs** refactor safely: rename symbol, extract method, inline
+        variable in VS Code, IntelliJ and PyCharm.
+
+      - **Boy Scout rule**: leave code a little cleaner than you found it.
+
+      - **Linters** flag some smells automatically: long functions, high
+        complexity, unused code.
+
+      - **Don't over-abstract**: three similar lines can be clearer than a
+        clever generic helper. Wait until duplication actually hurts.
+
+      - In interviews, clear names and small helper functions make your
+        solution easier to follow and score better.
+    tools: [python, java]
+
+  - id: eng.process.clean-code#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Code is **read far more** than written.
+
+      - **Intention-revealing names**, small single-purpose functions.
+
+      - **Smells** (long functions, duplication, deep nesting) hint at
+        refactoring.
+
+      - **Refactor** in small steps with tests: same behaviour, better shape.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.clean-code#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a code smell?
+    back: >
+      A **surface sign** in code, like a very long function or duplicated
+      logic, that suggests a deeper design problem worth looking at.
+    deeper: >
+      Smells aren't bugs and don't always need fixing. They're prompts to
+      consider refactoring. Common ones: long function, large class,
+      duplication, long parameter lists, deep nesting, dead code.
+    teach: eng.process.clean-code#03
+
+  - id: eng.process.clean-code#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should comments explain "why" rather than "what"?
+    back: >
+      Well-named code already shows **what** it does. Comments add value by
+      explaining **reasons** the code can't express, like a workaround or a
+      business rule.
+    deeper: >
+      Comments that restate the code drift out of date and mislead. A comment
+      like "Bank API rejects amounts with more than 2 decimals" saves the next
+      reader real time.
+    teach: eng.process.clean-code#02
+
+  - id: eng.process.clean-code#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Refactoring means changing what the code does to make it better.
+    answer: false
+    explain: >
+      Refactoring changes the structure while keeping behaviour the same.
+      Tests confirm nothing changed.
+    teach: eng.process.clean-code#04
+
+  - id: eng.process.clean-code#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which name is best for a boolean that says whether a user's email is confirmed?
+    options:
+      - "flag"
+      - "email"
+      - "is_email_verified"
+      - "check"
+    answer: 2
+    explain: >
+      Boolean names read best as yes-or-no questions that state the meaning.
+    teach: eng.process.clean-code#02

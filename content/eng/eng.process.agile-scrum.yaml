@@ -1,0 +1,189 @@
+concept: eng.process.agile-scrum
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Schwaber & Sutherland — The Scrum Guide (2020)"
+  - "Manifesto for Agile Software Development (2001)"
+  - "Atlassian — Kanban vs Scrum; Jira Software documentation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.agile-scrum#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your first week on a team
+    body: >
+      Day one at your first job: you're added to a "sprint", invited to a
+      15-minute "standup" every morning, and given a "ticket" with "story
+      points". On Friday there's a "retro".
+
+
+      This vocabulary comes from **agile** ways of working, most often
+      **Scrum**. You don't need to be an expert, but knowing what each
+      meeting and word means lets you contribute from day one, and these
+      terms come up in almost every fresher interview.
+    tools: [jira]
+
+  - id: eng.process.agile-scrum#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Agile in one card
+    body: >
+      **Agile** is a set of values from the 2001 Agile Manifesto. It
+      prefers:
+
+      - **individuals and interactions** over processes and tools;
+
+      - **working software** over comprehensive documentation;
+
+      - **customer collaboration** over contract negotiation;
+
+      - **responding to change** over following a plan.
+
+
+      The items on the right still matter; the left matters more. In practice:
+      deliver small pieces often, get feedback, adapt. **Scrum** and
+      **Kanban** are specific ways of doing that.
+    tools: [jira]
+
+  - id: eng.process.agile-scrum#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Scrum's roles and events
+    body: >
+      **Roles**:
+
+      - **Product owner**: decides **what** to build and in what order; owns
+        the **product backlog**.
+
+      - **Scrum master**: helps the team work well, removes blockers.
+
+      - **Developers**: the team that builds it, deciding **how**.
+
+
+      **Events**, within a **sprint** (a fixed cycle, usually 2 weeks):
+
+      - **Sprint planning**: pick backlog items for the sprint.
+
+      - **Daily scrum** (standup): 15 minutes on progress and blockers.
+
+      - **Sprint review**: demo the work to stakeholders.
+
+      - **Retrospective**: how can the team improve?
+    tools: [jira]
+
+  - id: eng.process.agile-scrum#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One two-week sprint
+    intro: >
+      A team of five works on a shopping app.
+    steps:
+      - text: "Planning: they pull 8 stories, about 30 story points, from the backlog."
+        state: "sprint backlog: 8 stories"
+      - text: "Daily standups: you mention you're blocked on an API key; the scrum master gets it."
+        state: "blocker removed"
+      - text: "By day 10, 7 stories are done; 1 rolls back to the backlog."
+        state: "done: 7 of 8"
+      - text: "Review: they demo the new wishlist. Retro: reviews are slow, so they'll pair-review."
+        state: "shipped + 1 improvement ✓"
+    takeaway: >
+      Every two weeks: plan, build, show, improve. Small, regular steps.
+    tools: [jira]
+
+  - id: eng.process.agile-scrum#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Jira** is the most common tool: epics, stories, tasks, sprints,
+        boards.
+
+      - **User stories**: "As a shopper, I want a wishlist so I can save
+        items for later", with acceptance criteria.
+
+      - **Story points** estimate relative effort, not hours.
+
+      - **Kanban**: no sprints; work flows across a board (To do, In
+        progress, Done) with limits on work in progress. Common for support
+        and ops teams.
+
+      - Standup tip: say what you did, what's next, and any **blocker**. Keep
+        it short.
+    tools: [jira]
+
+  - id: eng.process.agile-scrum#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Agile**: small increments, feedback, adapt to change.
+
+      - Scrum roles: **product owner, scrum master, developers**.
+
+      - Sprint events: **planning, daily standup, review, retro**.
+
+      - **Kanban**: continuous flow, WIP limits, no sprints.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.agile-scrum#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a sprint in Scrum?
+    back: >
+      A **fixed time box**, usually two weeks, in which the team builds a
+      planned set of backlog items into working software.
+    deeper: >
+      It starts with sprint planning, has a daily standup, and ends with a
+      sprint review (demo) and a retrospective (improve how the team works).
+    teach: eng.process.agile-scrum#03
+
+  - id: eng.process.agile-scrum#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why hold a retrospective at the end of each sprint?
+    back: >
+      To **improve how the team works**: what went well, what didn't, and one
+      or two concrete changes to try next sprint.
+    deeper: >
+      The sprint review looks at the product; the retrospective looks at the
+      process. Small regular improvements add up.
+    teach: eng.process.agile-scrum#03
+
+  - id: eng.process.agile-scrum#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The scrum master decides which features the team builds next.
+    answer: false
+    explain: >
+      The product owner orders the backlog and decides what to build. The
+      scrum master helps the team work effectively.
+    teach: eng.process.agile-scrum#03
+
+  - id: eng.process.agile-scrum#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A support team handles a steady stream of tickets with no fixed cycles. Which method fits?
+    options:
+      - "Scrum with 4-week sprints"
+      - "Kanban"
+      - "Waterfall"
+      - "No board at all"
+    answer: 1
+    explain: >
+      Kanban suits continuous flow: tickets move across a board with
+      work-in-progress limits, without sprints.
+    teach: eng.process.agile-scrum#05

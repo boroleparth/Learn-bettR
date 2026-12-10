@@ -1,0 +1,186 @@
+concept: eng.process.sdlc
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Ian Sommerville — Software Engineering, 10th ed., ch. 2 Software processes"
+  - "Winston Royce — Managing the Development of Large Software Systems (1970)"
+  - "Manifesto for Agile Software Development (agilemanifesto.org, 2001)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.sdlc#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: From idea to running software
+    body: >
+      "Build us a food-ordering app." Between that sentence and an app on
+      people's phones lie many steps: figuring out what's actually needed,
+      designing it, writing code, testing, releasing, and then years of fixes
+      and features.
+
+
+      The **software development life cycle (SDLC)** names those stages.
+      Every company follows some version of it, and interviewers at service
+      companies especially love to ask about the models, waterfall and agile.
+    tools: [jira]
+
+  - id: eng.process.sdlc#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The stages
+    body: >
+      - **Requirements**: what must the software do, and for whom?
+
+      - **Design**: architecture, data model, screens, APIs.
+
+      - **Implementation**: writing the code.
+
+      - **Testing**: verifying it works and meets the requirements.
+
+      - **Deployment**: releasing it to users.
+
+      - **Maintenance**: fixing bugs, updating, adding features. Over a
+        product's life, this is usually the **largest** share of the work.
+
+
+      Different **models** arrange these stages differently: once each in
+      sequence, or in many small loops.
+    tools: [jira]
+
+  - id: eng.process.sdlc#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Waterfall vs iterative
+    body: >
+      **Waterfall** runs each stage **once, in order**: all requirements
+      signed off, then all design, then all coding, then testing. Clear plans
+      and documents, but users see nothing until the end, and late changes
+      are very expensive.
+
+
+      **Iterative and agile** models run **all stages in short cycles**, often
+      two weeks: build a small working slice, show users, adjust, repeat.
+      Feedback comes early and change is cheap, but long-term plans are
+      looser.
+
+
+      Other names you'll hear: **V-model** (waterfall with a test stage for
+      each design stage) and **spiral** (iterations driven by risk).
+    tools: [jira]
+
+  - id: eng.process.sdlc#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The same app, two ways
+    intro: >
+      A restaurant chain wants an ordering app. Watch the first six months.
+    steps:
+      - text: "Waterfall: 2 months of requirements and design documents, signed off."
+        state: "waterfall: no software yet"
+      - text: "Agile: after 2 weeks, a basic menu-and-order screen is demoed."
+        state: "agile: v0.1 in users' hands"
+      - text: "Month 4: staff say they need a table-booking feature too."
+        state: "requirement changed"
+      - text: "Waterfall must reopen signed-off designs; agile adds it to the next sprint."
+        state: "agile adapts cheaply ✓"
+    takeaway: >
+      When requirements are likely to change, short cycles win. When they're
+      fixed and regulated, waterfall's paperwork can be worth it.
+    tools: [jira]
+
+  - id: eng.process.sdlc#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Most product companies use **agile** methods like Scrum or Kanban.
+
+      - **Waterfall-style** planning survives in government, defence, medical
+        devices and fixed-price contracts.
+
+      - Real teams often **mix**: agile delivery inside yearly plans and
+        budgets.
+
+      - **DevOps** extends the cycle: deployment and operations feed back into
+        development continuously.
+
+      - Royce's 1970 paper, usually cited for waterfall, actually warned that
+        the pure sequential version was risky.
+    tools: [jira]
+
+  - id: eng.process.sdlc#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - SDLC stages: **requirements, design, build, test, deploy, maintain**.
+
+      - **Waterfall**: each stage once, in order; change is costly.
+
+      - **Agile/iterative**: short cycles, early feedback.
+
+      - **Maintenance** is usually the biggest share of effort.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.sdlc#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the waterfall model?
+    back: >
+      A software process where each stage, **requirements, design, build,
+      test, deploy**, is done **once, in strict sequence**.
+    deeper: >
+      It gives clear plans and documentation, but users see working software
+      only at the end, and changing requirements late is expensive. It still
+      suits fixed, regulated projects.
+    teach: eng.process.sdlc#03
+
+  - id: eng.process.sdlc#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why did agile methods largely replace waterfall for product development?
+    back: >
+      Requirements usually **change**. Short cycles deliver working software
+      early, get **feedback**, and make changes cheap.
+    deeper: >
+      In waterfall, a misunderstanding in requirements may only surface at
+      final testing, months later, when fixing it costs the most.
+    teach: eng.process.sdlc#04
+
+  - id: eng.process.sdlc#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Most of a successful product's lifetime effort goes into the first release.
+    answer: false
+    explain: >
+      Maintenance, meaning fixes, updates and new features, usually takes the
+      largest share over the product's life.
+    teach: eng.process.sdlc#02
+
+  - id: eng.process.sdlc#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A pacemaker's software has fixed, regulated requirements and heavy documentation needs. Which approach fits best?
+    options:
+      - "Pure agile with no documents"
+      - "A waterfall or V-model style process"
+      - "No process"
+      - "Continuous deployment to patients"
+    answer: 1
+    explain: >
+      Stable requirements and strict regulation favour sequential, well
+      documented processes with a test stage for each design stage.
+    teach: eng.process.sdlc#03

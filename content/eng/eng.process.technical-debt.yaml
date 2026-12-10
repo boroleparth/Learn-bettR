@@ -1,0 +1,188 @@
+concept: eng.process.technical-debt
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Ward Cunningham — The WyCash Portfolio Management System (OOPSLA 1992), origin of the debt metaphor"
+  - "Martin Fowler — TechnicalDebtQuadrant (martinfowler.com/bliki, 2009)"
+  - "Martin Fowler — Refactoring, 2nd ed., ch. 2 Principles in Refactoring"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.process.technical-debt#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Borrowing time from the future
+    body: >
+      A demo is due Friday. You hard-code a few values and skip the tests,
+      promising to "clean it up later". The demo goes well. Later never
+      comes. Six months on, every new feature in that area takes twice as
+      long, because everyone has to work around the shortcut.
+
+
+      Ward Cunningham called this **technical debt**: like a loan, a shortcut
+      gives you speed now, but you pay **interest** in slower work until you
+      pay it back.
+    tools: [jira]
+
+  - id: eng.process.technical-debt#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What counts as debt
+    body: >
+      **Technical debt** is any part of the code or system that makes future
+      change slower or riskier than it should be:
+
+      - quick hacks and copy-pasted logic;
+
+      - missing tests and documentation;
+
+      - outdated libraries and frameworks;
+
+      - designs that no longer fit what the product has become.
+
+
+      The **interest** is the extra time and bugs it causes every time someone
+      touches that code. Debt in code nobody changes costs little; debt in a
+      hot path costs a lot.
+    tools: [jira]
+
+  - id: eng.process.technical-debt#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Not all debt is bad
+    body: >
+      Martin Fowler sorts debt into a quadrant:
+
+      - **Deliberate and prudent**: "We'll ship now and refactor next sprint."
+        A conscious trade-off, often sensible.
+
+      - **Deliberate and reckless**: "No time for design." Asking for trouble.
+
+      - **Inadvertent and prudent**: "Now we know how we should have built
+        it." Learning, unavoidable.
+
+      - **Inadvertent and reckless**: "What's layering?" Lack of skill.
+
+
+      Startups often take prudent debt on purpose to learn fast. The danger is
+      never paying it down.
+    tools: [jira]
+
+  - id: eng.process.technical-debt#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Paying debt down sensibly
+    intro: >
+      The payments module has no tests and a 2,000-line file. Every change there breaks something.
+    steps:
+      - text: "The team records the problem as a debt ticket, with its cost: 3 incidents last quarter."
+        state: "debt made visible"
+      - text: "They agree to spend about 20% of each sprint on it."
+        state: "budget set"
+      - text: "Each time they touch payments, they add tests and extract one piece."
+        state: "paying as they go"
+      - text: "After 3 months, the file is split and covered; incidents drop to zero."
+        state: "interest gone ✓"
+    takeaway: >
+      No big rewrite. Steady, visible repayment focused on code that changes
+      often.
+    tools: [jira]
+
+  - id: eng.process.technical-debt#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Make it visible**: debt tickets in Jira, with the business cost
+        ("slows every checkout change").
+
+      - **Boy Scout rule**: improve a little whenever you touch code.
+
+      - **Avoid the big rewrite**: full rewrites often run late and miss
+        hidden behaviour; incremental replacement (the strangler fig pattern)
+        is safer.
+
+      - **Upgrades are debt too**: an old framework version blocks security
+        fixes.
+
+      - Interview question: "How do you balance new features against tech
+        debt?"
+    tools: [jira]
+
+  - id: eng.process.technical-debt#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Tech debt = shortcuts that make **future change slower**.
+
+      - **Interest** = extra time and bugs each time you touch it.
+
+      - **Prudent, deliberate** debt can be a smart trade-off.
+
+      - Make it **visible** and repay **steadily**, not by big rewrites.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.process.technical-debt#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is technical debt?
+    back: >
+      Shortcuts and outdated parts of a codebase that make **future changes
+      slower or riskier**, like a loan that charges interest.
+    deeper: >
+      The metaphor comes from Ward Cunningham. Examples: hacks, missing
+      tests, old dependencies, designs that no longer fit. The interest is the
+      extra time spent every time someone works in that code.
+    teach: eng.process.technical-debt#02
+
+  - id: eng.process.technical-debt#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a full rewrite usually a risky way to pay off technical debt?
+    back: >
+      Rewrites take **longer than planned**, stop feature work, and lose
+      hidden behaviour the old code handled.
+    deeper: >
+      Incremental refactoring, or gradually replacing parts behind a stable
+      interface (the strangler fig pattern), delivers value along the way and
+      keeps risk low.
+    teach: eng.process.technical-debt#05
+
+  - id: eng.process.technical-debt#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Taking on technical debt is always a mistake.
+    answer: false
+    explain: >
+      Deliberate, prudent debt, like shipping a simple version to learn fast,
+      can be smart, as long as it's tracked and repaid.
+    teach: eng.process.technical-debt#03
+
+  - id: eng.process.technical-debt#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which debt should a team prioritise paying down?
+    options:
+      - "Messy code nobody has changed in 3 years"
+      - "Messy code in a module changed every week"
+      - "All debt equally"
+      - "None; only features matter"
+    answer: 1
+    explain: >
+      Interest is paid each time code is touched, so debt in frequently
+      changed code costs the most.
+    teach: eng.process.technical-debt#02
