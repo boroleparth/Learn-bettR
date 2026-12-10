@@ -1,0 +1,156 @@
+concept: dsa.heaps.priority-queue
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §6.5 (Priority queues)"
+  - "Python documentation — heapq and queue.PriorityQueue"
+  - "Java SE API docs — java.util.PriorityQueue (iterator order not guaranteed) and PriorityBlockingQueue"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.heaps.priority-queue#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Most urgent first, not first come
+    body: >
+      A support system receives tickets all day. "Site is down" must jump
+      ahead of "change my email", even if it arrived later. A job runner must
+      always start the job with the nearest deadline. A game must process the
+      next event in time order.
+
+
+      A normal queue serves in arrival order. These systems need a **priority
+      queue**: whatever is **most important** comes out first.
+
+  - id: dsa.heaps.priority-queue#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A queue ordered by priority
+    body: >
+      A **priority queue** lets you **add** items with a priority and always
+      **remove the highest-priority item** next.
+
+
+      It's an idea, not a specific structure. The standard implementation is
+      a **heap**:
+
+      - add an item: **O(log n)**;
+
+      - see the top item: **O(1)**;
+
+      - remove the top item: **O(log n)**.
+
+
+      Ties are not served in arrival order unless you add a tie-breaker, such
+      as a counter, to the priority.
+    see: [dsa.heaps.heap]
+
+  - id: dsa.heaps.priority-queue#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Serving support tickets
+    intro: >
+      Priority 1 is most urgent. Three tickets arrive in this order.
+    steps:
+      - text: "P3 \"reset password\" arrives and is added."
+        state: "queue: P3"
+      - text: "P1 \"site is down\" arrives. It goes to the top."
+        state: "top: P1 · also P3"
+      - text: "P2 \"billing error\" arrives."
+        state: "top: P1 · also P2, P3"
+      - text: "Agents take tickets: P1 first, then P2, then P3, regardless of arrival order."
+        state: "served P1, P2, P3"
+    takeaway: >
+      A priority queue serves by importance, with each add or remove costing
+      only O(log n).
+
+  - id: dsa.heaps.priority-queue#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Priority queues on the job
+    body: >
+      - **Python**: heapq on a list, or queue.PriorityQueue for thread-safe
+        use.
+
+      - **Java**: PriorityQueue (not thread-safe), PriorityBlockingQueue for
+        concurrent workers. Java's scheduled executors keep delayed tasks in
+        a heap ordered by run time.
+
+      - **Job queues** with priority levels, OS schedulers and event-driven
+        simulations.
+
+      - **Dijkstra** and **top-K** problems.
+    tools: [python, java]
+
+  - id: dsa.heaps.priority-queue#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A priority queue always removes the **highest-priority** item.
+
+      - Usually a **heap**: add and remove O(log n), peek O(1).
+
+      - **Ties** need an explicit tie-breaker to keep arrival order.
+
+      - Python heapq, Java PriorityQueue.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.heaps.priority-queue#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a priority queue?
+    back: >
+      A collection where you add items with a priority and always remove the
+      **highest-priority** one next, rather than the oldest.
+    deeper: >
+      It's an abstract behaviour; a heap is the usual way to build it, giving
+      O(log n) adds and removes and O(1) access to the top.
+    teach: dsa.heaps.priority-queue#02
+
+  - id: dsa.heaps.priority-queue#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why implement a priority queue with a heap rather than a sorted list?
+    back: >
+      A sorted list needs **O(n)** per insert to keep everything in order. A
+      heap only keeps the top in order, so inserts and removals are **O(log
+      n)**.
+    deeper: >
+      You rarely need everything sorted, just the next item. The heap does the
+      minimum work to guarantee that.
+    teach: dsa.heaps.priority-queue#02
+
+  - id: dsa.heaps.priority-queue#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Iterating over a Java PriorityQueue returns items in priority order.
+    answer: false
+    explain: >
+      Its iterator follows the internal heap array, which isn't sorted. Poll
+      items one at a time to get them in priority order.
+    tools: [java]
+    teach: dsa.heaps.priority-queue#04
+
+  - id: dsa.heaps.priority-queue#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A delivery app must always dispatch the order with the earliest deadline next, while new orders keep arriving. What fits best?
+    options: ["A FIFO queue", "A priority queue keyed by deadline", "A stack", "A hash set"]
+    answer: 1
+    explain: >
+      A priority queue always yields the earliest deadline and accepts new
+      orders in O(log n). A FIFO queue would serve by arrival time.
+    teach: dsa.heaps.priority-queue#03

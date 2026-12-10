@@ -1,0 +1,153 @@
+concept: dsa.trees.level-order
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §20.2 (Breadth-first search)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §4.1 (BFS)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.trees.level-order#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Level by level
+    body: >
+      An org chart app shows the CEO, then everyone reporting to the CEO, then
+      the next layer down. A file search wants the matches **closest to the
+      top folder** first. A game asks for the fewest moves to reach a goal.
+
+
+      Depth-first traversal would dive down one branch to the very bottom
+      before looking anywhere else. These jobs need the opposite: finish each
+      **level** before going deeper. That's **level-order**, or breadth-first,
+      traversal.
+
+  - id: dsa.trees.level-order#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A queue keeps the levels in order
+    body: >
+      **Level-order traversal** visits all nodes at depth 0, then depth 1,
+      then depth 2, and so on.
+
+
+      The trick is a **queue**:
+
+      1. Put the root in the queue.
+
+      2. Take the front node, visit it, and add its children to the back.
+
+      3. Repeat until the queue is empty.
+
+
+      Because a queue is first in, first out, every node at one level is
+      visited before any node at the next. That's also why it finds the
+      **shortest path** in steps from the root: the first time you reach a
+      node is via the fewest levels.
+    see: [dsa.stack-queue.queue]
+
+  - id: dsa.trees.level-order#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Walking a tree by levels
+    intro: >
+      Root A has children B and C. B has children D and E.
+    steps:
+      - text: "Start with A in the queue. Take A, visit it, and add B and C."
+        state: "visited A · queue B, C"
+      - text: "Take B, visit it, and add its children D and E to the back."
+        state: "visited A, B · queue C, D, E"
+      - text: "Take C, visit it. It has no children."
+        state: "visited A, B, C · queue D, E"
+      - text: "Take D, then E. The queue is empty, so we're done."
+        state: "order A, B, C, D, E ✓"
+    takeaway: >
+      The queue makes every level finish before the next begins.
+
+  - id: dsa.trees.level-order#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where level-order shows up
+    body: >
+      - **Org charts and menus** displayed layer by layer.
+
+      - **Nearest-first searches**: the matches closest to the starting point
+        come first.
+
+      - **Social networks**: "friends of friends" is a breadth-first search
+        two levels deep.
+
+      - **Interviews**: level-order printing, right-side view of a tree,
+        minimum depth, and zigzag order.
+    see: [dsa.graphs.bfs]
+
+  - id: dsa.trees.level-order#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Level-order** visits the tree **one level at a time**.
+
+      - Use a **queue**: visit the front, add its children to the back.
+
+      - The first time you reach a node is by the **fewest levels**.
+
+      - It's breadth-first search applied to a tree.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.trees.level-order#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is level-order traversal?
+    back: >
+      Visiting a tree **one level at a time**: the root, then all its children,
+      then all their children, and so on.
+    deeper: >
+      It's breadth-first search on a tree. It suits anything that should
+      handle near nodes before far ones, such as org charts or "closest match
+      first" searches.
+    teach: dsa.trees.level-order#02
+
+  - id: dsa.trees.level-order#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does level-order traversal use a queue rather than a stack?
+    back: >
+      A queue is **first in, first out**, so children added while visiting one
+      level wait behind the rest of that level, keeping levels in order.
+    deeper: >
+      Swap the queue for a stack and the newest children are handled first,
+      which dives deep instead: that's depth-first traversal.
+    teach: dsa.trees.level-order#03
+
+  - id: dsa.trees.level-order#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Level-order traversal is usually implemented with a stack.
+    answer: false
+    explain: >
+      It uses a **queue**. A stack gives depth-first order.
+    teach: dsa.trees.level-order#02
+
+  - id: dsa.trees.level-order#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need the minimum depth of a binary tree (the shortest path from root to any leaf). Which traversal finds it fastest?
+    options: ["Post-order", "In-order", "Level-order", "Pre-order"]
+    answer: 2
+    explain: >
+      Level-order reaches shallow nodes first, so it can stop at the first
+      leaf it meets. Depth-first might explore a deep branch first.
+    teach: dsa.trees.level-order#02

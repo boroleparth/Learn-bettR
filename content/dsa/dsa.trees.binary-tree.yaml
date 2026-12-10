@@ -1,0 +1,61 @@
+concept: dsa.trees.binary-tree
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., Appendix B.5.3 (Binary and positional trees)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §2.4 (heap-ordered complete binary trees)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.trees.binary-tree#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: At most two children
+    body: >
+      In a **binary tree**, each node has at most two children: a **left** and a
+      **right**.
+
+      - A **complete** binary tree fills every level left to right, so it can
+        be stored in a plain array with no pointers. Heaps use this.
+
+      - A **balanced** tree keeps its height around **log n**.
+
+      - A **degenerate** tree has every node on one side: really a linked
+        list, with height n.
+
+
+      The shape decides speed: operations that walk from the root to a leaf
+      cost O(height), so **balanced** trees are fast and degenerate ones are
+      slow.
+    see: [dsa.heaps.heap]
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.trees.binary-tree#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Why does the shape of a binary tree matter for performance?
+    back: >
+      Many operations walk from the root to a leaf, costing **O(height)**:
+      about log n if the tree is **balanced**, but up to n if it's lopsided.
+    deeper: >
+      A tree with every node on one side behaves exactly like a linked list.
+      That's why self-balancing trees exist: they keep the height near log n
+      whatever order data arrives in.
+    teach: dsa.trees.binary-tree#01
+
+  - id: dsa.trees.binary-tree#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A balanced binary tree holds about a million nodes. Roughly how tall is it?
+    options: ["About 20 levels", "About 1,000 levels", "About 500,000 levels", "1 level"]
+    answer: 0
+    explain: >
+      A balanced binary tree's height is about log₂ n, and log₂ of a million
+      is about 20.
+    teach: dsa.trees.binary-tree#01

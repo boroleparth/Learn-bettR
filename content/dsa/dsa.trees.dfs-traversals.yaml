@@ -1,0 +1,158 @@
+concept: dsa.trees.dfs-traversals
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., §12.1 (inorder, preorder, postorder tree walks)"
+  - "Knuth — The Art of Computer Programming, vol. 1, §2.3.1 (Traversing binary trees)"
+  - "GNU coreutils documentation — rm (recursive removal) and du"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.trees.dfs-traversals#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Order matters when you walk a tree
+    body: >
+      Deleting a folder: you must delete everything inside it before the
+      folder itself. Printing a folder outline: each folder's name comes
+      before its contents. Working out each folder's size: you need its
+      subfolders' sizes first.
+
+
+      Each job visits every node of the same tree, but in a **different
+      order**, and using the wrong one gives wrong results or errors. These
+      **depth-first traversals** are among the most common tree questions in
+      interviews, and they show up all over real tooling.
+
+  - id: dsa.trees.dfs-traversals#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Pre-order, in-order, post-order
+    body: >
+      **Depth-first** traversal goes as deep as possible down one branch
+      before backing up. The three orders differ only in **when the node
+      itself is visited**:
+
+      - **Pre-order**: the node **before** its children. Copying a tree,
+        printing an outline, saving it to a file.
+
+      - **In-order** (binary trees): left subtree, **node**, right subtree. On
+        a binary search tree, this visits values in **sorted order**.
+
+      - **Post-order**: the node **after** its children. Deleting a tree,
+        adding up sizes, evaluating expressions.
+
+
+      All three are usually written recursively, or with an explicit stack.
+    see: [dsa.trees.bst]
+
+  - id: dsa.trees.dfs-traversals#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Three orders on one tree
+    intro: >
+      Root A has children B and C. B has children D (left) and E (right).
+    steps:
+      - text: "Pre-order visits each node before its children."
+        state: "A, B, D, E, C"
+      - text: "In-order visits the left subtree, then the node, then the right."
+        state: "D, B, E, A, C"
+      - text: "Post-order visits all children before the node."
+        state: "D, E, B, C, A"
+      - text: "Deleting this tree needs post-order: D and E go before B, and everything before A."
+        state: "delete = post-order"
+    takeaway: >
+      Same tree, three orders. Pick the one where each node is handled exactly
+      when its job needs it.
+
+  - id: dsa.trees.dfs-traversals#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Traversals in real tools
+    body: >
+      - **rm -r** on Linux deletes a directory tree post-order: contents
+        first, then each directory.
+
+      - **du** computes folder sizes post-order: subfolders first, then add
+        them up.
+
+      - **Serialising** a tree, such as writing JSON or an HTML outline, walks
+        it pre-order.
+
+      - **Compilers** walk syntax trees depth-first, and UI frameworks render
+        component trees depth-first.
+    tools: [linux]
+
+  - id: dsa.trees.dfs-traversals#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Pre-order**: node, then children. Copy, print, serialise.
+
+      - **In-order**: left, node, right. Sorted order on a BST.
+
+      - **Post-order**: children, then node. Delete, sum up, evaluate.
+
+      - All are **depth-first**: recursion or an explicit stack.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.trees.dfs-traversals#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are pre-order, in-order and post-order traversals?
+    back: >
+      **Pre-order**: visit the node, then its children. **In-order**: left,
+      node, right. **Post-order**: children first, then the node.
+    deeper: >
+      All three are depth-first: they finish one branch before moving to the
+      next. The only difference is when the node itself is handled relative to
+      its subtrees.
+    teach: dsa.trees.dfs-traversals#02
+
+  - id: dsa.trees.dfs-traversals#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does deleting a folder tree require post-order traversal?
+    back: >
+      A folder can only be removed once it's **empty**, so everything inside
+      must be deleted first: children before parent.
+    deeper: >
+      Pre-order would try to remove a folder while it still has contents.
+      Summing folder sizes is post-order for a similar reason: a folder's
+      total depends on its children's totals.
+    teach: dsa.trees.dfs-traversals#03
+
+  - id: dsa.trees.dfs-traversals#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In-order traversal is naturally defined for trees where nodes have many children.
+    answer: false
+    explain: >
+      In-order means "left, node, right", which is natural for **binary**
+      trees. For many children, pre-order and post-order are the usual
+      choices.
+    teach: dsa.trees.dfs-traversals#02
+
+  - id: dsa.trees.dfs-traversals#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which traversal of a binary search tree visits its values in sorted order?
+    options: ["Pre-order", "In-order", "Post-order", "Level-order"]
+    answer: 1
+    explain: >
+      In a BST, everything left of a node is smaller and everything right is
+      larger, so left, node, right comes out sorted.
+    teach: dsa.trees.dfs-traversals#02

@@ -1,0 +1,154 @@
+concept: dsa.heaps.heap
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 6 (Heapsort: heaps)"
+  - "Python documentation — heapq module (min-heap on a list)"
+  - "Java SE API docs — java.util.PriorityQueue (binary heap)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.heaps.heap#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Always know the smallest, cheaply
+    body: >
+      A scheduler must always run the job with the earliest deadline. New jobs
+      arrive constantly. Keeping the whole list sorted costs O(n) per insert;
+      scanning for the minimum costs O(n) per pick.
+
+
+      A **heap** gives you the smallest item **instantly** and handles inserts
+      and removals in **O(log n)**, without ever fully sorting. It's the engine
+      inside priority queues, schedulers, timers and shortest-path
+      algorithms.
+
+  - id: dsa.heaps.heap#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Parents beat their children
+    body: >
+      A **binary heap** is a complete binary tree with one rule: in a
+      **min-heap**, every parent is **smaller than or equal to** its children
+      (a **max-heap** flips it). So the minimum is always at the **root**.
+
+      - **Peek** at the min: O(1).
+
+      - **Insert**: add at the end, then **sift up**, swapping with the parent
+        while smaller: O(log n).
+
+      - **Remove the min**: move the last item to the root, then **sift down**:
+        O(log n).
+
+
+      Because the tree is complete, it lives in a plain **array**: the
+      children of position i are at 2i + 1 and 2i + 2.
+
+  - id: dsa.heaps.heap#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Inserting into a min-heap
+    intro: >
+      The heap's array is 2, 5, 3, 9 (2 at the root). Insert 1.
+    steps:
+      - text: "Add 1 at the end of the array, position 4."
+        state: "[2, 5, 3, 9, 1]"
+      - text: "Its parent, at position 1, is 5. 1 is smaller, so swap."
+        state: "[2, 1, 3, 9, 5]"
+      - text: "Its new parent, at position 0, is 2. 1 is smaller, so swap again."
+        state: "[1, 2, 3, 9, 5]"
+      - text: "1 is now the root. The heap rule holds everywhere."
+        state: "min at root: 1 ✓"
+    takeaway: >
+      Sifting up climbs at most the tree's height, log n levels, so inserts
+      stay cheap.
+
+  - id: dsa.heaps.heap#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Heaps on the job
+    body: >
+      - **Python's heapq** turns a plain list into a min-heap.
+
+      - **Java's PriorityQueue** is a binary heap.
+
+      - **Schedulers and timers** keep the next due job at the top.
+
+      - **Dijkstra's shortest-path algorithm** repeatedly takes the closest
+        unvisited node from a heap.
+
+      - **Heap sort** sorts in place in O(n log n), though it's rarely used
+        directly.
+    tools: [python, java]
+    see: [dsa.graphs.shortest-path]
+
+  - id: dsa.heaps.heap#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Min-heap: every **parent ≤ children**; the min sits at the **root**.
+
+      - Peek O(1); insert and remove **O(log n)** via sift up and sift down.
+
+      - Stored in an **array**: children of i at 2i + 1 and 2i + 2.
+
+      - Only the top is ordered; the rest isn't sorted.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.heaps.heap#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a min-heap?
+    back: >
+      A complete binary tree where every parent is **smaller than or equal to
+      its children**, so the smallest item is always at the root.
+    deeper: >
+      Peeking at the minimum is O(1); inserting or removing is O(log n). A
+      max-heap is the same with the rule flipped, keeping the largest on top.
+    teach: dsa.heaps.heap#02
+
+  - id: dsa.heaps.heap#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a heap be stored in a plain array?
+    back: >
+      It's a **complete** tree, filled level by level with no gaps, so each
+      node's children sit at fixed positions: 2i + 1 and 2i + 2.
+    deeper: >
+      No pointers are needed, which saves memory and keeps data contiguous.
+      A node's parent is at (i − 1) ÷ 2, rounded down.
+    teach: dsa.heaps.heap#02
+
+  - id: dsa.heaps.heap#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A heap keeps all of its items in sorted order.
+    answer: false
+    explain: >
+      Only the **top** is guaranteed: the minimum (or maximum). The rest is
+      only partly ordered, parent versus child.
+    teach: dsa.heaps.heap#02
+
+  - id: dsa.heaps.heap#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does it cost to insert into a binary heap with n items?
+    options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"]
+    answer: 1
+    explain: >
+      The new item sifts up at most one level per step, and a complete tree
+      has about log n levels.
+    teach: dsa.heaps.heap#03

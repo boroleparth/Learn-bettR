@@ -1,0 +1,158 @@
+concept: dsa.trees.b-trees
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 18 (B-trees)"
+  - "Bayer & McCreight — Organization and Maintenance of Large Ordered Indices, Acta Informatica 1(3), 1972"
+  - "PostgreSQL documentation — B-Tree indexes; MySQL documentation — InnoDB indexes"
+  - "SQLite documentation — Database file format (b-tree pages)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.trees.b-trees#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A tree built for the disk
+    body: >
+      A database table has a billion rows on disk. Reading a page from storage
+      is thousands of times slower than reading from memory, so the number of
+      **page reads** decides how fast a lookup is.
+
+
+      A balanced binary tree with a billion keys is about 30 levels deep:
+      potentially 30 slow reads per lookup. The **B-tree** packs hundreds of
+      keys into each node, one disk page each, so the same billion keys fit in
+      about **4 levels**. That's why it's inside nearly every database.
+    tools: [postgresql, mysql, sqlite]
+
+  - id: dsa.trees.b-trees#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Wide, shallow and always balanced
+    body: >
+      A **B-tree** is a balanced search tree where each node holds **many
+      sorted keys** and has **many children**, often hundreds, sized to fill
+      one disk page.
+
+      - **All leaves are at the same depth**, so every lookup costs the same.
+
+      - When a node fills up, it **splits** and pushes its middle key up. The
+        tree grows **at the root**, which keeps it balanced.
+
+      - A **B+ tree**, the variant most databases use, keeps data only in the
+        leaves and **links the leaves** in order, making range scans fast.
+    see: [dbms.indexing.b-tree-index]
+
+  - id: dsa.trees.b-trees#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A node splits
+    intro: >
+      Nodes here hold at most 3 keys. A leaf is already full.
+    steps:
+      - text: "The leaf holds 10, 20 and 30: it's full."
+        state: "leaf [10, 20, 30] · full"
+      - text: "Insert 25. It belongs between 20 and 30, making 4 keys: too many."
+        state: "[10, 20, 25, 30] · overflow"
+      - text: "Split the node: 25 moves up into the parent, and the leaf becomes two leaves."
+        state: "[10, 20] and [30] · parent gets 25"
+      - text: "If the parent overflows, it splits too. A root split adds a new level on top, so every leaf stays at the same depth."
+        state: "tree grows at the top"
+    takeaway: >
+      Splitting upwards means B-trees never become lopsided, however data
+      arrives.
+
+  - id: dsa.trees.b-trees#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: B-trees everywhere data lives
+    body: >
+      - **PostgreSQL** and **MySQL InnoDB** build their default indexes as B+
+        trees.
+
+      - **SQLite** stores both tables and indexes as B-trees inside its file.
+
+      - **File systems** such as Btrfs, and NTFS for directories, use B-tree
+        variants to find files quickly.
+
+      - Their **range-scan** strength is why ORDER BY on an indexed column can
+        skip sorting entirely.
+    tools: [postgresql, mysql, sqlite]
+
+  - id: dsa.trees.b-trees#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - B-tree nodes hold **many keys** and have **many children**: one disk
+        page each.
+
+      - **Wide and shallow**: about 4 levels for a billion keys.
+
+      - **All leaves at the same depth**; full nodes **split upward**.
+
+      - **B+ trees** keep data in linked leaves: fast range scans.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.trees.b-trees#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does a B-tree differ from a binary search tree?
+    back: >
+      Each B-tree node holds **many sorted keys** and has **many children**, so
+      the tree is very **wide and shallow**, and it stays perfectly balanced.
+    deeper: >
+      A binary tree node holds one key and two children. A B-tree node fills a
+      whole disk page, so a few levels cover billions of keys, which is what
+      storage-based systems need.
+    teach: dsa.trees.b-trees#02
+
+  - id: dsa.trees.b-trees#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are B-trees used for data stored on disk?
+    back: >
+      Reading a page from disk is slow, so the goal is **few reads per
+      lookup**. Packing hundreds of keys per node keeps the tree only a few
+      levels deep.
+    deeper: >
+      A billion keys need about 30 levels in a balanced binary tree but around
+      4 in a B-tree, and the top levels usually stay cached in memory.
+    teach: dsa.trees.b-trees#01
+
+  - id: dsa.trees.b-trees#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In a B-tree, different leaves can sit at different depths.
+    answer: false
+    explain: >
+      All leaves are always at the **same depth**. Splits push keys upward and
+      the tree grows at the root, which keeps it balanced.
+    teach: dsa.trees.b-trees#03
+
+  - id: dsa.trees.b-trees#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What happens when you insert a key into a B-tree node that is already full?
+    options:
+      - "The insert fails"
+      - "The node splits and its middle key moves up to the parent"
+      - "A new leaf is added at a deeper level"
+      - "The whole tree is rebuilt"
+    answer: 1
+    explain: >
+      Splitting and promoting the middle key keeps nodes within their size
+      limit and all leaves at the same depth.
+    teach: dsa.trees.b-trees#03

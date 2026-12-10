@@ -1,0 +1,157 @@
+concept: dsa.trees.trie
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Knuth — The Art of Computer Programming, vol. 3, §6.3 (Digital searching)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §5.2 (Tries)"
+  - "httprouter (Go) documentation — radix tree routing"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.trees.trie#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Autocomplete as you type
+    body: >
+      You type "app" into a search box and instantly see "apple",
+      "application" and "appointment", out of millions of possible terms.
+      Checking every word for the prefix on each keystroke would be far too
+      slow.
+
+
+      A **trie**, or prefix tree, stores words so that every word sharing a
+      prefix sits in the **same branch**. Typing a prefix just walks a few
+      steps down the tree, and the suggestions are everything below that
+      point.
+
+  - id: dsa.trees.trie#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A tree of characters
+    body: >
+      In a **trie**, each edge is a **character**, and the path from the root
+      to a node spells a **prefix**. Nodes are marked where a complete word
+      ends.
+
+      - **Insert or look up** a word: O(length of the word), however many words
+        are stored.
+
+      - **Find all words with a prefix**: walk to the prefix's node, then list
+        its subtree.
+
+
+      The cost is **memory**: lots of small nodes. **Compressed tries** (radix
+      trees) save space by merging chains of single-child nodes into one
+      edge.
+
+  - id: dsa.trees.trie#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Storing car, cat and dog
+    intro: >
+      Insert three words, then find every word starting with "ca".
+    steps:
+      - text: "Insert car: root → c → a → r, and mark r as a word end."
+        state: "c-a-r ✓"
+      - text: "Insert cat: c and a already exist, so just add t under a and mark it."
+        state: "c-a branches to r ✓ and t ✓"
+      - text: "Insert dog: a new branch from the root, d → o → g."
+        state: "branches: c…, d-o-g ✓"
+      - text: "Search the prefix ca: follow c, then a. Everything below is the answer."
+        state: "ca → car, cat"
+    takeaway: >
+      Shared prefixes share nodes, so a prefix search is a short walk, not a
+      scan of every word.
+
+  - id: dsa.trees.trie#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Tries in real systems
+    body: >
+      - **Autocomplete and search suggestions**, often with counts at each
+        node to rank popular completions.
+
+      - **Spell checkers** and word games.
+
+      - **IP routing**: routers find the longest matching address prefix with
+        trie-like structures.
+
+      - **HTTP routers**, such as Go's httprouter, match URL paths using radix
+        trees.
+    tools: [go]
+
+  - id: dsa.trees.trie#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Each edge is a **character**; each path spells a **prefix**.
+
+      - Insert and lookup cost **O(word length)**, not O(number of words).
+
+      - All words with a prefix live in **one subtree**.
+
+      - Memory-hungry; **radix trees** compress them.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.trees.trie#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a trie?
+    back: >
+      A tree where each edge is a **character** and each root-to-node path
+      spells a **prefix**, with marks where complete words end.
+    deeper: >
+      Words that share a prefix share the same path, which is why tries are
+      ideal for autocomplete, spell checking and prefix matching.
+    teach: dsa.trees.trie#02
+
+  - id: dsa.trees.trie#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a trie good for autocomplete?
+    back: >
+      All words with a given prefix sit in **one subtree**, so you walk down
+      the prefix's few characters and list what's below, instead of checking
+      every word.
+    deeper: >
+      A hash set can tell you whether an exact word exists, but not which
+      words start with "app". Tries answer prefix questions directly.
+    teach: dsa.trees.trie#03
+
+  - id: dsa.trees.trie#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Looking up a word in a trie gets slower the more words it stores.
+    answer: false
+    explain: >
+      Lookup cost depends on the **length of the word**, not on how many words
+      the trie holds.
+    teach: dsa.trees.trie#02
+
+  - id: dsa.trees.trie#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the main downside of a trie compared with a hash set of words?
+    options:
+      - "Slower exact lookups for long word lists"
+      - "Higher memory use from many small nodes"
+      - "It can't store words with shared prefixes"
+      - "It loses the words' spelling"
+    answer: 1
+    explain: >
+      Tries create a node per character path, which uses lots of memory.
+      Compressed tries, or radix trees, reduce this.
+    teach: dsa.trees.trie#02

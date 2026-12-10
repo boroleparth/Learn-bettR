@@ -1,0 +1,61 @@
+concept: dsa.trees.terminology
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., Appendix B.5 (Trees)"
+  - "Sedgewick & Wayne — Algorithms, 4th ed., §3.2"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.trees.terminology#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Speaking about trees
+    body: >
+      A **tree** is a hierarchy with no loops. You already use them: folders,
+      the HTML page's DOM, JSON, organisation charts.
+
+      - **Root**: the top node. **Leaf**: a node with no children.
+
+      - **Parent and child**: directly connected nodes, one level apart.
+
+      - **Subtree**: a node together with everything below it.
+
+      - **Depth** of a node: how many steps it is **from the root**.
+
+      - **Height** of a tree: the longest path **from the root down to a
+        leaf**.
+
+
+      A tree with n nodes always has exactly **n − 1 edges**.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.trees.terminology#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a node's depth and a tree's height?
+    back: >
+      **Depth** counts steps from the root down to a node. **Height** is the
+      longest path from the root down to any leaf.
+    deeper: >
+      Height matters most for performance: many tree operations walk from the
+      root to a leaf, so they cost O(height), which is log n for a balanced
+      tree and up to n for a lopsided one.
+    teach: dsa.trees.terminology#01
+
+  - id: dsa.trees.terminology#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a folder tree, a folder with no subfolders or files inside it corresponds to which kind of node?
+    options: ["The root", "A leaf", "A parent", "A subtree"]
+    answer: 1
+    explain: >
+      A node with no children is a leaf. The root is the top folder, the one
+      with no parent.
+    teach: dsa.trees.terminology#01

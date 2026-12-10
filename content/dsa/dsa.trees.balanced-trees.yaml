@@ -1,0 +1,161 @@
+concept: dsa.trees.balanced-trees
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 13 (Red-black trees)"
+  - "Adelson-Velsky & Landis — An algorithm for the organization of information (1962)"
+  - "Java SE API docs — java.util.TreeMap"
+  - "Linux kernel documentation — CFS Scheduler (red-black tree of runnable tasks)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.trees.balanced-trees#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Keeping the tree bushy
+    body: >
+      A plain binary search tree is fast only while it stays bushy. Feed it
+      orders sorted by timestamp, which is how real data often arrives, and
+      it collapses into a chain where every lookup walks the whole thing.
+
+
+      Library sorted maps can't take that risk. They use **self-balancing**
+      trees that quietly restructure themselves after each change, so lookups
+      stay **O(log n) in the worst case**, whatever order the data comes in.
+
+  - id: dsa.trees.balanced-trees#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Rebalancing with rotations
+    body: >
+      A **self-balancing BST** checks its shape after each insert or delete
+      and fixes imbalance with **rotations**: small local rearrangements that
+      keep the BST rule while making the tree shallower.
+
+
+      Two common kinds:
+
+      - **AVL trees** keep both sides of every node within one level of each
+        other. Very strict, so lookups are fast, but more rotations on
+        changes.
+
+      - **Red-black trees** follow looser colour rules. Slightly taller, but
+        fewer rotations, so they're the usual choice in standard libraries.
+
+
+      Both guarantee **O(log n)** search, insert and delete.
+    see: [dsa.trees.bst]
+
+  - id: dsa.trees.balanced-trees#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One rotation fixes a chain
+    intro: >
+      Insert 10, 20 and 30 in that order into an AVL tree.
+    steps:
+      - text: "Insert 10, then 20 to its right. Still fine: the sides differ by one level."
+        state: "10 → right 20"
+      - text: "Insert 30 to the right of 20. Now 10's right side is two levels deeper than its left."
+        state: "10 → 20 → 30 · unbalanced"
+      - text: "Rotate left around 10: 20 moves up to the root, with 10 on its left and 30 on its right."
+        state: "root 20 · left 10 · right 30"
+      - text: "The BST rule still holds, and the height dropped from 3 to 2."
+        state: "balanced ✓"
+    takeaway: >
+      A rotation is a constant-time rearrangement that keeps order but
+      restores balance, so the tree never degrades into a chain.
+
+  - id: dsa.trees.balanced-trees#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Balanced trees in real systems
+    body: >
+      - **Java's TreeMap and TreeSet** are red-black trees, and **C++'s
+        std::map** typically is too.
+
+      - **Java's HashMap** turns crowded buckets into small red-black trees.
+
+      - **Linux's Completely Fair Scheduler** kept runnable tasks in a
+        red-black tree ordered by how much CPU time they'd had.
+
+      - **Databases** use a relative, the B-tree, which is balanced by design.
+    tools: [java, cpp, linux]
+
+  - id: dsa.trees.balanced-trees#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Self-balancing BSTs **restructure after changes** to stay shallow.
+
+      - **Rotations** rearrange nodes locally while keeping order.
+
+      - **AVL**: stricter, faster lookups. **Red-black**: fewer rotations,
+        common in libraries.
+
+      - Guarantee **O(log n)** worst-case operations.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.trees.balanced-trees#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a self-balancing binary search tree?
+    back: >
+      A BST that **restructures itself with rotations** after inserts and
+      deletes, so its height stays about log n and operations stay O(log n).
+    deeper: >
+      AVL and red-black trees are the classic kinds. They make the BST's speed
+      a guarantee instead of something that depends on the order data
+      arrives in.
+    teach: dsa.trees.balanced-trees#02
+
+  - id: dsa.trees.balanced-trees#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do standard libraries usually choose red-black trees over AVL trees?
+    back: >
+      Red-black trees need **fewer rotations** on inserts and deletes, which
+      suits general-purpose maps with many changes, while still guaranteeing
+      O(log n).
+    deeper: >
+      AVL trees are more strictly balanced, so lookups can be a little faster.
+      For read-heavy workloads that can matter, but red-black trees are the
+      better all-round default.
+    teach: dsa.trees.balanced-trees#02
+
+  - id: dsa.trees.balanced-trees#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Once a self-balancing tree is built, inserts never change its structure.
+    answer: false
+    explain: >
+      Inserts and deletes can trigger **rotations** to restore balance; that's
+      how the tree keeps its O(log n) guarantee.
+    teach: dsa.trees.balanced-trees#03
+
+  - id: dsa.trees.balanced-trees#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Why does Java's TreeMap guarantee O(log n) lookups even when keys are inserted in sorted order?
+    options:
+      - "It sorts the keys before every lookup"
+      - "It is a red-black tree that rebalances itself"
+      - "It stores keys in a hash table"
+      - "It limits how many keys you can insert"
+    answer: 1
+    explain: >
+      Rebalancing keeps the height near log n, so sorted input can't turn it
+      into a chain.
+    teach: dsa.trees.balanced-trees#04

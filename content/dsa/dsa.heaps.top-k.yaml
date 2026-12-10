@@ -1,0 +1,156 @@
+concept: dsa.heaps.top-k
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 6 exercises (k-way merging) and ch. 9"
+  - "Python documentation — heapq.nlargest, heapq.merge"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.heaps.top-k#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The top 10 out of a billion
+    body: >
+      A product team wants the 10 best-selling products from a billion sales
+      events streaming through a log. Sorting a billion records just to keep
+      ten is wasteful, and the data might not even fit in memory.
+
+
+      A related job: combine 50 sorted log files into one sorted stream.
+
+
+      Both are solved with a small heap that never grows beyond **K** items,
+      so the work scales with the data but the memory stays tiny.
+
+  - id: dsa.heaps.top-k#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Keep a small heap of size K
+    body: >
+      **Top K largest**: keep a **min-heap of at most K items**. For each new
+      item, add it; if the heap now holds more than K, remove the smallest. At
+      the end, the heap holds the K largest. Cost: **O(n log K)** time,
+      **O(K)** memory. It works on streams.
+
+
+      The min-heap is the trick: its top is the **weakest of the current top
+      K**, exactly the one to evict.
+
+
+      **K-way merge**: to merge K sorted lists, put each list's first item in
+      a min-heap, repeatedly take the smallest and add the next item from that
+      list: **O(n log K)**.
+
+  - id: dsa.heaps.top-k#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Top 3 from a stream
+    intro: >
+      Values arrive one by one: 5, 1, 9, 3, 7. Keep the top 3 using a min-heap.
+    steps:
+      - text: "Add 5, 1 and 9. The heap holds 3 items; its smallest, 1, is on top."
+        state: "heap 1, 5, 9"
+      - text: "3 arrives. Add it, making 4 items, then remove the smallest, 1."
+        state: "heap 3, 5, 9"
+      - text: "7 arrives. Add it, then remove the smallest, 3."
+        state: "heap 5, 7, 9"
+      - text: "The stream ends. The heap holds the top 3."
+        state: "top 3: 9, 7, 5 ✓"
+    takeaway: >
+      The heap's top is always the weakest of the current leaders, so it's
+      the one to drop when something better arrives.
+
+  - id: dsa.heaps.top-k#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Top-K and merging on the job
+    body: >
+      - **Leaderboards and trending items**: top products, most active users,
+        most frequent errors in logs.
+
+      - **Python's heapq.nlargest** and **heapq.merge** implement exactly
+        these two patterns.
+
+      - **Databases** merge sorted runs during external sorting with a K-way
+        merge.
+
+      - **Interviews**: K largest elements, K most frequent words, K closest
+        points, merge K sorted lists.
+    tools: [python]
+    see: [dsa.sorting.merge-sort]
+
+  - id: dsa.heaps.top-k#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Top K largest: **min-heap of size K**, evict the smallest.
+
+      - **O(n log K)** time, **O(K)** memory; works on streams.
+
+      - K-way merge: heap of each list's front item.
+
+      - Python: heapq.nlargest and heapq.merge.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.heaps.top-k#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you find the K largest items in a huge stream efficiently?
+    back: >
+      Keep a **min-heap of at most K items**: add each new item, and whenever
+      the heap exceeds K, remove its smallest.
+    deeper: >
+      At the end, the heap holds the K largest. It needs only O(K) memory and
+      O(n log K) time, so it works even when the data can't fit in memory.
+    teach: dsa.heaps.top-k#02
+
+  - id: dsa.heaps.top-k#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a min-heap, not a max-heap, to keep the K largest items?
+    back: >
+      The min-heap's top is the **smallest of the current top K**, the one to
+      evict when a bigger item arrives, available in O(1).
+    deeper: >
+      A max-heap would put the largest on top, but you never want to evict
+      that. Matching the heap to what you discard is the key idea.
+    teach: dsa.heaps.top-k#03
+
+  - id: dsa.heaps.top-k#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Finding the top 10 items requires sorting all of the data first.
+    answer: false
+    explain: >
+      A size-10 heap finds them in **O(n log 10)**, close to linear, without
+      sorting everything.
+    teach: dsa.heaps.top-k#02
+
+  - id: dsa.heaps.top-k#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: You must merge 100 sorted log files into one sorted output. What's the efficient approach?
+    options:
+      - "Concatenate them and sort everything"
+      - "Keep a min-heap holding the current first line of each file"
+      - "Merge them one pair at a time from left to right"
+      - "Use a hash map keyed by timestamp"
+    answer: 1
+    explain: >
+      The heap always gives the earliest line across all files in O(log 100),
+      so the whole merge is O(n log K).
+    teach: dsa.heaps.top-k#02

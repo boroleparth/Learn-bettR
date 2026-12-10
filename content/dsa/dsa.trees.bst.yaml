@@ -1,0 +1,157 @@
+concept: dsa.trees.bst
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Cormen et al. — Introduction to Algorithms, 4th ed., ch. 12 (Binary search trees)"
+  - "Java SE API docs — java.util.TreeMap (red-black tree)"
+  - "C++ reference — std::map"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dsa.trees.bst#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Sorted data that keeps changing
+    body: >
+      A leaderboard must stay sorted while scores are added and removed
+      constantly. A booking system needs "the next free slot after 3 pm"
+      while slots are created and cancelled all day.
+
+
+      A sorted array answers searches fast with binary search, but every
+      insert shifts items: O(n). A hash map inserts fast but has no order. A
+      **binary search tree** keeps data sorted **and** cheap to change.
+
+  - id: dsa.trees.bst#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Smaller left, larger right
+    body: >
+      A **binary search tree (BST)** keeps one rule at every node: everything
+      in the **left** subtree is **smaller**, everything in the **right**
+      subtree is **larger**.
+
+
+      To search, insert or delete, compare with the current node and go left
+      or right: **O(height)**.
+
+      - **Balanced**: height about log n, so operations are **O(log n)**.
+
+      - **Lopsided**: inserting already-sorted data puts every node on one
+        side, height n, so operations become **O(n)**.
+
+
+      Because it keeps order, a BST also answers min, max, "next larger" and
+      range queries, and an in-order walk lists everything sorted.
+
+  - id: dsa.trees.bst#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building and searching a BST
+    intro: >
+      Insert 50, 30, 70, 20 and 40, then search for 40.
+    steps:
+      - text: "50 becomes the root. 30 is smaller, so it goes left; 70 is larger, so it goes right."
+        state: "50 · left 30 · right 70"
+      - text: "20 < 50, then 20 < 30: left of 30. 40 < 50, then 40 > 30: right of 30."
+        state: "30 has 20 and 40"
+      - text: "Search 40: smaller than 50, go left; larger than 30, go right; found."
+        state: "found in 3 comparisons"
+      - text: "Inserting 10, 20, 30, 40, 50 in sorted order instead makes each a right child of the last: a chain."
+        state: "sorted input → chain · O(n)"
+    takeaway: >
+      Each comparison discards a whole subtree, but only if the tree stays
+      bushy; sorted input ruins a plain BST.
+
+  - id: dsa.trees.bst#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: BSTs in real libraries
+    body: >
+      - **Java's TreeMap and TreeSet** are balanced BSTs (red-black trees): a
+        sorted map with O(log n) operations and range queries.
+
+      - **C++'s std::map** is typically a red-black tree too.
+
+      - Libraries use **self-balancing** variants, never plain BSTs, to avoid
+        the sorted-input trap.
+
+      - **Interviews**: validate a BST, find the k-th smallest, lowest common
+        ancestor, and convert a sorted array to a balanced BST.
+    tools: [java, cpp]
+    see: [dsa.trees.balanced-trees]
+
+  - id: dsa.trees.bst#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - BST rule: **left smaller, right larger**, at every node.
+
+      - Search, insert, delete: **O(height)**.
+
+      - Balanced: **O(log n)**; sorted input makes a chain: **O(n)**.
+
+      - In-order traversal gives **sorted** output.
+
+  # ───────────── RECALL ─────────────
+  - id: dsa.trees.bst#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What rule defines a binary search tree?
+    back: >
+      At every node, all values in the **left** subtree are **smaller** and all
+      values in the **right** subtree are **larger**.
+    deeper: >
+      The rule applies to whole subtrees, not just direct children, which is
+      a common mistake when checking whether a tree is a valid BST.
+    teach: dsa.trees.bst#02
+
+  - id: dsa.trees.bst#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a plain BST become as slow as a linked list?
+    back: >
+      Inserting data in **sorted order** puts every new node on the same side,
+      so the tree's height becomes n and operations cost O(n).
+    deeper: >
+      Self-balancing trees such as red-black and AVL trees restructure
+      themselves after changes, keeping the height near log n whatever order
+      data arrives in.
+    teach: dsa.trees.bst#03
+
+  - id: dsa.trees.bst#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Operations on any binary search tree are always O(log n).
+    answer: false
+    explain: >
+      Only **balanced** BSTs guarantee O(log n). A lopsided BST can be O(n).
+    teach: dsa.trees.bst#02
+
+  - id: dsa.trees.bst#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is a reason to choose a balanced BST, such as Java's TreeMap, over a hash map?
+    options:
+      - "Faster single lookups"
+      - "Keeping keys sorted and answering range queries"
+      - "Using less memory per entry"
+      - "Allowing duplicate keys automatically"
+    answer: 1
+    explain: >
+      Hash maps are faster for single lookups but have no order. A BST gives
+      sorted iteration, min and max, and range queries in O(log n).
+    teach: dsa.trees.bst#04
