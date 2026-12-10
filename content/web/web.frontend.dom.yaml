@@ -1,0 +1,192 @@
+concept: web.frontend.dom
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Introduction to the DOM; Document; Element"
+  - "WHATWG DOM Living Standard"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.dom#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: How JavaScript changes a page
+    body: >
+      You click "Like" and the heart turns red and the count goes from 41 to
+      42, without the page reloading. The HTML file on the server never
+      changed. So what did?
+
+
+      When a browser loads HTML, it builds a live, in-memory model of the page
+      called the **DOM**. JavaScript reads and changes that model, and the
+      browser redraws what you see. Every interactive website, and every
+      framework like React, works through the DOM.
+    tools: [javascript, chrome-devtools]
+
+  - id: web.frontend.dom#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: A tree of objects
+    body: >
+      The **Document Object Model (DOM)** represents the page as a **tree of
+      nodes**:
+
+      - the `document` at the root;
+
+      - **element** nodes for each tag (html, body, ul, li);
+
+      - **text** nodes for the words inside them;
+
+      - parent, child and sibling relationships mirroring the HTML nesting.
+
+
+      Each node is a JavaScript **object** with properties and methods.
+      Changing a node, its text, attributes, classes or children, **updates the
+      page** immediately.
+
+
+      The DOM is the **live** page, not the original HTML file.
+    tools: [javascript]
+
+  - id: web.frontend.dom#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Reading and changing it
+    body: >
+      Common DOM operations, described in words:
+
+      - **Find** elements: `document.querySelector` takes a CSS selector and
+        returns the first match; `querySelectorAll` returns all matches.
+
+      - **Change content**: set an element's `textContent` to new text.
+
+      - **Change style**: add or remove CSS classes via `classList`.
+
+      - **Change attributes**: set things like `src` or `disabled`.
+
+      - **Add or remove** elements: create one, then append it to a parent.
+
+      - **React to users**: attach a listener with `addEventListener`.
+
+
+      Prefer `textContent` over `innerHTML` for user text: innerHTML parses
+      HTML, which opens the door to XSS attacks.
+    tools: [javascript]
+
+  - id: web.frontend.dom#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: What happens when you click Like
+    intro: >
+      A post has a like button and a count element showing 41.
+    steps:
+      - text: "On load, script finds the button and the count with querySelector."
+        state: "references to 2 nodes"
+      - text: "It attaches a click listener to the button."
+        state: "waiting for clicks"
+      - text: "You click. The listener adds the liked class to the button."
+        state: "heart turns red"
+      - text: "It sets the count's textContent to 42, and sends the like to the server."
+        state: "page shows 42 ✓"
+    takeaway: >
+      No reload: JavaScript changed two DOM nodes and the browser repainted
+      just those.
+    tools: [javascript]
+
+  - id: web.frontend.dom#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **DevTools Elements panel** shows the live DOM, which can differ from
+        "View source" after scripts run.
+
+      - **Frameworks** like React, Vue and Angular update the DOM for you; you
+        describe the UI and they make the changes.
+
+      - **Performance**: touching the DOM many times in a loop can be slow;
+        batch changes.
+
+      - **Testing**: Testing Library and Playwright find elements in the DOM by
+        role and text.
+
+      - jQuery was once the standard way to work with the DOM; modern browsers
+        made most of it unnecessary.
+    tools: [chrome-devtools, react, vue, angular, playwright]
+
+  - id: web.frontend.dom#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - The DOM is the browser's **live tree** of the page.
+
+      - Nodes are **objects** JavaScript can read and change.
+
+      - Find with **querySelector**, change text, classes, attributes.
+
+      - Use **textContent**, not innerHTML, for user text.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.dom#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the DOM?
+    back: >
+      The browser's **live, in-memory tree** of the page, where each element
+      and text is an object JavaScript can read and modify.
+    deeper: >
+      It's built from the HTML when the page loads, then changed by scripts.
+      Changes update the screen. DevTools' Elements panel shows the current
+      DOM, not the original file.
+    teach: web.frontend.dom#02
+
+  - id: web.frontend.dom#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why prefer textContent over innerHTML for showing user input?
+    back: >
+      innerHTML **parses the text as HTML**, so a malicious script tag in user
+      input could run. textContent shows it as plain text.
+    deeper: >
+      This is a cross-site scripting (XSS) risk. Frameworks like React escape
+      text by default for the same reason.
+    teach: web.frontend.dom#03
+
+  - id: web.frontend.dom#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: 'The browser''s "View page source" always shows the current DOM.'
+    answer: false
+    explain: >
+      Page source shows the original HTML from the server. Scripts may have
+      changed the DOM since; the Elements panel shows the live version.
+    teach: web.frontend.dom#05
+
+  - id: web.frontend.dom#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which method finds the first element matching a CSS selector?
+    options:
+      - "document.write"
+      - "document.querySelector"
+      - "JSON.parse"
+      - "addEventListener"
+    answer: 1
+    explain: >
+      querySelector returns the first match; querySelectorAll returns all of
+      them.
+    teach: web.frontend.dom#03

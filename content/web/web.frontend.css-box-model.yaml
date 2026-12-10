@@ -1,0 +1,184 @@
+concept: web.frontend.css-box-model
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — The box model; box-sizing"
+  - "MDN Web Docs — Specificity; Cascade, specificity and inheritance"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.css-box-model#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why is my box too wide?
+    body: >
+      You set a card to 300 pixels wide. On screen it's 342. You add a red
+      colour to a button and it stays blue, no matter what you try.
+
+
+      Both puzzles have the same root: two core CSS rules most beginners never
+      learn properly. The **box model** decides how big things really are.
+      The **cascade and specificity** decide which style wins when rules
+      disagree. Learn these two and most CSS frustration disappears.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-box-model#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Every element is a box
+    body: >
+      From the inside out, each box has:
+
+      - **content**: the text or image;
+
+      - **padding**: space inside the border, takes the background colour;
+
+      - **border**: the edge line;
+
+      - **margin**: transparent space outside, pushing neighbours away.
+
+
+      By default (`box-sizing: content-box`), **width sets only the
+      content**. 300 px wide plus 16 px padding each side plus 5 px border
+      each side = **342 px**.
+
+
+      With `box-sizing: border-box`, width **includes** padding and border,
+      so 300 means 300. Most projects apply it to everything.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-box-model#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The cascade and specificity
+    body: >
+      When several rules style the same property, the browser picks one:
+
+      - **Importance**: `!important` beats normal rules (use rarely).
+
+      - **Specificity**: more specific selectors win. Roughly: an **ID**
+        beats any number of **classes**, which beat any number of **element**
+        selectors. Inline styles beat all of them.
+
+      - **Order**: if specificity ties, the **later** rule wins.
+
+
+      Some properties, like colour and font, are **inherited** by children;
+      others, like margin and border, are not.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-box-model#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The button that stayed blue
+    intro: >
+      You add a rule for class danger setting colour red. The button stays blue.
+    steps:
+      - text: "DevTools' Styles panel shows your .danger rule crossed out."
+        state: "your rule lost"
+      - text: "The winner is a rule for #checkout button: an ID plus an element."
+        state: "ID beats class"
+      - text: "Making yours #checkout .danger gives it higher specificity."
+        state: "specificity: yours wins"
+      - text: "The button turns red. The team agrees to avoid ID selectors for styling."
+        state: "fixed ✓"
+    takeaway: >
+      DevTools shows exactly which rule won and why. Look before adding
+      !important.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-box-model#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **DevTools' box diagram** shows content, padding, border and margin
+        sizes of any element.
+
+      - **Resets**: most projects set border-box on all elements first
+        thing.
+
+      - **Margin collapse**: vertical margins of stacked blocks merge into the
+        larger one, a classic surprise.
+
+      - **Low specificity on purpose**: methods like BEM, CSS Modules and
+        Tailwind's utility classes keep rules flat and predictable.
+
+      - Overusing `!important` starts specificity wars.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-box-model#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Box = **content, padding, border, margin**.
+
+      - **content-box** width excludes padding and border; **border-box**
+        includes them.
+
+      - Specificity: **inline > ID > class > element**; ties go to **later**.
+
+      - Inspect in **DevTools**; avoid !important.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.css-box-model#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the four layers of the CSS box model?
+    back: >
+      From inside out: **content, padding, border, margin**.
+    deeper: >
+      Padding is inside the border and shows the background; margin is
+      outside and transparent. With the default content-box, width covers
+      only the content, so padding and border add to the total size.
+    teach: web.frontend.css-box-model#02
+
+  - id: web.frontend.css-box-model#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do most projects set box-sizing to border-box?
+    back: >
+      So **width means the full visible width**, including padding and
+      border, making layouts predictable.
+    deeper: >
+      With content-box, adding padding silently makes elements bigger and can
+      break a layout. border-box keeps the declared width.
+    teach: web.frontend.css-box-model#02
+
+  - id: web.frontend.css-box-model#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Ten class selectors together always beat one ID selector.
+    answer: false
+    explain: >
+      Specificity compares levels: any ID outranks any number of classes.
+    teach: web.frontend.css-box-model#03
+
+  - id: web.frontend.css-box-model#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: "A div has width 200px, padding 10px and border 2px, with default content-box. How wide is it on screen?"
+    options:
+      - "200 px"
+      - "212 px"
+      - "224 px"
+      - "220 px"
+    answer: 2
+    explain: >
+      200 + 10 + 10 padding + 2 + 2 border = 224 px. With border-box it would
+      be 200.
+    teach: web.frontend.css-box-model#02

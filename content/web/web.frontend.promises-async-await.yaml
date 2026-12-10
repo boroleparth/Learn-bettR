@@ -1,0 +1,184 @@
+concept: web.frontend.promises-async-await
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Using promises; async function; await; Promise.all()"
+  - "ECMAScript 2017 specification — async functions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.promises-async-await#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Callback hell
+    body: >
+      Load a user, then their orders, then the first order's items, then the
+      shipping status. With old-style **callbacks**, each step nests inside
+      the previous one, drifting right across the screen in a "pyramid of
+      doom", with error handling copied at every level.
+
+
+      **Promises** and then **async/await** fixed this. Today, almost every
+      JavaScript API that waits for something, fetch, database drivers, file
+      reads, returns a promise, so reading async code fluently is essential.
+    tools: [javascript]
+
+  - id: web.frontend.promises-async-await#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a promise is
+    body: >
+      A **promise** is an object standing for a value that **isn't ready
+      yet**. It's always in one of three states:
+
+      - **pending**: still waiting;
+
+      - **fulfilled**: finished with a value;
+
+      - **rejected**: failed with an error.
+
+
+      Once settled, it never changes. You attach reactions with **then** (on
+      success) and **catch** (on failure). Each then returns a **new**
+      promise, so steps can be **chained** in a flat line instead of nested,
+      with one catch at the end for any error.
+    tools: [javascript]
+
+  - id: web.frontend.promises-async-await#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: async and await
+    body: >
+      **async/await** (ES2017) lets you write promise code that reads like
+      normal step-by-step code.
+
+      - An **async** function always returns a promise.
+
+      - Inside it, **await** pauses that function until a promise settles,
+        then gives you its value. Other code keeps running meanwhile; nothing
+        is blocked.
+
+      - Errors are handled with ordinary **try/catch**.
+
+
+      Forgetting await is a classic bug: you get a pending promise instead of
+      the value, and errors go unhandled.
+    tools: [javascript]
+
+  - id: web.frontend.promises-async-await#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Loading a dashboard faster
+    intro: >
+      A dashboard needs the user's profile, notifications and orders. Each request takes about 300 ms.
+    steps:
+      - text: "Version 1 awaits profile, then notifications, then orders, one after another."
+        state: "total: ~900 ms"
+      - text: "The three requests don't depend on each other."
+        state: "they can overlap"
+      - text: "Version 2 starts all three, then awaits Promise.all of them."
+        state: "all in flight together"
+      - text: "All three resolve in about 300 ms, returned in order."
+        state: "total: ~300 ms ✓"
+    takeaway: >
+      await runs things in sequence. For independent work, start it together
+      and await Promise.all.
+    tools: [javascript]
+
+  - id: web.frontend.promises-async-await#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **fetch**, Node.js's fs promises, Prisma and most SDKs return
+        promises.
+
+      - **Promise.all** fails fast if any promise rejects;
+        **Promise.allSettled** waits for all and reports each result.
+
+      - **Promise.race** and **Promise.any** take the first to settle or
+        succeed, handy for timeouts.
+
+      - **Unhandled rejections** crash Node.js processes in modern versions;
+        always catch.
+
+      - ESLint rules like no-floating-promises (typescript-eslint) catch
+        missing awaits.
+    tools: [javascript, nodejs, prisma, typescript]
+
+  - id: web.frontend.promises-async-await#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **promise** is pending, then fulfilled or rejected.
+
+      - Chain with **then**, handle errors with **catch**.
+
+      - **async/await** reads like sync code; use **try/catch**.
+
+      - Independent work: **Promise.all**, not sequential awaits.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.promises-async-await#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three states of a promise?
+    back: >
+      **Pending** (waiting), **fulfilled** (finished with a value) and
+      **rejected** (failed with an error).
+    deeper: >
+      A promise settles once and never changes after. then handles
+      fulfilment, catch handles rejection, and each then returns a new
+      promise so steps chain.
+    teach: web.frontend.promises-async-await#02
+
+  - id: web.frontend.promises-async-await#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use Promise.all for independent requests instead of awaiting each in turn?
+    back: >
+      The requests **run at the same time**, so total time is about the
+      slowest one, not the sum of all of them.
+    deeper: >
+      Awaiting one by one serialises them. Promise.all rejects as soon as any
+      one fails; allSettled waits for every result.
+    teach: web.frontend.promises-async-await#04
+
+  - id: web.frontend.promises-async-await#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: await blocks the whole JavaScript thread until the promise settles.
+    answer: false
+    explain: >
+      await pauses only that async function. The event loop keeps running
+      other code meanwhile.
+    teach: web.frontend.promises-async-await#03
+
+  - id: web.frontend.promises-async-await#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A function calls an async save function without await and logs the result. What gets logged?
+    options:
+      - "The saved data"
+      - "A pending Promise object"
+      - "undefined always"
+      - "An immediate error"
+    answer: 1
+    explain: >
+      Async functions return promises. Without await you get the promise
+      itself, and its errors may go unhandled.
+    teach: web.frontend.promises-async-await#03

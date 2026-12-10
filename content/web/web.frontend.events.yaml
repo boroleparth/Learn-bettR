@@ -1,0 +1,191 @@
+concept: web.frontend.events
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Introduction to events; Event bubbling; Event delegation"
+  - "MDN Web Docs — Event.preventDefault(); Event.stopPropagation()"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.events#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A thousand rows, one listener
+    body: >
+      An inbox shows 1,000 emails, each with a delete icon. Do you attach
+      1,000 click listeners? And when new emails arrive, attach more?
+
+
+      There's a neater way, thanks to how browser **events** travel: a click
+      on a tiny icon also "bubbles up" through every parent element. So one
+      listener on the list can handle clicks for every row, now and in the
+      future. Understanding event flow is core front-end knowledge.
+    tools: [javascript]
+
+  - id: web.frontend.events#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Events and listeners
+    body: >
+      An **event** is something that happens: a click, a key press, a form
+      submit, a page load, a scroll.
+
+
+      You attach a **listener** (handler) to an element with
+      `addEventListener`, naming the event type and a function to run.
+
+
+      The function receives an **event object** with details:
+
+      - `target`: the element where it actually happened;
+
+      - `currentTarget`: the element whose listener is running;
+
+      - for keys, which key; for mouse, the position.
+
+
+      `preventDefault` stops the browser's default action, like a form
+      submitting and reloading the page.
+    tools: [javascript]
+
+  - id: web.frontend.events#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Bubbling and delegation
+    body: >
+      An event travels in three phases:
+
+      - **capture**: from the document down to the target;
+
+      - **target**: at the clicked element;
+
+      - **bubble**: back **up** through every ancestor.
+
+
+      Listeners run in the bubble phase by default, so a click on an icon also
+      triggers listeners on its row, the list and the body.
+      `stopPropagation` halts the climb.
+
+
+      **Event delegation** uses bubbling: put **one listener on a parent** and
+      check `event.target` to see which child was clicked. It works for
+      children added later and saves memory.
+    tools: [javascript]
+
+  - id: web.frontend.events#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Deleting an email by delegation
+    intro: >
+      The inbox list has one click listener. You click the trash icon in row 57.
+    steps:
+      - text: "The click starts at the trash icon, the event's target."
+        state: "target: icon in row 57"
+      - text: "It bubbles up: icon, then row 57, then the list."
+        state: "reaches list listener"
+      - text: "The list's handler checks if the target is inside a delete button."
+        state: "it is → delete"
+      - text: "It reads row 57's data-id attribute and deletes that email."
+        state: "1 listener, any row ✓"
+    takeaway: >
+      New emails need no new listeners: their clicks bubble to the same
+      handler.
+    tools: [javascript]
+
+  - id: web.frontend.events#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **React** attaches its own listeners at the root and uses delegation
+        internally; you write onClick on elements.
+
+      - **Forms**: call preventDefault in a submit handler to send data with
+        fetch instead of reloading the page.
+
+      - **Debounce** fast events like typing or scrolling so a handler runs at
+        most every few hundred milliseconds.
+
+      - **Memory leaks**: remove listeners on elements you destroy, or use
+        frameworks that do it.
+
+      - Interview classic: explain bubbling vs capturing.
+    tools: [react, javascript]
+
+  - id: web.frontend.events#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Listeners run a function when an **event** happens.
+
+      - Events **capture** down, then **bubble** up through ancestors.
+
+      - **Delegation**: one parent listener, check event.target.
+
+      - **preventDefault** stops default actions; **stopPropagation** stops
+        bubbling.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.events#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is event bubbling?
+    back: >
+      After an event fires on its target, it **travels up through every
+      ancestor element**, triggering their listeners too.
+    deeper: >
+      Events first capture down from the document to the target, then bubble
+      back up. Listeners run in the bubble phase by default. stopPropagation
+      halts the climb.
+    teach: web.frontend.events#03
+
+  - id: web.frontend.events#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use event delegation for a long or changing list?
+    back: >
+      **One listener on the parent** handles clicks on every child, including
+      ones added later, using less memory than one listener per item.
+    deeper: >
+      The handler checks event.target to work out which child was clicked.
+      It relies on bubbling.
+    teach: web.frontend.events#04
+
+  - id: web.frontend.events#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: preventDefault stops an event from bubbling to parent elements.
+    answer: false
+    explain: >
+      preventDefault stops the browser's default action. stopPropagation
+      stops bubbling. They're independent.
+    teach: web.frontend.events#03
+
+  - id: web.frontend.events#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a delegated click handler on a list, which property tells you which item was actually clicked?
+    options:
+      - "event.currentTarget"
+      - "event.target"
+      - "event.type"
+      - "document.body"
+    answer: 1
+    explain: >
+      target is where the event started; currentTarget is the list whose
+      listener is running.
+    teach: web.frontend.events#02

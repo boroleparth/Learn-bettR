@@ -1,0 +1,189 @@
+concept: web.frontend.browser-rendering
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "web.dev — Critical rendering path; Avoid large, complex layouts and layout thrashing"
+  - "MDN Web Docs — How browsers work; Populating the page"
+  - "web.dev — Web Vitals (LCP, INP, CLS)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.browser-rendering#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: From bytes to pixels
+    body: >
+      A page's HTML arrives as plain text. Moments later you see styled text,
+      images and animations at a smooth 60 frames per second, or a janky,
+      stuttering mess.
+
+
+      What happens in between is the **rendering pipeline**. Knowing its
+      steps explains why some pages appear blank for seconds, why some
+      animations stutter and others glide, and what front-end interviewers
+      mean by "reflow" and "repaint".
+    tools: [chrome-devtools]
+
+  - id: web.frontend.browser-rendering#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The critical rendering path
+    body: >
+      The steps from HTML to pixels on screen:
+
+      - **Parse HTML** into the **DOM**.
+
+      - **Parse CSS** into the **CSSOM** (the style tree).
+
+      - Combine them into the **render tree**: visible elements with their
+        styles.
+
+      - **Layout** (reflow): compute each box's size and position.
+
+      - **Paint**: fill in pixels: text, colours, borders, images.
+
+      - **Composite**: stack painted layers in the right order.
+
+
+      CSS is **render-blocking**, and a plain script tag **blocks parsing**
+      until it downloads and runs, so both delay first paint.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.browser-rendering#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Reflow, repaint, composite
+    body: >
+      After load, changes re-run part of the pipeline:
+
+      - Changing **geometry** (width, height, font size, adding elements)
+        triggers **layout/reflow**, then paint and composite. Most
+        expensive.
+
+      - Changing only **appearance** (colour, background, shadow) skips layout:
+        **repaint** and composite.
+
+      - Changing **transform** or **opacity** can skip both, running only
+        **composite**, often on the GPU. Cheapest.
+
+
+      **Layout thrashing**: reading a layout value (like offsetHeight) right
+      after writing styles, in a loop, forces a layout every time.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.browser-rendering#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing a janky slide-in menu
+    intro: >
+      A side menu animates by changing its left position. On phones it stutters.
+    steps:
+      - text: "DevTools Performance shows layout and paint on every frame."
+        state: "~25 fps, janky"
+      - text: "Changing left is a geometry change, so each frame reflows the page."
+        state: "cause: layout per frame"
+      - text: "You animate transform translateX instead."
+        state: "composite only"
+      - text: "The recording now shows no layout or paint during the animation."
+        state: "smooth 60 fps ✓"
+    takeaway: >
+      Animate transform and opacity. They skip layout and paint.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.browser-rendering#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **defer** and **async** attributes stop scripts blocking HTML
+        parsing; defer keeps their order.
+
+      - **Inline critical CSS** and lazy-load images to speed up first paint.
+
+      - **Core Web Vitals**: LCP (largest content shown), INP
+        (responsiveness), CLS (layout shift) affect Google ranking.
+
+      - **Reserve space** for images with width and height to avoid layout
+        shift.
+
+      - **Lighthouse** and the DevTools Performance panel show where time
+        goes.
+    tools: [lighthouse, chrome-devtools]
+
+  - id: web.frontend.browser-rendering#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - DOM + CSSOM → render tree → **layout → paint → composite**.
+
+      - CSS and plain scripts **block** first render.
+
+      - Geometry changes cause **reflow**; colour changes **repaint**.
+
+      - Animate **transform and opacity**; avoid layout thrashing.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.browser-rendering#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between reflow and repaint?
+    back: >
+      **Reflow** (layout) recalculates sizes and positions after geometry
+      changes. **Repaint** redraws pixels after appearance-only changes like
+      colour.
+    deeper: >
+      Reflow is more expensive and is followed by repaint. Transform and
+      opacity changes can skip both and only composite, which is why they're
+      best for animations.
+    teach: web.frontend.browser-rendering#03
+
+  - id: web.frontend.browser-rendering#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why add defer to script tags in the page head?
+    back: >
+      A plain script **blocks HTML parsing** while it downloads and runs.
+      defer downloads in parallel and runs after parsing, in order.
+    deeper: >
+      This shows content sooner. async also downloads in parallel but runs as
+      soon as ready, in any order.
+    teach: web.frontend.browser-rendering#05
+
+  - id: web.frontend.browser-rendering#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Animating an element's left position is as cheap as animating its transform.
+    answer: false
+    explain: >
+      left changes geometry, forcing layout and paint each frame. transform
+      can be handled by compositing alone.
+    teach: web.frontend.browser-rendering#04
+
+  - id: web.frontend.browser-rendering#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Content jumps down when an image loads late. Which Core Web Vital suffers, and what's the fix?
+    options:
+      - "LCP; compress the image"
+      - "CLS; set the image's width and height"
+      - "INP; remove JavaScript"
+      - "None; it's harmless"
+    answer: 1
+    explain: >
+      Unexpected movement is cumulative layout shift. Reserving space with
+      dimensions prevents it.
+    teach: web.frontend.browser-rendering#05

@@ -1,0 +1,181 @@
+concept: web.frontend.responsive-design
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Ethan Marcotte — Responsive Web Design (A List Apart, 2010)"
+  - "MDN Web Docs — Responsive design; Using media queries; Viewport meta tag"
+  - "Google Search Central — Mobile-first indexing"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.responsive-design#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One site, every screen
+    body: >
+      Your site looks great on your laptop. On a phone, the text is tiny, the
+      menu runs off the edge and users have to pinch and zoom. They leave.
+
+
+      Most web traffic now comes from phones. **Responsive design** builds one
+      site whose layout **adapts** to any screen: a single column on phones,
+      more columns on tablets and desktops. Ethan Marcotte coined the term in
+      2010, and today it's simply expected.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.responsive-design#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three ingredients
+    body: >
+      - **Viewport meta tag**: tells mobile browsers to use the real device
+        width instead of pretending to be a 980-pixel desktop. Without it,
+        nothing else works.
+
+      - **Fluid layouts**: sizes in percentages, fr units and flexible boxes
+        instead of fixed pixels. Images get a max-width of 100% so they
+        shrink.
+
+      - **Media queries**: CSS rules that apply only under conditions, such as
+        "when the viewport is at least 768 px wide, use three columns".
+
+
+      The widths where the layout changes are called **breakpoints**.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.responsive-design#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Mobile first
+    body: >
+      **Mobile-first** means writing the base CSS for **small screens**, then
+      adding media queries with **min-width** to enhance for larger ones.
+
+      - Small screens get the simplest layout and the least CSS.
+
+      - It forces you to prioritise content.
+
+      - Google indexes the **mobile** version of pages first.
+
+
+      Also use **relative units**: rem for font sizes (respects user settings),
+      percentages and viewport units for widths. Touch targets should be at
+      least about 44 to 48 pixels so fingers can hit them.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.responsive-design#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A product grid across devices
+    intro: >
+      Base CSS shows products in one column. Two min-width media queries add more.
+    steps:
+      - text: "On a 390 px phone, only the base rules apply: one column, full width."
+        state: "phone: 1 column"
+      - text: "At 768 px and up, the first media query switches to 2 columns."
+        state: "tablet: 2 columns"
+      - text: "At 1200 px and up, the second query makes it 4 columns and shows a sidebar."
+        state: "desktop: 4 columns + sidebar"
+      - text: "Images are max-width 100%, so they shrink with their column."
+        state: "no overflow anywhere ✓"
+    takeaway: >
+      One HTML page, one stylesheet. The layout responds to the screen it's
+      on.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.responsive-design#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **DevTools device mode** previews phone and tablet sizes; real-device
+        testing still catches more.
+
+      - **Common breakpoints** are around 640, 768, 1024 and 1280 px, as in
+        Tailwind, but choose them where **your** layout breaks.
+
+      - **Responsive images**: the srcset attribute serves smaller files to
+        small screens.
+
+      - **Container queries**, now supported by modern browsers, let a
+        component respond to its own container's width.
+
+      - Lighthouse flags tap targets that are too small.
+    tools: [chrome-devtools, lighthouse]
+
+  - id: web.frontend.responsive-design#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Add the **viewport meta tag** first.
+
+      - **Fluid** sizes + **media queries** at breakpoints.
+
+      - **Mobile first**: base styles small, min-width to grow.
+
+      - Relative units, big touch targets, responsive images.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.responsive-design#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a media query?
+    back: >
+      A CSS rule block that applies **only when a condition is met**, such as
+      the viewport being at least 768 px wide.
+    deeper: >
+      Media queries let one stylesheet change layout at breakpoints. With a
+      mobile-first approach, base styles target phones and min-width queries
+      add rules for larger screens.
+    teach: web.frontend.responsive-design#02
+
+  - id: web.frontend.responsive-design#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do responsive pages need the viewport meta tag?
+    back: >
+      Without it, phones render the page as if on a **wide desktop** and
+      shrink it, so media queries and fluid layouts don't kick in properly.
+    deeper: >
+      The tag tells the browser to use the device's real width and normal
+      zoom, so a 390 px phone is treated as 390 px wide.
+    teach: web.frontend.responsive-design#02
+
+  - id: web.frontend.responsive-design#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Mobile-first means designing only for phones and ignoring desktops.
+    answer: false
+    explain: >
+      It means starting with the small-screen styles, then progressively
+      adding layout for larger screens with min-width queries.
+    teach: web.frontend.responsive-design#03
+
+  - id: web.frontend.responsive-design#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Images overflow their columns on phones. What's the standard CSS fix?
+    options:
+      - "Fixed width of 800px"
+      - "max-width: 100% on images"
+      - "Hide images on phones"
+      - "Use a table"
+    answer: 1
+    explain: >
+      max-width 100% lets images shrink to fit their container while never
+      growing past their natural size.
+    teach: web.frontend.responsive-design#02

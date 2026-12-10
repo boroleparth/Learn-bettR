@@ -1,0 +1,184 @@
+concept: web.frontend.browser-storage
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Web Storage API; IndexedDB API; Using HTTP cookies"
+  - "MDN Web Docs — Storage quotas and eviction criteria"
+  - "OWASP — HTML5 Security Cheat Sheet (local storage)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.browser-storage#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Remembering things in the browser
+    body: >
+      You close a tab and come back tomorrow. You're still logged in, your
+      dark-mode choice is remembered, and your half-written draft is still
+      there. Some of that lives on the server, but a lot lives **in your
+      browser**.
+
+
+      Browsers offer four main places to keep data: **cookies**,
+      **localStorage**, **sessionStorage** and **IndexedDB**. Each has
+      different sizes, lifetimes and security trade-offs, and picking the
+      wrong one for a login token is a classic security mistake.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.browser-storage#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four options
+    body: >
+      - **Cookies**: small (about 4 KB each), **sent to the server with every
+        request** to that site. Set by the server or JavaScript. Used for
+        sessions.
+
+      - **localStorage**: about 5 MB of string key-value pairs per origin,
+        **persists** until cleared. Simple, synchronous API.
+
+      - **sessionStorage**: same API, but **per tab** and cleared when the tab
+        closes.
+
+      - **IndexedDB**: a real **database** in the browser, asynchronous,
+        stores objects and large data, often hundreds of MB. Powers offline
+        apps.
+
+
+      All are scoped to an **origin** (scheme, host and port).
+    tools: [chrome-devtools]
+
+  - id: web.frontend.browser-storage#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Where should a login token go?
+    body: >
+      **localStorage** is readable by **any JavaScript on the page**. If an
+      attacker injects a script (XSS), they can read a token stored there and
+      use it elsewhere.
+
+
+      A cookie set with **HttpOnly** can't be read by JavaScript at all, so XSS
+      can't steal it. Add **Secure** (HTTPS only) and **SameSite** (limits
+      cross-site sending, which helps against CSRF).
+
+
+      So the common advice: keep **session tokens in HttpOnly, Secure,
+      SameSite cookies**, and use localStorage only for harmless data like UI
+      preferences.
+    tools: [chrome-devtools]
+    see: [net.app.headers-cookies]
+
+  - id: web.frontend.browser-storage#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing storage for a notes app
+    intro: >
+      An offline-capable notes app has four kinds of data to keep in the browser.
+    steps:
+      - text: "Login session: an HttpOnly, Secure, SameSite cookie set by the server."
+        state: "session → cookie"
+      - text: "Dark-mode preference: localStorage."
+        state: "theme → localStorage"
+      - text: "A one-off wizard's progress in this tab only: sessionStorage."
+        state: "wizard → sessionStorage"
+      - text: "Hundreds of notes with images for offline use: IndexedDB."
+        state: "notes → IndexedDB ✓"
+    takeaway: >
+      Match storage to size, lifetime and sensitivity. One app can use all
+      four.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.browser-storage#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **DevTools Application panel** shows and edits all four storage types.
+
+      - **Dexie** and idb make IndexedDB much easier; PWAs rely on it for
+        offline data.
+
+      - **Eviction**: browsers may delete storage under disk pressure, and
+        Safari can clear script-written storage for sites not visited in a
+        while; request persistent storage for important data.
+
+      - **Private browsing** wipes storage when the window closes.
+
+      - Never store passwords or card numbers in browser storage.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.browser-storage#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Cookies**: tiny, sent with every request; sessions.
+
+      - **localStorage** persists; **sessionStorage** is per tab.
+
+      - **IndexedDB**: async database for large or offline data.
+
+      - Tokens in **HttpOnly** cookies; localStorage is open to XSS.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.browser-storage#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between localStorage and sessionStorage?
+    back: >
+      **localStorage** persists across tabs and restarts until cleared.
+      **sessionStorage** is limited to one tab and cleared when it closes.
+    deeper: >
+      Both store strings as key-value pairs per origin, about 5 MB, with a
+      synchronous API. For large or structured data, IndexedDB is better.
+    teach: web.frontend.browser-storage#02
+
+  - id: web.frontend.browser-storage#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why store session tokens in HttpOnly cookies instead of localStorage?
+    back: >
+      JavaScript **can't read HttpOnly cookies**, so a cross-site scripting
+      attack can't steal the token. Anything in localStorage is readable.
+    deeper: >
+      Add Secure so it's only sent over HTTPS and SameSite to limit cross-site
+      requests, which helps against CSRF.
+    teach: web.frontend.browser-storage#03
+
+  - id: web.frontend.browser-storage#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Data in localStorage is sent to the server with every request.
+    answer: false
+    explain: >
+      Only cookies travel with requests. localStorage stays in the browser
+      unless your code sends it.
+    teach: web.frontend.browser-storage#02
+
+  - id: web.frontend.browser-storage#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An offline app must store 200 MB of documents in the browser. Which option fits?
+    options:
+      - "Cookies"
+      - "localStorage"
+      - "sessionStorage"
+      - "IndexedDB"
+    answer: 3
+    explain: >
+      IndexedDB is an asynchronous database built for large, structured data.
+    teach: web.frontend.browser-storage#02

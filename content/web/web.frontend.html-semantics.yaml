@@ -1,0 +1,182 @@
+concept: web.frontend.html-semantics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — HTML elements reference; Semantics in HTML"
+  - "WHATWG HTML Living Standard — Sections and grouping content"
+  - "W3C WAI — Page structure tutorial"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.html-semantics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Divs all the way down
+    body: >
+      Two pages look identical on screen. One is built from meaningful tags:
+      a header, a nav, a main area, articles, buttons. The other is hundreds
+      of plain `div` boxes styled to look the same.
+
+
+      A sighted user can't tell. But a blind user's screen reader, Google's
+      search crawler and the next developer can. **Semantic HTML** means
+      choosing tags for what content **is**, not how it looks, and it's one
+      of the cheapest wins in front-end work.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.html-semantics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What HTML is
+    body: >
+      **HTML** (HyperText Markup Language) describes the **structure** of a
+      page as nested **elements**. An element has an opening tag, content and
+      a closing tag, and can carry **attributes** such as `href` on a link or
+      `alt` on an image.
+
+
+      A page has a `head` (title, metadata, links to CSS) and a `body` (what
+      users see).
+
+
+      HTML is about **meaning and structure**. How it looks is CSS's job, and
+      what it does is JavaScript's.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.html-semantics#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Semantic tags to know
+    body: >
+      - **Layout landmarks**: `header`, `nav`, `main` (one per page),
+        `aside`, `footer`.
+
+      - **Content**: `article` (self-contained, like a post), `section` (a
+        themed group), headings `h1` to `h6` in order.
+
+      - **Interactive**: `button` for actions, `a` for navigation, `form`,
+        `label`, `input`, `select`.
+
+      - **Text**: `p`, `ul`/`ol` with `li`, `strong` (importance), `em`
+        (emphasis).
+
+
+      `div` and `span` are **generic** containers with no meaning; use them
+      only when nothing better fits.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.html-semantics#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing a fake button
+    intro: >
+      A "Buy now" control is a div with a click handler, styled to look like a button.
+    steps:
+      - text: "A keyboard user presses Tab. The div is skipped; it can't be focused."
+        state: "keyboard: can't reach it"
+      - text: "A screen reader announces just the text \"Buy now\", not that it's a button."
+        state: "screen reader: no role"
+      - text: "You replace the div with a real button element."
+        state: "native button"
+      - text: "Now Tab focuses it, Enter and Space press it, and it's announced as a button."
+        state: "works for everyone ✓"
+    takeaway: >
+      The right element brings keyboard support and meaning for free. The div
+      needed all of that rebuilt by hand.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.html-semantics#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Accessibility**: screen readers use landmarks and headings to jump
+        around a page.
+
+      - **SEO**: search engines understand headings, articles and links
+        better.
+
+      - **Forms**: a `label` tied to its `input` makes clicking the label
+        focus the field.
+
+      - **Lighthouse** in Chrome DevTools audits accessibility and SEO.
+
+      - **React** and other frameworks output HTML too; semantic choices
+        still matter in JSX.
+    tools: [lighthouse, chrome-devtools, react]
+
+  - id: web.frontend.html-semantics#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - HTML = **structure and meaning**; CSS = look; JS = behaviour.
+
+      - Use **landmarks**: header, nav, main, footer.
+
+      - **button** for actions, **a** for navigation.
+
+      - **div/span** only when nothing semantic fits.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.html-semantics#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is semantic HTML?
+    back: >
+      Using HTML elements that describe **what content is**, like nav, main,
+      article and button, instead of generic divs and spans.
+    deeper: >
+      Semantic tags give screen readers, search engines and developers the
+      page's structure and roles for free, and native elements bring keyboard
+      behaviour built in.
+    teach: web.frontend.html-semantics#03
+
+  - id: web.frontend.html-semantics#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a button element instead of a clickable div?
+    back: >
+      A real button is **focusable, works with Enter and Space**, and is
+      announced as a button by screen readers, all for free.
+    deeper: >
+      A div needs a role, a tabindex and key handlers added by hand to match,
+      and developers usually forget some of them.
+    teach: web.frontend.html-semantics#04
+
+  - id: web.frontend.html-semantics#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Semantic HTML only matters for how a page looks.
+    answer: false
+    explain: >
+      Looks come from CSS. Semantics matter for accessibility, SEO and code
+      clarity.
+    teach: web.frontend.html-semantics#05
+
+  - id: web.frontend.html-semantics#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A control takes the user to another page. Which element should it be?
+    options:
+      - "button"
+      - "a (link)"
+      - "div"
+      - "span"
+    answer: 1
+    explain: >
+      Links navigate; buttons perform actions on the current page.
+    teach: web.frontend.html-semantics#03

@@ -1,0 +1,184 @@
+concept: web.frontend.js-this-prototypes
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — this; Arrow function expressions; Function.prototype.bind()"
+  - "MDN Web Docs — Inheritance and the prototype chain; Classes"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.js-this-prototypes#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"Cannot read properties of undefined\""
+    body: >
+      A method works perfectly when you call it on its object. Pass the same
+      method to a button as a click handler, and it crashes: `this` is
+      suddenly undefined.
+
+
+      In most languages, `this` always means "the object the method belongs
+      to". In JavaScript it means "**how the function was called**". Add
+      JavaScript's unusual **prototype** inheritance, and you have two of the
+      most asked front-end interview topics.
+    tools: [javascript]
+
+  - id: web.frontend.js-this-prototypes#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Four rules for this
+    body: >
+      For a normal function, `this` is decided **at call time**:
+
+      - **Method call**, like user.greet(): this is the object before the dot,
+        user.
+
+      - **Plain call**, like greet(): this is **undefined** in strict mode and
+        modules (the global object in old sloppy mode).
+
+      - **Explicit**: call, apply and bind set this to whatever you pass.
+
+      - **new**: calling with new makes this a brand-new object.
+
+
+      **Arrow functions** are different: they have no this of their own and
+      use the this of the **surrounding code** where they were written.
+    tools: [javascript]
+
+  - id: web.frontend.js-this-prototypes#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Losing this in a callback
+    intro: >
+      A counter object has a count of 0 and an increment method that adds 1 to this.count.
+    steps:
+      - text: "counter.increment() works: called with a dot, this is counter."
+        state: "count: 1"
+      - text: "You pass counter.increment to a click listener. Only the function is passed."
+        state: "object link lost"
+      - text: "On click it's called without counter, so this isn't counter. It fails."
+        state: "error or wrong this"
+      - text: "Fix: pass a bound copy, or an arrow function that calls counter.increment()."
+        state: "count: 2 ✓"
+    takeaway: >
+      this isn't stored with the function. It's set by **how** the function is
+      called.
+    tools: [javascript]
+
+  - id: web.frontend.js-this-prototypes#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Prototypes and the chain
+    body: >
+      Every JavaScript object has a hidden link to another object, its
+      **prototype**. When you read a property the object doesn't have,
+      JavaScript looks at the prototype, then its prototype, and so on: the
+      **prototype chain**, ending at null.
+
+
+      That's how all arrays share methods like map and filter: they live once
+      on Array.prototype, not copied into every array.
+
+
+      The `class` keyword (since ES2015) is **syntax over prototypes**: methods
+      go on the class's prototype, and extends links one prototype to
+      another.
+    tools: [javascript]
+    see: [oop.pillars.inheritance]
+
+  - id: web.frontend.js-this-prototypes#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Old React class components** needed bind in constructors for
+        handlers; arrow functions and hooks made that mostly unnecessary.
+
+      - **Arrow functions** are the usual choice for callbacks because they
+        keep the surrounding this.
+
+      - **Don't use arrows as object methods** when you need this to be the
+        object.
+
+      - **Never modify built-in prototypes** like Array.prototype in app code;
+        it can clash with libraries and future standards.
+
+      - DevTools shows the prototype chain under an object's Prototype entry.
+    tools: [react, javascript, chrome-devtools]
+
+  - id: web.frontend.js-this-prototypes#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - `this` depends on **how a function is called**.
+
+      - Method call → the object; plain call → undefined (strict).
+
+      - **Arrow functions** use the surrounding this; **bind** fixes it.
+
+      - Objects inherit via the **prototype chain**; classes sit on top.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.js-this-prototypes#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the prototype chain?
+    back: >
+      The chain of linked objects JavaScript searches when a property isn't on
+      the object itself: its prototype, then that prototype's, up to null.
+    deeper: >
+      Shared methods live once on a prototype, like map on Array.prototype.
+      Classes are syntax over this mechanism; extends links prototypes
+      together.
+    teach: web.frontend.js-this-prototypes#04
+
+  - id: web.frontend.js-this-prototypes#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do arrow functions help with callbacks that use this?
+    back: >
+      Arrow functions **don't have their own this**; they use the this of the
+      code around them, so it isn't lost when the callback is called later.
+    deeper: >
+      A normal function passed as a callback is called without its object, so
+      its this changes. bind is the other fix.
+    teach: web.frontend.js-this-prototypes#02
+
+  - id: web.frontend.js-this-prototypes#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In JavaScript, a method's this always refers to the object where the method was defined.
+    answer: false
+    explain: >
+      this is set by how the function is called. Detached from its object, the
+      same method gets a different this.
+    teach: web.frontend.js-this-prototypes#03
+
+  - id: web.frontend.js-this-prototypes#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: What does the class keyword in JavaScript actually use under the hood?
+    options:
+      - "Copies of methods in each object"
+      - "Prototypes"
+      - "Java-style classes in the engine"
+      - "Closures only"
+    answer: 1
+    explain: >
+      Classes are syntax over prototype-based inheritance; methods live on the
+      prototype.
+    teach: web.frontend.js-this-prototypes#04

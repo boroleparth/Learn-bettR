@@ -1,0 +1,186 @@
+concept: web.frontend.event-loop
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — The event loop; In depth: Microtasks and the JavaScript runtime environment"
+  - "WHATWG HTML Living Standard — 8.1.7 Event loops"
+  - "Node.js docs — The Node.js Event Loop"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.event-loop#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One thread, many jobs
+    body: >
+      JavaScript runs your code on a **single thread**: it can do only one
+      thing at a time. Yet a web page fetches data, runs timers and responds
+      to clicks "at once", and Node.js serves thousands of connections.
+
+
+      The trick is the **event loop**: slow work is handed off, and its
+      callbacks queue up to run one by one when the thread is free. Get it
+      wrong and the whole page freezes. Interviewers love asking you to
+      predict the order of logs.
+    tools: [javascript, nodejs]
+
+  - id: web.frontend.event-loop#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Stack, APIs and queues
+    body: >
+      - The **call stack** runs your code, one function at a time.
+
+      - Slow work, like timers, network requests and file reads, goes to the
+        **browser or Node.js runtime** (Web APIs, libuv), which run outside
+        your thread.
+
+      - When that work finishes, its callback is placed in a **queue**.
+
+      - The **event loop** repeatedly checks: is the call stack empty? If so,
+        take the next queued callback and run it.
+
+
+      A callback never interrupts running code. It waits until the stack is
+      empty.
+    tools: [javascript, nodejs, v8]
+
+  - id: web.frontend.event-loop#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Microtasks before macrotasks
+    body: >
+      There are two kinds of queue:
+
+      - **Macrotasks** (tasks): timer callbacks from setTimeout, user events,
+        network and I/O callbacks.
+
+      - **Microtasks**: promise callbacks (then, catch, and code after await)
+        and queueMicrotask.
+
+
+      After each task finishes, the loop runs **all** queued microtasks
+      before taking the next task (and before the browser repaints).
+
+
+      So a promise callback runs **before** a zero-millisecond timer scheduled
+      earlier. A timer's delay is a **minimum**, not a guarantee.
+    tools: [javascript]
+
+  - id: web.frontend.event-loop#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Predicting the log order
+    intro: >
+      Code logs A, sets a 0 ms timer to log B, adds a promise then-callback to log C, then logs D.
+    steps:
+      - text: "A logs at once on the call stack."
+        state: "output: A"
+      - text: "The timer goes to the runtime; B's callback joins the task queue."
+        state: "tasks: [B]"
+      - text: "The promise is resolved, so C's callback joins the microtask queue. D logs."
+        state: "output: A D · micro: [C]"
+      - text: "The stack empties. All microtasks run first: C."
+        state: "output: A D C"
+      - text: "Then the next task: B."
+        state: "output: A D C B ✓"
+    takeaway: >
+      Synchronous code first, then microtasks (promises), then tasks (timers
+      and events).
+    tools: [javascript]
+
+  - id: web.frontend.event-loop#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Frozen pages**: a long loop blocks the stack, so clicks and paints
+        wait. Split work, or move it to a **Web Worker**.
+
+      - **Node.js servers** stay fast only if handlers don't block: avoid
+        synchronous file reads and heavy CPU work in request handlers.
+
+      - **DevTools Performance panel** marks long tasks over 50 ms in red.
+
+      - **Interaction to Next Paint (INP)**, a Core Web Vital, measures this
+        responsiveness.
+
+      - V8 runs the JavaScript; the event loop belongs to the browser or
+        Node.js's libuv.
+    tools: [nodejs, chrome-devtools, v8]
+
+  - id: web.frontend.event-loop#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - JavaScript runs on **one thread** with a **call stack**.
+
+      - Slow work is handed to the runtime; callbacks wait in **queues**.
+
+      - **Microtasks** (promises) run before the next **task** (timers).
+
+      - Never **block** the stack with long work.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.event-loop#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the JavaScript event loop do?
+    back: >
+      It waits until the **call stack is empty**, then runs the next queued
+      callback, so a single thread can handle timers, I/O and events.
+    deeper: >
+      The runtime (browser or Node.js) does slow work outside the thread and
+      queues callbacks when it's done. All microtasks run after each task,
+      before the next task.
+    teach: web.frontend.event-loop#02
+
+  - id: web.frontend.event-loop#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a long-running loop freeze a web page?
+    back: >
+      It **occupies the single thread**, so click handlers, timers and
+      rendering can't run until it finishes.
+    deeper: >
+      Callbacks never interrupt running code. Break heavy work into chunks or
+      move it to a Web Worker to keep the page responsive.
+    teach: web.frontend.event-loop#05
+
+  - id: web.frontend.event-loop#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A setTimeout with 0 ms delay runs its callback immediately.
+    answer: false
+    explain: >
+      It queues a task that runs only after the current code and all
+      microtasks finish. The delay is a minimum.
+    teach: web.frontend.event-loop#03
+
+  - id: web.frontend.event-loop#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: "Code logs 1, sets a 0 ms timer logging 2, adds a resolved promise's then logging 3, and logs 4. What's the output?"
+    options:
+      - "1 2 3 4"
+      - "1 4 2 3"
+      - "1 4 3 2"
+      - "1 3 4 2"
+    answer: 2
+    explain: >
+      Synchronous 1 and 4 first, then the microtask 3, then the timer task 2.
+    teach: web.frontend.event-loop#04

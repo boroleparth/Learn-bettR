@@ -1,0 +1,185 @@
+concept: web.frontend.fetch-ajax
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Using the Fetch API; Response.ok; AbortController"
+  - "WHATWG Fetch Living Standard"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.fetch-ajax#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Updating a page without reloading
+    body: >
+      In the early web, every click loaded a whole new page: the screen went
+      white, scroll position reset, everything redrew. Then Gmail and Google
+      Maps (around 2004–2005) showed pages that fetched fresh data in the
+      background and updated just one part. People called it **AJAX**.
+
+
+      Today that's how almost every web app works. The browser's built-in
+      **fetch** function sends HTTP requests from JavaScript and returns a
+      promise of the response.
+    tools: [javascript]
+
+  - id: web.frontend.fetch-ajax#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How fetch works
+    body: >
+      - **fetch** takes a URL and optional settings: the method (GET, POST,
+        PUT, DELETE), headers, and a body.
+
+      - It returns a **promise** that resolves to a **Response** once the
+        headers arrive.
+
+      - You then read the body, usually with the response's **json** method,
+        which returns another promise.
+
+      - To send JSON, set the method to POST, a Content-Type header of
+        application/json, and a body made with JSON.stringify.
+
+
+      Before fetch, the same job was done with XMLHttpRequest, and libraries
+      like **Axios** remain popular.
+    tools: [javascript]
+
+  - id: web.frontend.fetch-ajax#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Errors fetch won't throw
+    body: >
+      fetch's promise **rejects only for network failures**: no connection,
+      DNS failure, blocked by CORS.
+
+
+      A server reply of **404 or 500 still resolves successfully**. You must
+      check **response.ok** (true for status 200–299) or the status yourself.
+
+
+      Also handle:
+
+      - **slow requests**: fetch has no default timeout; use an
+        **AbortController** or AbortSignal.timeout to cancel;
+
+      - **loading and error states** in the UI;
+
+      - **cookies**: cross-origin requests don't send them unless you set the
+        credentials option.
+    tools: [javascript]
+
+  - id: web.frontend.fetch-ajax#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Searching as you type
+    intro: >
+      A search box fetches results from GET /api/search as the user types.
+    steps:
+      - text: "The user types \"lap\". The UI shows a spinner and calls fetch."
+        state: "loading"
+      - text: "The response arrives with status 200; response.ok is true."
+        state: "success path"
+      - text: "The app awaits response.json and renders 12 laptops."
+        state: "results shown"
+      - text: "The user types \"laptop\"; an AbortController cancels the old request."
+        state: "stale request cancelled ✓"
+    takeaway: >
+      Check ok, show loading and errors, and cancel outdated requests so old
+      results never overwrite new ones.
+    tools: [javascript]
+
+  - id: web.frontend.fetch-ajax#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **TanStack Query** and SWR wrap fetch with caching, retries and loading
+        states in React apps.
+
+      - **Axios** throws on 4xx and 5xx by default and supports interceptors.
+
+      - **CORS errors** in the console mean the server didn't allow your
+        site's origin.
+
+      - **DevTools Network panel** shows each request's status, headers,
+        payload and timing.
+
+      - Node.js has had a built-in fetch since version 18.
+    tools: [react, chrome-devtools, nodejs]
+
+  - id: web.frontend.fetch-ajax#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **fetch** sends HTTP requests and returns a promise.
+
+      - Read the body with **json**; send JSON with a header and stringify.
+
+      - **404/500 don't reject**: check **response.ok**.
+
+      - No default timeout: use **AbortController**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.fetch-ajax#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the Fetch API?
+    back: >
+      The browser's built-in way to **send HTTP requests from JavaScript**,
+      returning a promise of the response.
+    deeper: >
+      It replaced XMLHttpRequest. You pass a URL and options (method, headers,
+      body), then read the body with methods like json. Node.js also has
+      fetch built in since version 18.
+    teach: web.frontend.fetch-ajax#02
+
+  - id: web.frontend.fetch-ajax#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why cancel the previous request in search-as-you-type?
+    back: >
+      Responses can arrive **out of order**; an old, slow request could
+      overwrite newer results.
+    deeper: >
+      An AbortController aborts the outdated fetch. Debouncing the input also
+      cuts the number of requests.
+    teach: web.frontend.fetch-ajax#04
+
+  - id: web.frontend.fetch-ajax#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: fetch rejects its promise when the server responds with status 500.
+    answer: false
+    explain: >
+      fetch only rejects on network failures. Check response.ok or the status
+      for HTTP errors.
+    teach: web.frontend.fetch-ajax#03
+
+  - id: web.frontend.fetch-ajax#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which property tells you a fetch response had a success status (200–299)?
+    options:
+      - "response.body"
+      - "response.ok"
+      - "response.type"
+      - "response.url"
+    answer: 1
+    explain: >
+      ok is true for 2xx statuses and false otherwise.
+    teach: web.frontend.fetch-ajax#03

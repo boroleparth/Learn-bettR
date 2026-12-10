@@ -1,0 +1,200 @@
+concept: web.frontend.js-scope-closures
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Closures; let; const; var; Hoisting; Temporal dead zone"
+  - "Kyle Simpson — You Don't Know JS Yet: Scope & Closures, 2nd ed."
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.js-scope-closures#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The classic interview loop
+    body: >
+      An interviewer shows a loop that sets up three timers, each meant to
+      print its loop number 0, 1 and 2 after a second. Using `var`, it prints
+      3, 3, 3. Change one word to `let` and it prints 0, 1, 2.
+
+
+      Why? The answer involves **scope**, **hoisting** and **closures**, three
+      ideas that explain most "weird" JavaScript behaviour. They're also behind
+      everyday patterns like event handlers, React hooks and private state.
+    tools: [javascript]
+
+  - id: web.frontend.js-scope-closures#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: var, let and const
+    body: >
+      **Scope** is where a variable can be seen.
+
+      - **var** is **function-scoped**: visible in the whole function, even
+        outside the block where it was declared. It can be redeclared.
+
+      - **let** and **const** are **block-scoped**: visible only inside the
+        nearest curly-brace block, like a loop or if.
+
+      - **const** can't be **reassigned**, but an object or array it holds can
+        still be **changed**.
+
+
+      Modern style: use **const** by default, **let** when you need to
+      reassign, and avoid var.
+    tools: [javascript]
+
+  - id: web.frontend.js-scope-closures#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Hoisting
+    body: >
+      Before running code, JavaScript registers all declarations in a scope.
+      This is called **hoisting**.
+
+      - **var** variables are hoisted and set to **undefined**, so using one
+        before its line gives undefined, not an error.
+
+      - **let** and **const** are hoisted but **not initialised**. Using them
+        before their line throws a ReferenceError; that gap is the **temporal
+        dead zone**.
+
+      - **Function declarations** are hoisted **with their body**, so you can
+        call them before they appear. Functions stored in variables are not.
+    tools: [javascript]
+
+  - id: web.frontend.js-scope-closures#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Closures
+    body: >
+      A **closure** is a function together with the **variables from the
+      scope where it was created**. The function keeps access to them even
+      after that outer function has returned.
+
+
+      Example in words: makeCounter creates a local count of 0 and returns an
+      inner function that adds 1 and returns count. Each call to makeCounter
+      makes a **new, private** count that only its inner function can touch.
+
+
+      Closures capture **variables, not values**: if the variable changes
+      later, the function sees the new value.
+    tools: [javascript]
+
+  - id: web.frontend.js-scope-closures#05
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Solving the 3, 3, 3 puzzle
+    intro: >
+      A loop runs i from 0 to 2, scheduling a timer each time that prints i after one second.
+    steps:
+      - text: "With var, there's one i for the whole function. Each timer's closure captures that same i."
+        state: "1 shared variable"
+      - text: "The loop finishes before any timer fires; i is now 3."
+        state: "i = 3"
+      - text: "All three timers print the shared i."
+        state: "output: 3, 3, 3"
+      - text: "With let, each loop iteration gets a fresh i, so each closure captures its own."
+        state: "output: 0, 1, 2 ✓"
+    takeaway: >
+      Closures capture variables, and let creates a new variable per loop
+      iteration. var doesn't.
+    tools: [javascript]
+
+  - id: web.frontend.js-scope-closures#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Event handlers and callbacks** are closures over the variables
+        around them.
+
+      - **React hooks** rely on closures; "stale closure" bugs happen when a
+        callback captured an old state value.
+
+      - **Private state**: closures hide data without classes, as in the
+        module pattern.
+
+      - **Linters** like ESLint flag var usage and use-before-define.
+
+      - Memory: closures keep captured variables alive, so a long-lived
+        closure holding a huge object can leak memory.
+    tools: [react, javascript]
+
+  - id: web.frontend.js-scope-closures#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **let/const** are block-scoped; **var** is function-scoped.
+
+      - Hoisting: var is **undefined** early; let/const throw (TDZ).
+
+      - A **closure** keeps access to its outer variables.
+
+      - Closures capture **variables, not values**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.js-scope-closures#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a closure in JavaScript?
+    back: >
+      A function bundled with the **variables of the scope where it was
+      created**, which it can still use after that scope has finished.
+    deeper: >
+      Closures power callbacks, event handlers, private state and React
+      hooks. They capture the variables themselves, so later changes to those
+      variables are visible inside the function.
+    teach: web.frontend.js-scope-closures#04
+
+  - id: web.frontend.js-scope-closures#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a var loop with timers print 3, 3, 3 but a let loop prints 0, 1, 2?
+    back: >
+      var creates **one shared variable** for the whole function; let creates
+      a **new variable per iteration**, so each closure captures its own.
+    deeper: >
+      The timers run after the loop ends. With var they all read the single i,
+      which is 3 by then.
+    teach: web.frontend.js-scope-closures#05
+
+  - id: web.frontend.js-scope-closures#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Declaring an array with const means you can't add items to it.
+    answer: false
+    explain: >
+      const stops reassignment of the variable, not changes to the object or
+      array it holds.
+    teach: web.frontend.js-scope-closures#02
+
+  - id: web.frontend.js-scope-closures#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What happens if you use a let variable on a line before its declaration?
+    options:
+      - "It is undefined"
+      - "It throws a ReferenceError"
+      - "It is null"
+      - "It is 0"
+    answer: 1
+    explain: >
+      let and const are in the temporal dead zone until their declaration
+      runs. var would give undefined instead.
+    teach: web.frontend.js-scope-closures#03

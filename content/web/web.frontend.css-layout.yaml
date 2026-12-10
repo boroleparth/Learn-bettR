@@ -1,0 +1,201 @@
+concept: web.frontend.css-layout
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — Flexbox; CSS grid layout"
+  - "CSS Flexible Box Layout Module Level 1; CSS Grid Layout Module Level 2 (W3C)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frontend.css-layout#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Centring a div used to be a joke
+    body: >
+      For years, "how do I centre a div?" was the web's favourite joke.
+      Developers built layouts with floats, tables and hacks that broke if
+      text got longer.
+
+
+      Modern CSS has two purpose-built layout systems: **Flexbox** and
+      **Grid**. Centring is now two lines, and navbars, card galleries and
+      whole page layouts are straightforward. Every front-end interview
+      expects you to know when to use which.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-layout#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Flexbox, one dimension
+    body: >
+      **Flexbox** lays items out along **one axis**: a row or a column.
+      Setting `display: flex` on a container affects its direct children.
+
+      - `flex-direction`: row (default) or column; this is the **main axis**.
+
+      - `justify-content`: spacing along the main axis (start, center,
+        space-between).
+
+      - `align-items`: alignment on the **cross axis** (center, stretch).
+
+      - `gap`: space between items.
+
+      - `flex-grow` and `flex-wrap`: let items grow to fill space or wrap to a
+        new line.
+
+
+      Great for navbars, button rows, and centring one thing.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-layout#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Grid, two dimensions
+    body: >
+      **Grid** controls **rows and columns at the same time**. Setting
+      `display: grid` makes a container a grid.
+
+      - `grid-template-columns` defines columns, for example three equal
+        columns with the **fr** unit (a fraction of free space).
+
+      - Items can **span** several rows or columns.
+
+      - **Named areas** let you describe a page as header, sidebar, main and
+        footer.
+
+      - A single repeat-and-minmax rule makes a gallery that fits as many
+        columns as the screen allows.
+
+
+      Great for page layouts and card galleries.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-layout#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building a dashboard page
+    intro: >
+      A page needs a header, a sidebar, a main area with cards, and a navbar with links spread out.
+    steps:
+      - text: "The page container uses Grid with areas: header on top, sidebar and main below."
+        state: "page skeleton: Grid"
+      - text: "The navbar inside the header uses Flexbox with space-between."
+        state: "logo left, links right"
+      - text: "The main area uses Grid with auto-fitting columns at least 250 px wide."
+        state: "cards: 4 per row on desktop"
+      - text: "Each card centres its icon with Flexbox."
+        state: "icons centred ✓"
+    takeaway: >
+      Grid for the two-dimensional page; Flexbox for one-dimensional rows
+      inside it. They're used together all the time.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-layout#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Centring anything**: a flex container with justify-content and
+        align-items both set to center.
+
+      - **DevTools** shows flex and grid overlays when you click the badge
+        next to an element.
+
+      - **Tailwind CSS** utility classes like flex, grid and gap map directly
+        to these properties.
+
+      - **Floats** are now only for wrapping text around images.
+
+      - Games like Flexbox Froggy and Grid Garden are a fun way to practise.
+    tools: [chrome-devtools]
+
+  - id: web.frontend.css-layout#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Flexbox vs Grid
+    columns: [Flexbox, Grid]
+    rows:
+      - [Dimensions, One (row or column), Two (rows and columns)]
+      - [Sizing driven by, The content, The container's tracks]
+      - [Typical use, "Navbars, toolbars, centring", "Page layouts, galleries"]
+    takeaway: >
+      If you're thinking in a line, use Flexbox; if you're thinking in a
+      table, use Grid.
+
+  - id: web.frontend.css-layout#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Flexbox**: one axis; justify-content (main), align-items (cross).
+
+      - **Grid**: rows and columns together; fr units, spans, areas.
+
+      - Use **gap** for spacing in both.
+
+      - Combine them: Grid for pages, Flexbox inside components.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frontend.css-layout#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the main difference between Flexbox and Grid?
+    back: >
+      **Flexbox** lays items out in **one dimension** (a row or column).
+      **Grid** lays them out in **two dimensions** (rows and columns).
+    deeper: >
+      Flexbox sizes items around their content and suits navbars and
+      centring. Grid defines tracks on the container and suits page layouts
+      and galleries. They're often combined.
+    teach: web.frontend.css-layout#06
+
+  - id: web.frontend.css-layout#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use gap instead of margins between flex or grid items?
+    back: >
+      gap adds space **only between items**, never on the outer edges, so you
+      don't need special rules for the first or last item.
+    deeper: >
+      Margins on every item create extra space at the ends and can collapse
+      or double up in surprising ways.
+    teach: web.frontend.css-layout#02
+
+  - id: web.frontend.css-layout#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In a flex row, align-items controls horizontal spacing.
+    answer: false
+    explain: >
+      In a row, the main axis is horizontal (justify-content). align-items
+      works on the cross axis, which is vertical.
+    teach: web.frontend.css-layout#02
+
+  - id: web.frontend.css-layout#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need a photo gallery that shows as many equal columns as fit the screen. What's the best tool?
+    options:
+      - "Floats"
+      - "Flexbox with fixed widths"
+      - "CSS Grid with auto-fitting columns"
+      - "An HTML table"
+    answer: 2
+    explain: >
+      Grid's repeat with auto-fit and minmax creates responsive equal columns
+      in one rule.
+    teach: web.frontend.css-layout#03
