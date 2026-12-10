@@ -18,18 +18,11 @@ npm run preview    # serve dist/ to try the installable, offline version
 - `CONTENT_LIVE_ONLY=1 npm run build` ships only `live` packs.
 - `SKIP_PIPELINE=1` copies the existing `build/` without rebuilding.
 
-## Deploy (Cloudflare Pages)
+## Deploy (GitHub Pages)
 
-Connect the GitHub repo in the Cloudflare dashboard (Workers & Pages → Create → Pages → Connect to Git), then:
+Live at **https://boroleparth.github.io/Learn-bettR/**. `.github/workflows/pages.yml` builds and deploys on every push to `main` (or by hand from the Actions tab). It sets `BASE_PATH=/Learn-bettR/` (the app's sub-path) and the public Supabase URL and publishable key. One-time setup: repo **Settings → Pages → Source: GitHub Actions**. Pages is free because the repo is public.
 
-| Setting | Value |
-|---|---|
-| Production branch | the branch to deploy (e.g. `main`) |
-| Build command | `pip install -r pipeline/requirements.txt && cd app && npm ci && npm run build` |
-| Build output directory | `app/dist` |
-| Root directory | *(leave empty: the repo root)* |
-
-Every push to that branch deploys. Installed apps pick up the new version and show "A new version is ready" under **More**.
+Installed apps pick up a new version and show "A new version is ready" under **More**. Run `BASE_PATH=/Learn-bettR/ npm run build && npm run preview` to try the sub-path locally.
 
 ## Login and sync (step 2b, Supabase)
 
@@ -41,7 +34,7 @@ One-time setup by the owner:
 2. **SQL Editor → New query**: paste [`supabase/schema.sql`](supabase/schema.sql) and run it.
 3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Keep Email on.
 4. **Authentication → Users → Add user → Create new user** for each person (up to 4): email, a password, and tick **Auto Confirm User**. Send them the password yourself.
-5. **Project Settings → API Keys**: copy the **publishable** key (`sb_publishable_…`; the legacy anon key also works), and the **Project URL** (`https://<ref>.supabase.co`, under Project Settings → Data API). In Cloudflare Pages → Settings → Variables and secrets, add them as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (Production), then redeploy. For local runs put them in `app/.env.local` (git-ignored). The publishable key is safe in the browser: row-level security limits each user to their own rows. Never use the secret (`sb_secret_…`) or service_role key in the app.
+5. **Project Settings → API Keys**: copy the **publishable** key (`sb_publishable_…`; the legacy anon key also works), and the **Project URL** (`https://<ref>.supabase.co`, under Project Settings → Data API). Set them as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.github/workflows/pages.yml` (already done for project `tegslbpusexvalhwqchn`). For local runs put them in `app/.env.local` (git-ignored). The publishable key is safe in the browser: row-level security limits each user to their own rows. Never use the secret (`sb_secret_…`) or service_role key in the app.
 
 How it works: one table `user_rows` holds every synced row (`tbl`, `key`, `data`, `updated_at`), with row-level security on `auth.uid()`. The app pushes rows changed since the last push and pulls rows the server stamped since the last pull, a few seconds after each change, every 2 minutes, and when the app is hidden. Latest `updatedAt` wins, and a server trigger ignores older writes. Review logs are append-only. The `history` table stays on the device. Everyone's flags: `select * from public.all_flags;` in the SQL Editor.
 

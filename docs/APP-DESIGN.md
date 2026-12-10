@@ -220,9 +220,8 @@ The content pipeline stays in Python. A script copies `build/` into the app's `p
 
 A static site on a free host, rebuilt on every push to the main branch.
 
-- **Cloudflare Pages** (recommended): free, fast, works with private GitHub repos.
-- GitHub Pages works only if the repo is public (or on a paid plan).
-- Vercel is also fine.
+- **Chosen (2026-12-10): GitHub Pages**, since the repo is public: https://boroleparth.github.io/Learn-bettR/, deployed by `.github/workflows/pages.yml` from `main`. The app is built with `BASE_PATH=/Learn-bettR/`.
+- Cloudflare Pages or Vercel would also work (Cloudflare also supports private repos).
 
 The owner connects the host to the repo once; after that, every merge deploys automatically and the installed app updates itself.
 

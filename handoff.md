@@ -14,7 +14,7 @@
 
 - **Runs as a PWA** on the owner's iPhone (and Android), with no App Store.
 - **Users:** invite-only login for at most 3–4 people, with local-first cloud sync (Supabase or Firebase, still undecided).
-- **App code:** step 2a (feed prototype, no backend) is built in `app/` (React + TypeScript + Vite PWA, Dexie, ts-fsrs, dark only). Design: `docs/APP-DESIGN.md`; how to run and deploy: `app/README.md`. Step 2b (Supabase email + password login and sync) is coded on the work branch; it switches on once the owner's Supabase project URL and publishable key are set in Cloudflare.
+- **App code:** step 2a (feed prototype, no backend) is built in `app/` (React + TypeScript + Vite PWA, Dexie, ts-fsrs, dark only). Design: `docs/APP-DESIGN.md`; how to run and deploy: `app/README.md`. Step 2b (Supabase email + password login and sync) is built and deployed with the app.
 - **Owner's time:** about 1.5 h a day of learning, no deadline, fresher (entry) level.
 
 Key documents:
@@ -51,7 +51,7 @@ Key documents:
 **App (decided 2026-12-10)**
 - **React + TypeScript**, Vite, `vite-plugin-pwa`, Dexie, ts-fsrs.
 - **Supabase** for invite-only login and sync (step 2b), sign-in by **email + password**; sign-in is optional.
-- **Deploys:** Cloudflare Pages from `main`; update `main` only on the owner's OK.
+- **Deploys:** GitHub Pages from `main`; update `main` only on the owner's OK.
 - **Dark only**, reels-style.
 - **Prototype first:** step 2a is the full feed with no backend; accounts and sync come in 2b.
 
@@ -228,16 +228,16 @@ All 14 `ai.agents` packs are drafted, so the AI domain is complete (36/36). Fact
 
 ### 7.2 App: step 2a built; deploy and try it
 
-The feed prototype is in `app/` and passes typecheck, 23 Vitest tests and a Playwright run in an emulated iPhone (onboarding, lessons, steps, reviews, re-learn, Focus, Map, More, offline reload). Defaults used for the open questions: 15 new concepts a day, draft packs shown with a "draft" tag, name "Learn-bettR", Cloudflare Pages for hosting.
+The feed prototype is in `app/` and passes typecheck, 23 Vitest tests and a Playwright run in an emulated iPhone (onboarding, lessons, steps, reviews, re-learn, Focus, Map, More, offline reload). Defaults used for the open questions: 15 new concepts a day, draft packs shown with a "draft" tag, name "Learn-bettR", Cloudflare Pages for hosting (later switched to GitHub Pages).
 
 Deploy status (2026-12-10, app thread):
-- **Cloudflare Pages:** the owner is connecting it, production branch `main`. On 2026-12-10 the owner OK'd fast-forwarding `main` to the work branch (login + all packs so far). Still update `main` only when the owner asks.
+- **Hosting: GitHub Pages** (owner switched from Cloudflare, 2026-12-10) at https://boroleparth.github.io/Learn-bettR/, built by `.github/workflows/pages.yml` on every push to `main`. The owner must set repo Settings → Pages → Source: GitHub Actions once. On 2026-12-10 the owner OK'd fast-forwarding `main` to the work branch (login + all packs so far). Still update `main` only when the owner asks.
 - **Supabase** project `tegslbpusexvalhwqchn` (URL `https://tegslbpusexvalhwqchn.supabase.co`) is set up: schema run, sign-ups off (verified 2026-12-10); the owner added their own user.
 - **Step 2b coded** (not yet tried against a real Supabase project): optional sign-in with email + password (owner's choice), local-first push/pull sync of one `user_rows` table, server trigger keeps the newest row. Setup steps for the owner: `app/README.md` → "Login and sync". 27 Vitest tests pass.
 
 Next:
-1. **Owner:** finish the Cloudflare connection, install on the iPhone, and use it; collect feel/bug notes.
-2. **Owner:** make sure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set in Cloudflare (Production), then sign in from More on the phone. Add other invitees in Supabase → Authentication → Users.
+1. **Owner:** enable Pages (Source: GitHub Actions), install on the iPhone, and use it; collect feel/bug notes.
+2. **Owner:** sign in from More on the phone (Supabase URL and publishable key are in the workflow). Add other invitees in Supabase → Authentication → Users.
 3. Test sync end to end on two devices; fix what the owner reports. Real-device checks still needed: scroll-snap feel, safe areas, Add to Home Screen, storage persistence.
 
 ### 7.3 Then continue other domains

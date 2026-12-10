@@ -2,7 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+// BASE_PATH lets the app live under a sub-path, e.g. /Learn-bettR/ on GitHub Pages.
+const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+const base = env.BASE_PATH ?? "/";
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -14,7 +19,8 @@ export default defineConfig({
         description: "A reels-style feed of computer-science lessons and reviews.",
         display: "standalone",
         orientation: "portrait",
-        start_url: "/",
+        start_url: base,
+        scope: base,
         background_color: "#0b0b0f",
         theme_color: "#0b0b0f",
         icons: [
