@@ -197,7 +197,7 @@ cards:
 
 **Syllabus v0.5:** 541 concepts in 12 domains. 50 are brief and 491 full; 499 appear in the main feed. Tiers: 201 core · 249 important · 91 good. The tool registry has 101 tools.
 
-**Packs drafted: 299 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
+**Packs drafted: 336 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
 
 | Domain | Concepts | Drafted | Notes |
 |---|---|---|---|
@@ -209,12 +209,12 @@ cards:
 | os | 46 | 1 | only the example pack `os.sync.semaphore` |
 | dbms | 52 | **52** ✅ | basics 2, relational 6, sql 13, normalisation 3, transactions 9, indexing 8, apps 4, nosql 7 |
 | web | 70 | 0 | |
-| eng (tools and practices) | 74 | 37 | git 11 ✅, linux 11 ✅, containers 8 ✅, cicd 7 ✅ |
+| eng (tools and practices) | 74 | **74** ✅ | git 11, linux 11, containers 8, cicd 7, testing 10, cloud 10, observability 8, process 9 |
 | sd (system design) | 48 | 0 | |
 | apti (aptitude tab) | 24 | 0 | |
 | interview (interview tab) | 18 | 0 | |
 
-**Latest preview build:** 273 packs, 2,306 cards (`python3 -m pipeline build --include-drafts`).
+**Latest preview build:** 336 packs, 2,927 cards (`python3 -m pipeline build --include-drafts`).
 
 **Design artifact:** a design canvas of the card designs (Learn row and Review row) at https://claude.ai/artifact/LtxcMcijkWwaRn5LJ6Sdt1 (slug `a11ed661-c023-43fe-89eb-7aa4f650c536`).
 
@@ -242,7 +242,7 @@ Next:
 
 ### 7.3 Then continue other domains
 
-- **Default:** curriculum order (see `python3 -m pipeline status`). eng.git and all of dbms are done. Curriculum order puts the aptitude topics next, but the suggested job-value order below (rest of `eng`, then `web`, `os`, `sd`; `dbms` is done) is preferred unless the owner says otherwise.
+- **Default:** curriculum order (see `python3 -m pipeline status`). All of eng and dbms are done. Packs are being drafted in a project thread in job-value order: `web` next, then `os`, `sd`, `apti`, `interview`. Each finished topic is pushed to the work branch (owner OK'd, 2026-12-10).
 - **Ask the owner** which domain to do next if it isn't obvious. Suggested order for job value: `eng` (Git first), `web`, `dbms`, `os`, `sd`, then the `interview` and `apti` tabs.
 - **OS scope (decided 2026-12-10):** keep all 46 OS concepts as full packs; no further trimming.
 
@@ -265,5 +265,5 @@ Next:
    - **v0.3:** hardware topics removed.
    - **v0.4:** company-grade tuning and brief/full depth.
    - **v0.5:** agentic AI topic and two LLM concepts added.
-5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete) → eng.git (complete) → dbms (complete). The PWA step 2a was built in between.
+5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete) → eng.git (complete) → dbms (complete) → rest of eng (complete, 2026-12-10). The PWA step 2a was built in between.
 6. The DBMS packs (51 new) were drafted in a project thread on branch `claude/project-thread-3me392`; merge it into the work branch when the owner OKs it.
