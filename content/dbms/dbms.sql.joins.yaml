@@ -1,0 +1,182 @@
+concept: dbms.sql.joins
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 7.2.1.1 Joined Tables"
+  - "MySQL 8.0 Reference Manual — JOIN Clause (no FULL OUTER JOIN)"
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., 4.1 Join Expressions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.joins#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Putting the pieces back together
+    body: >
+      A good schema splits data apart: customers in one table, orders in
+      another, linked by `customer_id`. Now you need "each order with the
+      customer's name".
+
+
+      A **join** reassembles related rows from two tables into one result.
+      Almost every real query uses one, and "explain the types of join" is
+      asked in nearly every SQL interview.
+    see: [dbms.relational.foreign-keys]
+
+  - id: dbms.sql.joins#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Inner and left joins
+    body: >
+      A join pairs rows using a condition, usually matching keys:
+      orders.customer_id = customers.id.
+
+
+      - **INNER JOIN** keeps only rows that **match on both sides**. A
+        customer with no orders doesn't appear; nor does an order whose
+        customer is missing.
+
+      - **LEFT JOIN** keeps **every row from the left table**. Where the
+        right table has no match, its columns are filled with **NULL**.
+
+
+      LEFT JOIN is how you find "customers with no orders": left join
+      orders, then keep rows where the order's id IS NULL.
+
+  - id: dbms.sql.joins#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Right, full, cross and self
+    body: >
+      - **RIGHT JOIN**: the mirror of LEFT; keeps every row from the right
+        table. Most people just swap the tables and use LEFT.
+
+      - **FULL OUTER JOIN**: keeps all rows from both sides, with NULLs where
+        either has no match.
+
+      - **CROSS JOIN**: every left row paired with every right row, no
+        condition. 4 sizes × 5 colours = 20 rows.
+
+      - **Self join**: a table joined to itself, using two aliases. Example:
+        employees joined to employees to show each person's manager.
+
+  - id: dbms.sql.joins#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Same tables, different joins
+    intro: >
+      Customers: Asha (1), Ben (2), Chen (3). Orders: #10 by 1, #11 by 1,
+      #12 by 2, #13 by customer 9, who doesn't exist.
+    steps:
+      - text: "INNER JOIN on customer id: only matching pairs."
+        state: "Asha#10, Asha#11, Ben#12 · 3 rows"
+      - text: "LEFT JOIN customers to orders: every customer kept; Chen gets NULL."
+        state: "4 rows · Chen + NULL"
+      - text: "RIGHT JOIN instead: every order kept; #13 has a NULL name."
+        state: "4 rows · NULL + #13"
+      - text: "FULL OUTER JOIN: both unmatched rows are kept."
+        state: "5 rows"
+    takeaway: >
+      Inner keeps matches only; outer joins also keep the unmatched rows from
+      one or both sides, padded with NULLs.
+
+  - id: dbms.sql.joins#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **INNER** and **LEFT** joins cover most real queries.
+
+      - **MySQL** has no FULL OUTER JOIN; people combine a LEFT and a RIGHT
+        join with UNION. **PostgreSQL** supports it.
+
+      - Joining **one-to-many** multiplies rows: a customer with 3 orders
+        appears 3 times, which inflates SUMs if you're not careful.
+
+      - Indexes on the join columns, especially foreign keys, keep joins
+        fast.
+
+      - ORMs generate joins when you load related objects.
+    tools: [postgresql, mysql]
+    see: [dbms.apps.orm]
+
+  - id: dbms.sql.joins#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **INNER:** matches only.
+
+      - **LEFT / RIGHT:** all rows from one side, NULLs for no match.
+
+      - **FULL OUTER:** all rows from both sides.
+
+      - **CROSS:** every combination. **Self:** a table with itself.
+
+      - One-to-many joins **repeat** the "one" side's rows.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.joins#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between INNER JOIN and LEFT JOIN?
+    back: >
+      **INNER JOIN** returns only rows that match in both tables. **LEFT
+      JOIN** returns every left row, with NULLs in the right-side columns
+      where nothing matches.
+    deeper: >
+      Customers LEFT JOIN orders keeps customers with no orders. Adding
+      "WHERE order id IS NULL" keeps only those customers, a common
+      anti-join pattern.
+    teach: dbms.sql.joins#02
+
+  - id: dbms.sql.joins#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a join make SUM(amount) come out too large?
+    back: >
+      In a one-to-many join, each "one" row **repeats** once per match. Sum a
+      column from the "one" side and it's counted several times.
+    deeper: >
+      Joining customers to their 3 orders and summing customers.credit_limit
+      counts each limit 3 times. Aggregate before joining, or sum only
+      columns from the "many" side.
+    teach: dbms.sql.joins#05
+
+  - id: dbms.sql.joins#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: MySQL supports FULL OUTER JOIN directly, like PostgreSQL.
+    answer: false
+    explain: >
+      MySQL has no FULL OUTER JOIN. You emulate it with a LEFT JOIN and a
+      RIGHT JOIN combined using UNION.
+    teach: dbms.sql.joins#05
+
+  - id: dbms.sql.joins#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: 4 shirt sizes and 5 colours. Which join lists every size–colour combination, and how many rows?
+    options:
+      - "INNER JOIN, 9 rows"
+      - "CROSS JOIN, 20 rows"
+      - "FULL OUTER JOIN, 9 rows"
+      - "LEFT JOIN, 4 rows"
+    answer: 1
+    explain: >
+      A CROSS JOIN pairs every row with every row: 4 × 5 = 20. The other
+      joins need a matching condition, which sizes and colours don't have.
+    teach: dbms.sql.joins#03

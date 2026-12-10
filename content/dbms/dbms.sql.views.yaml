@@ -1,0 +1,198 @@
+concept: dbms.sql.views
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — CREATE VIEW; CREATE MATERIALIZED VIEW; REFRESH MATERIALIZED VIEW"
+  - "MySQL 8.0 Reference Manual — Using Views (no materialized views)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.views#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The query everyone copy-pastes
+    body: >
+      Three teams need "active customers with their total spend". Each team
+      copies the same 15-line query with three joins, and over months the
+      copies drift: one forgets to exclude test accounts.
+
+
+      A **view** saves a query under a name, so everyone uses one definition.
+      A **materialised view** goes further and saves the query's **results**,
+      so a slow report can load instantly.
+
+  - id: dbms.sql.views#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Views are saved queries
+    body: >
+      `CREATE VIEW active_customers AS SELECT …` stores the **query**, not
+      the data.
+
+
+      You then query `active_customers` like a table. Each time, the
+      database runs the stored query **fresh**, so results are always up to
+      date.
+
+
+      Uses:
+
+      - **Simplify:** hide complex joins behind one name.
+
+      - **One definition:** "active" means the same thing everywhere.
+
+      - **Security:** grant access to a view that hides sensitive columns,
+        such as salaries, instead of the table.
+
+
+      A plain view is no faster than its query: it **is** the query.
+
+  - id: dbms.sql.views#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Materialised views store results
+    body: >
+      A **materialised view** runs the query once and **stores the result
+      rows** on disk, like a table. Reading it is fast, even if the query
+      takes minutes.
+
+
+      The catch: the stored rows go **stale** as the base tables change. In
+      PostgreSQL you run `REFRESH MATERIALIZED VIEW` to recompute it, often
+      on a schedule. With the `CONCURRENTLY` option, readers aren't blocked
+      during the refresh, but it needs a unique index.
+
+
+      You can add indexes to a materialised view, since its data is real.
+
+  - id: dbms.sql.views#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A dashboard, fast and nearly fresh
+    intro: >
+      A sales dashboard runs a 40-second query over 100 million orders. It's
+      opened 500 times a day.
+    steps:
+      - text: "As a plain view: every open reruns the 40-second query."
+        state: "500 × 40 s of database work"
+      - text: "Make it a materialised view: the query runs once and the result is stored."
+        state: "reads: under 100 ms"
+      - text: "New orders arrive; the stored results don't change."
+        state: "data up to 1 hour old"
+      - text: "A scheduled job refreshes it every hour."
+        state: "24 × 40 s per day"
+    takeaway: >
+      Materialised views trade freshness for speed. Choose them when slightly
+      old data is acceptable.
+
+  - id: dbms.sql.views#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** supports both, and refreshes materialised views only
+        when you ask.
+
+      - **MySQL** has views but **no materialised views**; teams use a
+        summary table filled by a scheduled job.
+
+      - Warehouses like BigQuery and Snowflake offer materialised views that
+        refresh automatically.
+
+      - Simple views can even be updated: an INSERT on a single-table view
+        passes through to the table.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.views#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: View vs materialised view
+    columns: [View, Materialised view]
+    rows:
+      - [Stores, "Only the query", "The result rows"]
+      - [Freshness, "Always current", "As of last refresh"]
+      - [Read speed, "Same as the query", "Fast, like a table"]
+      - [Can be indexed, "No", "Yes"]
+    takeaway: >
+      Use a view for simplicity and security; a materialised view for speed
+      when stale data is OK.
+
+  - id: dbms.sql.views#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **view** is a named, saved query; it runs fresh each time.
+
+      - Views simplify queries, unify definitions and hide columns.
+
+      - A **materialised view** stores results: fast, but stale until
+        refreshed.
+
+      - MySQL has no materialised views.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.views#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between a view and a materialised view?
+    back: >
+      A **view** stores only the query and runs it each time. A
+      **materialised view** stores the **results**, so reads are fast but
+      data is only as fresh as the last refresh.
+    deeper: >
+      In PostgreSQL, REFRESH MATERIALIZED VIEW recomputes it. With
+      CONCURRENTLY, reads continue during the refresh, if the view has a
+      unique index.
+    teach: dbms.sql.views#03
+
+  - id: dbms.sql.views#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might you give a team access to a view instead of the table?
+    back: >
+      The view can expose only **some columns or rows**, hiding sensitive data
+      like salaries, while giving them everything else they need.
+    deeper: >
+      Grant SELECT on the view and not on the table. Views also hide joins,
+      so the team doesn't need to know the schema.
+    teach: dbms.sql.views#02
+
+  - id: dbms.sql.views#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Wrapping a slow query in a plain view makes it faster.
+    answer: false
+    explain: >
+      A plain view just reruns the stored query every time, so it's exactly
+      as slow. Only a materialised view stores results for fast reads.
+    teach: dbms.sql.views#02
+
+  - id: dbms.sql.views#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A finance report must always show up-to-the-second balances. Which is the safer choice?
+    options:
+      - "A plain view"
+      - "A materialised view refreshed nightly"
+      - "A materialised view refreshed hourly"
+      - "A CSV export"
+    answer: 0
+    explain: >
+      A plain view runs fresh on every read, so it's always current.
+      Materialised views show data as of their last refresh.
+    teach: dbms.sql.views#06

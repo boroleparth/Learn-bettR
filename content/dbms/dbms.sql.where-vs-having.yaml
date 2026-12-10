@@ -1,0 +1,186 @@
+concept: dbms.sql.where-vs-having
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 2.7 Aggregate Functions (WHERE vs HAVING); 7.2.3 GROUP BY and HAVING"
+  - "MySQL 8.0 Reference Manual — SELECT Statement (HAVING clause)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.where-vs-having#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "\"Cities with over 100 orders\""
+    body: >
+      You count orders per city and want only cities with more than 100. You
+      add `WHERE COUNT(*) > 100`, and the database throws an error:
+      aggregates aren't allowed in WHERE.
+
+
+      SQL has **two** filters that run at different moments: **WHERE** before
+      grouping and **HAVING** after it. Knowing which is which is one of the
+      most asked SQL interview questions.
+
+  - id: dbms.sql.where-vs-having#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two filters, two moments
+    body: >
+      - **WHERE filters rows**, **before** GROUP BY. It looks at one row at a
+        time, such as status = 'paid'. It can't use aggregates, because the
+        groups don't exist yet.
+
+      - **HAVING filters groups**, **after** GROUP BY. It looks at each
+        group's summary, such as COUNT(*) > 100.
+
+
+      Think of a teacher grading: WHERE removes absent students before
+      sorting the class into sections; HAVING then drops sections whose
+      average is below 60.
+    see: [dbms.sql.aggregates-group-by]
+
+  - id: dbms.sql.where-vs-having#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Both filters in one query
+    intro: >
+      Goal: cities with more than 100 paid orders. The table has 10,000
+      orders, 8,000 of them paid, across 40 cities.
+    steps:
+      - text: "WHERE status = 'paid' removes unpaid orders, row by row."
+        state: "8,000 rows left"
+      - text: "GROUP BY city puts them into buckets."
+        state: "40 groups"
+      - text: "COUNT(*) is computed for each group."
+        state: "40 counts"
+      - text: "HAVING COUNT(*) > 100 drops the small groups."
+        state: "12 cities left"
+    takeaway: >
+      WHERE shrinks the rows going into grouping; HAVING trims the groups
+      coming out.
+
+  - id: dbms.sql.where-vs-having#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Put row filters in WHERE
+    body: >
+      HAVING can also filter on a grouped column, like `HAVING city =
+      'Pune'`, and it works. But it's wasteful: the database groups and
+      counts every city, then throws most away.
+
+
+      `WHERE city = 'Pune'` removes the other rows **before** grouping, so
+      less work is done, and an index on city can be used.
+
+
+      Rule: if a condition makes sense for a **single row**, put it in WHERE.
+      Use HAVING only for conditions on **aggregates**.
+
+  - id: dbms.sql.where-vs-having#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - Finding duplicates: group by email and keep `HAVING COUNT(*) > 1`.
+        A classic data clean-up query.
+
+      - Fraud and abuse checks: accounts with more than 5 failed logins in
+        an hour.
+
+      - **PostgreSQL** and **MySQL** both reject aggregates in WHERE with an
+        error.
+
+      - Query planners can sometimes move a simple HAVING condition into
+        WHERE for you, but don't rely on it.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.where-vs-having#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: WHERE vs HAVING
+    columns: [WHERE, HAVING]
+    rows:
+      - [Filters, Individual rows, Groups]
+      - [Runs, "Before GROUP BY", "After GROUP BY"]
+      - [Can use aggregates, "No", "Yes"]
+      - [Example, "status = 'paid'", "COUNT(*) > 100"]
+    takeaway: >
+      Row conditions go in WHERE; aggregate conditions go in HAVING.
+
+  - id: dbms.sql.where-vs-having#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **WHERE** filters rows **before** grouping.
+
+      - **HAVING** filters groups **after** grouping.
+
+      - Aggregates are allowed in HAVING, **not** in WHERE.
+
+      - Row-level conditions belong in WHERE: faster, and can use indexes.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.where-vs-having#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between WHERE and HAVING?
+    back: >
+      **WHERE** filters individual rows before GROUP BY. **HAVING** filters
+      groups after GROUP BY, so it can use aggregates like COUNT(*).
+    deeper: >
+      In "cities with over 100 paid orders", status = 'paid' goes in WHERE
+      and COUNT(*) > 100 goes in HAVING.
+    teach: dbms.sql.where-vs-having#02
+
+  - id: dbms.sql.where-vs-having#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can't you use COUNT(*) in a WHERE clause?
+    back: >
+      WHERE runs **before** grouping, one row at a time, so there are no
+      groups to count yet.
+    deeper: >
+      The aggregate only has a value once rows are grouped. HAVING runs after
+      that point, which is why it exists.
+    teach: dbms.sql.where-vs-having#03
+
+  - id: dbms.sql.where-vs-having#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Moving city = 'Pune' from WHERE into HAVING gives the same result and the same speed.
+    answer: false
+    explain: >
+      The result is the same, but HAVING groups every city first and then
+      discards most. WHERE filters early and can use an index, so it's
+      faster.
+    teach: dbms.sql.where-vs-having#04
+
+  - id: dbms.sql.where-vs-having#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which query finds emails that appear more than once in users?
+    options:
+      - "WHERE COUNT(*) > 1"
+      - "GROUP BY email HAVING COUNT(*) > 1"
+      - "GROUP BY email WHERE COUNT(*) > 1"
+      - "HAVING email > 1"
+    answer: 1
+    explain: >
+      Group by email, then keep groups with more than one row. Aggregates
+      can't go in WHERE, and WHERE comes before GROUP BY anyway.
+    teach: dbms.sql.where-vs-having#05

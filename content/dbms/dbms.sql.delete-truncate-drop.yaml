@@ -1,0 +1,191 @@
+concept: dbms.sql.delete-truncate-drop
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — DELETE; TRUNCATE (transaction-safe); DROP TABLE"
+  - "MySQL 8.0 Reference Manual — TRUNCATE TABLE (implicit commit, resets AUTO_INCREMENT)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.delete-truncate-drop#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Three ways to get rid of data
+    body: >
+      A test table holds 20 million rows of junk. You want it empty. One
+      teammate says DELETE, another TRUNCATE, a third DROP.
+
+
+      All three remove data, but they differ in **what** they remove, **how
+      fast**, and whether you can **undo** it. Mixing them up in production
+      is how tables vanish. It's also a top-five SQL interview question.
+
+  - id: dbms.sql.delete-truncate-drop#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What each one removes
+    body: >
+      - **DELETE** (DML) removes **rows**, optionally chosen with WHERE. It
+        works row by row, fires row triggers, and the table stays.
+
+      - **TRUNCATE** (DDL) removes **all rows at once** by resetting the
+        table's storage. No WHERE. Much faster on big tables; no row
+        triggers.
+
+      - **DROP TABLE** (DDL) removes the **table itself**: data, structure,
+        indexes, constraints and permissions.
+
+
+      After DELETE or TRUNCATE you have an empty table. After DROP, there's
+      no table at all.
+    see: [dbms.sql.categories]
+
+  - id: dbms.sql.delete-truncate-drop#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Emptying a 20-million-row table
+    intro: >
+      A logs table holds 20 million rows, with an auto-increment id at 20
+      million.
+    steps:
+      - text: "DELETE with no WHERE: each row is removed and logged individually."
+        state: "minutes · table stays"
+      - text: "In PostgreSQL the space isn't freed at once; VACUUM reclaims it later. The id counter keeps going."
+        state: "next id: 20,000,001"
+      - text: "TRUNCATE instead: the storage is reset in one step."
+        state: "seconds · table stays"
+      - text: "Space is freed immediately; with RESTART IDENTITY in PostgreSQL, or always in MySQL, ids restart."
+        state: "next id: 1"
+      - text: "DROP TABLE instead: the table no longer exists."
+        state: "queries fail: no such table"
+    takeaway: >
+      For emptying a whole big table, TRUNCATE. For some rows, DELETE. For
+      removing the table forever, DROP.
+
+  - id: dbms.sql.delete-truncate-drop#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Can you undo it?
+    body: >
+      - **DELETE** can always be rolled back inside a transaction.
+
+      - **PostgreSQL**: TRUNCATE and DROP are transactional too. Inside
+        BEGIN, a ROLLBACK brings everything back.
+
+      - **MySQL**: TRUNCATE and DROP cause an **implicit commit**, so
+        ROLLBACK can't undo them.
+
+
+      Also: TRUNCATE takes a **strong lock** that blocks readers, and it
+      fails if other tables reference this one with foreign keys, unless you
+      truncate them too (CASCADE in PostgreSQL).
+
+  - id: dbms.sql.delete-truncate-drop#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Test suites** often TRUNCATE tables between tests because it's
+        fast.
+
+      - Deleting millions of old rows in production? DELETE in **batches**
+        of a few thousand, so locks and replication lag stay small.
+
+      - Production databases restrict DROP and TRUNCATE privileges, and
+        schema removals go through reviewed migrations.
+
+      - Always **back up** before destructive commands; a missing WHERE on
+        DELETE is a classic outage.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.delete-truncate-drop#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: DELETE vs TRUNCATE vs DROP
+    columns: [DELETE, TRUNCATE, DROP]
+    rows:
+      - [Removes, "Chosen rows", "All rows", "The whole table"]
+      - [WHERE allowed, "Yes", "No", "No"]
+      - [Speed on big tables, "Slow", "Fast", "Fast"]
+      - [Category, DML, DDL, DDL]
+    takeaway: >
+      DELETE picks rows; TRUNCATE empties; DROP destroys.
+
+  - id: dbms.sql.delete-truncate-drop#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **DELETE**: rows (with WHERE), row by row, triggers fire.
+
+      - **TRUNCATE**: all rows at once, fast, table remains.
+
+      - **DROP**: the table and its structure are gone.
+
+      - PostgreSQL can roll back TRUNCATE and DROP; MySQL can't.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.delete-truncate-drop#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between DELETE, TRUNCATE and DROP?
+    back: >
+      **DELETE** removes chosen rows. **TRUNCATE** removes all rows at once,
+      keeping the table. **DROP** removes the table itself, structure and
+      all.
+    deeper: >
+      DELETE is DML and can use WHERE; TRUNCATE and DROP are DDL. TRUNCATE is
+      much faster on big tables because it resets storage instead of
+      deleting rows one by one.
+    teach: dbms.sql.delete-truncate-drop#02
+
+  - id: dbms.sql.delete-truncate-drop#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is TRUNCATE much faster than DELETE for emptying a big table?
+    back: >
+      DELETE removes and logs **each row** individually. TRUNCATE resets the
+      table's storage in **one step**, without visiting the rows.
+    deeper: >
+      That's also why TRUNCATE skips row-level triggers and can't take a
+      WHERE clause.
+    teach: dbms.sql.delete-truncate-drop#03
+
+  - id: dbms.sql.delete-truncate-drop#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: TRUNCATE can never be rolled back, in any database.
+    answer: false
+    explain: >
+      In **PostgreSQL**, TRUNCATE is transactional and can be rolled back.
+      In **MySQL** it causes an implicit commit, so it can't.
+    teach: dbms.sql.delete-truncate-drop#04
+
+  - id: dbms.sql.delete-truncate-drop#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You must remove orders older than 2020 but keep the rest. Which command?
+    options:
+      - "TRUNCATE orders"
+      - "DROP TABLE orders"
+      - "DELETE with a WHERE on the order date"
+      - "ALTER TABLE orders"
+    answer: 2
+    explain: >
+      Only DELETE can choose rows with WHERE. TRUNCATE would empty the whole
+      table; DROP would remove it entirely.
+    teach: dbms.sql.delete-truncate-drop#06

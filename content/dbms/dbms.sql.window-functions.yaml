@@ -1,0 +1,178 @@
+concept: dbms.sql.window-functions
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 3.5 Window Functions; 9.22 Window Functions"
+  - "MySQL 8.0 Reference Manual — Window Functions (added in 8.0)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.window-functions#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Rank them, but keep every row
+    body: >
+      You want each employee's salary **next to** their department's average,
+      and their rank within the department.
+
+
+      GROUP BY can't do it: it collapses each department into one row, and
+      the employees disappear. **Window functions** compute across a group of
+      rows **without collapsing them**. "Top 3 per group" and "running total"
+      questions, very common in interviews, are solved with them.
+    see: [dbms.sql.aggregates-group-by]
+
+  - id: dbms.sql.window-functions#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: OVER, PARTITION BY, ORDER BY
+    body: >
+      A window function is followed by `OVER (…)`, which defines its
+      **window**: the set of rows it looks at for each row.
+
+      - `PARTITION BY dept` splits rows into groups, like GROUP BY, but
+        every row **stays** in the output.
+
+      - `ORDER BY salary DESC` orders rows within each partition.
+
+
+      `AVG(salary) OVER (PARTITION BY dept)` puts the department average on
+      every employee's row.
+
+
+      With ORDER BY in the window, `SUM(amount)` becomes a **running total**:
+      each row sums itself and the rows before it.
+
+  - id: dbms.sql.window-functions#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: ROW_NUMBER, RANK, DENSE_RANK
+    body: >
+      Three ranking functions differ only on **ties**. Salaries 900, 800,
+      800, 700:
+
+      - `ROW_NUMBER`: 1, 2, 3, 4. Always unique; ties broken arbitrarily.
+
+      - `RANK`: 1, 2, 2, 4. Ties share a rank, then it **skips**.
+
+      - `DENSE_RANK`: 1, 2, 2, 3. Ties share, **no gaps**.
+
+
+      Other handy ones: `LAG` and `LEAD` read the previous or next row's
+      value, for "change since last month".
+
+  - id: dbms.sql.window-functions#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Top 2 earners per department
+    intro: >
+      Employees in Sales (900, 800, 700) and Tech (950, 600). Goal: the top
+      2 in each department.
+    steps:
+      - text: "PARTITION BY dept splits rows into Sales and Tech; nothing is collapsed."
+        state: "5 rows · 2 partitions"
+      - text: "ORDER BY salary DESC sorts within each partition."
+        state: "Sales 900,800,700 · Tech 950,600"
+      - text: "ROW_NUMBER numbers each partition from 1."
+        state: "Sales 1,2,3 · Tech 1,2"
+      - text: "Wrap it in a CTE and keep rows with row number ≤ 2."
+        state: "4 rows: 900, 800, 950, 600"
+    takeaway: >
+      Window functions can't go in WHERE directly, because they're computed
+      after it. Filter on them from an outer query or CTE.
+    see: [dbms.sql.query-execution-order]
+
+  - id: dbms.sql.window-functions#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** has had window functions since 8.4; **MySQL** added
+        them in 8.0, so old MySQL code fakes them with variables.
+
+      - Analysts use them for running revenue, 7-day moving averages and
+        month-over-month change with LAG.
+
+      - De-duplicating rows: ROW_NUMBER partitioned by email, keep row 1.
+
+      - "Nth highest salary" is a classic interview question; DENSE_RANK
+        answers it cleanly.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.window-functions#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Window functions compute over a group **without collapsing rows**.
+
+      - `OVER` defines the window: PARTITION BY groups, ORDER BY orders.
+
+      - Ties: ROW_NUMBER 1,2,3,4; RANK 1,2,2,4; DENSE_RANK 1,2,2,3.
+
+      - Filter on them in an **outer query**, not WHERE.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.window-functions#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How is a window function different from GROUP BY?
+    back: >
+      GROUP BY **collapses** each group into one row. A window function
+      computes across the group but **keeps every row**, adding the result as
+      a column.
+    deeper: >
+      AVG(salary) OVER (PARTITION BY dept) shows each employee with their
+      department's average. GROUP BY dept could show only the averages.
+    teach: dbms.sql.window-functions#02
+
+  - id: dbms.sql.window-functions#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can't you filter on ROW_NUMBER() in the same query's WHERE clause?
+    back: >
+      Window functions are computed **after** WHERE has already run, so the
+      row numbers don't exist yet. Filter in an outer query or CTE.
+    deeper: >
+      Logical order: FROM, WHERE, GROUP BY, HAVING, then window functions,
+      then SELECT and ORDER BY. That's why "top N per group" needs two
+      levels.
+    teach: dbms.sql.window-functions#04
+
+  - id: dbms.sql.window-functions#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: For salaries 900, 800, 800, 700, RANK and DENSE_RANK give the same numbers.
+    answer: false
+    explain: >
+      RANK gives 1, 2, 2, 4 (skipping 3 after the tie). DENSE_RANK gives
+      1, 2, 2, 3 with no gap.
+    teach: dbms.sql.window-functions#03
+
+  - id: dbms.sql.window-functions#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want each day's revenue plus the total so far this month on every row. What do you use?
+    options:
+      - "GROUP BY day"
+      - "SUM(revenue) OVER (ORDER BY day)"
+      - "COUNT(*) with HAVING"
+      - "ROW_NUMBER() OVER (ORDER BY day)"
+    answer: 1
+    explain: >
+      SUM with an ordered window adds up each row and all rows before it: a
+      running total. ROW_NUMBER only numbers the rows.
+    teach: dbms.sql.window-functions#02

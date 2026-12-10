@@ -1,0 +1,183 @@
+concept: dbms.sql.procedures-triggers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — CREATE FUNCTION; CREATE PROCEDURE (since 11); 39 Triggers"
+  - "MySQL 8.0 Reference Manual — Using Stored Routines; Using Triggers"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.procedures-triggers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Logic that lives in the database
+    body: >
+      Every time an order's status changes, the company must write an audit
+      row: who, when, old status, new status. Four services can change
+      orders. If each remembers to write the audit row, one will eventually
+      forget.
+
+
+      Databases can run **code of their own**: **stored procedures** you call
+      by name, and **triggers** that fire automatically on changes. Powerful,
+      but also easy to overuse.
+
+  - id: dbms.sql.procedures-triggers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Stored procedures and functions
+    body: >
+      A **stored procedure** is a named block of SQL and logic saved inside
+      the database. Apps call it, such as `CALL transfer_money(…)`, instead
+      of sending each statement.
+
+
+      Benefits:
+
+      - **Fewer round trips:** many statements run in one call.
+
+      - **One implementation** shared by every app.
+
+      - **Permissions:** apps may call the procedure without direct access to
+        the tables.
+
+
+      Written in a database language such as **PL/pgSQL** in PostgreSQL.
+      PostgreSQL distinguishes **functions** (return a value, usable in
+      queries) from **procedures** (called with CALL, can commit).
+
+  - id: dbms.sql.procedures-triggers#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Triggers fire on their own
+    body: >
+      A **trigger** runs a function **automatically** when something happens
+      to a table: an INSERT, UPDATE or DELETE.
+
+      - **BEFORE** triggers run before the change; they can modify or reject
+        the row, such as setting `updated_at`.
+
+      - **AFTER** triggers run once the change is made; good for audit logs.
+
+      - They can fire **per row** or once **per statement**.
+
+
+      Triggers run inside the same transaction as the change, so if the
+      trigger fails, the change is rolled back too.
+    see: [dbms.transactions.transaction]
+
+  - id: dbms.sql.procedures-triggers#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An audit trigger at work
+    intro: >
+      An AFTER UPDATE trigger on orders writes a row to order_audit whenever
+      the status changes. A service updates order 42 from paid to shipped.
+    steps:
+      - text: "The service sends an UPDATE setting order 42's status to shipped."
+        state: "orders: 42 = shipped (pending)"
+      - text: "After the row changes, the trigger fires with the old and new row."
+        state: "old: paid · new: shipped"
+      - text: "The trigger inserts an audit row with both statuses and the time."
+        state: "order_audit: +1 row"
+      - text: "The transaction commits; both changes become permanent together."
+        state: "update + audit committed ✓"
+    takeaway: >
+      No service had to remember the audit row. The database guaranteed it
+      for every change, from every source.
+
+  - id: dbms.sql.procedures-triggers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job, with care
+    body: >
+      - Common uses: **audit logs**, keeping `updated_at` current, and
+        enforcing rules too complex for CHECK.
+
+      - **The downside:** logic is hidden. A developer reading app code can't
+        see that an UPDATE also writes three other tables.
+
+      - Procedures are harder to version, test and debug than app code, and
+        tie you to one database.
+
+      - Many modern teams keep business logic in the app and use triggers
+        sparingly. Banks and older enterprise systems use procedures heavily.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.procedures-triggers#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **stored procedure** is named code inside the database, called by
+        apps.
+
+      - A **trigger** runs automatically on INSERT, UPDATE or DELETE.
+
+      - BEFORE triggers can change or reject rows; AFTER triggers suit
+        audits.
+
+      - Both hide logic from app code: use them sparingly.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.procedures-triggers#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a database trigger?
+    back: >
+      Code that the database runs **automatically** when a table is changed
+      by an INSERT, UPDATE or DELETE, before or after the change.
+    deeper: >
+      It runs inside the same transaction, so if it fails the change is
+      undone too. Audit logs and keeping updated_at current are typical uses.
+    teach: dbms.sql.procedures-triggers#03
+
+  - id: dbms.sql.procedures-triggers#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are many teams cautious about putting business logic in triggers and procedures?
+    back: >
+      The logic is **hidden** from app code, harder to **test, version and
+      debug**, and ties the system to one database.
+    deeper: >
+      A developer may not know an UPDATE also fires a trigger that writes
+      elsewhere. Keeping logic in the app keeps it visible and reviewable.
+    teach: dbms.sql.procedures-triggers#05
+
+  - id: dbms.sql.procedures-triggers#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If an AFTER trigger fails, the original UPDATE that fired it still stays committed.
+    answer: false
+    explain: >
+      The trigger runs in the **same transaction** as the UPDATE. If it
+      fails, the whole transaction, including the UPDATE, is rolled back.
+    teach: dbms.sql.procedures-triggers#03
+
+  - id: dbms.sql.procedures-triggers#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want updated_at set to the current time on every update, whichever app makes it. What fits best?
+    options:
+      - "A BEFORE UPDATE trigger"
+      - "A view"
+      - "A DEFAULT on the column"
+      - "An index on updated_at"
+    answer: 0
+    explain: >
+      A BEFORE UPDATE trigger can set the value on every update. A DEFAULT
+      only applies when inserting a row without that column.
+    teach: dbms.sql.procedures-triggers#03

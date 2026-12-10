@@ -1,0 +1,182 @@
+concept: dbms.sql.null-semantics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 9.2 Comparison Functions and Operators (IS NULL, IS DISTINCT FROM)"
+  - "PostgreSQL documentation — 9.24 Subquery Expressions (NOT IN with NULLs)"
+  - "Date — SQL and Relational Theory, ch. 4 (No duplicates, no nulls)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.null-semantics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The query that found nobody
+    body: >
+      You want users who **haven't** set a phone number, so you write
+      `WHERE phone = NULL`. It returns **zero rows**, even though 4,000 users
+      have no phone.
+
+
+      No error, no warning, just a wrong answer. NULL in SQL doesn't behave
+      like an ordinary value, and it's behind some of the most common SQL
+      bugs and interview trick questions.
+
+  - id: dbms.sql.null-semantics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: NULL means "unknown"
+    body: >
+      **NULL** isn't zero or an empty string. It means **the value is
+      unknown or missing**.
+
+
+      So comparing with it gives an unknown answer too. Is an unknown phone
+      equal to NULL? Unknown. Is 5 > NULL? Unknown.
+
+
+      SQL therefore uses **three-valued logic**: a condition is **TRUE**,
+      **FALSE** or **UNKNOWN**.
+
+
+      **WHERE keeps only rows where the condition is TRUE**. UNKNOWN is
+      dropped, just like FALSE. That's why `phone = NULL` matched nothing:
+      it was UNKNOWN for every row.
+
+  - id: dbms.sql.null-semantics#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Handling NULL correctly
+    body: >
+      - Test with `IS NULL` and `IS NOT NULL`, never `= NULL`.
+
+      - `COALESCE(phone, 'none')` returns the first non-NULL value, handy for
+        defaults.
+
+      - **Arithmetic with NULL gives NULL**: price + NULL is NULL.
+
+      - **Aggregates skip NULLs**: `AVG(rating)` averages only known ratings;
+        `COUNT(rating)` counts non-NULL ones, but `COUNT(*)` counts all rows.
+
+      - **Logic:** TRUE OR UNKNOWN is TRUE; FALSE AND UNKNOWN is FALSE;
+        anything else with UNKNOWN stays UNKNOWN.
+
+  - id: dbms.sql.null-semantics#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The NOT IN trap
+    intro: >
+      Find customers who never placed an order: customers whose id is NOT IN
+      the list of customer_ids from orders. One order has a NULL customer_id.
+    steps:
+      - text: "The subquery returns customer_ids 1, 2 and NULL."
+        state: "list: 1, 2, NULL"
+      - text: "For customer 3, NOT IN means: 3 ≠ 1 AND 3 ≠ 2 AND 3 ≠ NULL."
+        state: "TRUE AND TRUE AND UNKNOWN"
+      - text: "TRUE AND UNKNOWN is UNKNOWN, so WHERE drops customer 3."
+        state: "customer 3 dropped ✗"
+      - text: "The same happens to every customer: the query returns nothing."
+        state: "0 rows, silently wrong"
+      - text: "Fix: use NOT EXISTS, or filter the NULLs out of the subquery."
+        state: "correct customers returned ✓"
+    takeaway: >
+      One NULL inside a NOT IN list makes the whole condition UNKNOWN.
+      NOT EXISTS doesn't have this problem.
+
+  - id: dbms.sql.null-semantics#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** offers `IS DISTINCT FROM`, a comparison that treats two
+        NULLs as equal and never returns UNKNOWN.
+
+      - **ORMs** translate a None or null filter into `IS NULL` for you, but
+        raw SQL won't.
+
+      - Declaring columns `NOT NULL` where a value must exist removes a whole
+        class of these bugs.
+
+      - **Oracle** treats an empty string as NULL; PostgreSQL and MySQL
+        don't.
+    tools: [postgresql, mysql]
+    see: [dbms.relational.constraints]
+
+  - id: dbms.sql.null-semantics#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - NULL means **unknown**; comparisons with it give **UNKNOWN**.
+
+      - WHERE keeps only **TRUE** rows.
+
+      - Use `IS NULL`, never `= NULL`.
+
+      - Aggregates skip NULLs; `COUNT(*)` doesn't.
+
+      - A NULL in a **NOT IN** list returns no rows; prefer NOT EXISTS.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.null-semantics#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is three-valued logic in SQL?
+    back: >
+      Conditions can be **TRUE, FALSE or UNKNOWN**. Any comparison with NULL
+      gives UNKNOWN, and WHERE keeps only rows where the condition is TRUE.
+    deeper: >
+      UNKNOWN combines predictably: TRUE OR UNKNOWN is TRUE, FALSE AND
+      UNKNOWN is FALSE, and NOT UNKNOWN is still UNKNOWN.
+    teach: dbms.sql.null-semantics#02
+
+  - id: dbms.sql.null-semantics#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does WHERE phone = NULL return no rows?
+    back: >
+      Comparing anything with NULL gives **UNKNOWN**, not TRUE, so WHERE
+      drops every row. Use `IS NULL` instead.
+    deeper: >
+      NULL means unknown, so "is this unknown value equal to unknown?" can
+      only be answered "unknown". IS NULL is a separate test that does
+      return TRUE or FALSE.
+    teach: dbms.sql.null-semantics#02
+
+  - id: dbms.sql.null-semantics#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: COUNT(*) and COUNT(rating) always return the same number.
+    answer: false
+    explain: >
+      COUNT(*) counts every row. COUNT(rating) counts only rows where rating
+      is not NULL, so it's smaller when some ratings are missing.
+    teach: dbms.sql.null-semantics#03
+
+  - id: dbms.sql.null-semantics#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: "WHERE id NOT IN (subquery) returns zero rows, though you expected many. What's the likely cause?"
+    options:
+      - "The subquery returned a NULL"
+      - "The id column has an index"
+      - "NOT IN only works on text"
+      - "The subquery returned too many rows"
+    answer: 0
+    explain: >
+      With a NULL in the list, every comparison chain becomes UNKNOWN and
+      every row is dropped. Use NOT EXISTS or filter out NULLs.
+    teach: dbms.sql.null-semantics#04

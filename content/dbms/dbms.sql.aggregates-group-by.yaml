@@ -1,0 +1,180 @@
+concept: dbms.sql.aggregates-group-by
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 2.7 Aggregate Functions; 7.2.3 The GROUP BY and HAVING Clauses"
+  - "MySQL 8.0 Reference Manual — MySQL Handling of GROUP BY (ONLY_FULL_GROUP_BY)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.aggregates-group-by#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: From 50,000 rows to one answer
+    body: >
+      Your manager doesn't want 50,000 order rows. They want **one number**:
+      total revenue this month. Then, "now show it **per city**."
+
+
+      Pulling every row into your app and adding them up in a loop is slow
+      and wasteful. SQL can summarise data where it lives, with **aggregate
+      functions** and **GROUP BY**. Dashboards, reports and "top 10" lists
+      are built on them.
+
+  - id: dbms.sql.aggregates-group-by#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Aggregate functions
+    body: >
+      An **aggregate function** turns many rows into **one value**:
+
+      - `COUNT(*)`: how many rows;
+
+      - `SUM(amount)`: the total;
+
+      - `AVG(amount)`: the mean;
+
+      - `MIN(amount)` and `MAX(amount)`: smallest and largest.
+
+
+      Without GROUP BY, the aggregate runs over **all rows** that pass the
+      WHERE filter, giving a single-row result: "SUM(amount) of orders this
+      month" is one number.
+
+
+      Aggregates **ignore NULLs**, except `COUNT(*)`, which counts rows.
+    see: [dbms.sql.null-semantics]
+
+  - id: dbms.sql.aggregates-group-by#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: GROUP BY makes buckets
+    body: >
+      `GROUP BY city` splits the rows into **groups**, one per distinct city,
+      and runs the aggregate **once per group**. The result has one row per
+      city: Pune with its total, Delhi with its total, and so on.
+
+
+      **The golden rule:** every column in SELECT must either be in GROUP BY
+      or be inside an aggregate. Asking for `customer_name` per city makes no
+      sense, since each city has many customers. Which one would it show?
+
+
+      You can group by several columns, such as city and month, for one row
+      per combination.
+
+  - id: dbms.sql.aggregates-group-by#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Revenue per city, step by step
+    intro: >
+      Six orders: Pune 100, Delhi 300, Pune 200, Delhi 100, Goa 50, Pune
+      300. Query: city, COUNT(*), SUM(amount), grouped by city.
+    steps:
+      - text: "GROUP BY city sorts the six rows into buckets."
+        state: "Pune: 3 · Delhi: 2 · Goa: 1"
+      - text: "COUNT(*) runs inside each bucket."
+        state: "3 · 2 · 1"
+      - text: "SUM(amount) runs inside each bucket."
+        state: "Pune 600 · Delhi 400 · Goa 50"
+      - text: "Each bucket becomes one output row."
+        state: "3 rows out, from 6 in"
+    takeaway: >
+      GROUP BY collapses each group to one row; aggregates summarise the rows
+      inside it.
+
+  - id: dbms.sql.aggregates-group-by#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Dashboards** in Grafana or Metabase are mostly GROUP BY queries:
+        signups per day, errors per service.
+
+      - **PostgreSQL** rejects a SELECT column that's neither grouped nor
+        aggregated.
+
+      - **MySQL** used to allow it and return an arbitrary value; since 5.7
+        the `ONLY_FULL_GROUP_BY` mode rejects it by default.
+
+      - `COUNT(DISTINCT user_id)` counts unique values, such as daily active
+        users.
+    tools: [postgresql, mysql, grafana]
+
+  - id: dbms.sql.aggregates-group-by#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Aggregates: **COUNT, SUM, AVG, MIN, MAX**, many rows to one value.
+
+      - **GROUP BY** makes one output row per group.
+
+      - Every SELECT column must be **grouped or aggregated**.
+
+      - Aggregates skip NULLs; `COUNT(*)` counts all rows.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.aggregates-group-by#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does GROUP BY do?
+    back: >
+      It splits rows into **groups by the given columns** and runs the
+      aggregate functions **once per group**, producing one output row per
+      group.
+    deeper: >
+      GROUP BY city over six orders in three cities gives three rows, each
+      with that city's COUNT and SUM. Without GROUP BY, an aggregate covers
+      all rows at once.
+    teach: dbms.sql.aggregates-group-by#03
+
+  - id: dbms.sql.aggregates-group-by#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must every non-aggregated SELECT column appear in GROUP BY?
+    back: >
+      Each group becomes **one row**. A column that varies inside the group,
+      like customer_name per city, has no single value to show.
+    deeper: >
+      Old MySQL picked an arbitrary value, which hid bugs. PostgreSQL, and
+      MySQL with ONLY_FULL_GROUP_BY, reject the query instead.
+    teach: dbms.sql.aggregates-group-by#03
+
+  - id: dbms.sql.aggregates-group-by#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: AVG(rating) counts missing (NULL) ratings as zero.
+    answer: false
+    explain: >
+      Aggregates **skip NULLs**, so AVG divides by the number of known
+      ratings only. Use COALESCE(rating, 0) if you really want zeros.
+    teach: dbms.sql.aggregates-group-by#02
+
+  - id: dbms.sql.aggregates-group-by#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Orders from 3 cities across 12 months. How many rows does GROUP BY city, month return, at most?
+    options:
+      - "3"
+      - "12"
+      - "15"
+      - "36"
+    answer: 3
+    explain: >
+      One row per distinct (city, month) combination: 3 × 12 = 36 at most.
+      Fewer if some city had no orders in some month.
+    teach: dbms.sql.aggregates-group-by#03

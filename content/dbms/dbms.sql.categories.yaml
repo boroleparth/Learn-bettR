@@ -1,0 +1,189 @@
+concept: dbms.sql.categories
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — Part II: The SQL Language; SQL Commands reference"
+  - "Oracle Database SQL Language Reference — Types of SQL Statements"
+  - "PostgreSQL documentation — 5.8 Privileges (GRANT, REVOKE)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.categories#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One language, four kinds of job
+    body: >
+      In one afternoon, a backend developer might create a new table, insert
+      a thousand rows, give the analytics team read-only access, and wrap a
+      money transfer so it either fully happens or doesn't.
+
+
+      All four are done in **SQL**, but they are very different jobs. SQL
+      commands are grouped into families by what they act on: the
+      **structure**, the **data**, the **permissions**, or the
+      **transaction**. Interviewers love asking which is which.
+
+  - id: dbms.sql.categories#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: DDL and DML
+    body: >
+      **DDL**, Data Definition Language, changes the **structure**: tables,
+      columns, indexes.
+
+      - `CREATE`, `ALTER`, `DROP`, `TRUNCATE`
+
+
+      **DML**, Data Manipulation Language, works with the **rows** inside
+      tables.
+
+      - `INSERT`, `UPDATE`, `DELETE`
+
+      - `SELECT` is often grouped here too; some books give it its own name,
+        **DQL** (Data Query Language).
+
+
+      Rule of thumb: DDL changes the shape of the box; DML changes what's in
+      it.
+
+  - id: dbms.sql.categories#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: DCL and TCL
+    body: >
+      **DCL**, Data Control Language, manages **who may do what**:
+
+      - `GRANT` gives a user or role a privilege, such as reading a table.
+
+      - `REVOKE` takes it away.
+
+
+      **TCL**, Transaction Control Language, groups statements into **all or
+      nothing** units:
+
+      - `BEGIN` starts a transaction;
+
+      - `COMMIT` makes its changes permanent;
+
+      - `ROLLBACK` undoes them;
+
+      - `SAVEPOINT` marks a point you can roll back to.
+    see: [dbms.transactions.transaction]
+
+  - id: dbms.sql.categories#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An afternoon of SQL, sorted
+    intro: >
+      Classify each thing the developer does into DDL, DML, DCL or TCL.
+    steps:
+      - text: "Create a new reviews table with CREATE TABLE."
+        state: "DDL · structure changed"
+      - text: "Load 1,000 reviews with INSERT, then fix typos with UPDATE."
+        state: "DML · rows changed"
+      - text: "Let the analytics role read the table with GRANT SELECT."
+        state: "DCL · permissions changed"
+      - text: "Wrap a refund (two UPDATEs) between BEGIN and COMMIT."
+        state: "TCL · both or neither"
+    takeaway: >
+      Ask what the command acts on: structure (DDL), rows (DML), permissions
+      (DCL) or the transaction itself (TCL).
+
+  - id: dbms.sql.categories#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Why the split matters at work
+    body: >
+      - **DDL** usually lives in **migration files**, reviewed like code and
+        run by tools such as Prisma Migrate or Django migrations.
+
+      - **DML** is what your app sends all day, mostly through an ORM.
+
+      - **DCL**: production apps connect as a user with only the privileges
+        they need, never as the superuser.
+
+      - **TCL**: in **PostgreSQL**, most DDL can run inside a transaction and
+        roll back. In **MySQL**, DDL causes an implicit commit, so a failed
+        migration can leave things half done.
+    tools: [postgresql, mysql, prisma, django]
+    see: [dbms.apps.migrations]
+
+  - id: dbms.sql.categories#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **DDL:** structure. CREATE, ALTER, DROP, TRUNCATE.
+
+      - **DML:** rows. INSERT, UPDATE, DELETE (and SELECT).
+
+      - **DCL:** permissions. GRANT, REVOKE.
+
+      - **TCL:** transactions. BEGIN, COMMIT, ROLLBACK, SAVEPOINT.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.categories#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between DDL and DML?
+    back: >
+      **DDL** defines and changes **structure** (CREATE, ALTER, DROP).
+      **DML** reads and changes the **rows** (INSERT, UPDATE, DELETE,
+      SELECT).
+    deeper: >
+      Adding a column to a table is DDL; filling that column for existing
+      rows is DML. Schema changes usually go through migrations; DML is what
+      the running app sends.
+    teach: dbms.sql.categories#02
+
+  - id: dbms.sql.categories#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do production apps connect with limited privileges instead of as a superuser?
+    back: >
+      So a bug or an injection attack can only do what the app needs.
+      **GRANT** gives just those privileges; it can't drop tables or read
+      other schemas.
+    deeper: >
+      This is the principle of least privilege. A read-only reporting user,
+      for example, can't change data even if its credentials leak.
+    teach: dbms.sql.categories#05
+
+  - id: dbms.sql.categories#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: TRUNCATE is a DML command, just like DELETE.
+    answer: false
+    explain: >
+      TRUNCATE is classed as **DDL**: it empties the table by resetting its
+      storage rather than deleting rows one by one. DELETE is DML.
+    teach: dbms.sql.categories#02
+    see: [dbms.sql.delete-truncate-drop]
+
+  - id: dbms.sql.categories#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which command belongs to DCL?
+    options:
+      - "ALTER TABLE"
+      - "ROLLBACK"
+      - "REVOKE"
+      - "UPDATE"
+    answer: 2
+    explain: >
+      REVOKE removes a privilege, so it's DCL. ALTER TABLE is DDL, ROLLBACK
+      is TCL and UPDATE is DML.
+    teach: dbms.sql.categories#03

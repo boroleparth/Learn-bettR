@@ -1,0 +1,175 @@
+concept: dbms.sql.select-basics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — SELECT; 7.6 LIMIT and OFFSET"
+  - "MySQL 8.0 Reference Manual — SELECT Statement"
+  - "Use The Index, Luke — Paging Through Results (keyset pagination)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.select-basics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "Show me the ten newest orders"
+    body: >
+      The product manager wants the 10 most recent orders over ₹1,000 from
+      Mumbai, with just the id, amount and date.
+
+
+      You don't tell the database **how** to find them: which file to open,
+      which loop to run. You describe **what** you want, and it works out the
+      how. That's what makes SQL **declarative**, and `SELECT` is where you'll
+      spend most of your SQL life.
+
+  - id: dbms.sql.select-basics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four basic clauses
+    body: >
+      - `SELECT` lists the **columns** you want back, such as id, amount and
+        created_at. `SELECT *` means all columns.
+
+      - `FROM` names the **table**.
+
+      - `WHERE` keeps only rows that match a **condition**: amount > 1000 AND
+        city = 'Mumbai'. Combine conditions with AND, OR, NOT; use `IN`,
+        `BETWEEN` and `LIKE` for lists, ranges and patterns.
+
+      - `ORDER BY` **sorts** the result, ascending by default or `DESC`.
+
+      - `LIMIT` keeps only the **first N** rows of the sorted result.
+
+  - id: dbms.sql.select-basics#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How the query narrows down
+    intro: >
+      The orders table has 50,000 rows. Ask for id, amount, created_at from
+      Mumbai orders over 1000, newest first, limit 10.
+    steps:
+      - text: "FROM picks the orders table."
+        state: "50,000 rows"
+      - text: "WHERE keeps rows with city = 'Mumbai' and amount > 1000."
+        state: "1,200 rows match"
+      - text: "ORDER BY created_at DESC sorts them newest first."
+        state: "1,200 rows, sorted"
+      - text: "LIMIT 10 keeps the top 10."
+        state: "10 rows"
+      - text: "SELECT returns only the three requested columns."
+        state: "10 rows × 3 columns"
+    takeaway: >
+      Each clause narrows the result. Notice that SELECT's column list is
+      applied near the end, not first, even though it's written first.
+    see: [dbms.sql.query-execution-order]
+
+  - id: dbms.sql.select-basics#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Habits that save you later
+    body: >
+      - **Avoid `SELECT *` in app code.** It fetches columns you don't need
+        and breaks when someone adds a column.
+
+      - **`LIMIT` without `ORDER BY` returns any N rows**, not the "first"
+        ones, because tables have no built-in order.
+
+      - **Paging with a big `OFFSET` is slow**: `OFFSET 100000` still reads
+        and throws away 100,000 rows. Fast APIs page by the last seen value
+        instead, such as created_at before the last one shown.
+
+      - **Text comparisons** may be case-sensitive, depending on the
+        database.
+
+  - id: dbms.sql.select-basics#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - You'll run SELECTs in `psql`, the MySQL client, or a GUI such as
+        DBeaver or pgAdmin while debugging.
+
+      - SQL Server writes `TOP 10` instead of `LIMIT 10`; the standard form
+        is `FETCH FIRST 10 ROWS ONLY`, which PostgreSQL also accepts.
+
+      - Most API list endpoints are a `SELECT` with WHERE filters, an ORDER
+        BY and a LIMIT for the page size.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.select-basics#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - SQL is **declarative**: say what you want, not how.
+
+      - `WHERE` filters rows; `ORDER BY` sorts; `LIMIT` caps the count.
+
+      - **No ORDER BY means no guaranteed order**, even with LIMIT.
+
+      - Big `OFFSET` pages are slow; page by the last seen value.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.select-basics#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does it mean that SQL is declarative?
+    back: >
+      You describe **what result you want**, and the database decides **how**
+      to get it: which indexes to use and in what order to do the work.
+    deeper: >
+      The same SELECT can run as a full scan today and an index lookup
+      tomorrow after you add an index, without changing the query. The
+      database's query planner makes that choice.
+    teach: dbms.sql.select-basics#01
+
+  - id: dbms.sql.select-basics#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is paging with a large OFFSET slow?
+    back: >
+      The database must still **read and discard** all the skipped rows.
+      OFFSET 100000 reads 100,000 rows just to throw them away.
+    deeper: >
+      Keyset pagination is faster: remember the last value shown, such as its
+      created_at, and ask for rows before it. With an index, the database
+      jumps straight there.
+    teach: dbms.sql.select-basics#04
+
+  - id: dbms.sql.select-basics#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: LIMIT 10 without ORDER BY returns the first 10 rows that were inserted.
+    answer: false
+    explain: >
+      Without ORDER BY there is no defined order, so you get any 10 rows. It
+      may look like insert order until the table changes.
+    teach: dbms.sql.select-basics#04
+
+  - id: dbms.sql.select-basics#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want the 5 most expensive products. Which clauses do you need?
+    options:
+      - "WHERE price > 5"
+      - "ORDER BY price DESC with LIMIT 5"
+      - "LIMIT 5 alone"
+      - "ORDER BY price with LIMIT 5"
+    answer: 1
+    explain: >
+      Sort highest first with DESC, then keep 5. Ascending order would give
+      the 5 cheapest; LIMIT alone gives any 5.
+    teach: dbms.sql.select-basics#03

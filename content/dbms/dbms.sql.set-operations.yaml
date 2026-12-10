@@ -1,0 +1,169 @@
+concept: dbms.sql.set-operations
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 7.4 Combining Queries (UNION, INTERSECT, EXCEPT)"
+  - "MySQL 8.0 Reference Manual — INTERSECT and EXCEPT (added in 8.0.31)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.set-operations#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two lists, one answer
+    body: >
+      Marketing has two lists of emails: newsletter subscribers and
+      customers. They ask three things: everyone on **either** list, people
+      on **both**, and subscribers who **never bought**.
+
+
+      A join matches columns side by side. These questions are different:
+      they stack whole **result sets** like Venn diagrams. SQL's **set
+      operations** answer them directly.
+
+  - id: dbms.sql.set-operations#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: UNION, INTERSECT, EXCEPT
+    body: >
+      Each combines the results of **two SELECTs**:
+
+      - **UNION**: rows in either result, with duplicates removed.
+
+      - **UNION ALL**: rows in either, **keeping** duplicates. Faster, since
+        there's no de-duplication.
+
+      - **INTERSECT**: rows in **both** results.
+
+      - **EXCEPT**: rows in the first but **not** the second. Oracle calls
+        it MINUS.
+
+
+      **Rules:** both SELECTs must return the **same number of columns**,
+      with **compatible types**, in the same order. Column names come from
+      the first SELECT.
+
+  - id: dbms.sql.set-operations#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The marketing questions answered
+    intro: >
+      Subscribers: a, b, c. Customers: b, c, d. Each is a SELECT of email.
+    steps:
+      - text: "Subscribers UNION customers."
+        state: "a, b, c, d"
+      - text: "Subscribers UNION ALL customers keeps the repeats."
+        state: "a, b, c, b, c, d"
+      - text: "Subscribers INTERSECT customers."
+        state: "b, c"
+      - text: "Subscribers EXCEPT customers: subscribers who never bought."
+        state: "a"
+    takeaway: >
+      UNION is the whole Venn diagram, INTERSECT the overlap, EXCEPT one
+      circle minus the other.
+
+  - id: dbms.sql.set-operations#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Prefer UNION ALL** when duplicates are impossible or fine: plain
+        UNION adds a sort or hash step to remove them.
+
+      - Combining similar tables, such as this year's and an archived
+        orders table, is a classic UNION ALL.
+
+      - **MySQL** only added INTERSECT and EXCEPT in 8.0.31 (2022); older
+        code uses joins or NOT EXISTS instead.
+
+      - Add ORDER BY once, at the end, to sort the combined result.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.set-operations#05
+    phase: learn
+    slot: compare
+    type: compare
+    front: UNION vs a JOIN
+    columns: [UNION, JOIN]
+    rows:
+      - [Combines, "Rows, stacked vertically", "Columns, side by side"]
+      - [Needs, "Same column count and types", "A matching condition"]
+      - [Typical use, "Two similar lists", "Related tables"]
+    takeaway: >
+      UNION makes the result taller; a join makes it wider.
+
+  - id: dbms.sql.set-operations#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **UNION** removes duplicates; **UNION ALL** keeps them and is faster.
+
+      - **INTERSECT**: in both. **EXCEPT**: in the first, not the second.
+
+      - Both SELECTs need the **same number of columns**, compatible types.
+
+      - UNION stacks rows; JOIN adds columns.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.set-operations#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between UNION and UNION ALL?
+    back: >
+      **UNION** combines two results and **removes duplicates**. **UNION
+      ALL** keeps every row, duplicates included, and is faster.
+    deeper: >
+      Removing duplicates needs a sort or hash over the whole result. If
+      duplicates can't happen, such as two date-split tables, UNION ALL skips
+      that work.
+    teach: dbms.sql.set-operations#02
+
+  - id: dbms.sql.set-operations#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is UNION ALL usually preferred over UNION?
+    back: >
+      It skips the **de-duplication step**, so it's faster and uses less
+      memory. Use plain UNION only when you actually need duplicates removed.
+    deeper: >
+      On millions of rows, de-duplication can be the most expensive part of
+      the query.
+    teach: dbms.sql.set-operations#04
+
+  - id: dbms.sql.set-operations#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The two SELECTs in a UNION can return different numbers of columns.
+    answer: false
+    explain: >
+      They must return the **same number of columns** with compatible types,
+      in the same order. Otherwise the database rejects the query.
+    teach: dbms.sql.set-operations#02
+
+  - id: dbms.sql.set-operations#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which operation finds subscribers who are NOT customers?
+    options:
+      - "Subscribers UNION customers"
+      - "Subscribers INTERSECT customers"
+      - "Subscribers EXCEPT customers"
+      - "Customers EXCEPT subscribers"
+    answer: 2
+    explain: >
+      EXCEPT keeps rows from the first result that aren't in the second.
+      Reversing the order would find customers who aren't subscribers.
+    teach: dbms.sql.set-operations#03

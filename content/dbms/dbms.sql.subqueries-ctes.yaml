@@ -1,0 +1,184 @@
+concept: dbms.sql.subqueries-ctes
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — 7.8 WITH Queries (Common Table Expressions); 9.24 Subquery Expressions"
+  - "PostgreSQL 12 release notes — CTE inlining (MATERIALIZED / NOT MATERIALIZED)"
+  - "MySQL 8.0 Reference Manual — WITH (Common Table Expressions), added in 8.0"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.subqueries-ctes#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A question inside a question
+    body: >
+      "Which products cost more than the average product?" You can't write
+      the average down in advance; it changes daily. You need to **ask one
+      question to answer another**.
+
+
+      SQL lets you put a query **inside** another query (a **subquery**), or
+      name a query up front and use it below (a **CTE**). They're how you
+      break a hard question into small, readable steps.
+
+  - id: dbms.sql.subqueries-ctes#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Subqueries
+    body: >
+      A **subquery** is a SELECT in brackets, used inside another statement.
+
+      - As a **single value**: price > (average price subquery).
+
+      - As a **list**: customer id IN (ids from this month's orders).
+
+      - As a **table** in FROM, which you then query further.
+
+
+      A **correlated subquery** refers to the outer row, such as "orders
+      where amount > the average for *this* customer". It conceptually runs
+      **once per outer row**, which can be slow on big tables, though
+      planners often rewrite it as a join.
+
+
+      `EXISTS` checks whether a subquery returns any row at all.
+
+  - id: dbms.sql.subqueries-ctes#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: CTEs with WITH
+    body: >
+      A **common table expression** names a subquery at the top of the
+      statement: `WITH monthly AS (…)`, then you use `monthly` like a
+      table below.
+
+
+      Why bother?
+
+      - **Readability:** steps read top to bottom, like paragraphs.
+
+      - **Reuse:** refer to the same CTE several times.
+
+      - **Recursion:** `WITH RECURSIVE` can walk hierarchies such as an org
+        chart or category tree, which plain subqueries can't.
+
+
+      A CTE exists only for that one statement; it isn't saved.
+    see: [dbms.sql.views]
+
+  - id: dbms.sql.subqueries-ctes#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Top customers, built in steps
+    intro: >
+      Goal: customers whose total spend this year is above the average
+      customer's total. Build it as two CTEs and a final SELECT.
+    steps:
+      - text: "CTE totals: group this year's orders by customer and SUM the amounts."
+        state: "totals: 2,000 customers"
+      - text: "CTE avg_total: take AVG of the totals."
+        state: "avg_total: 4,800"
+      - text: "Final SELECT: customers from totals whose total > avg_total."
+        state: "610 customers"
+      - text: "Each step can be run and checked on its own while debugging."
+        state: "readable, testable steps ✓"
+    takeaway: >
+      CTEs turn one tangled query into a short pipeline of named steps.
+
+  - id: dbms.sql.subqueries-ctes#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL 12+** usually inlines a CTE into the main query, so
+        it's as fast as a subquery. Before 12 it was always computed
+        separately, an "optimisation fence"; `MATERIALIZED` still forces
+        that.
+
+      - **MySQL** added CTEs in version 8.0.
+
+      - Analytics SQL, such as dbt models, is often written as chains of
+        CTEs.
+
+      - Recursive CTEs power comment threads and folder trees.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.subqueries-ctes#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **subquery** is a query inside another: a value, list or table.
+
+      - A **correlated** subquery uses the outer row; it can be slow.
+
+      - A **CTE** (`WITH`) names a step for readability and reuse.
+
+      - `WITH RECURSIVE` walks trees and hierarchies.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.subqueries-ctes#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a CTE?
+    back: >
+      A **common table expression**: a named subquery defined with `WITH` at
+      the start of a statement and used like a table below it, for that
+      statement only.
+    deeper: >
+      It mainly improves readability and lets you reuse a step. WITH
+      RECURSIVE adds the ability to walk hierarchies, like an employee's
+      chain of managers.
+    teach: dbms.sql.subqueries-ctes#03
+
+  - id: dbms.sql.subqueries-ctes#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a correlated subquery be slow?
+    back: >
+      It refers to the outer row, so conceptually it **runs once per outer
+      row**. On 1 million rows that's 1 million inner queries.
+    deeper: >
+      Planners often rewrite it as a join, but not always. If EXPLAIN shows
+      it running per row, rewrite it as a join or a grouped CTE.
+    teach: dbms.sql.subqueries-ctes#02
+
+  - id: dbms.sql.subqueries-ctes#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In PostgreSQL 12 and later, a CTE is always computed separately and can't be optimised with the main query.
+    answer: false
+    explain: >
+      Since version 12, PostgreSQL usually **inlines** simple CTEs into the
+      main query. Only before 12, or with MATERIALIZED, is it a separate
+      step.
+    teach: dbms.sql.subqueries-ctes#05
+
+  - id: dbms.sql.subqueries-ctes#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need every category under "Electronics", at any depth, from a table where each category stores its parent_id. What do you use?
+    options:
+      - "A single JOIN"
+      - "GROUP BY parent_id"
+      - "WITH RECURSIVE"
+      - "A correlated subquery"
+    answer: 2
+    explain: >
+      Unknown depth needs recursion: WITH RECURSIVE keeps following children
+      until none remain. One join only goes one level down.
+    teach: dbms.sql.subqueries-ctes#03

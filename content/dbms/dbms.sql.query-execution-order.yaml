@@ -1,0 +1,184 @@
+concept: dbms.sql.query-execution-order
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "PostgreSQL documentation — SELECT (Description: the steps of a SELECT)"
+  - "Microsoft SQL documentation — SELECT: Logical processing order of the SELECT statement"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.sql.query-execution-order#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why your alias "doesn't exist"
+    body: >
+      You write a query that computes `amount * 1.18 AS total`, then add
+      `WHERE total > 1000`. PostgreSQL replies: column "total" does not
+      exist. But it's right there in your SELECT!
+
+
+      SQL is **written** in one order and **evaluated** in another. Once you
+      know the logical order, this error, the WHERE vs HAVING rules and the
+      window-function rules all make sense at once.
+
+  - id: dbms.sql.query-execution-order#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The logical order
+    body: >
+      A SELECT is logically evaluated in this order:
+
+      1. **FROM** and **JOIN**: build the combined rows.
+
+      2. **WHERE**: filter rows.
+
+      3. **GROUP BY**: form groups.
+
+      4. **HAVING**: filter groups.
+
+      5. **SELECT**: compute output columns, aliases and window functions,
+         then DISTINCT.
+
+      6. **ORDER BY**: sort.
+
+      7. **LIMIT / OFFSET**: cut.
+
+
+      Each step only sees what earlier steps produced. WHERE runs before
+      SELECT, so it can't see SELECT's aliases.
+
+  - id: dbms.sql.query-execution-order#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One query, step by step
+    intro: >
+      Query: city and COUNT(*) AS n from orders joined to customers, where
+      paid, grouped by city, having n > 50, ordered by n desc, limit 3.
+    steps:
+      - text: "FROM / JOIN: orders matched with their customers."
+        state: "10,000 joined rows"
+      - text: "WHERE paid: unpaid rows removed."
+        state: "8,000 rows"
+      - text: "GROUP BY city, then HAVING COUNT(*) > 50."
+        state: "40 groups → 12 groups"
+      - text: "SELECT computes city and n for each group."
+        state: "12 rows, alias n exists now"
+      - text: "ORDER BY n DESC, then LIMIT 3."
+        state: "3 rows"
+    takeaway: >
+      ORDER BY comes after SELECT, so it **can** use the alias n. WHERE and
+      HAVING come before, so standard SQL says they can't.
+
+  - id: dbms.sql.query-execution-order#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What the order explains
+    body: >
+      - **Aliases** work in ORDER BY but not in WHERE. Repeat the
+        expression, or compute it in a subquery or CTE.
+
+      - **Aggregates** can't go in WHERE: groups don't exist yet.
+
+      - **Window functions** can't go in WHERE or HAVING: they're computed in
+        the SELECT step.
+
+      - **LIMIT** applies last, so it caps the final, sorted result.
+
+
+      This is the **logical** order. The planner may physically run things
+      differently, such as using an index to avoid sorting, but the result
+      is always as if it followed these steps.
+    see: [dbms.sql.where-vs-having, dbms.sql.window-functions]
+
+  - id: dbms.sql.query-execution-order#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PostgreSQL** follows the standard strictly: SELECT aliases are not
+        allowed in WHERE or HAVING.
+
+      - **MySQL** is more lenient and allows aliases in HAVING, so a query
+        can work in MySQL but fail in PostgreSQL.
+
+      - When debugging a wrong result, check each step's row count in order:
+        joins first, since a bad join multiplies rows early.
+    tools: [postgresql, mysql]
+
+  - id: dbms.sql.query-execution-order#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Logical order: **FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY
+        → LIMIT**.
+
+      - WHERE can't use SELECT aliases or aggregates.
+
+      - ORDER BY **can** use SELECT aliases.
+
+      - The planner may run it differently, but results match this order.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.sql.query-execution-order#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the logical order in which a SELECT is evaluated?
+    back: >
+      **FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.**
+    deeper: >
+      It differs from the written order, which starts with SELECT. Each step
+      only sees what earlier steps produced, which explains most "column
+      doesn't exist" errors.
+    teach: dbms.sql.query-execution-order#02
+
+  - id: dbms.sql.query-execution-order#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can ORDER BY use a SELECT alias when WHERE can't?
+    back: >
+      ORDER BY runs **after** SELECT, when the alias exists. WHERE runs
+      **before** SELECT, when it doesn't.
+    deeper: >
+      To filter on a computed value, repeat the expression in WHERE or wrap
+      the query in a CTE and filter on the alias outside.
+    teach: dbms.sql.query-execution-order#03
+
+  - id: dbms.sql.query-execution-order#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The database always physically runs a query in exactly the logical order.
+    answer: false
+    explain: >
+      The order is logical. The planner may reorder or skip work, such as
+      reading an index in sorted order instead of sorting, as long as the
+      result is the same.
+    teach: dbms.sql.query-execution-order#04
+
+  - id: dbms.sql.query-execution-order#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In PostgreSQL, which clause can refer to an alias defined in the SELECT list?
+    options:
+      - "WHERE"
+      - "GROUP BY's HAVING condition"
+      - "ORDER BY"
+      - "JOIN … ON"
+    answer: 2
+    explain: >
+      Only ORDER BY runs after SELECT. JOIN, WHERE and HAVING are all
+      evaluated earlier, so the alias doesn't exist for them.
+    teach: dbms.sql.query-execution-order#03
