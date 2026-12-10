@@ -1,0 +1,58 @@
+concept: oop.basics.this-self
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed."
+  - "Oracle — The Java Tutorials: Classes and Objects"
+  - "Python documentation — Tutorial §9 (Classes)"
+  - "MDN Web Docs — this"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.basics.this-self#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Referring to the current object
+    body: >
+      Inside a method, **this** (Java, C#, JavaScript) or **self** (Python)
+      means "the object this method was called on".
+
+      - In **Java**, it's implicit, but you write `this.name` when a parameter
+        has the same name as a field, typically in constructors.
+
+      - In **Python**, `self` is the explicit first parameter of every
+        instance method, and fields are always reached through it.
+
+      - In **JavaScript**, `this` depends on **how** a function is called,
+        not where it's written, a classic source of bugs.
+    tools: [java, python, javascript]
+    see: [web.frontend.js-this-prototypes]
+
+  # ───────────── RECALL ─────────────
+  - id: oop.basics.this-self#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do this and self refer to inside a method?
+    back: >
+      The **current object**: the one the method was called on.
+    deeper: >
+      When Asha's account calls deposit, this inside deposit is Asha's
+      account. It's how one shared method knows whose fields to read and
+      change.
+    teach: oop.basics.this-self#01
+
+  - id: oop.basics.this-self#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In Python, you can leave self out of an instance method's parameter list.
+    answer: false
+    explain: >
+      Python passes the object as the first argument, so instance methods
+      must declare it, by convention named self.
+    teach: oop.basics.this-self#01

@@ -1,0 +1,61 @@
+concept: oop.pillars.abstraction
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Liskov & Guttag — Program Development in Java: Abstraction, Specification, and Object-Oriented Design, ch. 1"
+  - "Ousterhout — A Philosophy of Software Design, 2nd ed., ch. 4 (Modules should be deep)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.pillars.abstraction#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Show what it does, hide how
+    body: >
+      **Abstraction** means giving users a simple model of **what** something
+      does while hiding **how** it does it. You call `charge(amount)` on a
+      payment object without knowing about card networks, retries or
+      currency conversion; you use a list without knowing how it grows.
+
+
+      Good abstractions shrink what each developer must keep in their head,
+      which is what lets large teams work on large codebases.
+
+
+      It's often confused with encapsulation. **Abstraction** is about
+      designing a simple outside view; **encapsulation** is about hiding and
+      protecting the inside.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.pillars.abstraction#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is abstraction in OOP?
+    back: >
+      Exposing **what** an object does through a simple interface while hiding
+      **how** it does it.
+    deeper: >
+      Callers depend only on the simple outside view, so they stay simple, and
+      the implementation can change or be swapped without them noticing.
+    teach: oop.pillars.abstraction#01
+
+  - id: oop.pillars.abstraction#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the best one-line difference between abstraction and encapsulation?
+    options:
+      - "They are two names for the same thing"
+      - "Abstraction designs a simple outside view; encapsulation hides and protects the inside"
+      - "Abstraction is about inheritance; encapsulation is about interfaces"
+      - "Encapsulation only exists in Java"
+    answer: 1
+    explain: >
+      They work together but answer different questions: what callers see
+      versus what callers are prevented from touching.
+    teach: oop.pillars.abstraction#01

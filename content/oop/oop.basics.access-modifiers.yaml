@@ -1,0 +1,68 @@
+concept: oop.basics.access-modifiers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed."
+  - "Oracle — The Java Tutorials: Classes and Objects"
+  - "Python documentation — Tutorial §9 (Classes)"
+  - "Oracle — The Java Tutorials: Controlling access to members of a class"
+  - "TypeScript Handbook — Classes: member visibility"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.basics.access-modifiers#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Who is allowed to see what
+    body: >
+      **Access modifiers** decide which code can use a field or method:
+
+      - **public**: any code.
+
+      - **private**: only code inside the same class.
+
+      - **protected**: the class and its subclasses (in Java, also classes in
+        the same package).
+
+      - Java's default, with no modifier, is **package-private**.
+
+
+      Python has no enforced privacy: a leading underscore, as in `_balance`,
+      is a convention meaning "internal, don't touch". TypeScript checks
+      `private` at compile time.
+
+
+      The point is **hiding internals**: what's private can be changed later
+      without breaking other code.
+    tools: [java, python, typescript]
+
+  # ───────────── RECALL ─────────────
+  - id: oop.basics.access-modifiers#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do private, protected and public mean?
+    back: >
+      **private**: only the class itself. **protected**: the class and its
+      subclasses. **public**: any code.
+    deeper: >
+      Start as private and open things up only when needed. Every public
+      member is a promise to other code, and promises are hard to change
+      later without breaking callers.
+    teach: oop.basics.access-modifiers#01
+
+  - id: oop.basics.access-modifiers#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: An account's balance should only change through its deposit and withdraw methods. Which modifier should the balance field have?
+    options: ["public", "private", "protected", "static"]
+    answer: 1
+    explain: >
+      private stops other classes changing the balance directly, so every
+      change goes through methods that enforce the rules.
+    teach: oop.basics.access-modifiers#01

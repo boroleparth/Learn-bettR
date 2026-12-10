@@ -1,0 +1,59 @@
+concept: oop.pillars.overloading-vs-overriding
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Oracle — The Java Tutorials: Defining methods (overloading) and Overriding and hiding methods"
+  - "Java Language Specification — §8.4.8 and §15.12.2"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.pillars.overloading-vs-overriding#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Same name, two very different ideas
+    body: >
+      - **Overloading**: several methods in one class share a name but take
+        **different parameters**, such as `print(int)` and `print(String)`.
+        The compiler picks one from the arguments, at **compile time**.
+
+      - **Overriding**: a subclass redefines a method it inherited, with the
+        **same signature**. Which version runs is decided at **runtime** from
+        the actual object. This is what powers polymorphism.
+
+
+      In Java, mark overrides with `@Override` so the compiler catches typos.
+      Python has no overloading: defining a method twice just replaces the
+      first one.
+    tools: [java, python]
+
+  # ───────────── RECALL ─────────────
+  - id: oop.pillars.overloading-vs-overriding#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between overloading and overriding?
+    back: >
+      **Overloading**: same name, different parameters, chosen at compile
+      time. **Overriding**: a subclass replaces an inherited method with the
+      same signature, chosen at runtime.
+    deeper: >
+      They're called compile-time and runtime polymorphism in interviews.
+      Overriding is the one that matters for design, because it lets
+      subclasses change behaviour behind a shared interface.
+    teach: oop.pillars.overloading-vs-overriding#01
+
+  - id: oop.pillars.overloading-vs-overriding#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A subclass defines a method with exactly the same name and parameters as one in its parent. What is this?
+    options: ["Overloading", "Overriding", "Encapsulation", "Hiding a field"]
+    answer: 1
+    explain: >
+      Same signature in a subclass is overriding. Overloading needs different
+      parameters and usually happens within one class.
+    teach: oop.pillars.overloading-vs-overriding#01

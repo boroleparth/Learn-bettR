@@ -1,0 +1,57 @@
+concept: oop.pillars.inheritance
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Oracle — The Java Tutorials: Inheritance"
+  - "Bloch — Effective Java, 3rd ed., Item 18 (Favor composition over inheritance)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.pillars.inheritance#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Building on an existing class
+    body: >
+      **Inheritance** lets a class (the **subclass**) build on another (the
+      **superclass**): it gets the parent's fields and methods, adds its own,
+      and can **override** methods to behave differently.
+
+
+      It models an **is-a** relationship: a SavingsAccount is an Account, so
+      it inherits deposit and withdraw and adds interest.
+
+
+      Used carelessly, it causes trouble: deep hierarchies are hard to follow,
+      and a change to a parent can break every child. So experienced
+      developers keep hierarchies shallow and often prefer **composition**.
+    see: [oop.relations.composition-over-inheritance]
+
+  # ───────────── RECALL ─────────────
+  - id: oop.pillars.inheritance#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is inheritance?
+    back: >
+      A subclass taking on a superclass's fields and methods, adding its own
+      and overriding some, to model an **is-a** relationship.
+    deeper: >
+      It enables reuse and polymorphism, but it couples the child tightly to
+      the parent's internals. That's why "is-a" should really hold before you
+      reach for it.
+    teach: oop.pillars.inheritance#01
+
+  - id: oop.pillars.inheritance#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Whenever two classes share some code, one should inherit from the other.
+    answer: false
+    explain: >
+      Use inheritance only for a true **is-a** relationship. To share code,
+      composition, where one object uses another, is usually safer.
+    teach: oop.pillars.inheritance#01

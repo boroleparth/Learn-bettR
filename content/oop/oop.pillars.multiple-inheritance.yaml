@@ -1,0 +1,66 @@
+concept: oop.pillars.multiple-inheritance
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Oracle — The Java Tutorials: Multiple inheritance of state, implementation, and type; Default methods"
+  - "Python documentation — The Python 2.3 Method Resolution Order (C3 linearization)"
+  - "Stroustrup — The C++ Programming Language, 4th ed., §21.3 (virtual base classes)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.pillars.multiple-inheritance#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two parents and the diamond problem
+    body: >
+      **Multiple inheritance** means a class inherits from more than one
+      parent. The classic trouble is the **diamond problem**: if both parents
+      provide the same method, which one does the child get?
+
+
+      Languages answer differently:
+
+      - **C++** allows it, with special rules for shared ancestors.
+
+      - **Python** allows it and resolves conflicts with a fixed lookup order,
+        the **method resolution order (MRO)**.
+
+      - **Java** and **C#** don't allow it for classes, but a class can
+        implement **many interfaces**. If two interfaces' default methods
+        clash, the class must choose explicitly.
+    tools: [cpp, python, java]
+
+  # ───────────── RECALL ─────────────
+  - id: oop.pillars.multiple-inheritance#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the diamond problem?
+    back: >
+      With multiple inheritance, two parents may provide the same method, so
+      it's ambiguous which one the child should inherit.
+    deeper: >
+      It's called a diamond because both parents often share one grandparent,
+      making a diamond shape in the class diagram. Each language that allows
+      multiple inheritance needs a rule to settle it.
+    teach: oop.pillars.multiple-inheritance#01
+
+  - id: oop.pillars.multiple-inheritance#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: How does Java let a class take on behaviour from more than one source?
+    options:
+      - "By extending several classes"
+      - "By implementing several interfaces"
+      - "It doesn't allow it in any form"
+      - "By using the static keyword"
+    answer: 1
+    explain: >
+      Java classes extend only one class but may implement many interfaces,
+      which avoids most of the diamond problem.
+    teach: oop.pillars.multiple-inheritance#01

@@ -1,0 +1,59 @@
+concept: oop.basics.class-object
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed."
+  - "Oracle — The Java Tutorials: Classes and Objects"
+  - "Python documentation — Tutorial §9 (Classes)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.basics.class-object#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Blueprint and the things built from it
+    body: >
+      A **class** is a blueprint: it describes what data something has and
+      what it can do. A `User` class might say every user has a name and an
+      email, and can change their password.
+
+
+      An **object** is one actual thing built from that blueprint, an
+      **instance**, with its own values: one user object for Asha, another
+      for Ben. Both follow the same class, but each holds its own data.
+
+
+      One class, many objects. In Java and C# you create an object with
+      `new`; in Python you call the class like a function.
+    tools: [java, python]
+
+  # ───────────── RECALL ─────────────
+  - id: oop.basics.class-object#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between a class and an object?
+    back: >
+      A **class** is the blueprint that defines data and behaviour. An
+      **object** is one instance created from it, holding its own values.
+    deeper: >
+      The class is written once in code; objects are created at runtime, as
+      many as needed. Changing one object's data doesn't affect the others,
+      because each has its own copy of the fields.
+    teach: oop.basics.class-object#01
+
+  - id: oop.basics.class-object#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A program defines a Car class and creates three cars from it. How many classes and objects are there?
+    options: ["3 classes, 3 objects", "1 class, 3 objects", "1 class, 1 object", "3 classes, 1 object"]
+    answer: 1
+    explain: >
+      The class is the single blueprint; each car created from it is a
+      separate object.
+    teach: oop.basics.class-object#01

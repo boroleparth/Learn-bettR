@@ -1,0 +1,243 @@
+concept: oop.pillars.interface-vs-abstract-class
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Oracle — The Java Tutorials: Interfaces; Abstract methods and classes; Default methods"
+  - "Bloch — Effective Java, 3rd ed., Item 20 (Prefer interfaces to abstract classes)"
+  - "Spring Framework documentation — Dependency injection"
+  - "TypeScript Handbook — Interfaces (type-only, erased at compile time)"
+  - "Python documentation — abc module; typing.Protocol (PEP 544)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.pillars.interface-vs-abstract-class#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One checkout, many payment providers
+    body: >
+      You're building checkout for an online shop. Today it takes Stripe;
+      next quarter the business wants Razorpay and PayPal too, and the
+      checkout code shouldn't need rewriting each time.
+
+
+      You need a way to say "anything that can charge and refund money" and
+      let each provider fill in the details. Object-oriented languages give
+      two tools for this, **interfaces** and **abstract classes**, and
+      choosing between them is both a real design decision and one of the
+      most common interview questions.
+
+  - id: oop.pillars.interface-vs-abstract-class#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Contract vs partial implementation
+    body: >
+      - An **interface** is a **contract**: it lists methods a class promises
+        to provide, without instance state. A class can implement **many**
+        interfaces.
+
+      - An **abstract class** is a **partly built class**: it can hold fields,
+        constructors and finished methods, alongside abstract methods that
+        subclasses must fill in. A class can extend only **one** (in Java and
+        C#).
+
+
+      Since Java 8, interfaces can include `default` methods with a body,
+      which blurs the line. But interfaces still can't hold instance fields:
+      shared **state** still needs an abstract class.
+    tools: [java]
+
+  - id: oop.pillars.interface-vs-abstract-class#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Designing the payment providers
+    intro: >
+      Checkout must support several payment providers now and more later.
+    steps:
+      - text: "Define an interface, PaymentGateway, with two methods: charge and refund."
+        state: "contract: charge, refund"
+      - text: "Write StripeGateway and RazorpayGateway, each implementing the interface its own way."
+        state: "2 implementations"
+      - text: "Checkout depends only on PaymentGateway. It never knows which provider it's talking to."
+        state: "checkout → interface only"
+      - text: "Both providers need the same retry and logging code, so put it in an abstract class, BaseGateway, that they extend."
+        state: "shared code in abstract base"
+      - text: "Adding PayPal is now one new class. Checkout doesn't change at all."
+        state: "new provider · checkout untouched"
+    takeaway: >
+      The interface defines what any provider must do; the abstract class
+      shares how they do common work. Real designs often use both.
+
+  - id: oop.pillars.interface-vs-abstract-class#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Which one to reach for
+    body: >
+      **Choose an interface** when:
+
+      - unrelated classes share a **capability**, like Java's `Comparable`
+        (can be sorted) or `Runnable` (can be run);
+
+      - a class needs **several** such roles;
+
+      - other code should **depend on** it, since interfaces are easy to swap
+        and to replace with test doubles.
+
+
+      **Choose an abstract class** when closely related classes share
+      **state and code**, and a common base genuinely describes what they
+      are.
+
+
+      A good default: depend on interfaces, and add an abstract base only when
+      real shared code appears.
+    see: [oop.solid.dip]
+
+  - id: oop.pillars.interface-vs-abstract-class#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: In real frameworks and languages
+    body: >
+      - **Java collections**: `List` is an interface; `ArrayList` and
+        `LinkedList` implement it, and `AbstractList` is an abstract base that
+        makes writing new lists easier.
+
+      - **Spring** injects dependencies by interface, so a service asks for a
+        `PaymentGateway` and gets whichever implementation is configured.
+
+      - **TypeScript** interfaces exist only at compile time and vanish from
+        the JavaScript output.
+
+      - **Python** has abstract base classes in the `abc` module, and
+        `Protocol` for interface-style typing.
+    tools: [java, spring, typescript, python]
+
+  - id: oop.pillars.interface-vs-abstract-class#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Interface vs abstract class
+    columns: [Interface, Abstract class]
+    rows:
+      - [Holds instance state, "No", "Yes"]
+      - [How many per class, "Many", "One (Java, C#)"]
+      - [Constructors, "No", "Yes"]
+      - [Best for, "A capability or contract", "Shared base code and state"]
+    takeaway: >
+      Interfaces say what a class can do; abstract classes share how related
+      classes do it.
+
+  - id: oop.pillars.interface-vs-abstract-class#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Interface**: a contract of methods, no instance state, implement
+        many.
+
+      - **Abstract class**: partly built class with state and code, extend
+        one.
+
+      - Use interfaces for **capabilities** and for what other code depends
+        on.
+
+      - Use an abstract class for **shared code and state** among related
+        classes.
+
+      - Java 8 **default methods** blur the line, but state still needs a
+        class.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.pillars.interface-vs-abstract-class#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between an interface and an abstract class?
+    back: >
+      An **interface** is a contract with no instance state, and a class can
+      implement many. An **abstract class** can hold state and finished code,
+      and a class can extend only one.
+    deeper: >
+      Think of an interface as what a class promises to do, and an abstract
+      class as a half-built parent that related classes finish off. Default
+      methods let interfaces share some code, but never fields.
+    teach: oop.pillars.interface-vs-abstract-class#02
+
+  - id: oop.pillars.interface-vs-abstract-class#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should code depend on an interface like PaymentGateway rather than on StripeGateway directly?
+    back: >
+      So the implementation can be **swapped** (a new provider, or a fake in
+      tests) without changing the code that uses it.
+    deeper: >
+      Code tied to one concrete class must change whenever that class is
+      replaced. Code tied to an interface keeps working with anything that
+      fulfils the contract, which is the idea behind dependency inversion.
+    teach: oop.pillars.interface-vs-abstract-class#03
+
+  - id: oop.pillars.interface-vs-abstract-class#10
+    phase: recall
+    slot: how
+    type: flashcard
+    front: Since Java 8, interfaces can have default methods. What can they still not have?
+    back: >
+      **Instance fields** (state). Shared state still requires an abstract or
+      ordinary class.
+    deeper: >
+      Default methods let a library add a method to an interface without
+      breaking every existing implementation. They can only build on the
+      interface's other methods, since there is no state to work with.
+    teach: oop.pillars.interface-vs-abstract-class#02
+
+  - id: oop.pillars.interface-vs-abstract-class#11
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: What happens to TypeScript interfaces when the code is compiled to JavaScript?
+    back: >
+      They **disappear**. TypeScript interfaces only exist for type checking
+      at compile time.
+    deeper: >
+      This means you can't check at runtime whether an object "implements" a
+      TypeScript interface. Runtime checks need classes, or explicit checks
+      for the fields you care about.
+    tools: [typescript]
+    teach: oop.pillars.interface-vs-abstract-class#05
+
+  - id: oop.pillars.interface-vs-abstract-class#12
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A Java class can extend two abstract classes at once.
+    answer: false
+    explain: >
+      Java allows extending only **one** class, abstract or not. A class can
+      implement any number of interfaces.
+    teach: oop.pillars.interface-vs-abstract-class#06
+
+  - id: oop.pillars.interface-vs-abstract-class#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: Users, products and invoices are unrelated classes, but all must be sortable. What fits best?
+    options:
+      - "An abstract class Sortable they all extend"
+      - "An interface they each implement, like Comparable"
+      - "Copy the sorting code into each class"
+      - "A static field in each class"
+    answer: 1
+    explain: >
+      A shared capability across unrelated classes is exactly what interfaces
+      are for. An abstract base would force a fake "is-a" relationship and use
+      up their single parent class.
+    teach: oop.pillars.interface-vs-abstract-class#04

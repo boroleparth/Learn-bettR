@@ -1,0 +1,58 @@
+concept: oop.pillars.encapsulation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed., Item 15 (Minimize the accessibility of classes and members) and Item 16"
+  - "Martin — Clean Code, ch. 6 (Objects and data structures)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.pillars.encapsulation#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Keep the data and its rules together
+    body: >
+      **Encapsulation** means bundling data with the methods that work on it,
+      and **hiding the data** so other code can only use those methods.
+
+
+      A bank account keeps its balance private and offers deposit and
+      withdraw. Withdraw refuses to go below zero, so that rule, an
+      **invariant**, can never be broken, because nothing else can touch the
+      balance directly.
+
+
+      The payoff: the inside can change freely, such as storing money in
+      cents instead of a decimal, without breaking any code that uses the
+      class, because callers only ever saw the methods.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.pillars.encapsulation#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is encapsulation?
+    back: >
+      Bundling data with the methods that use it, and **hiding the data** so
+      other code must go through those methods.
+    deeper: >
+      It protects rules like "balance never goes negative" and lets you change
+      the internals later without touching callers. Getters and setters for
+      every field defeat the purpose; expose meaningful operations instead.
+    teach: oop.pillars.encapsulation#01
+
+  - id: oop.pillars.encapsulation#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A BankAccount class has a public balance field, and some code sets it to a negative number. Which principle was ignored?
+    options: ["Polymorphism", "Encapsulation", "Inheritance", "Abstraction"]
+    answer: 1
+    explain: >
+      Exposing the field lets any code bypass the rules. Making it private and
+      changing it only through deposit and withdraw enforces them.
+    teach: oop.pillars.encapsulation#01

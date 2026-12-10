@@ -1,0 +1,62 @@
+concept: oop.pillars.polymorphism
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Oracle — The Java Tutorials: Polymorphism"
+  - "Fowler — Refactoring, 2nd ed., Replace Conditional with Polymorphism"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.pillars.polymorphism#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: One call, many behaviours
+    body: >
+      **Polymorphism** means code can work with many types through one shared
+      interface. A checkout calls `notify(customer)` on a notifier, and
+      whether that sends an email, an SMS or a push message depends on which
+      notifier object it was given.
+
+
+      At runtime the language picks the right method for the actual object,
+      called **dynamic dispatch**.
+
+
+      The practical win: instead of long if/else chains asking "what type is
+      this?", each type carries its own behaviour. Adding WhatsApp
+      notifications means adding one class, without touching the checkout.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.pillars.polymorphism#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is polymorphism?
+    back: >
+      Treating different types through one shared interface, with each type
+      supplying its own behaviour, chosen at runtime.
+    deeper: >
+      It replaces type-checking if/else chains: new behaviour is added as a
+      new class rather than another branch, which keeps existing, tested code
+      untouched.
+    teach: oop.pillars.polymorphism#01
+
+  - id: oop.pillars.polymorphism#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: A function has a growing if/else chain that checks each shape's type to compute its area. What's the polymorphic fix?
+    options:
+      - "Add more else-if branches"
+      - "Give each shape class its own area method and just call shape.area()"
+      - "Store every shape's area in a global table"
+      - "Convert all shapes to squares"
+    answer: 1
+    explain: >
+      Each class knows how to compute its own area, so the caller needs no
+      type checks, and new shapes don't require changing it.
+    teach: oop.pillars.polymorphism#01

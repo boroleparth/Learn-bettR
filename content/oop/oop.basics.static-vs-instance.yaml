@@ -1,0 +1,61 @@
+concept: oop.basics.static-vs-instance
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed."
+  - "Oracle — The Java Tutorials: Classes and Objects"
+  - "Python documentation — Tutorial §9 (Classes)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.basics.static-vs-instance#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Belonging to each object, or to the class
+    body: >
+      - **Instance members** belong to each object: every user has their own
+        name.
+
+      - **Static members** (class members) belong to the class itself and are
+        shared by all its objects: a constant, a count of users created, or a
+        helper like Java's `Math.max` that needs no object at all.
+
+
+      A static method has no "current object", so it can't read instance
+      fields directly.
+
+
+      Use static for constants and pure helper functions. Be wary of
+      **static state** that changes: it's effectively a global variable,
+      shared across threads and hard to reset in tests.
+    tools: [java, python]
+
+  # ───────────── RECALL ─────────────
+  - id: oop.basics.static-vs-instance#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between static and instance members?
+    back: >
+      **Instance** members belong to each object. **Static** members belong to
+      the class and are shared by every object, or used without any object.
+    deeper: >
+      Constants and stateless utilities fit well as static. Mutable static
+      fields behave like global variables: any code can change them, which
+      makes bugs and tests harder.
+    teach: oop.basics.static-vs-instance#01
+
+  - id: oop.basics.static-vs-instance#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A static method can read an object's instance fields directly, without being given an object.
+    answer: false
+    explain: >
+      A static method belongs to the class and has no current object, so it
+      can only reach instance fields through an object passed to it.
+    teach: oop.basics.static-vs-instance#01

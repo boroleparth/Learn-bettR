@@ -1,0 +1,62 @@
+concept: oop.basics.state-behaviour
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed."
+  - "Oracle — The Java Tutorials: Classes and Objects"
+  - "Python documentation — Tutorial §9 (Classes)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.basics.state-behaviour#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Fields hold state, methods act on it
+    body: >
+      An object combines two things:
+
+      - **State**: its data, stored in **fields** (also called attributes or
+        properties). A bank account's balance and owner.
+
+      - **Behaviour**: what it can do, defined by **methods**. Deposit,
+        withdraw, show balance.
+
+
+      Methods read and change the object's own state, so the rules about the
+      data live right next to the data: "a withdrawal can't take the balance
+      below zero" sits inside the withdraw method, not scattered across the
+      codebase.
+
+
+      Each object has its **own** copy of the fields; the methods are shared
+      by the class.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.basics.state-behaviour#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: In object-oriented code, what are state and behaviour?
+    back: >
+      **State** is the object's data, held in fields. **Behaviour** is what it
+      can do, defined by methods that work on that data.
+    deeper: >
+      Putting the two together means the rules for changing data sit in one
+      place. Code that wants to change a balance calls deposit or withdraw
+      instead of editing the number directly.
+    teach: oop.basics.state-behaviour#01
+
+  - id: oop.basics.state-behaviour#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: All objects of a class share a single copy of each instance field.
+    answer: false
+    explain: >
+      Each object has **its own** copy of instance fields. Only static fields
+      are shared by the whole class.
+    teach: oop.basics.state-behaviour#01

@@ -1,0 +1,65 @@
+concept: oop.basics.constructors
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bloch — Effective Java, 3rd ed."
+  - "Oracle — The Java Tutorials: Classes and Objects"
+  - "Python documentation — Tutorial §9 (Classes)"
+  - "Java SE API docs — java.lang.AutoCloseable (try-with-resources)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.basics.constructors#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Constructors and an object's life
+    body: >
+      A **constructor** runs once, when an object is created. Its job is to
+      put the object into a **valid starting state**: set required fields and
+      reject bad input, so an invalid object can never exist. In Python the
+      equivalent is the `__init__` method.
+
+
+      An object's life is short and simple: **created** by a constructor,
+      **used** through its methods, then **unreachable** once nothing refers to
+      it, when the garbage collector reclaims it.
+
+
+      Don't rely on the collector to release files or connections; close them
+      explicitly, with Java's try-with-resources or Python's `with`.
+    tools: [java, python]
+
+  # ───────────── RECALL ─────────────
+  - id: oop.basics.constructors#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a constructor for?
+    back: >
+      It runs when an object is created and puts it into a **valid starting
+      state**: setting required fields and rejecting bad input.
+    deeper: >
+      If the constructor guarantees validity, every other method can trust the
+      object's data. A user that must have an email should fail to be created
+      without one, rather than exist half-built.
+    teach: oop.basics.constructors#01
+
+  - id: oop.basics.constructors#03
+    phase: recall
+    slot: check
+    type: mcq
+    question: Why check inputs inside the constructor, for example that an order quantity is positive?
+    options:
+      - "It makes the object load faster"
+      - "So an object in an invalid state can never exist"
+      - "Because methods can't check inputs"
+      - "It's required by the compiler"
+    answer: 1
+    explain: >
+      Validating at creation means the rest of the code can rely on the
+      object always being valid, instead of re-checking everywhere.
+    teach: oop.basics.constructors#01
