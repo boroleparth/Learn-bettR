@@ -213,6 +213,8 @@ class WorkflowTests(unittest.TestCase):
 
     def test_gives_up_after_max_repairs_and_keeps_attempt(self):
         repo = temp_repo()
+        # The real os.sync.mutex pack is copied in; this test needs it absent.
+        repo.pack_path("os.sync.mutex").unlink(missing_ok=True)
         syl = Syllabus(repo.syllabus_dir)
         with mock.patch.object(llm, "complete", return_value=("not: [valid", {})):
             ok = workflow.draft(repo, syl, {"name": "fake", "model": "fake-1"}, "os.sync.mutex",

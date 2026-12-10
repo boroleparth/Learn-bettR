@@ -4,7 +4,7 @@
 >
 > **Keep it current:** at the end of each session, update §6 (Progress) and §7 (Next steps), add any new decisions to §2, then commit it with the rest of the work.
 >
-> Last updated: 2026-12-10, after the web packs were completed.
+> Last updated: 2026-12-10, after the OS packs were completed.
 
 ---
 
@@ -197,7 +197,7 @@ cards:
 
 **Syllabus v0.5:** 541 concepts in 12 domains. 50 are brief and 491 full; 499 appear in the main feed. Tiers: 201 core · 249 important · 91 good. The tool registry has 101 tools.
 
-**Packs drafted: 406 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
+**Packs drafted: 451 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
 
 | Domain | Concepts | Drafted | Notes |
 |---|---|---|---|
@@ -206,7 +206,7 @@ cards:
 | dsa | 68 | **68** ✅ | |
 | net (networks) | 44 | **44** ✅ | |
 | ai (AI for engineers) | 36 | **36** ✅ | ML 6, LLM 9, apps 7, agents 14 |
-| os | 46 | 1 | only the example pack `os.sync.semaphore` |
+| os | 46 | **46** ✅ | basics 3, process 8, threads 7, sync 11, deadlock 4, memory 6, storage 4, virtualization 3 |
 | dbms | 52 | **52** ✅ | basics 2, relational 6, sql 13, normalisation 3, transactions 9, indexing 8, apps 4, nosql 7 |
 | web | 70 | **70** ✅ | foundations 4, frontend 14, frameworks 10, backend 9, apis 11, auth 9, security 8, performance 5 |
 | eng (tools and practices) | 74 | **74** ✅ | git 11, linux 11, containers 8, cicd 7, testing 10, cloud 10, observability 8, process 9 |
@@ -214,7 +214,7 @@ cards:
 | apti (aptitude tab) | 24 | 0 | |
 | interview (interview tab) | 18 | 0 | |
 
-**Latest preview build:** 406 packs, 3,648 cards (`python3 -m pipeline build --include-drafts`).
+**Latest preview build:** 451 packs, 4,138 cards (`python3 -m pipeline build --include-drafts`).
 
 **Design artifact:** a design canvas of the card designs (Learn row and Review row) at https://claude.ai/artifact/LtxcMcijkWwaRn5LJ6Sdt1 (slug `a11ed661-c023-43fe-89eb-7aa4f650c536`).
 
@@ -242,7 +242,7 @@ Next:
 
 ### 7.3 Then continue other domains
 
-- **Default:** curriculum order (see `python3 -m pipeline status`). All of eng, dbms and web are done. Packs are being drafted in a project thread in job-value order: `os` next, then `sd`, `apti`, `interview`. Each finished topic is pushed to the work branch (owner OK'd, 2026-12-10).
+- **Default:** curriculum order (see `python3 -m pipeline status`). All of eng, dbms, web and os are done. Packs are being drafted in a project thread in job-value order: `sd` next, then `apti`, `interview`. Each finished topic is pushed to the work branch (owner OK'd, 2026-12-10).
 - **Ask the owner** which domain to do next if it isn't obvious. Suggested order for job value: `eng` (Git first), `web`, `dbms`, `os`, `sd`, then the `interview` and `apti` tabs.
 - **OS scope (decided 2026-12-10):** keep all 46 OS concepts as full packs; no further trimming.
 
@@ -265,5 +265,5 @@ Next:
    - **v0.3:** hardware topics removed.
    - **v0.4:** company-grade tuning and brief/full depth.
    - **v0.5:** agentic AI topic and two LLM concepts added.
-5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete) → eng.git (complete) → dbms (complete) → rest of eng (complete, 2026-12-10) → web (complete, 2026-12-10). The PWA step 2a was built in between.
+5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete) → eng.git (complete) → dbms (complete) → rest of eng (complete, 2026-12-10) → web (complete, 2026-12-10) → os (complete, 2026-12-10). The PWA step 2a was built in between.
 6. The DBMS packs (51 new) were drafted in a project thread on branch `claude/project-thread-3me392`; merge it into the work branch when the owner OKs it.
