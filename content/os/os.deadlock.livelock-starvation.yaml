@@ -1,0 +1,191 @@
+concept: os.deadlock.livelock-starvation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §5.3, §8.2"
+  - "Goetz et al. — Java Concurrency in Practice, §10.3"
+  - "RFC 1661 / Ethernet CSMA/CD — randomised exponential backoff"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.deadlock.livelock-starvation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The hallway dance
+    body: >
+      You meet someone in a narrow hallway. You step left; they step left. You
+      both step right. Again and again. Neither of you is stuck, you're both
+      moving, yet nobody gets past.
+
+
+      That's **livelock**: activity without progress. Its cousin
+      **starvation** is different again: one person keeps getting cut off
+      while everyone else gets through fine.
+    tools: [java]
+    see: [os.deadlock.deadlock]
+
+  - id: os.deadlock.livelock-starvation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Livelock
+    body: >
+      In **livelock**, threads keep **changing state in response to each
+      other** but none makes progress.
+
+
+      A common cause: overly polite deadlock avoidance. Two threads each grab
+      a lock, fail to get the second, release, and retry, in perfect lockstep.
+
+
+      Unlike deadlock, livelocked threads **burn CPU**. The fix is usually
+      **randomised backoff**: wait a random, growing delay before retrying, so
+      the threads fall out of step.
+    tools: [java]
+
+  - id: os.deadlock.livelock-starvation#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Starvation
+    body: >
+      **Starvation** happens when a thread **waits indefinitely** while others
+      keep progressing.
+
+
+      Causes:
+
+
+      - **strict priority scheduling**, where high-priority work never stops;
+
+      - **unfair locks** that let newcomers barge ahead;
+
+      - **reader-preferring** read-write locks starving writers.
+
+
+      Fixes: **ageing** (raise priority the longer you wait), **fair locks**
+      (first come, first served), and bounded waiting.
+    tools: [java, linux]
+    see: [os.process.scheduling]
+
+  - id: os.deadlock.livelock-starvation#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Livelock and the backoff fix
+    intro: >
+      Two threads each need locks X and Y. Each takes one, tries the other with tryLock, and releases on failure.
+    steps:
+      - text: "A takes X, B takes Y; each fails to get the other."
+        state: "both release"
+      - text: "Both retry at the same instant and repeat the same moves."
+        state: "livelock: busy, no progress ✗"
+      - text: "Add a random delay before each retry."
+        state: "A waits 3 ms, B 11 ms"
+      - text: "A gets both locks before B retries, finishes, then B succeeds."
+        state: "progress ✓"
+    takeaway: >
+      Randomness breaks the symmetry that keeps livelocked threads in step.
+    tools: [java]
+
+  - id: os.deadlock.livelock-starvation#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Ethernet and Wi-Fi** use random exponential backoff after
+        collisions, avoiding network livelock.
+
+      - **Retry storms**: clients retrying failed requests in sync can
+        livelock a service; add **jitter**.
+
+      - **Java ReentrantLock(true)** is a fair lock that prevents barging.
+
+      - **Kubernetes priority classes** can starve low-priority pods of
+        resources.
+    tools: [java, kubernetes, aws]
+
+  - id: os.deadlock.livelock-starvation#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Deadlock vs livelock vs starvation
+    columns: [Deadlock, Livelock, Starvation]
+    rows:
+      - [Threads are, Blocked, Busy, Some waiting]
+      - [CPU use, Near zero, High, Normal]
+      - ["Anyone progressing?", "No", "No", Others yes]
+      - [Typical fix, Lock ordering, Random backoff, Fairness or ageing]
+    takeaway: >
+      Stuck, spinning, or left behind: three different liveness failures.
+
+  - id: os.deadlock.livelock-starvation#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Livelock**: busy reacting, no progress; fix with **random backoff**.
+
+      - **Starvation**: one waits forever while others proceed; fix with
+        **fairness or ageing**.
+
+      - Deadlock: blocked, no CPU.
+
+  # ───────────── RECALL ─────────────
+  - id: os.deadlock.livelock-starvation#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is livelock?
+    back: >
+      Threads keep **actively responding** to each other but **none makes
+      progress**, like two people side-stepping in a hallway.
+    deeper: >
+      Livelocked threads use CPU, unlike deadlocked ones. It often comes from
+      symmetric retry logic and is fixed with randomised backoff.
+    teach: os.deadlock.livelock-starvation#02
+
+  - id: os.deadlock.livelock-starvation#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does adding jitter to retries help?
+    back: >
+      Random delays **desynchronise** competing clients or threads, so they
+      stop colliding in lockstep and one can succeed.
+    deeper: >
+      Exponential backoff with jitter is standard in network protocols,
+      cloud SDKs and distributed systems.
+    teach: os.deadlock.livelock-starvation#04
+
+  - id: os.deadlock.livelock-starvation#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A starving thread means the whole system has stopped making progress.
+    answer: false
+    explain: >
+      Other threads keep progressing; only the starved one is left waiting.
+    teach: os.deadlock.livelock-starvation#06
+
+  - id: os.deadlock.livelock-starvation#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Low-priority jobs never run on a busy priority scheduler. What fixes this?
+    options:
+      - "Ageing"
+      - "Lock ordering"
+      - "More locks"
+      - "Disabling interrupts"
+    answer: 0
+    explain: >
+      Ageing raises a job's priority the longer it waits, so it eventually
+      runs.
+    teach: os.deadlock.livelock-starvation#03

@@ -1,0 +1,182 @@
+concept: os.deadlock.handling
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §8.4–8.8"
+  - "Dijkstra — The Banker's Algorithm (EWD 108)"
+  - "PostgreSQL Documentation — deadlock_timeout"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.deadlock.handling#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Four ways to deal with gridlock
+    body: >
+      A city can handle traffic gridlock four ways: design roads so gridlock
+      can't happen; control entry so it never builds up; let it happen and
+      send tow trucks; or ignore it and hope it clears.
+
+
+      Operating systems and databases choose among the same four strategies
+      for deadlock: **prevention**, **avoidance**, **detection and recovery**,
+      or **ignoring** it. Each makes a different trade-off.
+    tools: [postgresql]
+    see: [os.deadlock.coffman-conditions]
+
+  - id: os.deadlock.handling#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Prevention and avoidance
+    body: >
+      - **Prevention**: design so one Coffman condition can **never** hold,
+        such as lock ordering or acquiring all resources at once. Simple and
+        static.
+
+      - **Avoidance**: before granting each request, check whether the system
+        stays in a **safe state**, one where every thread can still finish.
+        The **Banker's algorithm** does this, but it needs each thread's
+        **maximum** resource needs in advance, so general-purpose OSes rarely
+        use it.
+    tools: [linux]
+
+  - id: os.deadlock.handling#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Detection, recovery, and ignoring
+    body: >
+      - **Detection**: periodically build a **wait-for graph** (who waits for
+        whom) and look for **cycles**.
+
+      - **Recovery**: break the cycle by **aborting** a victim or
+        **preempting** its resources, then let it retry.
+
+      - **Ignore it** (the "ostrich algorithm"): Linux and Windows don't
+        detect deadlocks between user threads. They're rare, and fixing them
+        is the programmer's job.
+    tools: [postgresql, linux, windows]
+
+  - id: os.deadlock.handling#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: PostgreSQL detects a deadlock
+    intro: >
+      Two transactions update rows in opposite orders and block each other.
+    steps:
+      - text: "Each waits for a row lock held by the other."
+        state: "both blocked"
+      - text: "After deadlock_timeout (1 s by default), Postgres builds the wait-for graph."
+        state: "checking"
+      - text: "It finds a cycle and picks one transaction as the victim."
+        state: "cycle found"
+      - text: "The victim gets a 'deadlock detected' error; the other proceeds."
+        state: "recovered ✓"
+    takeaway: >
+      Databases detect and recover; applications must be ready to retry.
+    tools: [postgresql]
+
+  - id: os.deadlock.handling#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Application code**: prevention via lock ordering, plus timeouts.
+
+      - **Databases** (Postgres, MySQL InnoDB, SQL Server) detect and abort a
+        victim.
+
+      - **JVM**: ThreadMXBean can detect deadlocked threads for monitoring.
+
+      - **Operating systems** mostly ignore user-level deadlocks.
+
+      - **Retry logic** with backoff is the standard companion to detection.
+    tools: [postgresql, mysql, java, jvm]
+
+  - id: os.deadlock.handling#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Deadlock strategies
+    columns: [How, Cost]
+    rows:
+      - [Prevention, Break a condition by design, Restricts how code is written]
+      - [Avoidance, Check safe state per request, Needs max needs upfront]
+      - [Detection and recovery, Find cycles and abort, Lost work and retries]
+      - [Ignore, Do nothing, Rare hangs]
+    takeaway: >
+      Apps prevent, databases detect, operating systems mostly ignore.
+
+  - id: os.deadlock.handling#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Prevention**: break a Coffman condition.
+
+      - **Avoidance**: stay in a **safe state** (Banker's algorithm).
+
+      - **Detection**: cycles in the **wait-for graph**; recover by aborting.
+
+      - **Ignore**: what most OSes do for user threads.
+
+  # ───────────── RECALL ─────────────
+  - id: os.deadlock.handling#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the Banker's algorithm do?
+    back: >
+      It grants a resource request **only if the system stays in a safe
+      state**, where all threads can still finish in some order.
+    deeper: >
+      It's deadlock avoidance. It needs each thread's maximum resource needs
+      upfront, which is why general-purpose OSes rarely use it.
+    teach: os.deadlock.handling#02
+
+  - id: os.deadlock.handling#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do databases use detection rather than prevention?
+    back: >
+      Transactions touch rows in **unpredictable orders**, so imposing a
+      global order is impractical; aborting a victim is simpler.
+    deeper: >
+      Transactions are already designed to roll back, so aborting one is safe.
+      Applications retry the failed transaction.
+    teach: os.deadlock.handling#03
+
+  - id: os.deadlock.handling#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Linux automatically detects and breaks deadlocks between threads in your program.
+    answer: false
+    explain: >
+      General-purpose OSes ignore user-level deadlocks; preventing them is up
+      to the programmer.
+    teach: os.deadlock.handling#03
+
+  - id: os.deadlock.handling#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Deadlock detection looks for which structure?
+    options:
+      - "A tree in the process list"
+      - "A cycle in the wait-for graph"
+      - "A full ready queue"
+      - "A page fault"
+    answer: 1
+    explain: >
+      A cycle of threads each waiting on the next means deadlock.
+    teach: os.deadlock.handling#03

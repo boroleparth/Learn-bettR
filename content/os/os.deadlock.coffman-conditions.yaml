@@ -1,0 +1,190 @@
+concept: os.deadlock.coffman-conditions
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Coffman, Elphick, Shoshani — System Deadlocks (ACM Computing Surveys, 1971)"
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., §8.3"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 32"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.deadlock.coffman-conditions#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Four ingredients, all required
+    body: >
+      A fire needs heat, fuel and oxygen. Take away any one and it goes out.
+      Firefighters don't fight "fire"; they remove an ingredient.
+
+
+      Deadlock works the same way. In 1971, Coffman and colleagues showed a
+      deadlock can only happen if **four conditions hold at once**. Every
+      prevention technique works by **breaking one of them**. Interviewers
+      often ask you to name all four.
+    tools: [java]
+    see: [os.deadlock.deadlock]
+
+  - id: os.deadlock.coffman-conditions#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four conditions
+    body: >
+      - **Mutual exclusion**: a resource can be held by only one thread at a
+        time.
+
+      - **Hold and wait**: a thread holds at least one resource while waiting
+        for another.
+
+      - **No preemption**: a resource can't be forcibly taken; the holder
+        must release it.
+
+      - **Circular wait**: a cycle of threads, each waiting for a resource
+        held by the next.
+
+
+      All four must be true simultaneously for a deadlock.
+    tools: [java]
+
+  - id: os.deadlock.coffman-conditions#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Breaking each one
+    body: >
+      - **Mutual exclusion**: make resources shareable, such as read-only
+        data or lock-free structures. Often impossible.
+
+      - **Hold and wait**: acquire **all** needed resources at once, or
+        release everything before asking for more.
+
+      - **No preemption**: use **tryLock with a timeout**; if it fails,
+        release what you hold and retry.
+
+      - **Circular wait**: impose a **global ordering** on resources. The
+        most practical fix.
+    tools: [java]
+    see: [os.deadlock.handling]
+
+  - id: os.deadlock.coffman-conditions#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Checking the dining philosophers
+    intro: >
+      Five philosophers sit around a table with one fork between each pair. Each picks up the left fork, then the right.
+    steps:
+      - text: "Mutual exclusion: a fork can be held by one philosopher."
+        state: "✓ holds"
+      - text: "Hold and wait: each holds the left fork while waiting for the right."
+        state: "✓ holds"
+      - text: "No preemption: nobody snatches a fork from a neighbour."
+        state: "✓ holds"
+      - text: "Circular wait: all five grab left forks at once; each waits on the next."
+        state: "deadlock ✗"
+    takeaway: >
+      Fix: one philosopher picks up right first, breaking circular wait.
+    tools: [java]
+
+  - id: os.deadlock.coffman-conditions#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Lock ordering** (breaking circular wait) is the standard rule in
+        codebases with multiple locks.
+
+      - **tryLock with timeout** in Java breaks no-preemption.
+
+      - **Databases** effectively preempt: they abort one transaction to free
+        its locks.
+
+      - **Single-lock designs** and actor models (one owner per piece of
+        state) avoid hold-and-wait.
+    tools: [java, postgresql]
+
+  - id: os.deadlock.coffman-conditions#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Condition vs how to break it
+    columns: [Meaning, Break it by]
+    rows:
+      - [Mutual exclusion, One holder at a time, Shareable or lock-free data]
+      - [Hold and wait, Hold one and wait for more, Request all at once]
+      - [No preemption, Can't take resources away, Timeouts; release and retry]
+      - [Circular wait, Cycle of waiters, Global resource ordering]
+    takeaway: >
+      Remove any one condition and deadlock becomes impossible.
+
+  - id: os.deadlock.coffman-conditions#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Four Coffman conditions: **mutual exclusion, hold and wait, no
+        preemption, circular wait**.
+
+      - **All four** needed for deadlock.
+
+      - Break any one to prevent it.
+
+      - Most practical: break **circular wait** with lock ordering.
+
+  # ───────────── RECALL ─────────────
+  - id: os.deadlock.coffman-conditions#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the four necessary conditions for deadlock?
+    back: >
+      **Mutual exclusion**, **hold and wait**, **no preemption** and
+      **circular wait**.
+    deeper: >
+      These are the Coffman conditions (1971). Deadlock can occur only when
+      all four hold at the same time.
+    teach: os.deadlock.coffman-conditions#02
+
+  - id: os.deadlock.coffman-conditions#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is breaking circular wait the most common prevention strategy?
+    back: >
+      Lock **ordering** is cheap and easy to apply, while removing mutual
+      exclusion or allowing preemption is often impossible or complex.
+    deeper: >
+      Pick a global order, such as by ID, and always acquire locks in that
+      order. Cycles can then never form.
+    teach: os.deadlock.coffman-conditions#03
+
+  - id: os.deadlock.coffman-conditions#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If three of the four Coffman conditions hold, deadlock is possible.
+    answer: false
+    explain: >
+      All four are necessary. Without any one, a deadlock cannot form.
+    teach: os.deadlock.coffman-conditions#02
+
+  - id: os.deadlock.coffman-conditions#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A thread uses tryLock with a timeout and releases its locks on failure. Which condition does this break?
+    options:
+      - "Mutual exclusion"
+      - "Circular wait"
+      - "No preemption"
+      - "Bounded waiting"
+    answer: 2
+    explain: >
+      It gives up held resources voluntarily, acting like preemption.
+    teach: os.deadlock.coffman-conditions#03

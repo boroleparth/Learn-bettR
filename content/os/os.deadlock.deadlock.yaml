@@ -1,0 +1,174 @@
+concept: os.deadlock.deadlock
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Galvin, Gagne — Operating System Concepts, 10th ed., ch. 8"
+  - "Arpaci-Dusseau — Operating Systems: Three Easy Pieces, ch. 32"
+  - "PostgreSQL Documentation — Explicit Locking: Deadlocks"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: os.deadlock.deadlock#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two cars on a narrow bridge
+    body: >
+      Two cars meet in the middle of a one-lane bridge. Each driver waits for
+      the other to reverse. Neither does. They could sit there forever.
+
+
+      Programs do this too. Thread A holds lock 1 and wants lock 2; thread B
+      holds lock 2 and wants lock 1. Both wait politely, forever. No crash, no
+      error, no CPU use: the app just **stops**. That's a **deadlock**.
+    tools: [java]
+    see: [os.sync.mutex]
+
+  - id: os.deadlock.deadlock#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a deadlock is
+    body: >
+      A **deadlock** is a set of threads or processes where **each is waiting
+      for a resource held by another in the set**, so none can ever proceed.
+
+
+      Resources can be locks, database rows, file handles, connections or
+      memory. The waiting forms a **cycle**: A waits for B, B waits for A
+      (or A → B → C → A).
+
+
+      Unlike a crash, nothing reports it; the symptom is threads that hang
+      with zero CPU.
+    tools: [java, postgresql]
+
+  - id: os.deadlock.deadlock#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The usual cause and fix
+    body: >
+      Most real deadlocks come from **acquiring multiple locks in different
+      orders** in different code paths.
+
+
+      The standard fix: **global lock ordering**. Decide an order, such as by
+      account ID, and always acquire in that order. A cycle becomes
+      impossible.
+
+
+      Other defences: hold **one lock at a time** where possible, use
+      **timeouts** (tryLock) and back off, and keep critical sections small.
+    tools: [java]
+    see: [os.deadlock.handling]
+
+  - id: os.deadlock.deadlock#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two transfers, opposite directions
+    intro: >
+      Transfer 1 moves money from Alice to Bob; transfer 2 from Bob to Alice. Each locks the source account, then the destination.
+    steps:
+      - text: "Transfer 1 locks Alice's account."
+        state: "T1 holds Alice"
+      - text: "Transfer 2 locks Bob's account."
+        state: "T2 holds Bob"
+      - text: "T1 tries to lock Bob; T2 tries to lock Alice. Both wait."
+        state: "cycle: deadlock ✗"
+      - text: "Fix: always lock the lower account ID first; both start with Alice."
+        state: "one waits, one finishes ✓"
+    takeaway: >
+      A consistent lock order breaks the cycle before it forms.
+    tools: [java, postgresql]
+
+  - id: os.deadlock.deadlock#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Java thread dumps** (jstack) report "Found one Java-level deadlock"
+        with the threads and locks involved.
+
+      - **PostgreSQL and MySQL** detect deadlocks between transactions and
+        abort one with an error; your app should retry.
+
+      - **Connection pool exhaustion** can deadlock: every thread holds one
+        connection and waits for a second.
+
+      - **Async code** can deadlock too, for example waiting synchronously on
+        a task that needs the same thread.
+    tools: [java, jvm, postgresql, mysql]
+
+  - id: os.deadlock.deadlock#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Deadlock = **cycle of waiting** for held resources.
+
+      - Symptom: threads **hang** with no CPU, no error.
+
+      - Main cause: locks taken in **different orders**.
+
+      - Fix: **consistent lock ordering**, timeouts, fewer locks.
+
+  # ───────────── RECALL ─────────────
+  - id: os.deadlock.deadlock#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a deadlock?
+    back: >
+      A situation where each of a set of threads is **waiting for a resource
+      held by another** in the set, so none can ever continue.
+    deeper: >
+      The wait forms a cycle. Resources can be locks, rows, connections or
+      memory. Deadlocked threads typically use no CPU.
+    teach: os.deadlock.deadlock#02
+
+  - id: os.deadlock.deadlock#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a global lock order prevent deadlocks?
+    back: >
+      If everyone acquires locks in the **same order**, no thread can hold a
+      later lock while waiting for an earlier one, so **no cycle** can form.
+    deeper: >
+      Order by something stable like an ID or memory address. It breaks the
+      circular-wait condition.
+    teach: os.deadlock.deadlock#03
+
+  - id: os.deadlock.deadlock#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A deadlocked program usually shows 100% CPU usage.
+    answer: false
+    explain: >
+      Deadlocked threads sleep while waiting, so CPU is usually near zero.
+      High CPU suggests livelock or spinning.
+    teach: os.deadlock.deadlock#02
+
+  - id: os.deadlock.deadlock#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: PostgreSQL aborts your transaction with "deadlock detected". What should the app do?
+    options:
+      - "Restart the database"
+      - "Retry the transaction"
+      - "Ignore the error"
+      - "Disable locking"
+    answer: 1
+    explain: >
+      The database broke the cycle by aborting one side; retrying usually
+      succeeds.
+    teach: os.deadlock.deadlock#05
