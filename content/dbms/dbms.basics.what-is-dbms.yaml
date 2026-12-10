@@ -1,0 +1,206 @@
+concept: dbms.basics.what-is-dbms
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Silberschatz, Korth & Sudarshan — Database System Concepts, 7th ed., ch. 1"
+  - "PostgreSQL documentation — Tutorial, ch. 1 (Getting Started)"
+  - "SQLite documentation — Appropriate Uses For SQLite"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.basics.what-is-dbms#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why not just save a file?
+    body: >
+      You build a small shop app and save every order to `orders.csv`. It
+      works, until:
+
+
+      - two customers check out at the same moment and one order
+        **overwrites** the other;
+
+      - the server crashes halfway through a write and the file is
+        **corrupted**;
+
+      - you need "all orders over 500 from Pune last week" and must read the
+        **whole file** every time.
+
+
+      Every serious app hits these walls. A **database management system**
+      exists to handle them for you.
+
+  - id: dbms.basics.what-is-dbms#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a DBMS is
+    body: >
+      A **database** is an organised collection of data. A **DBMS** (database
+      management system) is the software that stores it and lets programs
+      use it safely.
+
+
+      You don't touch the files yourself. You send the DBMS a request, usually
+      in **SQL**, such as "give me these orders", and it decides how to find
+      them on disk.
+
+
+      PostgreSQL, MySQL and SQLite are DBMSs. People often say "the database"
+      for both the data and the software.
+
+  - id: dbms.basics.what-is-dbms#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a DBMS gives you
+    body: >
+      - **Concurrency control:** many users read and write at once without
+        corrupting each other's work.
+
+      - **Crash safety:** a finished write survives a power cut; a half-done
+        one is undone.
+
+      - **Fast queries:** indexes and a query planner find rows without
+        reading everything.
+
+      - **Integrity:** rules like "every order must belong to a real
+        customer" are enforced for every program.
+
+      - **Access control:** users and permissions decide who may read or
+        change what.
+    see: [dbms.transactions.acid, dbms.indexing.why-indexes]
+
+  - id: dbms.basics.what-is-dbms#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two checkouts at the same moment
+    intro: >
+      One item is left in stock. Two customers press "Buy" within the same
+      millisecond.
+    steps:
+      - text: "With a plain file, both requests read stock = 1, both decide the sale is fine, and both write stock = 0."
+        state: "file: 2 sold, 1 item existed ✗"
+      - text: "With a DBMS, the first request's update locks that row until it finishes."
+        state: "request 1 holds the row"
+      - text: "Request 1 sets stock to 0 and commits. The lock is released."
+        state: "stock: 0 · order 1 saved"
+      - text: "Request 2 now sees stock = 0, so the app refuses the second sale."
+        state: "DBMS: 1 sold, 1 refused ✓"
+    takeaway: >
+      The DBMS coordinates concurrent writers so your app doesn't have to.
+      With files, every app would need to reinvent this, and most get it wrong.
+
+  - id: dbms.basics.what-is-dbms#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: DBMSs you'll meet on the job
+    body: >
+      - **PostgreSQL:** the most common choice for new backend services;
+        open source and feature-rich.
+
+      - **MySQL:** powers a huge share of web apps, including many
+        WordPress sites.
+
+      - **SQLite:** a whole database in a single file, built into your app.
+        It's inside every Android and iPhone, browsers and many desktop apps.
+
+      - **Managed services** such as AWS RDS run PostgreSQL or MySQL for you,
+        handling backups and upgrades.
+    tools: [postgresql, mysql, sqlite, aws-rds]
+
+  - id: dbms.basics.what-is-dbms#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Plain files vs a DBMS
+    columns: [Plain files, DBMS]
+    rows:
+      - [Two writers at once, "Can overwrite each other", "Coordinated with locks"]
+      - [Crash mid-write, "File may be corrupted", "Half-done work undone"]
+      - [Finding some rows, "Read the whole file", "Indexes jump to them"]
+      - [Rules on data, "Each app checks itself", "Enforced for everyone"]
+    takeaway: >
+      Files are fine for logs or config. Shared, changing data belongs in a
+      DBMS.
+
+  - id: dbms.basics.what-is-dbms#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **DBMS** is software that stores data and serves requests safely.
+
+      - It gives **concurrency control, crash safety, fast queries,
+        integrity and access control**.
+
+      - You ask in **SQL**; the DBMS decides how to fetch the data.
+
+      - **PostgreSQL, MySQL, SQLite** are the ones you'll meet most.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.basics.what-is-dbms#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a DBMS?
+    back: >
+      A **database management system**: software that stores data and lets
+      many programs query and change it **safely and efficiently**, usually
+      through SQL.
+    deeper: >
+      The DBMS hides the files on disk. It handles locking, crash recovery,
+      indexing and permissions, so application code only says what data it
+      wants, not how to find it.
+    teach: dbms.basics.what-is-dbms#02
+
+  - id: dbms.basics.what-is-dbms#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do apps use a DBMS instead of writing data to plain files?
+    back: >
+      Files give no protection against **concurrent writers**, **crashes
+      mid-write** or **slow full reads**. A DBMS handles all three, plus
+      integrity rules and permissions.
+    deeper: >
+      Two checkouts reading "stock = 1" from a file can both sell the last
+      item. A DBMS locks the row so the second request sees the updated
+      stock and the sale is refused.
+    teach: dbms.basics.what-is-dbms#03
+
+  - id: dbms.basics.what-is-dbms#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: SQLite is a database server you must install and run separately from your app.
+    answer: false
+    explain: >
+      SQLite is **embedded**: the whole database is one file, read by a
+      library inside your app. No separate server runs, which is why it's in
+      every phone.
+    teach: dbms.basics.what-is-dbms#05
+
+  - id: dbms.basics.what-is-dbms#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two requests both read stock = 1 from a CSV file and both sell the last item. Which DBMS feature prevents this?
+    options:
+      - "Indexes"
+      - "Concurrency control with locks"
+      - "Access control"
+      - "SQL syntax"
+    answer: 1
+    explain: >
+      Locking makes the second request wait until the first commits, so it
+      sees stock = 0. Indexes only speed up finding rows; they don't
+      coordinate writers.
+    teach: dbms.basics.what-is-dbms#04

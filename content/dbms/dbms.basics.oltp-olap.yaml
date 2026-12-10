@@ -1,0 +1,206 @@
+concept: dbms.basics.oltp-olap
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 3 (Transaction Processing or Analytics?)"
+  - "Amazon Redshift documentation — Columnar storage"
+  - "Google BigQuery documentation — Overview of BigQuery storage"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: dbms.basics.oltp-olap#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The report that slowed checkout
+    body: >
+      An analyst runs "total sales per city for the last two years" on the
+      shop's main database. The query reads 50 million order rows and takes
+      four minutes. Meanwhile, customer checkouts on the same database slow to
+      a crawl.
+
+
+      The two jobs want very different things from a database. That's why
+      companies split them into **OLTP** systems, which run the app, and
+      **OLAP** systems, which answer business questions.
+
+  - id: dbms.basics.oltp-olap#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: "OLTP: running the business"
+    body: >
+      **OLTP** (online transaction processing) is the database behind the
+      app itself: placing orders, updating profiles, logging in.
+
+
+      Its workload:
+
+      - **many small, fast queries**, thousands per second;
+
+      - each touches **a few rows**, found by key ("order 8812");
+
+      - lots of **writes**, which must be safe and consistent;
+
+      - the data is the **current state** of the world.
+
+
+      PostgreSQL and MySQL are classic OLTP databases. They store data
+      **row by row**, so reading or writing one whole record is quick.
+
+  - id: dbms.basics.oltp-olap#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: "OLAP: understanding the business"
+    body: >
+      **OLAP** (online analytical processing) answers questions over lots of
+      history: "revenue per region per month", "which products sell together".
+
+
+      Its workload:
+
+      - **few, big queries**, run by analysts and dashboards;
+
+      - each scans **millions of rows** but only **a few columns**;
+
+      - data is mostly **appended** in batches, rarely updated.
+
+
+      OLAP systems, often called **data warehouses**, store data **column by
+      column**. To sum one column, they read only that column, which is also
+      easy to compress.
+
+  - id: dbms.basics.oltp-olap#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How data gets to the warehouse
+    intro: >
+      A shop runs PostgreSQL for its app and a warehouse for reports. Follow
+      one day's orders.
+    steps:
+      - text: "During the day, customers place 40,000 orders. Each is a small write to the OLTP database."
+        state: "PostgreSQL: current orders"
+      - text: "At night, an **ETL** job (extract, transform, load) copies the day's new orders out."
+        state: "40,000 rows extracted"
+      - text: "The job cleans them and reshapes them for analysis, such as adding the city and month."
+        state: "rows transformed"
+      - text: "It loads them into the warehouse, which now holds years of history."
+        state: "warehouse: 2 years of orders"
+      - text: "Analysts query the warehouse. Checkout traffic never feels it."
+        state: "reports fast · app unaffected"
+    takeaway: >
+      Copying data into a separate analytics system keeps heavy reports away
+      from the database customers depend on.
+
+  - id: dbms.basics.oltp-olap#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **OLTP:** PostgreSQL, MySQL, or AWS RDS running one of them, behind
+        the web app.
+
+      - **OLAP / warehouses:** Snowflake, Google BigQuery, Amazon Redshift
+        and ClickHouse store data in columns.
+
+      - Tools like Airbyte or Fivetran, or a team's own jobs, move data from
+        OLTP to the warehouse.
+
+      - A quick fix teams use first: a **read replica** of the main database
+        just for reports.
+    tools: [postgresql, mysql, aws-rds]
+
+  - id: dbms.basics.oltp-olap#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: OLTP vs OLAP
+    columns: [OLTP, OLAP]
+    rows:
+      - [Purpose, "Run the app", "Analyse the business"]
+      - [Typical query, "Few rows by key", "Millions of rows, few columns"]
+      - [Writes, "Constant small writes", "Batch appends"]
+      - [Storage layout, "Row by row", "Column by column"]
+      - [Examples, "PostgreSQL, MySQL", "BigQuery, Snowflake, Redshift"]
+    takeaway: >
+      Same SQL, very different workloads: pick the storage that suits how the
+      data is read.
+
+  - id: dbms.basics.oltp-olap#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **OLTP** runs the app: many small reads and writes on current data.
+
+      - **OLAP** answers analysis: few huge scans over history.
+
+      - Warehouses store data **by column**, so they read only what they sum.
+
+      - **ETL** copies data from OLTP to OLAP so reports don't slow the app.
+
+  # ───────────── RECALL ─────────────
+  - id: dbms.basics.oltp-olap#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between OLTP and OLAP?
+    back: >
+      **OLTP** handles the app's many small, fast transactions on current
+      data. **OLAP** runs few, large analytical queries over lots of
+      historical data.
+    deeper: >
+      Placing an order is OLTP. "Revenue per city per month for two years" is
+      OLAP. Running OLAP queries on the OLTP database can slow the app for
+      customers.
+    teach: dbms.basics.oltp-olap#03
+
+  - id: dbms.basics.oltp-olap#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do data warehouses store data column by column?
+    back: >
+      Analytical queries read **a few columns across millions of rows**.
+      Column storage reads only those columns and compresses them well, so
+      scans are much faster.
+    deeper: >
+      Summing one price column from a 30-column table in row storage means
+      reading all 30 columns from disk. In column storage, you read just one,
+      and similar values packed together compress far better.
+    teach: dbms.basics.oltp-olap#03
+
+  - id: dbms.basics.oltp-olap#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Running big analytics reports on the main production database has no effect on the app's users.
+    answer: false
+    explain: >
+      Huge scans compete for the same CPU, memory and disk as customer
+      requests, so checkouts slow down. That's why reports move to a replica
+      or a warehouse.
+    teach: dbms.basics.oltp-olap#01
+
+  - id: dbms.basics.oltp-olap#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which job is a typical OLAP workload?
+    options:
+      - "Updating one user's password"
+      - "Inserting a new order at checkout"
+      - "Monthly revenue per region over three years"
+      - "Fetching order 8812 by its ID"
+    answer: 2
+    explain: >
+      Aggregating years of history across regions is analytical. The others
+      touch one or a few rows by key, which is OLTP.
+    teach: dbms.basics.oltp-olap#02
