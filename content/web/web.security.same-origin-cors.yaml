@@ -1,0 +1,196 @@
+concept: web.security.same-origin-cors
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN — Same-origin policy"
+  - "MDN — Cross-Origin Resource Sharing (CORS)"
+  - "WHATWG Fetch Standard — CORS protocol"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.security.same-origin-cors#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The error every frontend dev meets
+    body: >
+      Your React app on localhost:5173 calls your API on localhost:8000. The
+      API logs show the request succeeded, but the browser console says:
+      "blocked by CORS policy". The data never reaches your code.
+
+
+      It feels like a bug. It's actually the browser protecting users, and
+      the fix lives on the **server**, not in the frontend.
+    tools: [react, chrome-devtools]
+    see: [web.frontend.fetch-ajax]
+
+  - id: web.security.same-origin-cors#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The same-origin policy
+    body: >
+      An **origin** is **scheme + host + port**. https://app.com and
+      https://api.app.com are **different origins**, as are ports 5173 and
+      8000.
+
+
+      The **same-origin policy** stops a script on one origin from **reading
+      responses** from another. Without it, any page you visit could quietly
+      fetch your bank's site with your cookies and read your balance.
+
+
+      Note: it blocks **reading**, not always **sending**. That gap is why
+      CSRF exists.
+    tools: [chrome-devtools]
+    see: [web.security.csrf]
+
+  - id: web.security.same-origin-cors#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: CORS relaxes the rule
+    body: >
+      **Cross-Origin Resource Sharing** lets a server say which other origins
+      may read its responses, using headers:
+
+
+      - **Access-Control-Allow-Origin**: the allowed origin, such as
+        https://app.com.
+
+      - **Allow-Methods** and **Allow-Headers**: which methods and headers are
+        allowed.
+
+      - **Allow-Credentials**: whether cookies may be included.
+
+
+      For "non-simple" requests (JSON bodies, PUT, custom headers), the
+      browser first sends a **preflight** OPTIONS request to ask permission.
+    tools: [express, nginx]
+
+  - id: web.security.same-origin-cors#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A preflighted request
+    intro: >
+      app.com sends a PUT with a JSON body to api.app.com.
+    steps:
+      - text: "The browser pauses and sends OPTIONS asking about PUT and Content-Type from app.com."
+        state: "preflight sent"
+      - text: "The API replies with Allow-Origin app.com and Allow-Methods including PUT."
+        state: "permission granted"
+      - text: "The browser now sends the real PUT."
+        state: "request sent"
+      - text: "The response includes Allow-Origin again, so the browser hands it to the script."
+        state: "data readable ✓"
+    takeaway: >
+      The browser enforces CORS; the server only declares what's allowed.
+    tools: [chrome-devtools]
+
+  - id: web.security.same-origin-cors#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Express** uses the cors middleware; **Django** and **Spring** have
+        CORS settings.
+
+      - **Dev proxies** in Vite or Next.js avoid CORS locally by serving API
+        calls from the same origin.
+
+      - **Public APIs** often allow any origin with a wildcard, but never with
+        credentials.
+
+      - **curl and Postman** ignore CORS entirely: it's a browser-only rule.
+    tools: [express, django, vite, postman, curl]
+
+  - id: web.security.same-origin-cors#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Same origin or not, versus https://app.com
+    columns: ["Same origin?", Why]
+    rows:
+      - [https://app.com/settings, "Yes", Only the path differs]
+      - [http://app.com, "No", Scheme differs]
+      - [https://api.app.com, "No", Host differs]
+      - ["https://app.com:8443", "No", Port differs]
+    takeaway: >
+      All three parts must match; subdomains count as different origins.
+
+  - id: web.security.same-origin-cors#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Origin = **scheme + host + port**.
+
+      - Same-origin policy blocks scripts **reading** cross-origin responses.
+
+      - **CORS headers** from the server allow specific origins.
+
+      - **Preflight** OPTIONS checks before non-simple requests.
+
+      - Fix CORS errors on the **server**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.security.same-origin-cors#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the same-origin policy prevent?
+    back: >
+      A script from one origin **reading responses** from a different origin
+      (scheme, host or port).
+    deeper: >
+      It stops malicious pages from using your logged-in cookies to read data
+      from other sites. Images, scripts and form posts can still be sent
+      cross-origin.
+    teach: web.security.same-origin-cors#02
+
+  - id: web.security.same-origin-cors#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does the browser send a preflight request?
+    back: >
+      To **ask the server's permission** before sending a cross-origin request
+      that could change data or uses custom headers.
+    deeper: >
+      The preflight is an OPTIONS request listing the method and headers.
+      Older servers that never expected cross-origin PUTs are protected
+      because they won't reply with CORS approval.
+    teach: web.security.same-origin-cors#03
+
+  - id: web.security.same-origin-cors#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: CORS protects your API from being called by attackers' scripts or curl.
+    answer: false
+    explain: >
+      CORS is enforced only by browsers. Any non-browser client can call your
+      API; use authentication.
+    teach: web.security.same-origin-cors#05
+
+  - id: web.security.same-origin-cors#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your frontend at app.com gets a CORS error calling api.app.com. Where is the fix?
+    options:
+      - "Add a header in the frontend fetch call"
+      - "Configure the API to allow origin app.com"
+      - "Switch the browser to incognito"
+      - "Use HTTP instead of HTTPS"
+    answer: 1
+    explain: >
+      The server must send Access-Control-Allow-Origin for the frontend's
+      origin.
+    teach: web.security.same-origin-cors#03

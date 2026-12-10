@@ -1,0 +1,191 @@
+concept: web.security.xss
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OWASP — Cross Site Scripting Prevention Cheat Sheet"
+  - "MDN — Content Security Policy (CSP)"
+  - "PortSwigger Web Security Academy — Cross-site scripting"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.security.xss#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A comment that steals sessions
+    body: >
+      In 2005, a MySpace user posted profile code that ran in the browser of
+      anyone who viewed it. It added him as a friend and copied itself to
+      their profile. In under a day, over a million accounts were infected.
+
+
+      That was **cross-site scripting (XSS)**: an attacker gets their
+      JavaScript to run **on your site**, in **your users' browsers**, with
+      full access to the page and the user's session.
+    tools: [javascript]
+    see: [web.frontend.dom]
+
+  - id: web.security.xss#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three kinds of XSS
+    body: >
+      - **Stored**: the payload is saved, such as in a comment, and served to
+        every viewer.
+
+      - **Reflected**: the payload is in a link's URL; the server echoes it
+        back into the page for whoever clicks.
+
+      - **DOM-based**: frontend JavaScript reads untrusted data (like the URL
+        fragment) and writes it into the page as HTML.
+
+
+      All three share a root cause: **untrusted data treated as HTML or
+      script**.
+    tools: [javascript]
+
+  - id: web.security.xss#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Defences
+    body: >
+      - **Escape output** for its context: turn angle brackets into entities in
+        HTML, and encode properly in attributes, URLs and JS.
+
+      - **Use safe APIs**: set **textContent**, not **innerHTML**. React
+        escapes by default; dangerouslySetInnerHTML opts out.
+
+      - **Sanitise** user HTML (rich text) with a library like DOMPurify.
+
+      - **Content Security Policy** blocks inline scripts and untrusted
+        sources as a backup layer.
+
+      - **HttpOnly cookies** stop scripts reading session cookies.
+    tools: [react, javascript]
+    see: [web.security.secure-cookies]
+
+  - id: web.security.xss#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A stored XSS attack
+    intro: >
+      A forum renders comments by inserting their text into the page as raw HTML.
+    steps:
+      - text: "The attacker posts a comment containing a script tag that sends document.cookie to their server."
+        state: "payload saved"
+      - text: "A moderator opens the thread; the browser parses the comment as HTML."
+        state: "script runs ✗"
+      - text: "The moderator's session cookie is sent to the attacker, who logs in as them."
+        state: "account hijacked"
+      - text: "Fix: render comments as text, add CSP, and mark cookies HttpOnly."
+        state: "script shown as text ✓"
+    takeaway: >
+      The browser can't tell your scripts from injected ones; escaping makes
+      the difference.
+    tools: [javascript]
+
+  - id: web.security.xss#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **React, Vue and Angular** escape values in templates automatically.
+
+      - **Danger spots**: innerHTML, dangerouslySetInnerHTML, v-html,
+        Markdown renderers and URL attributes like href with javascript:
+        links.
+
+      - **CSP headers** are set in nginx, frameworks or CDNs like Cloudflare.
+
+      - **Bug bounty programmes** pay for XSS findings regularly; it's one of
+        the most reported bug types.
+    tools: [react, vue, angular, nginx, cloudflare]
+
+  - id: web.security.xss#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Stored vs reflected vs DOM XSS
+    columns: [Stored, Reflected, DOM-based]
+    rows:
+      - [Payload lives in, Database, Request URL, Client-side code path]
+      - [Victims, Every viewer, Who clicks link, Who clicks link]
+      - [Server sees payload, "Yes", "Yes", Often not]
+    takeaway: >
+      Stored XSS spreads widest; DOM XSS can hide from server-side checks.
+
+  - id: web.security.xss#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - XSS = attacker's **script runs on your site**.
+
+      - Stored, reflected, DOM-based.
+
+      - **Escape output**, prefer **textContent**, sanitise rich HTML.
+
+      - Add **CSP** and **HttpOnly** cookies as extra layers.
+
+  # ───────────── RECALL ─────────────
+  - id: web.security.xss#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is cross-site scripting (XSS)?
+    back: >
+      An attack where **untrusted input runs as JavaScript** in other users'
+      browsers on your site.
+    deeper: >
+      The injected script has the same power as your own code: it can read
+      the page, call your API as the user, or steal non-HttpOnly cookies.
+    teach: web.security.xss#01
+
+  - id: web.security.xss#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is setting textContent safer than innerHTML?
+    back: >
+      textContent treats the value as **plain text**, so tags aren't parsed;
+      innerHTML **parses it as HTML**, running injected markup.
+    deeper: >
+      Frameworks like React use text insertion by default for the same
+      reason. Escape hatches like dangerouslySetInnerHTML need sanitised
+      input.
+    teach: web.security.xss#03
+
+  - id: web.security.xss#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Using React means your app can't have XSS.
+    answer: false
+    explain: >
+      dangerouslySetInnerHTML, javascript: URLs in href and third-party
+      scripts can still inject code.
+    teach: web.security.xss#05
+
+  - id: web.security.xss#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which defence limits damage even if an XSS bug slips through?
+    options:
+      - "Content Security Policy"
+      - "Longer passwords"
+      - "Gzip compression"
+      - "Using PUT instead of POST"
+    answer: 0
+    explain: >
+      CSP blocks inline and untrusted scripts, so many injected payloads
+      won't run.
+    teach: web.security.xss#03

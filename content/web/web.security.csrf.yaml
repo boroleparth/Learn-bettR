@@ -1,0 +1,190 @@
+concept: web.security.csrf
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OWASP — Cross-Site Request Forgery Prevention Cheat Sheet"
+  - "MDN — SameSite cookies"
+  - "PortSwigger Web Security Academy — CSRF"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.security.csrf#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A cat picture that moves money
+    body: >
+      You're logged into your bank in one tab. In another, you open a page of
+      funny cat pictures. Hidden on it is a form that auto-submits to your
+      bank: "transfer 1,000 to account 666".
+
+
+      Your browser helpfully attaches your bank cookie. The bank sees a valid
+      session and makes the transfer. That's **cross-site request forgery
+      (CSRF)**: tricking your browser into sending a real request you never
+      meant to send.
+    tools: [chrome-devtools]
+    see: [web.auth.sessions-vs-tokens]
+
+  - id: web.security.csrf#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why it works
+    body: >
+      - Browsers **automatically attach cookies** to requests for a site, even
+        when another site triggers them.
+
+      - The same-origin policy stops the attacker **reading** the response,
+        but the request is still **sent and processed**.
+
+      - So any state-changing request authenticated only by a cookie is at
+        risk.
+
+
+      Apps that send a token in an **Authorization header** from JavaScript
+      aren't exposed in the same way: other sites can't add that header.
+    tools: [chrome-devtools]
+    see: [web.security.same-origin-cors]
+
+  - id: web.security.csrf#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Defences
+    body: >
+      - **SameSite cookies**: Lax or Strict stops cookies being sent on
+        cross-site POSTs. Modern browsers default to Lax.
+
+      - **CSRF tokens**: the server embeds a random token in its forms and
+        rejects requests without the matching value. Attackers can't read it.
+
+      - **Check Origin or Referer** headers on state-changing requests.
+
+      - **Never change state on GET**: links and images trigger GETs freely.
+    tools: [django, spring]
+    see: [web.security.secure-cookies]
+
+  - id: web.security.csrf#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How a CSRF token blocks the attack
+    intro: >
+      The bank now puts a random CSRF token in a hidden field of its transfer form.
+    steps:
+      - text: "When you open the transfer page, the server ties token X to your session."
+        state: "token X issued"
+      - text: "A real transfer submits the form with token X; the server checks it matches."
+        state: "legit request ✓"
+      - text: "The cat page's forged form has no token; it can't read the bank page to get one."
+        state: "token missing"
+      - text: "The server rejects the forged request with 403."
+        state: "transfer blocked ✓"
+    takeaway: >
+      The defence relies on a secret the attacker's page can't read.
+    tools: [django]
+
+  - id: web.security.csrf#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Django and Rails** include CSRF tokens in forms by default.
+
+      - **Spring Security** enables CSRF protection unless you turn it off.
+
+      - **SPAs with cookie sessions** often send a CSRF token from a cookie
+        in a custom header.
+
+      - **Chrome, Edge and Firefox** treat cookies as SameSite=Lax by default,
+        which cut many classic attacks.
+    tools: [django, spring, chrome-devtools]
+
+  - id: web.security.csrf#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: XSS vs CSRF
+    columns: [XSS, CSRF]
+    rows:
+      - [Attacker runs, Script on your site, Request from another site]
+      - [Can read responses, "Yes", "No"]
+      - [Main defence, Escaping and CSP, Tokens and SameSite]
+    takeaway: >
+      XSS breaks every CSRF defence, because injected script can read tokens.
+
+  - id: web.security.csrf#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - CSRF forges requests using the victim's **automatic cookies**.
+
+      - Attacker can **send**, not **read**.
+
+      - Defend with **SameSite**, **CSRF tokens**, origin checks.
+
+      - Never change state with **GET**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.security.csrf#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is cross-site request forgery?
+    back: >
+      An attack where another site makes the victim's browser send an
+      **authenticated request** to your app, using cookies it attaches
+      automatically.
+    deeper: >
+      The attacker can't see the response, so CSRF targets actions: transfers,
+      password changes, deletes. Cookie-authenticated apps are the ones at
+      risk.
+    teach: web.security.csrf#02
+
+  - id: web.security.csrf#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a CSRF token stop forged requests?
+    back: >
+      The attacker's page **can't read** your page to learn the token, so its
+      forged request lacks the right value and is rejected.
+    deeper: >
+      The same-origin policy blocks reading cross-origin responses. If the
+      site also has an XSS hole, the attacker can read the token and the
+      defence fails.
+    teach: web.security.csrf#04
+
+  - id: web.security.csrf#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A delete action on a GET link is safe from CSRF if the user must be logged in.
+    answer: false
+    explain: >
+      An image tag on another site can trigger that GET with the user's
+      cookies. State changes need POST plus protection.
+    teach: web.security.csrf#03
+
+  - id: web.security.csrf#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which cookie setting most directly blocks classic CSRF form posts?
+    options:
+      - "HttpOnly"
+      - "Secure"
+      - "SameSite=Lax or Strict"
+      - "A long Max-Age"
+    answer: 2
+    explain: >
+      SameSite stops the browser sending the cookie on cross-site POST
+      requests.
+    teach: web.security.csrf#03

@@ -1,0 +1,187 @@
+concept: web.security.secure-cookies
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN — Using HTTP cookies"
+  - "RFC 6265bis — Cookies: HTTP State Management Mechanism"
+  - "OWASP — Session Management Cheat Sheet"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.security.secure-cookies#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Three words that guard a session
+    body: >
+      Your session cookie is the key to your account. Whoever holds it is
+      you. Attackers try three ways to get or misuse it: **read it with a
+      script** (XSS), **sniff it** on an insecure network, or **make your
+      browser send it** from their site (CSRF).
+
+
+      Three cookie flags, **HttpOnly**, **Secure** and **SameSite**, each
+      block one of these. Setting all three is a one-line change with a big
+      payoff.
+    tools: [chrome-devtools]
+    see: [web.security.xss, web.security.csrf]
+
+  - id: web.security.secure-cookies#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three flags
+    body: >
+      - **HttpOnly**: JavaScript **can't read** the cookie. An XSS payload
+        can't steal the session ID directly.
+
+      - **Secure**: the cookie is sent **only over HTTPS**, never plain HTTP
+        where it could be sniffed.
+
+      - **SameSite**: controls whether the cookie is sent on **cross-site**
+        requests:
+        **Strict** (never), **Lax** (only top-level link clicks, the browser
+        default), **None** (always; requires Secure).
+    tools: [chrome-devtools]
+
+  - id: web.security.secure-cookies#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Scope and lifetime
+    body: >
+      - **Domain**: leave it unset so the cookie goes only to the exact host,
+        not every subdomain.
+
+      - **Path**: limits which URLs receive the cookie.
+
+      - **Max-Age or Expires**: without them it's a **session cookie**, gone
+        when the browser closes. Long-lived login cookies increase risk.
+
+      - **Prefixes**: a name starting with __Host- forces Secure, no Domain
+        and Path=/, preventing subdomain tampering.
+    tools: [chrome-devtools]
+
+  - id: web.security.secure-cookies#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Hardening a login cookie
+    intro: >
+      An app sets its session cookie with no flags. You add them one at a time.
+    steps:
+      - text: "Add HttpOnly; document.cookie in the console no longer shows the session."
+        state: "XSS can't read it ✓"
+      - text: "Add Secure; on HTTP the browser stops sending it."
+        state: "no sniffing ✓"
+      - text: "Add SameSite=Lax; a forged POST from another site arrives without it."
+        state: "classic CSRF blocked ✓"
+      - text: "Rename it with the __Host- prefix and drop Domain."
+        state: "subdomains can't overwrite ✓"
+    takeaway: >
+      Each flag closes a different hole; use all of them for session cookies.
+    tools: [chrome-devtools]
+
+  - id: web.security.secure-cookies#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Chrome DevTools** Application tab shows each cookie's flags.
+
+      - **Express, Django and Spring** expose these flags in session
+        settings; production configs turn them on.
+
+      - **SameSite=None; Secure** is needed for embedded widgets and some
+        cross-site SSO flows.
+
+      - **Browsers now default** cookies without SameSite to Lax.
+
+      - **Security scanners** flag missing HttpOnly or Secure on session
+        cookies.
+    tools: [chrome-devtools, express, django, spring]
+
+  - id: web.security.secure-cookies#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Which flag blocks which attack
+    columns: [Blocks, Doesn't stop]
+    rows:
+      - [HttpOnly, Script reading the cookie, XSS acting as the user]
+      - [Secure, Sniffing on plain HTTP, Attacks over HTTPS]
+      - [SameSite, Cross-site forged requests, Same-site attacks]
+    takeaway: >
+      Flags reduce damage; they don't replace fixing XSS or CSRF bugs.
+
+  - id: web.security.secure-cookies#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **HttpOnly**: scripts can't read it.
+
+      - **Secure**: HTTPS only.
+
+      - **SameSite**: Strict, Lax (default), None.
+
+      - Leave **Domain** unset; prefer the **__Host-** prefix.
+
+  # ───────────── RECALL ─────────────
+  - id: web.security.secure-cookies#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the HttpOnly cookie flag do?
+    back: >
+      It hides the cookie from **JavaScript**, so scripts, including injected
+      ones, can't read it.
+    deeper: >
+      The browser still sends it with requests. It stops XSS from stealing
+      the session ID outright, though injected script can still make requests
+      as the user.
+    teach: web.security.secure-cookies#02
+
+  - id: web.security.secure-cookies#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does SameSite=None require the Secure flag?
+    back: >
+      A cookie sent on **every cross-site request** is high-risk, so browsers
+      insist it at least travels **only over HTTPS**.
+    deeper: >
+      SameSite=None is needed for embeds and some cross-site flows. Browsers
+      reject a SameSite=None cookie that lacks Secure.
+    teach: web.security.secure-cookies#02
+
+  - id: web.security.secure-cookies#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An HttpOnly session cookie makes your app safe from XSS.
+    answer: false
+    explain: >
+      Injected scripts can't read the cookie, but they can still send
+      requests as the logged-in user.
+    teach: web.security.secure-cookies#06
+
+  - id: web.security.secure-cookies#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A session cookie is visible to scripts and sent over HTTP. Which flags fix both problems?
+    options:
+      - "SameSite and Path"
+      - "HttpOnly and Secure"
+      - "Domain and Max-Age"
+      - "Expires and SameSite"
+    answer: 1
+    explain: >
+      HttpOnly hides it from scripts; Secure sends it only over HTTPS.
+    teach: web.security.secure-cookies#02

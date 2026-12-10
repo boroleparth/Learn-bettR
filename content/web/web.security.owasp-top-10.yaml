@@ -1,0 +1,201 @@
+concept: web.security.owasp-top-10
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OWASP Top 10 — 2021 edition"
+  - "OWASP Top 10 — 2025 release notes"
+  - "OWASP Cheat Sheet Series"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.security.owasp-top-10#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The same ten mistakes, every year
+    body: >
+      Security teams review thousands of breached and tested web apps. The
+      surprise isn't clever new attacks; it's how often the **same few
+      mistakes** cause the damage: missing permission checks, bad crypto,
+      unescaped input, old libraries.
+
+
+      **OWASP**, a nonprofit, publishes the **Top 10**: a ranked list of the
+      most critical web app risks. Interviewers use it as a shared vocabulary,
+      and many companies use it as a security checklist.
+    see: [web.auth.authn-vs-authz]
+
+  - id: web.security.owasp-top-10#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The top of the list
+    body: >
+      From the 2021 list, still largely the same in later editions:
+
+
+      - **Broken access control**: users reach data or actions they shouldn't,
+        such as changing an ID in the URL.
+
+      - **Cryptographic failures**: plain HTTP, weak hashing, exposed
+        sensitive data.
+
+      - **Injection**: SQL injection, command injection and XSS, where input
+        becomes code.
+
+      - **Insecure design**: missing threat modelling, such as no rate limit on
+        password resets.
+    tools: [postgresql]
+    see: [web.security.sql-injection, web.auth.rbac]
+
+  - id: web.security.owasp-top-10#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The rest of the list
+    body: >
+      - **Security misconfiguration**: default passwords, verbose error pages,
+        open cloud buckets.
+
+      - **Vulnerable components**: outdated libraries with known flaws.
+
+      - **Identification and authentication failures**: weak passwords, no
+        MFA, broken sessions.
+
+      - **Software and data integrity failures**: unsigned updates, unsafe
+        deserialisation, poisoned CI pipelines.
+
+      - **Logging and monitoring failures**: breaches go unnoticed for months.
+
+      - **Server-side request forgery (SSRF)**: tricking the server into
+        fetching internal URLs.
+    tools: [aws-s3, npm]
+
+  - id: web.security.owasp-top-10#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Broken access control in action
+    intro: >
+      You view your invoice at the URL /invoices/1041 in a shop app.
+    steps:
+      - text: "You change the URL to /invoices/1040."
+        state: "request for someone else's ID"
+      - text: "The server checks you're logged in, but not that the invoice is yours."
+        state: "authn ✓, authz missing"
+      - text: "It returns another customer's name, address and order."
+        state: "data leaked ✗"
+      - text: "Fix: load the invoice only where owner equals the current user; otherwise 404."
+        state: "ownership checked ✓"
+    takeaway: >
+      This bug, called IDOR, is the most common form of the number-one risk.
+    tools: [express]
+
+  - id: web.security.owasp-top-10#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Security reviews and pen tests** report findings mapped to Top 10
+        categories.
+
+      - **Dependabot and npm audit** catch vulnerable components.
+
+      - **Static analysis** (CodeQL, Semgrep) flags injection patterns in pull
+        requests.
+
+      - **The Equifax breach (2017)** came from an unpatched library: a
+        vulnerable component.
+
+      - **Interviews** often ask "how would you secure this endpoint?"
+        expecting Top 10 answers.
+    tools: [github, npm, github-actions]
+
+  - id: web.security.owasp-top-10#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Risk vs first defence
+    columns: [Example, Main defence]
+    rows:
+      - [Broken access control, Editing an ID in URL, Server-side ownership checks]
+      - [Injection, Input pasted into SQL, Parameterised queries]
+      - [Vulnerable components, Unpatched old library, Update and scan dependencies]
+      - [Misconfiguration, Default admin password, Secure defaults and reviews]
+    takeaway: >
+      Most Top 10 risks have a standard, well-known fix.
+
+  - id: web.security.owasp-top-10#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - OWASP Top 10 = the **most critical web app risks**.
+
+      - Number one: **broken access control**.
+
+      - Also: crypto failures, injection, misconfiguration, outdated
+        components, SSRF.
+
+      - Use it as a **checklist** in design and code review.
+
+  # ───────────── RECALL ─────────────
+  - id: web.security.owasp-top-10#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the OWASP Top 10?
+    back: >
+      A regularly updated list of the **ten most critical web application
+      security risks**, published by the nonprofit OWASP.
+    deeper: >
+      It's built from real vulnerability data and expert surveys. Broken
+      access control, cryptographic failures and injection lead the 2021
+      list.
+    teach: web.security.owasp-top-10#01
+
+  - id: web.security.owasp-top-10#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is changing an ID in a URL such a common attack?
+    back: >
+      Many apps check that you're **logged in** but not that the record
+      **belongs to you**, so any ID works.
+    deeper: >
+      This is called IDOR (insecure direct object reference), a form of
+      broken access control. Fix it by scoping every query to the current
+      user or checking permissions.
+    teach: web.security.owasp-top-10#04
+
+  - id: web.security.owasp-top-10#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Using random UUIDs instead of numeric IDs fixes broken access control.
+    answer: false
+    explain: >
+      Hard-to-guess IDs only slow attackers down. IDs leak; the server must
+      still check ownership.
+    teach: web.security.owasp-top-10#04
+
+  - id: web.security.owasp-top-10#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A breach came from a two-year-old library with a published flaw. Which category fits?
+    options:
+      - "Injection"
+      - "Vulnerable and outdated components"
+      - "Broken access control"
+      - "SSRF"
+    answer: 1
+    explain: >
+      Known flaws in unpatched dependencies are the vulnerable components
+      risk.
+    teach: web.security.owasp-top-10#03

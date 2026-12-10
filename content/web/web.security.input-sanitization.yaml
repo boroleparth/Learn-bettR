@@ -1,0 +1,197 @@
+concept: web.security.input-sanitization
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OWASP — Input Validation Cheat Sheet"
+  - "OWASP — Cross Site Scripting Prevention Cheat Sheet"
+  - "OWASP — Injection Prevention Cheat Sheet"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.security.input-sanitization#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Strip all the bad characters?
+    body: >
+      A team's plan against attacks: remove angle brackets and quotes from
+      every input. Then a customer named O'Brien can't sign up, a maths
+      forum can't show "x < 5", and attackers still find gaps in contexts the
+      filter didn't consider.
+
+
+      The better rule has two halves: **validate input** to check it's the
+      shape you expect, and **escape output** for wherever it's going. Each
+      solves a different problem.
+    tools: [javascript]
+    see: [web.security.xss, web.security.sql-injection]
+
+  - id: web.security.input-sanitization#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Validate input
+    body: >
+      At the boundary (API handler, form), check data against what you
+      expect:
+
+
+      - **Type and format**: number, email, date, UUID.
+
+      - **Range and length**: age 0 to 150, name under 100 characters.
+
+      - **Allow-lists** over block-lists: accept known-good values like
+        "asc" or "desc", reject everything else.
+
+
+      Validate on the **server**; client checks are for user experience only.
+      Schema libraries like Zod, Pydantic or Joi make this declarative.
+    tools: [fastapi, typescript]
+
+  - id: web.security.input-sanitization#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Escape output for its context
+    body: >
+      Valid data can still be dangerous somewhere: "O'Brien" is a fine name
+      but breaks a hand-built SQL string. So **encode at the point of use**,
+      for that context:
+
+
+      - **HTML body**: entity-encode, or let the template engine do it.
+
+      - **SQL**: parameterised queries.
+
+      - **Shell**: avoid shells; pass arguments as a list.
+
+      - **URLs**: percent-encode parameters.
+
+
+      Store data **as entered**; escape when it's output.
+    tools: [postgresql, python]
+
+  - id: web.security.input-sanitization#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One comment, end to end
+    intro: >
+      A user submits a comment containing "Tom & Jerry <3" to a blog API.
+    steps:
+      - text: "Validate: it's a string under 2,000 characters; accept it."
+        state: "valid ✓"
+      - text: "Save it with a parameterised INSERT, exactly as typed."
+        state: "stored unchanged"
+      - text: "Render it with the template engine, which escapes the ampersand and angle bracket."
+        state: "shows Tom & Jerry <3 ✓"
+      - text: "The same value sent in a JSON API response needs no HTML escaping."
+        state: "context decides"
+    takeaway: >
+      Validate once at entry; escape separately for each output context.
+    tools: [postgresql]
+
+  - id: web.security.input-sanitization#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **FastAPI with Pydantic** and **NestJS with class-validator** reject
+        invalid requests automatically.
+
+      - **Zod** validates both forms in React and API bodies in Node.
+
+      - **Template engines** (Jinja, React JSX) auto-escape HTML.
+
+      - **DOMPurify** sanitises user-supplied HTML for rich-text editors.
+
+      - **File uploads**: check type and size, rename files, never trust the
+        client's filename.
+    tools: [fastapi, react, nodejs, typescript]
+
+  - id: web.security.input-sanitization#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Validation vs output escaping
+    columns: [Input validation, Output escaping]
+    rows:
+      - [When, On arrival, When data is used]
+      - [Question asked, "Is this expected?", "Is this safe here?"]
+      - [Blocks, Malformed or absurd data, Injection into a context]
+      - [Depends on, Business rules, Output context]
+    takeaway: >
+      You need both: validation keeps data sane, escaping keeps it inert.
+
+  - id: web.security.input-sanitization#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Validate input** on the server with allow-lists and schemas.
+
+      - **Escape output** for its context: HTML, SQL, shell, URL.
+
+      - Store data **as entered**.
+
+      - Stripping "bad characters" is **not** a defence.
+
+  # ───────────── RECALL ─────────────
+  - id: web.security.input-sanitization#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does "validate input, escape output" mean?
+    back: >
+      **Check** incoming data matches expected type, format and range; then
+      **encode** it safely for each place it's used, such as HTML or SQL.
+    deeper: >
+      Validation is about business rules at entry. Escaping is about the
+      output context. A single "sanitise" step can't do both well.
+    teach: web.security.input-sanitization#06
+
+  - id: web.security.input-sanitization#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are allow-lists preferred over block-lists?
+    back: >
+      Allow-lists accept only **known-good** values; block-lists try to list
+      every bad one and **always miss some**.
+    deeper: >
+      Attackers find encodings, Unicode tricks and contexts a block-list
+      didn't anticipate. Allow-listing values like sort direction leaves no
+      room for surprises.
+    teach: web.security.input-sanitization#02
+
+  - id: web.security.input-sanitization#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Validating input in the browser with JavaScript is enough to protect the API.
+    answer: false
+    explain: >
+      Attackers call the API directly. Client checks help users; the server
+      must validate too.
+    teach: web.security.input-sanitization#02
+
+  - id: web.security.input-sanitization#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where should HTML escaping of a user's comment happen?
+    options:
+      - "Before saving it to the database"
+      - "When rendering it into an HTML page"
+      - "In the browser's address bar"
+      - "It's never needed"
+    answer: 1
+    explain: >
+      Escape for the output context; the same data may go to JSON, email or
+      SQL too.
+    teach: web.security.input-sanitization#03

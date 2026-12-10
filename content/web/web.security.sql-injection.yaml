@@ -1,0 +1,195 @@
+concept: web.security.sql-injection
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "OWASP — SQL Injection Prevention Cheat Sheet"
+  - "PostgreSQL Documentation — PREPARE"
+  - "PortSwigger Web Security Academy — SQL injection"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.security.sql-injection#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Logging in as anyone
+    body: >
+      A login form builds its SQL by pasting the typed username straight into
+      the query text. An attacker types a username ending in a quote, then
+      **OR 1=1**, then a comment marker.
+
+
+      The query now says "find the user where name is blank **or true**",
+      matches every row, and logs the attacker in as the first user, often the
+      admin. No password needed.
+
+
+      That's **SQL injection**: user input that becomes part of the **query's
+      code**.
+    tools: [postgresql, mysql]
+    see: [dbms.sql.select-basics]
+
+  - id: web.security.sql-injection#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The root cause
+    body: >
+      SQL injection happens when a query is built by **string concatenation**
+      with untrusted input. The database can't tell where your SQL ends and
+      the attacker's text begins.
+
+
+      Attackers can then:
+
+
+      - **bypass logins**,
+
+      - **read other tables**, such as dumping all password hashes,
+
+      - **modify or delete data**,
+
+      - sometimes **run commands** on the database server.
+    tools: [postgresql, mysql]
+
+  - id: web.security.sql-injection#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Parameterised queries
+    body: >
+      The fix: send the query and the data **separately**. The SQL contains
+      **placeholders** (such as $1 or ?), and the values are passed alongside.
+
+
+      The database parses the query structure **first**, then plugs in values
+      as pure data. A quote in a username is just a character, never code.
+
+
+      This is called a **prepared statement** or **parameterised query**.
+      ORMs like Prisma, Hibernate and SQLAlchemy use them for you.
+    tools: [prisma, hibernate, sqlalchemy]
+
+  - id: web.security.sql-injection#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The same input, two ways
+    intro: >
+      The attacker submits the username "x' OR 1=1 --" to a login endpoint.
+    steps:
+      - text: "Concatenated: the input is pasted into the SQL string."
+        state: "WHERE name = 'x' OR 1=1"
+      - text: "The database parses it; OR 1=1 is true for every row."
+        state: "all users returned ✗"
+      - text: "Parameterised: the SQL has a placeholder, and the input is sent as a value."
+        state: "WHERE name = $1"
+      - text: "The database looks for a user literally named that whole string."
+        state: "no match, login fails ✓"
+    takeaway: >
+      Separating code from data removes the attack, not just the symptoms.
+    tools: [postgresql]
+
+  - id: web.security.sql-injection#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **ORMs** (Prisma, Django ORM, Hibernate) parameterise by default; raw
+        SQL escape hatches don't.
+
+      - **Dynamic table or column names** can't be parameters; use an
+        **allow-list** of known names.
+
+      - **Least privilege** database users limit damage if injection happens.
+
+      - **Real breaches**: Heartland Payment Systems (2008) lost over 100
+        million card numbers via SQL injection.
+
+      - **Scanners** like sqlmap find injection in pen tests.
+    tools: [prisma, django, hibernate, postgresql]
+
+  - id: web.security.sql-injection#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Defences against SQL injection
+    columns: [Strength, Note]
+    rows:
+      - [Parameterised queries, Primary fix, Use always]
+      - [ORM methods, Strong, Watch raw SQL helpers]
+      - [Allow-listing names, Needed for identifiers, Tables and sort columns]
+      - [Escaping by hand, Fragile, Easy to get wrong]
+    takeaway: >
+      Parameters first; hand escaping is a last resort, not a defence.
+
+  - id: web.security.sql-injection#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Injection = **input becomes query code**.
+
+      - Cause: **string concatenation**.
+
+      - Fix: **parameterised queries** (prepared statements).
+
+      - Allow-list identifiers; give the app a **least-privilege** DB user.
+
+  # ───────────── RECALL ─────────────
+  - id: web.security.sql-injection#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is SQL injection?
+    back: >
+      An attack where untrusted input is **concatenated into a SQL query** and
+      changes its meaning, letting the attacker run their own SQL.
+    deeper: >
+      It can bypass logins, dump tables or delete data. It's part of the
+      Injection category of the OWASP Top 10.
+    teach: web.security.sql-injection#02
+
+  - id: web.security.sql-injection#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do parameterised queries prevent SQL injection?
+    back: >
+      The database **parses the query first** and treats parameters purely as
+      **data**, so input can never change the query's structure.
+    deeper: >
+      Placeholders like $1 or ? mark where values go. Quotes and keywords in
+      input are just characters. Most drivers and ORMs support this.
+    teach: web.security.sql-injection#03
+
+  - id: web.security.sql-injection#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Using an ORM means SQL injection is impossible in your app.
+    answer: false
+    explain: >
+      Raw SQL helpers and dynamic column names built from input can still be
+      injectable.
+    teach: web.security.sql-injection#05
+
+  - id: web.security.sql-injection#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Users can choose a sort column via a URL parameter. What's the safe approach?
+    options:
+      - "Pass it as a query parameter placeholder"
+      - "Check it against an allow-list of column names"
+      - "Strip quote characters"
+      - "Base64-encode it"
+    answer: 1
+    explain: >
+      Identifiers can't be parameters, so only accept known column names.
+    teach: web.security.sql-injection#05
