@@ -1,0 +1,191 @@
+concept: web.performance.lazy-loading-code-splitting
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "React Docs — lazy"
+  - "web.dev — Reduce JavaScript payloads with code splitting"
+  - "MDN — Lazy loading"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.performance.lazy-loading-code-splitting#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Downloading the admin panel to log in
+    body: >
+      A single-page app ships one 3 MB bundle. To show the login screen, every
+      visitor downloads the charts library, the rich-text editor and the admin
+      dashboard they'll never open.
+
+
+      **Code splitting** breaks the bundle into chunks. **Lazy loading**
+      fetches each chunk, or image, only **when it's needed**. The first
+      screen appears sooner, and users pay only for what they use.
+    tools: [react, vite]
+    see: [web.frameworks.bundlers]
+
+  - id: web.performance.lazy-loading-code-splitting#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Code splitting
+    body: >
+      The key tool is **dynamic import**: importing a module as a function
+      call that returns a promise. Bundlers see it and put that module in a
+      **separate chunk**.
+
+
+      - **Route-based**: each page is its own chunk. The most common win.
+
+      - **Component-based**: heavy widgets like editors, maps or charts load
+        on demand.
+
+      - **Vendor splitting**: rarely changing libraries go in their own
+        long-cached chunk.
+
+
+      React's lazy and Suspense show a fallback while a chunk loads.
+    tools: [react, vite, webpack]
+
+  - id: web.performance.lazy-loading-code-splitting#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Lazy loading media
+    body: >
+      - Images and iframes accept **loading="lazy"**: the browser fetches them
+        only as they near the viewport.
+
+      - **Don't lazy-load the hero image**: the main above-the-fold image
+        should load immediately, or it hurts LCP.
+
+      - Give images **width and height** so the page doesn't jump when they
+        arrive.
+
+      - **Intersection Observer** lets you lazy-load anything else, such as
+        comments or infinite lists.
+    tools: [javascript, lighthouse]
+    see: [web.performance.core-web-vitals]
+
+  - id: web.performance.lazy-loading-code-splitting#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Splitting a dashboard by route
+    intro: >
+      An app has Login, Feed and an Admin page with a heavy chart library.
+    steps:
+      - text: "Before: one bundle contains all three pages and the chart library."
+        state: "main.js 1.8 MB"
+      - text: "Wrap the Admin route in React lazy with a dynamic import."
+        state: "admin chunk split out"
+      - text: "Login now downloads only the main chunk."
+        state: "main.js 400 KB ✓"
+      - text: "An admin clicks Admin; the chunk loads behind a spinner, then is cached."
+        state: "admin.js 1.4 MB on demand"
+    takeaway: >
+      Most users never pay for code they don't visit.
+    tools: [react, vite]
+
+  - id: web.performance.lazy-loading-code-splitting#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Next.js** splits every page automatically; next/dynamic handles
+        components.
+
+      - **Vite and webpack** turn dynamic imports into chunks.
+
+      - **Bundle analysers** show what's inside each chunk.
+
+      - **Prefetching**: frameworks fetch likely next routes when a link is
+        visible or hovered, hiding the delay.
+
+      - **Lighthouse** reports unused JavaScript on the first load.
+    tools: [nextjs, vite, webpack, lighthouse]
+
+  - id: web.performance.lazy-loading-code-splitting#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: One bundle vs split chunks
+    columns: [One bundle, Split chunks]
+    rows:
+      - [First load, Slow, Fast]
+      - [Later navigation, Instant, Small delay or prefetch]
+      - [Cache after deploy, Whole bundle refetched, Only changed chunks]
+      - [Requests, Few, More]
+    takeaway: >
+      Split by route first; don't split into hundreds of tiny chunks.
+
+  - id: web.performance.lazy-loading-code-splitting#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Dynamic import** creates separate chunks.
+
+      - Split by **route**, then by heavy components.
+
+      - **loading="lazy"** for offscreen images, **not** the hero.
+
+      - **Prefetch** likely next routes to hide delays.
+
+  # ───────────── RECALL ─────────────
+  - id: web.performance.lazy-loading-code-splitting#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is code splitting?
+    back: >
+      Breaking a JavaScript bundle into **separate chunks** that load **on
+      demand**, rather than shipping everything up front.
+    deeper: >
+      Bundlers split at dynamic imports. Route-based splitting is the common
+      first step; React lazy and Suspense handle loading states.
+    teach: web.performance.lazy-loading-code-splitting#02
+
+  - id: web.performance.lazy-loading-code-splitting#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does code splitting speed up the first page load?
+    back: >
+      The browser downloads, parses and runs **only the code that page
+      needs**, so the first screen becomes interactive sooner.
+    deeper: >
+      JavaScript is expensive: besides download, it costs parse and execution
+      time, especially on slow phones. Less initial JS helps load metrics.
+    teach: web.performance.lazy-loading-code-splitting#01
+
+  - id: web.performance.lazy-loading-code-splitting#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding loading="lazy" to every image, including the hero, always improves performance.
+    answer: false
+    explain: >
+      Lazy-loading the main above-the-fold image delays it and worsens LCP.
+    teach: web.performance.lazy-loading-code-splitting#03
+
+  - id: web.performance.lazy-loading-code-splitting#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A rich-text editor used on one settings page bloats the main bundle. Best fix?
+    options:
+      - "Minify it twice"
+      - "Load it with a dynamic import on that page"
+      - "Inline it in index.html"
+      - "Set loading=lazy on the script"
+    answer: 1
+    explain: >
+      A dynamic import moves it into its own chunk, loaded only when needed.
+    teach: web.performance.lazy-loading-code-splitting#02

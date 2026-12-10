@@ -1,0 +1,189 @@
+concept: web.performance.core-web-vitals
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "web.dev — Web Vitals"
+  - "web.dev — Interaction to Next Paint (INP)"
+  - "Google Search Central — Page experience and Core Web Vitals"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.performance.core-web-vitals#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: '"Fast" needed a definition'
+    body: >
+      A product manager says "the site feels slow". Slow how? The page takes
+      ages to show anything? Buttons lag when tapped? The text jumps just as
+      you go to click, and you hit an ad instead?
+
+
+      Google turned these three frustrations into **Core Web Vitals**:
+      measurable scores for **loading**, **responsiveness** and **visual
+      stability**, taken from real users. They're used in search ranking and
+      as performance targets across the industry.
+    tools: [lighthouse, chrome-devtools]
+    see: [web.frontend.browser-rendering]
+
+  - id: web.performance.core-web-vitals#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three metrics
+    body: >
+      - **LCP (Largest Contentful Paint)**: time until the biggest image or
+        text block appears. Good: **≤ 2.5 s**.
+
+      - **INP (Interaction to Next Paint)**: delay between a tap or click and
+        the next visual update, worst-case across the visit. Good: **≤ 200
+        ms**. It replaced FID in 2024.
+
+      - **CLS (Cumulative Layout Shift)**: how much visible content
+        unexpectedly moves. Good: **≤ 0.1**.
+
+
+      A page passes if the **75th percentile** of real visits meets all
+      three.
+    tools: [lighthouse]
+
+  - id: web.performance.core-web-vitals#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Common fixes
+    body: >
+      - **LCP**: faster server response, CDN, preload the hero image, avoid
+        lazy-loading it, compress images.
+
+      - **INP**: less JavaScript on the main thread, break up long tasks,
+        defer non-urgent work, avoid huge re-renders.
+
+      - **CLS**: set image and video **dimensions**, reserve space for ads and
+        embeds, avoid inserting content above what's visible, use
+        font-display settings carefully.
+    tools: [lighthouse, chrome-devtools, react]
+    see: [web.performance.lazy-loading-code-splitting]
+
+  - id: web.performance.core-web-vitals#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Fixing a jumping product page
+    intro: >
+      A product page has CLS 0.32: users mis-tap as content shifts.
+    steps:
+      - text: "DevTools Performance panel highlights layout shifts as the page loads."
+        state: "shifts found"
+      - text: "The product image has no width or height, so text jumps when it loads."
+        state: "cause 1"
+      - text: "An ad banner is injected above the title after load."
+        state: "cause 2"
+      - text: "Add image dimensions and a fixed-height slot for the ad."
+        state: "CLS 0.03 ✓"
+    takeaway: >
+      Layout shifts come from content arriving without reserved space.
+    tools: [chrome-devtools]
+
+  - id: web.performance.core-web-vitals#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Lighthouse** gives lab scores in DevTools and CI.
+
+      - **Field data** (real users) comes from the Chrome UX Report, Search
+        Console and PageSpeed Insights.
+
+      - **The web-vitals library** sends real-user metrics to your own
+        analytics.
+
+      - **Lab vs field**: Lighthouse can't measure real INP, since it has no
+        real user taps; field data is the truth.
+    tools: [lighthouse, chrome-devtools, github-actions]
+
+  - id: web.performance.core-web-vitals#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: The three Core Web Vitals
+    columns: [Measures, Good]
+    rows:
+      - [LCP, Loading speed, ≤ 2.5 s]
+      - [INP, Responsiveness, ≤ 200 ms]
+      - [CLS, Visual stability, ≤ 0.1]
+    takeaway: >
+      Loading, responding, staying still: one metric each.
+
+  - id: web.performance.core-web-vitals#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **LCP** ≤ 2.5 s: main content appears.
+
+      - **INP** ≤ 200 ms: interactions respond.
+
+      - **CLS** ≤ 0.1: layout doesn't jump.
+
+      - Judged on **75th percentile** of real users.
+
+      - Lighthouse = lab; field data = truth.
+
+  # ───────────── RECALL ─────────────
+  - id: web.performance.core-web-vitals#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the three Core Web Vitals?
+    back: >
+      **LCP** (loading), **INP** (responsiveness) and **CLS** (visual
+      stability).
+    deeper: >
+      Good thresholds are LCP at most 2.5 seconds, INP at most 200 ms and CLS
+      at most 0.1, measured at the 75th percentile of real visits.
+    teach: web.performance.core-web-vitals#02
+
+  - id: web.performance.core-web-vitals#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does an image without width and height hurt CLS?
+    back: >
+      The browser reserves **no space** for it, so content below **jumps
+      down** when the image loads.
+    deeper: >
+      With dimensions (or an aspect-ratio rule), the browser reserves the box
+      up front. The same applies to ads, embeds and late-loading banners.
+    teach: web.performance.core-web-vitals#04
+
+  - id: web.performance.core-web-vitals#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A perfect Lighthouse score guarantees good Core Web Vitals for real users.
+    answer: false
+    explain: >
+      Lighthouse is one lab run on one device. Real users have slower phones
+      and networks; field data decides.
+    teach: web.performance.core-web-vitals#05
+
+  - id: web.performance.core-web-vitals#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Tapping "Add to cart" freezes the page for 600 ms while scripts run. Which metric suffers?
+    options:
+      - "LCP"
+      - "CLS"
+      - "INP"
+      - "TTFB"
+    answer: 2
+    explain: >
+      INP measures delay from interaction to the next visual update.
+    teach: web.performance.core-web-vitals#02

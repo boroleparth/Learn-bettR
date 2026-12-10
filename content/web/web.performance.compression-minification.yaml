@@ -1,0 +1,195 @@
+concept: web.performance.compression-minification
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN — Compression in HTTP"
+  - "web.dev — Minify CSS / Minify and compress network payloads"
+  - "RFC 7932 — Brotli Compressed Data Format"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.performance.compression-minification#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Shipping 1 MB as 250 KB
+    body: >
+      Your JavaScript bundle is 1 MB of readable code: long variable names,
+      comments, indentation. Users on mobile wait for every byte.
+
+
+      Two cheap steps shrink it dramatically. **Minification** rewrites the
+      code to be smaller but identical in behaviour. **Compression** then
+      squeezes the bytes for transfer. Together they often cut text assets by
+      **70–90%**, with no change to what the app does.
+    tools: [vite, webpack]
+    see: [web.frameworks.bundlers]
+
+  - id: web.performance.compression-minification#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Minification
+    body: >
+      Done **at build time** by tools like esbuild, Terser or Lightning CSS:
+
+
+      - removes **whitespace and comments**,
+
+      - shortens **local variable names** to one or two letters,
+
+      - drops **dead code** that can never run,
+
+      - simplifies expressions.
+
+
+      Output is unreadable but behaves the same. **Source maps** map it back
+      to your original code for debugging in DevTools and error trackers.
+    tools: [vite, webpack, chrome-devtools, sentry]
+
+  - id: web.performance.compression-minification#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: HTTP compression
+    body: >
+      Done **at transfer time**:
+
+
+      - The browser sends **Accept-Encoding** listing what it supports: gzip,
+        br (Brotli), zstd.
+
+      - The server or CDN compresses the response and sets
+        **Content-Encoding**.
+
+      - The browser decompresses transparently.
+
+
+      **Brotli** usually beats gzip by 15–25% on text. Static assets can be
+      **precompressed** at build time at the highest level. Images and video
+      are already compressed, so gzipping them wastes CPU.
+    tools: [nginx, cloudflare]
+
+  - id: web.performance.compression-minification#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One bundle through the pipeline
+    intro: >
+      A React app's main bundle before optimisation.
+    steps:
+      - text: "Development build, readable, with comments."
+        state: "1,000 KB"
+      - text: "Production build minifies and removes dead code."
+        state: "≈ 350 KB"
+      - text: "nginx serves it with gzip."
+        state: "≈ 110 KB over the wire"
+      - text: "Switch to precompressed Brotli."
+        state: "≈ 90 KB over the wire"
+    takeaway: >
+      Minify then compress: the steps stack because they remove different
+      redundancy.
+    tools: [react, nginx]
+
+  - id: web.performance.compression-minification#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Vite and webpack** minify automatically in production mode.
+
+      - **Cloudflare and Vercel** apply Brotli at the edge by default.
+
+      - **nginx** needs gzip turned on in config; Brotli needs a module.
+
+      - **DevTools Network tab** shows transferred vs actual size.
+
+      - **Lighthouse** flags uncompressed or unminified text resources.
+    tools: [vite, webpack, cloudflare, vercel, lighthouse]
+
+  - id: web.performance.compression-minification#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Minification vs compression
+    columns: [Minification, Compression]
+    rows:
+      - [When, Build time, Each transfer or precomputed]
+      - [Output, Smaller valid code, Encoded bytes]
+      - [Browser must, Nothing, Decompress]
+      - [Applies to, "JS, CSS, HTML", Any text response]
+    takeaway: >
+      Different jobs at different times; use both.
+
+  - id: web.performance.compression-minification#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Minify** at build time; keep **source maps**.
+
+      - **Compress** in transit: **Brotli** > gzip for text.
+
+      - Negotiated via **Accept-Encoding** / **Content-Encoding**.
+
+      - Don't recompress images or video.
+
+  # ───────────── RECALL ─────────────
+  - id: web.performance.compression-minification#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does minification do to JavaScript?
+    back: >
+      Removes whitespace and comments, **shortens names** and drops dead code,
+      making files smaller with **identical behaviour**.
+    deeper: >
+      Tools include esbuild and Terser, run by bundlers in production builds.
+      Source maps let you debug the original code.
+    teach: web.performance.compression-minification#02
+
+  - id: web.performance.compression-minification#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why isn't it worth gzipping JPEG images?
+    back: >
+      They're **already compressed**, so gzip saves almost nothing and wastes
+      CPU on both sides.
+    deeper: >
+      Compression finds repeated patterns; compressed formats have few left.
+      Use better image formats like WebP or AVIF and right-sized images
+      instead.
+    teach: web.performance.compression-minification#03
+
+  - id: web.performance.compression-minification#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Minified code is a good way to hide secrets from users.
+    answer: false
+    explain: >
+      Minified code is still readable with effort, and formatters restore its
+      layout instantly.
+    teach: web.performance.compression-minification#02
+
+  - id: web.performance.compression-minification#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which header tells the server which compression formats the browser supports?
+    options:
+      - "Content-Encoding"
+      - "Accept-Encoding"
+      - "Cache-Control"
+      - "Content-Type"
+    answer: 1
+    explain: >
+      The browser lists formats in Accept-Encoding; the server replies with
+      Content-Encoding.
+    teach: web.performance.compression-minification#03

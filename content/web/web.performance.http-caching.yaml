@@ -1,0 +1,197 @@
+concept: web.performance.http-caching
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN — HTTP caching"
+  - "RFC 9111 — HTTP Caching"
+  - "web.dev — Prevent unnecessary network requests with the HTTP Cache"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.performance.http-caching#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The fastest request is no request
+    body: >
+      Open a news site for the first time: 2 MB of scripts, fonts and images
+      download. Open it again tomorrow and it loads almost instantly. Most of
+      those files never left your disk.
+
+
+      **HTTP caching** lets browsers, CDNs and proxies keep copies of
+      responses and reuse them. The server decides the rules with a few
+      headers. Get them right and pages fly; get them wrong and users see
+      stale code after a deploy.
+    tools: [chrome-devtools, cloudflare]
+    see: [net.app.headers-cookies]
+
+  - id: web.performance.http-caching#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Cache-Control
+    body: >
+      The **Cache-Control** response header sets the rules:
+
+
+      - **max-age** in seconds: how long the copy is **fresh** and can be
+        used without asking the server.
+
+      - **no-cache**: store it, but **check with the server** before every
+        use.
+
+      - **no-store**: never store it, for sensitive data.
+
+      - **public** vs **private**: whether shared caches like CDNs may keep
+        it, or only the user's browser.
+
+      - **immutable**: the file will never change; don't even revalidate.
+    tools: [nginx, cloudflare]
+
+  - id: web.performance.http-caching#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Revalidation with ETag
+    body: >
+      When a cached copy goes **stale**, the browser doesn't have to
+      re-download it. It asks "has it changed?":
+
+
+      - The server sent an **ETag** (a version fingerprint) or
+        **Last-Modified** date with the original response.
+
+      - The browser sends it back in **If-None-Match** or
+        **If-Modified-Since**.
+
+      - If unchanged, the server replies **304 Not Modified** with no body,
+        and the browser reuses its copy.
+
+
+      A 304 still costs a round trip, but saves the download.
+    tools: [chrome-devtools]
+
+  - id: web.performance.http-caching#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Caching a built web app
+    intro: >
+      A Vite build outputs index.html and a hashed bundle like app.3f9a2c.js.
+    steps:
+      - text: "Serve the hashed bundle with max-age of one year and immutable."
+        state: "cached for good"
+      - text: "Serve index.html with no-cache, so the browser revalidates each visit."
+        state: "HTML always checked"
+      - text: "You deploy; the new index.html references app.8b1d07.js."
+        state: "new HTML, 200"
+      - text: "The browser fetches the new bundle name; the old one just ages out."
+        state: "users get new code ✓"
+    takeaway: >
+      Content-hashed filenames make long caching safe: new content means a new
+      URL.
+    tools: [vite, nginx]
+
+  - id: web.performance.http-caching#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **CDNs** like Cloudflare and CloudFront cache public responses at the
+        edge, near users.
+
+      - **Bundlers** (Vite, webpack) add content hashes to filenames for
+        cache busting.
+
+      - **DevTools Network tab** shows "(disk cache)", "(memory cache)" and
+        304s.
+
+      - **API responses** with user data use private or no-store so shared
+        caches never mix users.
+    tools: [cloudflare, aws, vite, webpack, chrome-devtools]
+
+  - id: web.performance.http-caching#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: no-cache vs no-store vs max-age
+    columns: ["Stored?", "Used without asking?"]
+    rows:
+      - [max-age set, "Yes", While fresh]
+      - [no-cache, "Yes", "No, revalidate first"]
+      - [no-store, "No", "No"]
+    takeaway: >
+      no-cache doesn't mean "don't cache"; it means "always check first".
+
+  - id: web.performance.http-caching#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Cache-Control** sets freshness: max-age, no-cache, no-store.
+
+      - **ETag** + If-None-Match → **304** when unchanged.
+
+      - **Hashed filenames** + long max-age for assets.
+
+      - **no-cache** for HTML; **private/no-store** for user data.
+
+  # ───────────── RECALL ─────────────
+  - id: web.performance.http-caching#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does an ETag do?
+    back: >
+      It's a **version fingerprint** of a response, so the browser can ask
+      "has this changed?" and get a **304 Not Modified** if not.
+    deeper: >
+      The browser sends the ETag back in If-None-Match. A 304 has no body,
+      saving bandwidth, though it still costs a round trip.
+    teach: web.performance.http-caching#03
+
+  - id: web.performance.http-caching#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do build tools put hashes in asset filenames?
+    back: >
+      So assets can be cached **forever**: any change produces a **new URL**,
+      which bypasses the old cached copy.
+    deeper: >
+      This is called cache busting. The HTML, which references the hashed
+      names, is served with no-cache so users always get the latest list.
+    teach: web.performance.http-caching#04
+
+  - id: web.performance.http-caching#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Cache-Control no-cache tells the browser not to store the response.
+    answer: false
+    explain: >
+      no-cache allows storing but requires revalidation before each use.
+      no-store forbids storing.
+    teach: web.performance.http-caching#06
+
+  - id: web.performance.http-caching#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A user's account page must never be kept by a shared CDN. Which directive fits best?
+    options:
+      - "public, max-age=3600"
+      - "immutable"
+      - "private or no-store"
+      - "max-age=31536000"
+    answer: 2
+    explain: >
+      private limits caching to the user's browser; no-store prevents caching
+      at all.
+    teach: web.performance.http-caching#02

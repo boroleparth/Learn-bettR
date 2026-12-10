@@ -1,0 +1,194 @@
+concept: web.performance.pwa
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "web.dev — Learn PWA"
+  - "MDN — Service Worker API"
+  - "MDN — Web app manifests"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.performance.pwa#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A website that works on a plane
+    body: >
+      You open a notes website, then switch to airplane mode and reload.
+      Normally: the dinosaur error page. But this one loads, shows your notes
+      and lets you add more, syncing when you land. It even sits on your home
+      screen with its own icon.
+
+
+      That's a **progressive web app (PWA)**: an ordinary website enhanced
+      with a **manifest** and a **service worker**, so it installs and works
+      offline like a native app. This very app is one.
+    tools: [chrome-devtools]
+    see: [web.performance.http-caching]
+
+  - id: web.performance.pwa#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The building blocks
+    body: >
+      - **HTTPS**: required for service workers.
+
+      - **Web app manifest**: a JSON file with the app's name, icons, theme
+        colour and display mode, which makes it **installable**.
+
+      - **Service worker**: a script that runs in the background, separate
+        from the page, and sits **between the page and the network**. It can
+        intercept requests, serve from a cache, and receive push messages.
+    tools: [javascript]
+
+  - id: web.performance.pwa#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Caching strategies
+    body: >
+      The service worker decides how to answer each request:
+
+
+      - **Cache first**: serve from cache, fall back to network. For app shell
+        files and fonts.
+
+      - **Network first**: try the network, fall back to cache when offline.
+        For fresh data.
+
+      - **Stale-while-revalidate**: serve the cached copy instantly and
+        update it in the background.
+
+
+      **Precaching** stores the app shell at install time so it loads
+      offline from the first repeat visit.
+    tools: [javascript]
+
+  - id: web.performance.pwa#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A service worker's lifecycle
+    intro: >
+      A user visits a PWA for the first time, then the team ships an update.
+    steps:
+      - text: "The page registers the service worker; it installs and precaches the app shell."
+        state: "installed"
+      - text: "It activates and starts controlling pages on the next load."
+        state: "active, offline-ready ✓"
+      - text: "A new version is deployed; the browser finds the changed worker file and installs it."
+        state: "new worker waiting"
+      - text: "Once old tabs close (or it skips waiting), the new worker takes over."
+        state: "update live"
+    takeaway: >
+      Updates wait for old pages to close, which is why PWAs often show
+      "reload to update".
+    tools: [chrome-devtools]
+
+  - id: web.performance.pwa#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Twitter Lite, Starbucks and Spotify** shipped PWAs for fast,
+        offline-capable experiences.
+
+      - **Workbox** and **vite-plugin-pwa** generate service workers and
+        precache lists.
+
+      - **DevTools Application tab** shows the manifest, service worker and
+        caches.
+
+      - **iOS** supports install and web push since iOS 16.4, with tighter
+        storage limits than Android.
+
+      - **IndexedDB** stores offline data, often via Dexie.
+    tools: [vite, chrome-devtools, lighthouse, android]
+
+  - id: web.performance.pwa#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: PWA vs native app
+    columns: [PWA, Native app]
+    rows:
+      - [Install from, Browser, App store]
+      - [Updates, On next visit, Store review]
+      - [Device APIs, Growing but limited, Full]
+      - [Codebase, One web app, Per platform]
+    takeaway: >
+      PWAs trade some device access for one codebase and instant updates.
+
+  - id: web.performance.pwa#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - PWA = website + **HTTPS** + **manifest** + **service worker**.
+
+      - Service workers **intercept requests** and serve from cache.
+
+      - Strategies: **cache first**, **network first**,
+        **stale-while-revalidate**.
+
+      - New workers **wait** until old tabs close.
+
+  # ───────────── RECALL ─────────────
+  - id: web.performance.pwa#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a service worker?
+    back: >
+      A background script that sits **between the page and the network**,
+      able to intercept requests, cache responses and handle push messages.
+    deeper: >
+      It runs separately from the page, has no DOM access and needs HTTPS. It
+      is what lets a PWA load offline.
+    teach: web.performance.pwa#02
+
+  - id: web.performance.pwa#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use stale-while-revalidate for some requests?
+    back: >
+      Users get the cached copy **instantly**, while a fresh copy is fetched
+      in the background for **next time**.
+    deeper: >
+      It suits data that can be slightly out of date, like avatars or feed
+      lists. For must-be-fresh data, network first is safer.
+    teach: web.performance.pwa#03
+
+  - id: web.performance.pwa#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Deploying a new service worker updates every open tab immediately.
+    answer: false
+    explain: >
+      The new worker waits until old tabs close, unless the code tells it to
+      skip waiting.
+    teach: web.performance.pwa#04
+
+  - id: web.performance.pwa#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What makes a website installable to the home screen as a PWA?
+    options:
+      - "A large JavaScript bundle"
+      - "A web app manifest served over HTTPS"
+      - "A native SDK"
+      - "Server-side rendering"
+    answer: 1
+    explain: >
+      The manifest gives name, icons and display mode; browsers also require
+      HTTPS and usually a service worker.
+    teach: web.performance.pwa#02
