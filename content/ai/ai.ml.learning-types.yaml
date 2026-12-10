@@ -1,0 +1,150 @@
+concept: ai.ml.learning-types
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Géron — Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow, 3rd ed., ch. 1"
+  - "Sutton & Barto — Reinforcement Learning: An Introduction, 2nd ed., ch. 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.ml.learning-types#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Learning with answers, without, or by trial
+    body: >
+      Think about how people learn. A student studies past exam papers with
+      the answers. A shopkeeper notices, without being told, that customers
+      fall into a few groups. A child learns to ride a bike by wobbling,
+      falling and adjusting.
+
+
+      Machine learning has the same three styles. Knowing which one a
+      problem needs tells you what data you must collect, and explains a key
+      step in how chatbots like ChatGPT and Claude were trained.
+
+  - id: ai.ml.learning-types#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three styles of learning
+    body: >
+      - **Supervised learning**: learn from examples **with the right answer
+        attached**, called labels. Spam or not, house price, cat or dog. Most
+        business ML is this.
+
+      - **Unsupervised learning**: find **structure in unlabelled data**, such
+        as grouping similar customers or spotting unusual transactions.
+
+      - **Reinforcement learning** (RL): an agent **tries actions** and gets
+        **rewards or penalties**, improving by trial and error. Games,
+        robotics, and tuning chatbots on human feedback.
+
+
+      LLM pretraining is **self-supervised**: the "label" is simply the next
+      word, taken from the text itself.
+
+  - id: ai.ml.learning-types#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Matching problems to styles
+    intro: >
+      An online shop has four ML projects. Which style fits each?
+    steps:
+      - text: "Predict whether a review is positive, using 50,000 reviews already tagged by star rating."
+        state: "labels exist → supervised"
+      - text: "Group customers by shopping habits, with no groups defined in advance."
+        state: "no labels → unsupervised"
+      - text: "Tune prices over time, rewarded by profit from each change."
+        state: "actions + reward → RL"
+      - text: "Train a text model by hiding the next word of millions of sentences and predicting it."
+        state: "labels from data → self-supervised"
+    takeaway: >
+      Ask: do I have right answers, no answers, or only a reward signal? That
+      picks the style.
+
+  - id: ai.ml.learning-types#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where each shows up
+    body: >
+      - **Supervised**: fraud detection, credit scoring, image tagging,
+        demand forecasting.
+
+      - **Unsupervised**: customer segmentation, anomaly detection in server
+        metrics, grouping similar documents.
+
+      - **Reinforcement**: game-playing systems like AlphaGo, robot control,
+        and **RLHF**, which teaches chatbots to give answers people prefer.
+
+      - **Labelling data** is often the most expensive part of supervised
+        projects.
+
+  - id: ai.ml.learning-types#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Supervised**: learn from labelled examples.
+
+      - **Unsupervised**: find patterns in unlabelled data.
+
+      - **Reinforcement**: learn from rewards by trial and error.
+
+      - LLM pretraining is **self-supervised**: predict the next word.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.ml.learning-types#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is supervised learning?
+    back: >
+      Learning from examples that come **with the correct answer**, or label,
+      so the model learns to predict the answer for new examples.
+    deeper: >
+      Examples: emails labelled spam or not, houses with their sale prices.
+      Collecting good labels is often the hardest part.
+    teach: ai.ml.learning-types#02
+
+  - id: ai.ml.learning-types#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is reinforcement learning used to fine-tune chatbots?
+    back: >
+      There's no single correct reply to copy, but people can **rate** which
+      answers are better. Those ratings become a **reward** to learn from.
+    deeper: >
+      This is RLHF: reinforcement learning from human feedback. It makes
+      models more helpful and better at following instructions.
+    teach: ai.ml.learning-types#04
+
+  - id: ai.ml.learning-types#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Training an LLM to predict the next word requires people to label millions of sentences.
+    answer: false
+    explain: >
+      The next word is already in the text, so the data labels itself. This is
+      called self-supervised learning.
+    teach: ai.ml.learning-types#02
+
+  - id: ai.ml.learning-types#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A bank wants to group transactions into natural clusters with no categories defined. Which style fits?
+    options: ["Supervised", "Unsupervised", "Reinforcement", "Rule-based"]
+    answer: 1
+    explain: >
+      No labels and the goal is to find structure: that's unsupervised
+      learning.
+    teach: ai.ml.learning-types#03

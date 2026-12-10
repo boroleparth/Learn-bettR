@@ -1,0 +1,151 @@
+concept: ai.ml.metrics
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Géron — Hands-On Machine Learning, 3rd ed., ch. 3 (Precision, recall, confusion matrix)"
+  - "scikit-learn documentation — Metrics and scoring: classification metrics"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.ml.metrics#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A 99% accurate model that's useless
+    body: >
+      Only 1 in 100 transactions is fraud. A model that simply says "not
+      fraud" every time is **99% accurate**, and catches zero fraud.
+
+
+      Accuracy alone can hide total failure. Teams building fraud detection,
+      medical screening, spam filters, or evaluating an LLM feature, talk
+      instead about **precision** and **recall**, which tell you what kind of
+      mistakes a model makes.
+
+  - id: ai.ml.metrics#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two kinds of mistake
+    body: >
+      For a yes/no prediction, such as "is this fraud?":
+
+      - **Accuracy**: share of all predictions that were right. Misleading
+        when one class is rare.
+
+      - **Precision**: of everything the model **flagged**, how much was
+        really positive? Low precision = many **false alarms**.
+
+      - **Recall**: of everything that was **really** positive, how much did
+        the model catch? Low recall = many **misses**.
+
+
+      They trade off: flag more and recall rises but precision falls. The
+      **F1 score** combines both. A **confusion matrix** lays out all four
+      outcomes.
+
+  - id: ai.ml.metrics#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Scoring a fraud model
+    intro: >
+      1,000 transactions, 10 of them fraud. The model flags 20, and 8 of
+      those are real fraud.
+    steps:
+      - text: "Precision: 8 of the 20 flags were fraud, so 40%. Most alerts are false alarms."
+        state: "precision 40%"
+      - text: "Recall: 8 of the 10 real frauds were caught, so 80%. Two slipped through."
+        state: "recall 80%"
+      - text: "Accuracy: 12 false alarms and 2 misses, so 986 of 1,000 right: 98.6%."
+        state: "accuracy 98.6%"
+      - text: "Compare: always saying \"not fraud\" scores 99% accuracy but 0% recall."
+        state: "accuracy misleads ✗"
+    takeaway: >
+      Precision and recall show what accuracy hides: how many alerts are
+      wrong, and how many real cases are missed.
+
+  - id: ai.ml.metrics#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Choosing what to optimise
+    body: >
+      - **Cancer screening**: favour **recall**; missing a case is worse than
+        a false alarm.
+
+      - **Spam filters**: favour **precision**; losing a real email to spam is
+        worse than letting one spam through.
+
+      - **Fraud teams** tune a threshold to balance customer friction against
+        losses.
+
+      - **LLM evals** use the same ideas, such as how many harmful requests a
+        filter catches versus wrongly blocks.
+
+  - id: ai.ml.metrics#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Accuracy** misleads when one class is rare.
+
+      - **Precision**: of the flagged, how many were right.
+
+      - **Recall**: of the real cases, how many were caught.
+
+      - Pick by cost: false alarms or misses?
+
+  # ───────────── RECALL ─────────────
+  - id: ai.ml.metrics#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between precision and recall?
+    back: >
+      **Precision**: of what the model flagged, how much was correct.
+      **Recall**: of what was really there, how much the model caught.
+    deeper: >
+      Low precision means many false alarms; low recall means many misses.
+      Raising one usually lowers the other.
+    teach: ai.ml.metrics#02
+
+  - id: ai.ml.metrics#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is accuracy misleading for rare events like fraud?
+    back: >
+      If fraud is 1%, predicting "not fraud" every time scores **99%
+      accuracy** while catching **nothing**.
+    deeper: >
+      Precision and recall focus on the rare class, revealing whether the
+      model actually finds it.
+    teach: ai.ml.metrics#03
+
+  - id: ai.ml.metrics#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: For cancer screening, high precision matters more than high recall.
+    answer: false
+    explain: >
+      Missing a real case is the costlier mistake, so screening favours
+      recall and accepts more follow-up false alarms.
+    teach: ai.ml.metrics#04
+
+  - id: ai.ml.metrics#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: A model flags 50 emails as spam; 45 really are. What is its precision?
+    options: ["45%", "50%", "90%", "Can't tell without total spam count"]
+    answer: 2
+    explain: >
+      45 of 50 flagged were right: 90% precision. Recall would need the total
+      number of spam emails.
+    teach: ai.ml.metrics#02

@@ -1,0 +1,148 @@
+concept: ai.ml.training-vs-inference
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Huyen — Designing Machine Learning Systems, O'Reilly, 2022, ch. 1 and 7"
+  - "Hugging Face documentation — Inference Endpoints"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.ml.training-vs-inference#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Months to build, milliseconds to use
+    body: >
+      Training a frontier LLM can take months on thousands of specialised
+      chips and cost a fortune. Yet when you send it a question, it answers
+      in seconds for a fraction of a cent.
+
+
+      That's because a model's life has two very different phases:
+      **training**, where it learns, and **inference**, where it's used. As a
+      software engineer you'll almost always work on the second, so knowing
+      the difference shapes cost, speed and design decisions.
+
+  - id: ai.ml.training-vs-inference#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Learning once, answering many times
+    body: >
+      - **Training**: feed the model lots of data and repeatedly adjust its
+        internal numbers, called **weights** or **parameters**, to reduce
+        its mistakes. Slow, expensive, done occasionally.
+
+      - **Inference**: use the trained, **frozen** model to make a prediction
+        for new input. Happens on every request, so **latency and cost per
+        call** matter.
+
+
+      During inference the model **does not learn** from your input. Its
+      knowledge is fixed at training time, which is why models have a
+      **knowledge cutoff**.
+
+  - id: ai.ml.training-vs-inference#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A fraud model's life
+    intro: >
+      A payments company builds a fraud-detection model.
+    steps:
+      - text: "Training: the model studies two years of past transactions marked fraud or not, adjusting its weights."
+        state: "learn from history"
+      - text: "The trained model is saved as a file of weights and deployed behind an API."
+        state: "deploy frozen model"
+      - text: "Inference: each new payment is scored in a few milliseconds. The model doesn't change."
+        state: "score each request"
+      - text: "Months later, fraud patterns shift. The team retrains on newer data and redeploys."
+        state: "retrain periodically"
+    takeaway: >
+      Training happens in occasional batches; inference happens constantly.
+      New knowledge needs retraining or extra context, not just use.
+
+  - id: ai.ml.training-vs-inference#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **LLM APIs** sell inference: you pay per token, and providers handle
+        training.
+
+      - **Model serving**: tools like Hugging Face endpoints or Ollama run
+        models for inference.
+
+      - **GPUs** dominate training; inference can often run on smaller
+        hardware, or even a laptop for small models.
+
+      - **Knowledge cutoffs** mean apps add fresh facts through the prompt,
+        for example with retrieval.
+    tools: [hugging-face, ollama]
+
+  - id: ai.ml.training-vs-inference#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Training**: adjust weights from data; slow, costly, occasional.
+
+      - **Inference**: use the frozen model per request; fast, cheap each time.
+
+      - Models **don't learn** during inference.
+
+      - Knowledge is fixed at training: a **cutoff**.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.ml.training-vs-inference#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between training and inference?
+    back: >
+      **Training** adjusts a model's weights by learning from data.
+      **Inference** uses the finished model to make predictions on new input.
+    deeper: >
+      Training is expensive and occasional; inference runs on every request,
+      so engineers focus on its latency and cost.
+    teach: ai.ml.training-vs-inference#02
+
+  - id: ai.ml.training-vs-inference#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do LLMs have a knowledge cutoff?
+    back: >
+      Their knowledge comes from **training data** up to a certain date.
+      Using the model afterwards doesn't teach it anything new.
+    deeper: >
+      To give a model current information, apps put it in the prompt, for
+      example by searching documents or the web first.
+    teach: ai.ml.training-vs-inference#02
+
+  - id: ai.ml.training-vs-inference#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Each conversation with a chatbot permanently updates the model's weights.
+    answer: false
+    explain: >
+      Inference doesn't change weights. A model only changes when its
+      makers retrain or fine-tune it.
+    teach: ai.ml.training-vs-inference#02
+
+  - id: ai.ml.training-vs-inference#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: When you call an LLM API from your app, what are you paying for?
+    options: ["Training a new model", "Inference on an existing model", "Labelling data", "Storing your data in the model"]
+    answer: 1
+    explain: >
+      Each API call runs inference on a model the provider already trained.
+    teach: ai.ml.training-vs-inference#04

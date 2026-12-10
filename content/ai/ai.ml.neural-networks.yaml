@@ -1,0 +1,161 @@
+concept: ai.ml.neural-networks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Goodfellow, Bengio & Courville — Deep Learning, MIT Press, 2016, ch. 6 (Deep feedforward networks)"
+  - "Nielsen — Neural Networks and Deep Learning (online book), ch. 1–2"
+  - "PyTorch documentation — Learn the basics"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.ml.neural-networks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Millions of tiny dials
+    body: >
+      Your phone recognises your face. A translation app turns Hindi into
+      English. An LLM writes an email. Under all of them is the same basic
+      machine: a **neural network**.
+
+
+      It sounds mysterious, but the core idea is simple: a huge set of
+      adjustable numbers that start random and get **nudged**, again and
+      again, until the network's outputs become useful. You don't need the
+      maths to understand what's going on.
+    tools: [pytorch]
+
+  - id: ai.ml.neural-networks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Layers, weights and learning
+    body: >
+      A **neural network** passes numbers through **layers** of simple units,
+      loosely inspired by brain neurons.
+
+      - Each unit combines its inputs using **weights**: adjustable numbers
+        saying how much each input matters.
+
+      - Early layers detect simple patterns; later layers combine them into
+        complex ones, like edges → shapes → faces.
+
+      - **Training**: compare the output with the right answer, measure the
+        **error**, and nudge every weight slightly to reduce it. This is done
+        with **backpropagation** and **gradient descent**, repeated over
+        millions of examples.
+
+
+      Big models have **billions** of weights, also called **parameters**.
+
+  - id: ai.ml.neural-networks#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Learning to spot cats
+    intro: >
+      A network learns to say "cat" or "not cat" from labelled photos.
+    steps:
+      - text: "Weights start random. Shown a cat photo, it says \"10% cat\": badly wrong."
+        state: "guess 10% · wrong"
+      - text: "Measure the error, then nudge each weight slightly in the direction that would have made it more right."
+        state: "adjust weights"
+      - text: "Repeat over thousands of photos. Its guesses steadily improve."
+        state: "error shrinks"
+      - text: "Training stops when it scores well on photos it has never seen. The weights are frozen."
+        state: "\"92% cat\" ✓"
+    takeaway: >
+      Nobody writes rules for "cat". Repeated small corrections tune the
+      weights until the pattern emerges.
+
+  - id: ai.ml.neural-networks#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **PyTorch** is the most widely used framework for building and
+        training neural networks.
+
+      - **GPUs** speed training because they do huge numbers of simple
+        calculations in parallel.
+
+      - **Transformers**, a network design from 2017, power today's LLMs.
+
+      - **Model size** is often quoted in parameters, such as "8B", meaning
+        8 billion weights.
+
+      - Most engineers use pretrained networks rather than training their own.
+    tools: [pytorch]
+
+  - id: ai.ml.neural-networks#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A neural network is **layers of units** connected by **weights**.
+
+      - Layers build simple patterns into complex ones.
+
+      - Training: measure the **error**, **nudge weights**, repeat.
+
+      - Big models have **billions of parameters**.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.ml.neural-networks#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are a neural network's weights?
+    back: >
+      The adjustable numbers that decide how strongly each input affects
+      each unit. Training **tunes the weights**; they hold everything the
+      network has learned.
+    deeper: >
+      They're also called parameters. An "8B" model has about 8 billion of
+      them, which is why large models need lots of memory.
+    teach: ai.ml.neural-networks#02
+
+  - id: ai.ml.neural-networks#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does training repeat over so many examples?
+    back: >
+      Each example only nudges the weights **slightly**. Millions of small
+      corrections add up to a network that captures general patterns.
+    deeper: >
+      Large single jumps would overreact to individual examples. Small steps,
+      gradient descent, steadily lower the error across the data.
+    teach: ai.ml.neural-networks#03
+
+  - id: ai.ml.neural-networks#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Engineers write the rules a neural network uses to recognise faces.
+    answer: false
+    explain: >
+      The network learns its own patterns from examples. Engineers design
+      the structure and training process, not the rules.
+    teach: ai.ml.neural-networks#03
+
+  - id: ai.ml.neural-networks#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: What happens to the weights during training?
+    options:
+      - "They stay fixed"
+      - "They're nudged to reduce the error on examples"
+      - "They're deleted after each example"
+      - "They're set by hand"
+    answer: 1
+    explain: >
+      Training repeatedly adjusts weights to shrink the gap between output
+      and the right answer.
+    teach: ai.ml.neural-networks#02

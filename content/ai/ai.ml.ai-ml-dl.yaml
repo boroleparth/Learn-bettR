@@ -1,0 +1,151 @@
+concept: ai.ml.ai-ml-dl
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Russell & Norvig — Artificial Intelligence: A Modern Approach, 4th ed., ch. 1"
+  - "Goodfellow, Bengio & Courville — Deep Learning, MIT Press, 2016, ch. 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.ml.ai-ml-dl#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Three words used as one
+    body: >
+      News headlines, job ads and product pages use "AI", "machine learning"
+      and "deep learning" as if they meant the same thing. They don't, and
+      the difference matters: it tells you how a system was built, what data
+      it needed, and how it can fail.
+
+
+      The good news is that they fit together simply, like nested boxes.
+      Once you see the boxes, terms like LLM and generative AI drop neatly
+      into place.
+
+  - id: ai.ml.ai-ml-dl#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Nested boxes
+    body: >
+      - **Artificial intelligence (AI)**: the broad goal of making computers
+        do tasks that seem to need intelligence. It includes hand-written
+        rules, like a chess program's search.
+
+      - **Machine learning (ML)**: a kind of AI where the computer **learns
+        patterns from examples** instead of following rules a person wrote.
+
+      - **Deep learning (DL)**: a kind of ML that uses large **neural
+        networks** with many layers. It learns directly from raw data like
+        text, images and sound.
+
+      - **Large language models** (LLMs), like ChatGPT and Claude, are deep
+        learning models trained on huge amounts of text.
+
+  - id: ai.ml.ai-ml-dl#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Three ways to build a spam filter
+    intro: >
+      The same task, solved at each level of the nested boxes.
+    steps:
+      - text: "Rules (AI, no learning): a developer writes \"if the subject says FREE MONEY, mark as spam\"."
+        state: "hand-written rules"
+      - text: "Machine learning: show the program thousands of emails labelled spam or not. It learns which clues matter."
+        state: "learns from examples"
+      - text: "Deep learning: a neural network reads the raw text and discovers subtle patterns no one listed."
+        state: "learns its own features"
+      - text: "An LLM can classify spam too, just by being asked in plain English, with no task-specific training."
+        state: "asked, not trained"
+    takeaway: >
+      Moving inward, people write fewer rules and the system learns more for
+      itself, but needs more data and computing power.
+
+  - id: ai.ml.ai-ml-dl#04
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where each shows up
+    body: >
+      - **Rule-based AI**: game opponents, route planners, simple chatbots
+        with fixed scripts.
+
+      - **Classic ML**: fraud scoring, product recommendations, demand
+        forecasts, often trained with scikit-learn.
+
+      - **Deep learning**: face unlock, speech recognition, translation,
+        self-driving perception, often built with PyTorch.
+
+      - **Generative AI**: LLMs writing text and code, and models generating
+        images.
+    tools: [pytorch]
+
+  - id: ai.ml.ai-ml-dl#05
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **AI** ⊃ **machine learning** ⊃ **deep learning** ⊃ LLMs.
+
+      - AI can be hand-written rules; **ML learns from examples**.
+
+      - **Deep learning** uses many-layered neural networks on raw data.
+
+      - LLMs are deep learning models trained on text.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.ml.ai-ml-dl#06
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do AI, machine learning and deep learning relate?
+    back: >
+      They're **nested**: deep learning is a kind of machine learning, which
+      is a kind of AI.
+    deeper: >
+      AI is the broad goal; ML means learning from examples rather than
+      following written rules; deep learning means ML with large neural
+      networks.
+    teach: ai.ml.ai-ml-dl#02
+
+  - id: ai.ml.ai-ml-dl#07
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use machine learning instead of writing rules?
+    back: >
+      For messy tasks like spotting spam or recognising faces, there are too
+      many patterns to write by hand. ML **learns them from examples**.
+    deeper: >
+      The trade-off: ML needs lots of good data, and its decisions are harder
+      to explain than an explicit rule.
+    teach: ai.ml.ai-ml-dl#03
+
+  - id: ai.ml.ai-ml-dl#08
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every AI system learns from data.
+    answer: false
+    explain: >
+      AI also includes hand-written rules and search, like classic chess
+      programs. Learning from data is what makes it **machine learning**.
+    teach: ai.ml.ai-ml-dl#02
+
+  - id: ai.ml.ai-ml-dl#09
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which category does an LLM like Claude belong to?
+    options: ["Rule-based AI only", "Deep learning", "Not AI at all", "A database system"]
+    answer: 1
+    explain: >
+      LLMs are large neural networks trained on text: deep learning, and
+      therefore also machine learning and AI.
+    teach: ai.ml.ai-ml-dl#02
