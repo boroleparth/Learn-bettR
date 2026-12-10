@@ -54,6 +54,7 @@ python -m pipeline revise os.sync.mutex --note "card 4 gets X wrong"   # rewrite
 python -m pipeline build                       # write build/ for the app (live packs only)
 python -m pipeline build --include-drafts      # preview everything in the app
 python -m pipeline prompt os.sync.mutex        # print the full drafting prompt
+python -m pipeline tree                        # rewrite syllabus/TREE.md, a readable outline
 ```
 
 Selectors are concept IDs or branch prefixes (`os`, `os.sync`, `oop.patterns.creational`). `--tier core` and `--stage 1 2` filter further; `--next N` takes the first N in curriculum order (stage, then the syllabus's learning order).
