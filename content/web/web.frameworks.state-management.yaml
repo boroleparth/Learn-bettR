@@ -1,0 +1,182 @@
+concept: web.frameworks.state-management
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "React docs — Passing Data Deeply with Context; Scaling Up with Reducer and Context"
+  - "Redux docs — Redux Fundamentals; Redux Toolkit; When should I use Redux?"
+  - "TanStack Query docs — Overview (server state vs client state)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.state-management#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Passing props through ten layers
+    body: >
+      The logged-in user's name is needed by the navbar, the comment box deep
+      in a post, and the settings page. With props alone, you pass `user`
+      through every component in between, even ones that never use it. This
+      is called **prop drilling**, and it makes code tedious and fragile.
+
+
+      **Global state management** gives such widely needed data a shared home
+      that any component can read. The trick is knowing what belongs there,
+      and what doesn't.
+    tools: [react]
+
+  - id: web.frameworks.state-management#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Kinds of state
+    body: >
+      Not all state is the same:
+
+      - **Local UI state**: is this dropdown open? Keep it in the component.
+
+      - **Shared client state**: theme, logged-in user, cart. Needed in many
+        places: a global store or context.
+
+      - **Server state**: data from APIs, like products or orders. It has
+        caching, loading and staleness concerns: use a data-fetching library
+        like **TanStack Query** or SWR.
+
+      - **URL state**: filters and page numbers belong in the URL so links
+        work.
+
+
+      Most "we need Redux" problems are really server state.
+    tools: [react]
+
+  - id: web.frameworks.state-management#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Context and stores
+    body: >
+      - **React Context**: a provider near the top makes a value available to
+        every component below; they read it with useContext. Built in and
+        great for values that change rarely, like theme or user. Every reader
+        re-renders when the value changes.
+
+      - **Redux** (with **Redux Toolkit**): one central **store**; components
+        **dispatch actions**; pure **reducers** compute the next state.
+        Predictable, with powerful DevTools, but more setup.
+
+      - **Zustand**, Jotai, MobX: lighter store libraries, now very popular.
+    tools: [react, redux]
+
+  - id: web.frameworks.state-management#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Adding to cart with a store
+    intro: >
+      The cart badge in the navbar and the cart page both read the cart from a Redux store.
+    steps:
+      - text: "A user clicks Add on a ProductCard, which dispatches an itemAdded action."
+        state: "action: itemAdded(lamp)"
+      - text: "The cart reducer returns a new state with the lamp added."
+        state: "cart: 3 items"
+      - text: "The navbar badge, subscribed to the cart count, re-renders with 3."
+        state: "badge: 3"
+      - text: "Redux DevTools shows the action and before/after state for debugging."
+        state: "change traceable ✓"
+    takeaway: >
+      No props passed through ten layers, and every change is a named,
+      traceable action.
+    tools: [redux, react]
+
+  - id: web.frameworks.state-management#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Redux Toolkit** is the officially recommended way to write Redux;
+        old hand-written Redux code is verbose.
+
+      - Many new projects use **TanStack Query + Zustand or Context** and no
+        Redux at all.
+
+      - **Angular** uses services and NgRx or signals; **Vue** uses **Pinia**.
+
+      - **Don't globalise everything**: local state is simpler and re-renders
+        less.
+
+      - Interview question: "When would you use Redux vs Context?"
+    tools: [redux, react, angular, vue]
+
+  - id: web.frameworks.state-management#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Prop drilling** = passing data through layers that don't use it.
+
+      - Separate **local, shared client, server and URL** state.
+
+      - **Context** for rarely changing values; **Redux/Zustand** for complex
+        shared state.
+
+      - **Server state** belongs in TanStack Query or SWR.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.state-management#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is prop drilling?
+    back: >
+      Passing data through **many intermediate components** that don't use it,
+      just to reach a deeply nested one that does.
+    deeper: >
+      It makes components harder to change and reuse. Context or a global
+      store lets the deep component read the data directly.
+    teach: web.frameworks.state-management#01
+
+  - id: web.frameworks.state-management#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a data-fetching library instead of Redux for API data?
+    back: >
+      Server data needs **caching, loading states, refetching and staleness
+      handling**, which libraries like TanStack Query provide out of the box.
+    deeper: >
+      Storing API results in Redux by hand means rewriting all of that.
+      Global stores are best for genuine client state like a cart or UI
+      settings.
+    teach: web.frameworks.state-management#02
+
+  - id: web.frameworks.state-management#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every piece of state in a React app should go in a global store.
+    answer: false
+    explain: >
+      Local UI state belongs in components. Globalising it adds complexity
+      and unnecessary re-renders.
+    teach: web.frameworks.state-management#02
+
+  - id: web.frameworks.state-management#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: In Redux, what computes the next state from the current state and an action?
+    options:
+      - "A component"
+      - "A reducer"
+      - "A selector"
+      - "A provider"
+    answer: 1
+    explain: >
+      Reducers are pure functions that take state and an action and return
+      the new state.
+    teach: web.frameworks.state-management#03

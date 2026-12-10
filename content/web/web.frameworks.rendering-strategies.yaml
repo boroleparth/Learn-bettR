@@ -1,0 +1,192 @@
+concept: web.frameworks.rendering-strategies
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "web.dev — Rendering on the Web (Jason Miller & Addy Osmani)"
+  - "Next.js docs — Rendering: Server Components, static and dynamic rendering"
+  - "React docs — hydrateRoot"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.rendering-strategies#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who builds the HTML, and when?
+    body: >
+      Every web page must become HTML at some point. The question is **where
+      and when**: in the user's browser after JavaScript loads, on a server
+      for every request, or once, ahead of time, when you deploy.
+
+
+      These choices, **CSR, SSR and SSG**, decide how fast the first content
+      appears, how well Google indexes the page, and how much your servers
+      cost. Frameworks like Next.js let you pick per page, so you need to know
+      the trade-offs.
+    tools: [nextjs]
+
+  - id: web.frameworks.rendering-strategies#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Three strategies
+    body: >
+      - **CSR (client-side rendering)**: the server sends an almost empty HTML
+        shell and a JavaScript bundle; the browser builds the page. Classic
+        React SPA. Slow first content, weaker SEO, cheap servers.
+
+      - **SSR (server-side rendering)**: the server renders full HTML **per
+        request**, with fresh, personalised data. Fast first content and good
+        SEO, but server work on every request.
+
+      - **SSG (static site generation)**: HTML is rendered **at build time**
+        and served from a CDN. Fastest and cheapest, but content is only as
+        fresh as the last build.
+    tools: [nextjs, react]
+
+  - id: web.frameworks.rendering-strategies#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Hydration and mixing
+    body: >
+      With SSR and SSG, the HTML arrives already visible, but buttons don't
+      work yet. The JavaScript then loads and **hydrates** the page: React
+      attaches event handlers and state to the existing HTML, making it
+      interactive.
+
+
+      Hydration costs time on slow phones, so newer approaches send less
+      JavaScript, such as **React Server Components** and "islands".
+
+
+      **ISR** (incremental static regeneration) in Next.js serves static pages
+      but rebuilds them in the background every so often, mixing SSG speed with
+      fresher data.
+    tools: [react, nextjs]
+
+  - id: web.frameworks.rendering-strategies#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing per page in a shop
+    intro: >
+      A Next.js shop has four kinds of pages.
+    steps:
+      - text: "About and FAQ pages rarely change: SSG, built at deploy, served from the CDN."
+        state: "static: SSG"
+      - text: "Product pages change hourly and need SEO: static with ISR, refreshed every 10 minutes."
+        state: "mostly static: ISR"
+      - text: "Search results depend on each query: SSR per request."
+        state: "per request: SSR"
+      - text: "The logged-in account dashboard: client-side rendering after login."
+        state: "in browser: CSR ✓"
+    takeaway: >
+      There's no single best strategy: match each page to its freshness, SEO
+      and personalisation needs.
+    tools: [nextjs, vercel]
+
+  - id: web.frameworks.rendering-strategies#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Next.js** (React), **Nuxt** (Vue), **SvelteKit**, **Remix/React
+        Router** and **Astro** all support several strategies.
+
+      - **Vercel** and Netlify run SSR on serverless or edge functions and
+        serve SSG from a CDN.
+
+      - **Hydration mismatch** errors happen when server and browser render
+        different HTML, for example from dates or random values.
+
+      - Core Web Vitals and SEO are why marketing and e-commerce pages favour
+        SSR or SSG.
+    tools: [nextjs, vue, vercel]
+
+  - id: web.frameworks.rendering-strategies#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: CSR vs SSR vs SSG
+    columns: [CSR, SSR, SSG]
+    rows:
+      - [HTML built, In browser, On server per request, At build time]
+      - [First content, Slowest, Fast, Fastest]
+      - [Data freshness, Live, Live, As of last build]
+      - [Server cost, Low, Highest, Lowest]
+    takeaway: >
+      SSG for stable content, SSR for fresh public pages, CSR for private
+      app screens.
+
+  - id: web.frameworks.rendering-strategies#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **CSR**: browser builds HTML; slow start, weak SEO.
+
+      - **SSR**: server per request; fresh and SEO-friendly.
+
+      - **SSG**: at build time; fastest, CDN-cached.
+
+      - **Hydration** makes server HTML interactive.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.rendering-strategies#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is hydration?
+    back: >
+      The step where JavaScript **attaches event handlers and state** to
+      HTML that was already rendered on the server, making it interactive.
+    deeper: >
+      Until hydration finishes, the page is visible but buttons may not work.
+      It costs time on slow devices, which is why Server Components and
+      islands try to ship less JavaScript.
+    teach: web.frameworks.rendering-strategies#03
+
+  - id: web.frameworks.rendering-strategies#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might a public product page use SSR or SSG instead of CSR?
+    back: >
+      Real HTML arrives immediately, so content shows **faster** and search
+      engines **index it** reliably.
+    deeper: >
+      CSR sends an empty shell and builds content only after JavaScript
+      loads, which hurts first paint and SEO.
+    teach: web.frameworks.rendering-strategies#02
+
+  - id: web.frameworks.rendering-strategies#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A statically generated page shows data that is always up to date.
+    answer: false
+    explain: >
+      SSG HTML is as fresh as the last build. ISR or SSR is needed for
+      fresher data.
+    teach: web.frameworks.rendering-strategies#02
+
+  - id: web.frameworks.rendering-strategies#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Search results differ for every query and must be indexable. Which strategy fits?
+    options:
+      - "SSG"
+      - "SSR"
+      - "CSR"
+      - "No rendering"
+    answer: 1
+    explain: >
+      SSR builds fresh, full HTML for each request.
+    teach: web.frameworks.rendering-strategies#04

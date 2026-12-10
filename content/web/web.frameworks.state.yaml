@@ -1,0 +1,183 @@
+concept: web.frameworks.state
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "React docs — State: A Component's Memory; Sharing State Between Components; Choosing the State Structure"
+  - "React docs — Updating Objects in State"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.state#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why didn't the screen update?
+    body: >
+      In React you write a counter. Clicking the button adds 1 to a normal
+      variable. You log it: 1, 2, 3. But the screen still shows 0.
+
+
+      The screen only updates when React knows something changed. Data that
+      can change and should update the UI is called **state**, and it follows
+      strict rules about where it lives and how it changes. Those rules,
+      **one-way data flow**, are what make large React apps predictable.
+    tools: [react]
+
+  - id: web.frameworks.state#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: State vs props
+    body: >
+      - **Props**: data a component **receives** from its parent; read-only.
+
+      - **State**: data a component **owns** and that changes over time: a
+        form's input, whether a menu is open, a list of fetched items.
+
+
+      You change state only through the framework's **setter function**.
+      Calling it tells React to **re-render** the component with the new
+      value.
+
+
+      **Immutability**: never edit a state object or array in place. Create a
+      **new** copy with the change, so React can see it's different.
+    tools: [react]
+
+  - id: web.frameworks.state#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: One-way data flow
+    body: >
+      In React, data flows **one way: down** the component tree.
+
+      - State lives in one component.
+
+      - It passes values to children as **props**.
+
+      - Children ask for changes by calling **callback props**; the owner
+        updates its state; new props flow down again.
+
+
+      When two siblings need the same data, **lift state up** to their closest
+      common parent, which passes it to both.
+
+
+      Keep a **single source of truth**: don't copy the same data into two
+      states, or they'll drift apart.
+    tools: [react]
+
+  - id: web.frameworks.state#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A filter and a list
+    intro: >
+      A SearchBox and a ProductList are siblings. Typing should filter the list.
+    steps:
+      - text: "First attempt: SearchBox keeps the query in its own state. The list can't see it."
+        state: "query stuck in SearchBox"
+      - text: "Lift state up: the parent page now owns the query state."
+        state: "parent: query = empty"
+      - text: "The parent passes the query and an onChange callback to SearchBox."
+        state: "SearchBox controlled by parent"
+      - text: "Typing \"lamp\" calls onChange; the parent sets query; ProductList gets it as a prop."
+        state: "list filtered ✓"
+    takeaway: >
+      State lives in the lowest component that all its users share. Changes go
+      up, data comes down.
+    tools: [react]
+
+  - id: web.frameworks.state#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **useState** is React's basic state hook; class components used
+        setState.
+
+      - **Derived values** (like a filtered list) should be computed from
+        state during render, not stored as extra state.
+
+      - **Server data** (API results) is usually managed with TanStack Query
+        rather than hand-written state.
+
+      - **Immutable updates**: the spread syntax or the Immer library create
+        updated copies.
+
+      - Vue and Angular track state changes differently but keep the same
+        single-source-of-truth idea.
+    tools: [react, vue, angular]
+
+  - id: web.frameworks.state#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **State** = data a component owns that changes over time.
+
+      - Change it with the **setter**; never mutate in place.
+
+      - Data flows **down** as props; events go **up** via callbacks.
+
+      - **Lift state up** to share it; keep one source of truth.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.state#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between props and state in React?
+    back: >
+      **Props** are read-only inputs from a parent. **State** is data a
+      component owns and changes over time, triggering re-renders.
+    deeper: >
+      State is updated only through its setter. A component often passes its
+      state to children as their props.
+    teach: web.frameworks.state#02
+
+  - id: web.frameworks.state#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must React state be updated immutably?
+    back: >
+      React detects changes by comparing references. Mutating an object in
+      place keeps the **same reference**, so React may **skip the re-render**.
+    deeper: >
+      Create a new object or array with the change, using spread syntax or
+      Immer. Immutability also makes changes easier to track and debug.
+    teach: web.frameworks.state#02
+
+  - id: web.frameworks.state#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Changing a normal local variable inside a React component updates the screen.
+    answer: false
+    explain: >
+      React doesn't know about it and won't re-render. Use state and its
+      setter.
+    teach: web.frameworks.state#01
+
+  - id: web.frameworks.state#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two sibling components need the same selected-date value. Where should the state live?
+    options:
+      - "In both siblings, kept in sync"
+      - "In their closest common parent"
+      - "In a global variable"
+      - "In localStorage"
+    answer: 1
+    explain: >
+      Lifting state to the common parent gives one source of truth passed to
+      both as props.
+    teach: web.frameworks.state#03

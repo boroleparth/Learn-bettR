@@ -1,0 +1,175 @@
+concept: web.frameworks.bundlers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Vite docs — Why Vite"
+  - "webpack docs — Concepts"
+  - "MDN Web Docs — JavaScript modules; web.dev — Reduce JavaScript payloads with code splitting"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.bundlers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two thousand files, one website
+    body: >
+      A React project has hundreds of your own files, written in TypeScript
+      and JSX, plus thousands of files in node_modules. Browsers can't run
+      TypeScript or JSX, and loading 2,000 separate files would be painfully
+      slow.
+
+
+      A **bundler** turns all of that into a few small, optimised files a
+      browser can run quickly. You type `npm run build` and it happens; but
+      knowing what it does helps you fix slow builds and huge bundles.
+    tools: [vite, webpack, npm]
+
+  - id: web.frameworks.bundlers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a build does
+    body: >
+      - **Resolve modules**: follow every import, starting from an entry
+        file, to build a dependency graph.
+
+      - **Transform**: convert TypeScript and JSX to JavaScript, and modern
+        syntax for older browsers if needed.
+
+      - **Bundle**: combine modules into a few output files (chunks).
+
+      - **Optimise**: **minify** (strip spaces, shorten names), **tree-shake**
+        (drop code never imported), compress images.
+
+      - **Hash file names**, like main.a8f3.js, so browsers can cache them
+        forever and fetch new ones after a change.
+    tools: [vite, webpack, typescript]
+
+  - id: web.frameworks.bundlers#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Dev servers and code splitting
+    body: >
+      In development, tools like **Vite** serve files to the browser almost
+      unbundled, using native ES modules, so start-up is near instant. **Hot
+      module replacement (HMR)** swaps edited modules into the running page
+      without losing state.
+
+
+      For production, **code splitting** cuts the app into chunks loaded on
+      demand: the settings page's code downloads only when someone opens
+      settings. Dynamic imports and React's lazy create these split points.
+    tools: [vite, react]
+
+  - id: web.frameworks.bundlers#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Shrinking a 3 MB bundle
+    intro: >
+      An app's main JavaScript file is 3 MB and loads slowly on phones.
+    steps:
+      - text: "A bundle analyser shows a charting library is 900 KB, used only on Reports."
+        state: "found: heavy library"
+      - text: "You lazy-load the Reports page, moving the library into its own chunk."
+        state: "main: 2.1 MB"
+      - text: "A date library is imported whole; you switch to a tree-shakable one."
+        state: "main: 1.4 MB"
+      - text: "Minified and compressed, the main download is now about 380 KB."
+        state: "first load much faster ✓"
+    takeaway: >
+      Measure the bundle, split what's rarely used, and prefer libraries that
+      tree-shake.
+    tools: [vite]
+
+  - id: web.frameworks.bundlers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Vite** is the default for new React, Vue and Svelte projects;
+        **webpack** still runs many older and enterprise apps.
+
+      - **esbuild**, written in Go, and Rust-based tools like Rollup's
+        successor Rolldown and Turbopack (Next.js) are much faster than older
+        JavaScript-based tools.
+
+      - **npm run dev** starts the dev server; **npm run build** creates the
+        production bundle.
+
+      - **Source maps** map minified code back to your source for debugging.
+    tools: [vite, webpack, react, vue, nextjs]
+
+  - id: web.frameworks.bundlers#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Bundlers **resolve, transform, bundle, optimise** your code.
+
+      - **Minify** and **tree-shake** to shrink output.
+
+      - **Code splitting** loads chunks on demand.
+
+      - **Vite** for fast dev and builds; webpack in older apps.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.bundlers#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is tree-shaking?
+    back: >
+      Removing code that is **never imported or used** from the final bundle,
+      based on the static import graph.
+    deeper: >
+      It works best with ES module imports. Importing a whole library object
+      can defeat it; importing only the functions you need lets the bundler
+      drop the rest.
+    teach: web.frameworks.bundlers#02
+
+  - id: web.frameworks.bundlers#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do built files have hashes in their names, like main.a8f3.js?
+    back: >
+      So browsers can **cache them forever**, and any change produces a **new
+      name** that forces a fresh download.
+    deeper: >
+      Without hashes, users might keep running stale cached code after a
+      deploy.
+    teach: web.frameworks.bundlers#02
+
+  - id: web.frameworks.bundlers#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Browsers can run TypeScript and JSX directly, so a build step is optional.
+    answer: false
+    explain: >
+      Browsers run JavaScript. TypeScript and JSX must be transformed first.
+    teach: web.frameworks.bundlers#01
+
+  - id: web.frameworks.bundlers#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A rarely used admin page includes a huge library that slows every page load. What's the best fix?
+    options:
+      - "Minify it more"
+      - "Lazy-load the admin page with code splitting"
+      - "Switch to webpack"
+      - "Remove source maps"
+    answer: 1
+    explain: >
+      Code splitting moves the library into a chunk that downloads only when
+      the admin page opens.
+    teach: web.frameworks.bundlers#03

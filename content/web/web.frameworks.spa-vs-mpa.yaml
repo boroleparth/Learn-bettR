@@ -1,0 +1,194 @@
+concept: web.frameworks.spa-vs-mpa
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "MDN Web Docs — SPA (Single-page application) glossary"
+  - "web.dev — Rendering on the Web"
+  - "React Router docs; MDN — History API"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.spa-vs-mpa#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Does the page flash white?
+    body: >
+      Click around Gmail or Figma: the screen never flashes white, the sidebar
+      stays put, and only the middle changes. Click around a news site or
+      Wikipedia: each link loads a brand-new page.
+
+
+      These are two ways to build web apps: a **single-page application
+      (SPA)** and a **multi-page application (MPA)**. Each has real
+      trade-offs in speed, SEO and complexity, and choosing between them is a
+      common design question.
+    tools: [react]
+
+  - id: web.frameworks.spa-vs-mpa#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Multi-page applications
+    body: >
+      In an **MPA**, every navigation **requests a new HTML page** from the
+      server, which renders it and sends it back. The browser throws away the
+      old page and loads the new one.
+
+      - Simple, works without JavaScript, great for **SEO** because each URL
+        has full HTML.
+
+      - Each click reloads shared parts like headers and scripts, and state on
+        the page is lost.
+
+
+      Classic examples: Django or Rails sites, Wikipedia, many e-commerce and
+      content sites.
+    tools: [django]
+
+  - id: web.frameworks.spa-vs-mpa#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Single-page applications
+    body: >
+      An **SPA** loads **one HTML shell plus a JavaScript app** once. After
+      that:
+
+      - navigation is handled by a **client-side router**, which swaps
+        components and updates the URL with the History API, without a page
+        reload;
+
+      - data comes from **APIs** as JSON.
+
+
+      Pros: app-like, fast transitions, keeps state. Cons: a **bigger initial
+      download**, a blank page until JavaScript runs, extra work for SEO,
+      and the app must handle back buttons, scroll and focus itself.
+    tools: [react, javascript]
+
+  - id: web.frameworks.spa-vs-mpa#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Clicking "Orders" in each
+    intro: >
+      A user on the Home screen clicks Orders.
+    steps:
+      - text: "MPA: the browser requests /orders; the server returns a full HTML page."
+        state: "MPA: full page reload"
+      - text: "MPA: header, footer and scripts load again; scroll resets."
+        state: "MPA: state lost"
+      - text: "SPA: the router changes the URL to /orders without reloading."
+        state: "SPA: same page"
+      - text: "SPA: it fetches orders JSON and renders just the Orders component."
+        state: "SPA: only the middle changes ✓"
+    takeaway: >
+      MPAs swap whole pages; SPAs swap components and fetch data.
+    tools: [react]
+
+  - id: web.frameworks.spa-vs-mpa#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **SPAs**: dashboards, email, editors, admin panels: logged-in tools
+        where SEO doesn't matter. Built with React plus React Router, Angular
+        or Vue Router.
+
+      - **MPAs**: content and marketing sites where SEO and first load matter.
+
+      - **Hybrids** dominate now: Next.js, Remix and Nuxt render pages on the
+        server, then take over in the browser like an SPA.
+
+      - **Deep links**: SPA servers must return the shell for every route, or
+        refreshing /orders gives a 404.
+    tools: [react, angular, vue, nextjs]
+
+  - id: web.frameworks.spa-vs-mpa#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: SPA vs MPA
+    columns: [SPA, MPA]
+    rows:
+      - [Navigation, "Client-side router, no reload", New page from server]
+      - [First load, Slower (big JS bundle), Faster]
+      - [Later clicks, Fast, Full reload each time]
+      - [SEO, Needs extra work, Easy]
+    takeaway: >
+      SPAs suit app-like tools; MPAs suit content. Hybrids try to get both.
+
+  - id: web.frameworks.spa-vs-mpa#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **MPA**: server sends a new page per navigation.
+
+      - **SPA**: one shell, client-side routing, data via APIs.
+
+      - SPA = app-like but **heavier first load**, SEO work.
+
+      - **Hybrid** frameworks mix server rendering and SPA navigation.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.spa-vs-mpa#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a single-page application?
+    back: >
+      A web app that loads **one page shell and JavaScript once**, then
+      handles navigation in the browser and loads data from APIs, without full
+      page reloads.
+    deeper: >
+      A client-side router swaps components and updates the URL with the
+      History API. React with React Router, Angular and Vue are common SPA
+      stacks.
+    teach: web.frameworks.spa-vs-mpa#03
+
+  - id: web.frameworks.spa-vs-mpa#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a plain SPA be weak for SEO and first load?
+    back: >
+      The initial HTML is an **empty shell**; content appears only after a
+      large JavaScript bundle downloads and runs.
+    deeper: >
+      Crawlers and slow devices may see little at first. Server-side
+      rendering or static generation fixes this by sending real HTML up front.
+    teach: web.frameworks.spa-vs-mpa#03
+
+  - id: web.frameworks.spa-vs-mpa#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In an SPA, refreshing the browser on /orders always works without server configuration.
+    answer: false
+    explain: >
+      The server must return the SPA shell for every route; otherwise /orders
+      isn't a real file and returns 404.
+    teach: web.frameworks.spa-vs-mpa#05
+
+  - id: web.frameworks.spa-vs-mpa#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which project suits a single-page application best?
+    options:
+      - "A public blog that must rank on Google"
+      - "A logged-in project-management dashboard"
+      - "A one-page restaurant menu"
+      - "A documentation site"
+    answer: 1
+    explain: >
+      Dashboards are interactive, app-like and behind login, so SEO matters
+      little.
+    teach: web.frameworks.spa-vs-mpa#05

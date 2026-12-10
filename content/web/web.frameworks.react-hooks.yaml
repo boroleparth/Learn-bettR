@@ -1,0 +1,184 @@
+concept: web.frameworks.react-hooks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "React docs — Built-in React Hooks; Rules of Hooks; useState; useEffect; You Might Not Need an Effect"
+  - "React docs — useRef; useMemo; useCallback; Reusing Logic with Custom Hooks"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.react-hooks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Giving functions a memory
+    body: >
+      A React function component runs again on every render. Any normal
+      variable inside it starts fresh each time. So how can it remember a
+      counter, fetch data once, or keep a timer running?
+
+
+      **Hooks**, added in React 16.8 (2019), are special functions starting
+      with `use` that let components keep state, run side effects and reuse
+      logic. Nearly all modern React code is built on them, and they're a
+      favourite interview topic.
+    tools: [react]
+
+  - id: web.frameworks.react-hooks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: useState and useEffect
+    body: >
+      - **useState** gives a component a piece of state: it returns the
+        current value and a setter. Calling the setter schedules a re-render.
+
+      - **useEffect** runs code **after render** to sync with things outside
+        React: subscriptions, timers, manual DOM work, fetching.
+
+      - Its **dependency array** says when to re-run: empty means once after
+        mount; listing values means "when these change"; leaving it out means
+        after every render.
+
+      - The function it returns is a **cleanup**, run before the next effect
+        and on unmount: clear timers, unsubscribe.
+    tools: [react]
+
+  - id: web.frameworks.react-hooks#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Other hooks and the rules
+    body: >
+      - **useRef**: a mutable box that survives renders without causing
+        them; also holds DOM elements.
+
+      - **useMemo** and **useCallback**: cache a computed value or function
+        between renders.
+
+      - **useContext**: read shared data without passing props down.
+
+      - **Custom hooks**: your own functions starting with use that combine
+        hooks, like useOnlineStatus.
+
+
+      **Rules of Hooks**: call hooks only at the **top level** of components
+      or custom hooks, never inside loops, conditions or nested functions.
+      React tracks hooks by **call order**.
+    tools: [react]
+
+  - id: web.frameworks.react-hooks#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A chat room subscription
+    intro: >
+      A ChatRoom component receives a roomId prop and must listen for messages in that room.
+    steps:
+      - text: "useState holds the messages array, starting empty."
+        state: "messages: []"
+      - text: "useEffect with roomId in its dependencies connects to room general after render."
+        state: "connected: general"
+      - text: "The user switches to room jobs. roomId changes, so cleanup disconnects general."
+        state: "disconnected: general"
+      - text: "The effect runs again and connects to jobs."
+        state: "connected: jobs ✓"
+    takeaway: >
+      Dependencies decide when the effect re-runs; cleanup stops leaks and
+      duplicate connections.
+    tools: [react]
+
+  - id: web.frameworks.react-hooks#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **eslint-plugin-react-hooks** enforces the rules and flags missing
+        dependencies.
+
+      - **Strict Mode** in development runs effects twice on purpose to expose
+        missing cleanups.
+
+      - **You might not need an effect**: compute derived values during render
+        and handle user actions in event handlers.
+
+      - **Data fetching** usually uses TanStack Query or a framework loader,
+        not raw useEffect.
+
+      - **Stale closures**: an effect or callback may see old state if its
+        dependencies are wrong.
+    tools: [react]
+
+  - id: web.frameworks.react-hooks#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **useState** = state; **useEffect** = sync with the outside after
+        render.
+
+      - Effect **dependencies** control re-runs; **cleanup** undoes.
+
+      - **useRef, useMemo, useCallback, useContext**, custom hooks.
+
+      - Call hooks at the **top level**, in the same order every time.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.react-hooks#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does useEffect's dependency array control?
+    back: >
+      **When the effect re-runs**: empty runs it once after mount; listed
+      values re-run it when any of them change; omitted runs it after every
+      render.
+    deeper: >
+      Before each re-run and on unmount, React calls the cleanup function the
+      effect returned. Missing dependencies cause stale values.
+    teach: web.frameworks.react-hooks#02
+
+  - id: web.frameworks.react-hooks#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can't hooks be called inside an if statement?
+    back: >
+      React identifies each hook by its **call order**. A conditional call
+      shifts the order between renders and mixes up state.
+    deeper: >
+      Always call hooks at the top level of a component or custom hook. Put
+      the condition inside the hook's logic instead.
+    teach: web.frameworks.react-hooks#03
+
+  - id: web.frameworks.react-hooks#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Changing a value stored in useRef triggers a re-render.
+    answer: false
+    explain: >
+      useRef holds a mutable value that persists without causing re-renders.
+      Use state when the screen must update.
+    teach: web.frameworks.react-hooks#03
+
+  - id: web.frameworks.react-hooks#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: An effect starts an interval timer. What prevents timers piling up when the component unmounts?
+    options:
+      - "An empty dependency array alone"
+      - "Returning a cleanup that clears the interval"
+      - "useMemo"
+      - "Calling the setter"
+    answer: 1
+    explain: >
+      The cleanup function runs on unmount and before re-runs, clearing the
+      timer.
+    teach: web.frameworks.react-hooks#04

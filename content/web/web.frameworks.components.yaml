@@ -1,0 +1,180 @@
+concept: web.frameworks.components
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "React docs — Your First Component; Passing Props to a Component; Keeping Components Pure"
+  - "Vue docs — Components Basics; Angular docs — Components"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.components#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Lego bricks for interfaces
+    body: >
+      Look at an online shop. The same product card appears on the home page,
+      in search results and in "you may also like". The same button style
+      appears everywhere. Copy-pasting that HTML 40 times means 40 places to
+      fix every bug.
+
+
+      Frameworks let you build the UI from **components**: reusable,
+      self-contained pieces, like Lego bricks. You build a ProductCard once
+      and use it everywhere, passing in different data each time.
+    tools: [react]
+
+  - id: web.frameworks.components#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a component is
+    body: >
+      A **component** is a piece of UI with its own markup, logic and
+      sometimes style.
+
+      - In React, a component is a **function** that returns what to show,
+        written in **JSX**, an HTML-like syntax inside JavaScript.
+
+      - Component names start with a **capital letter**: ProductCard, Navbar.
+
+      - Components **nest**: a ProductList renders many ProductCards, each
+        rendering a Price and an AddToCartButton.
+
+
+      The whole page becomes a **tree of components**, much like the DOM tree.
+    tools: [react]
+
+  - id: web.frameworks.components#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Props
+    body: >
+      **Props** (properties) are the **inputs** a parent passes to a child,
+      like arguments to a function: a ProductCard gets a name, a price and an
+      image URL.
+
+      - Props flow **down** from parent to child.
+
+      - A child must **not change** its props; they're read-only. A
+        component should be **pure**: same props, same output.
+
+      - Props can be any value, including functions, so a child can tell the
+        parent something happened, like a click.
+
+      - The special **children** prop holds whatever is nested inside the
+        component's tags.
+    tools: [react]
+
+  - id: web.frameworks.components#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building a product list
+    intro: >
+      A search page shows three products from an API.
+    steps:
+      - text: "You write ProductCard once; it shows a name, price and image from its props."
+        state: "1 reusable component"
+      - text: "ProductList receives the array of 3 products as a prop."
+        state: "list has data"
+      - text: "It maps over the array, rendering a ProductCard for each, with a unique key."
+        state: "3 cards rendered"
+      - text: "It also passes an onAdd function prop; clicking Add calls it with the product."
+        state: "child tells parent ✓"
+    takeaway: >
+      Data flows down as props; events flow up through callback props.
+    tools: [react]
+
+  - id: web.frameworks.components#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Design systems** are libraries of shared components: Material UI,
+        Chakra, shadcn/ui, or a company's own.
+
+      - **Storybook** shows components in isolation for design review and
+        testing.
+
+      - **Keys**: when rendering lists, give each item a stable, unique key
+        (like an ID), not the array index, or React may mix up items.
+
+      - **Vue** uses single-file components; **Angular** uses classes with
+        decorators. Same idea.
+
+      - Interview task: "Break this screen into components."
+    tools: [react, vue, angular]
+
+  - id: web.frameworks.components#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A **component** is a reusable piece of UI.
+
+      - In React: a **function returning JSX**, capitalised name.
+
+      - **Props** are read-only inputs passed **down**.
+
+      - Pass **functions as props** to send events up; use stable keys.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.components#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are props in React?
+    back: >
+      **Read-only inputs** passed from a parent component to a child, like
+      arguments to a function.
+    deeper: >
+      Props flow down the tree. A child shouldn't modify them; it can call
+      function props to tell the parent about events. children is a special
+      prop for nested content.
+    teach: web.frameworks.components#03
+
+  - id: web.frameworks.components#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why build UIs from components?
+    back: >
+      **Reuse**: build a piece once and use it everywhere, so fixes and
+      changes happen in **one place**.
+    deeper: >
+      Components also make code easier to reason about, test in isolation and
+      share across teams through design systems.
+    teach: web.frameworks.components#01
+
+  - id: web.frameworks.components#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Using the array index as the key for a reorderable list in React is always fine.
+    answer: false
+    explain: >
+      When items are reordered, added or removed, index keys can mix up item
+      state. Use a stable unique ID.
+    teach: web.frameworks.components#05
+
+  - id: web.frameworks.components#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A child component needs to tell its parent a button was clicked. How?
+    options:
+      - "Change its own props"
+      - "Call a function passed down as a prop"
+      - "Edit the parent's DOM directly"
+      - "Use a global variable"
+    answer: 1
+    explain: >
+      Callback props let data flow up as events while props flow down.
+    teach: web.frameworks.components#04

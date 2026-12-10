@@ -1,0 +1,185 @@
+concept: web.frameworks.typescript
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "TypeScript Handbook — The Basics; Everyday Types; Narrowing (typescriptlang.org)"
+  - "Stack Overflow Developer Survey 2024 — Programming languages"
+  - "GitHub Octoverse 2025 — Top languages"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.typescript#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "undefined is not a function"
+    body: >
+      In plain JavaScript you can pass a string where a number was expected,
+      misspell a property name, or forget a field, and nothing complains
+      until a user hits that code path in production.
+
+
+      **TypeScript** adds **types** to JavaScript, so your editor and build
+      catch these mistakes **before the code runs**. It has become the
+      default for serious front-end and Node.js projects; GitHub's 2025
+      Octoverse even reported it as the most-used language on GitHub.
+    tools: [typescript, javascript]
+    see: [cs.langs.static-vs-dynamic-typing]
+
+  - id: web.frameworks.typescript#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What TypeScript is
+    body: >
+      **TypeScript** is a **superset** of JavaScript: any JavaScript is valid
+      TypeScript, plus optional **type annotations**.
+
+      - You describe shapes, such as a User with an id number, a name string,
+        and an optional email.
+
+      - The **compiler** (tsc) checks that code uses those shapes correctly.
+
+      - It then **erases the types** and outputs plain JavaScript.
+
+
+      Types exist **only at build time**. At runtime it's just JavaScript, so
+      data from outside, like API responses, still needs runtime checks.
+    tools: [typescript]
+
+  - id: web.frameworks.typescript#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Everyday features
+    body: >
+      - **Type inference**: you rarely annotate everything; TypeScript infers
+        a variable set to 5 is a number.
+
+      - **Interfaces and type aliases** name object shapes.
+
+      - **Union types**: a status that is "loading" or "success" or "error".
+
+      - **Optional and null checks**: with strict mode, it forces you to handle
+        a value that might be undefined.
+
+      - **Generics**: reusable types, like an array of any chosen type.
+
+      - **Narrowing**: after checking a value's type in an if, TypeScript
+        knows the narrower type inside.
+
+
+      The **any** type turns checking off; avoid it.
+    tools: [typescript]
+
+  - id: web.frameworks.typescript#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Renaming a field safely
+    intro: >
+      An API renames a user's fullName to displayName. The app uses it in 37 places.
+    steps:
+      - text: "You change the User type: fullName becomes displayName."
+        state: "type updated"
+      - text: "The compiler reports 37 errors, each naming the file and line."
+        state: "every use found"
+      - text: "Your editor's rename tool fixes most of them at once."
+        state: "errors: 37 → 0"
+      - text: "In plain JavaScript, a missed spot would have shown undefined on screen."
+        state: "bug prevented ✓"
+    takeaway: >
+      Types turn "search and hope" refactors into compiler-checked ones.
+    tools: [typescript]
+
+  - id: web.frameworks.typescript#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Angular** is written in TypeScript; React, Vue and Next.js
+        templates default to it.
+
+      - **Node.js** backends use it with Express, NestJS or Prisma, which
+        generates types from the database schema.
+
+      - **Editor support**: autocomplete, inline errors and safe renames come
+        from the TypeScript language service.
+
+      - **Runtime validation** with Zod checks API data and can produce types
+        from the same schema.
+
+      - Strict mode on from day one is far easier than adding it later.
+    tools: [angular, react, nodejs, prisma, typescript]
+
+  - id: web.frameworks.typescript#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - TypeScript = **JavaScript + static types**, compiled to JS.
+
+      - Catches type errors **before** runtime; great refactoring.
+
+      - Types are **erased**: validate external data at runtime.
+
+      - Use **strict mode**; avoid **any**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.typescript#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is TypeScript?
+    back: >
+      A **superset of JavaScript** that adds static types. Its compiler checks
+      them and outputs plain JavaScript.
+    deeper: >
+      Any JavaScript is valid TypeScript. Types exist only at build time and
+      are erased, so runtime behaviour is ordinary JavaScript.
+    teach: web.frameworks.typescript#02
+
+  - id: web.frameworks.typescript#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do teams adopt TypeScript for large codebases?
+    back: >
+      It catches type mistakes **before code runs** and makes **refactoring
+      safe**, with better autocomplete and documentation from types.
+    deeper: >
+      Renaming a field shows every place that must change. In plain JavaScript
+      such mistakes surface as runtime bugs in production.
+    teach: web.frameworks.typescript#04
+
+  - id: web.frameworks.typescript#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: TypeScript types guarantee that JSON from an API has the right shape at runtime.
+    answer: false
+    explain: >
+      Types are erased at build time. External data must be validated at
+      runtime, for example with Zod.
+    teach: web.frameworks.typescript#02
+
+  - id: web.frameworks.typescript#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which TypeScript type effectively turns type checking off for a value?
+    options:
+      - "unknown"
+      - "any"
+      - "never"
+      - "string"
+    answer: 1
+    explain: >
+      any allows anything without checks. unknown is the safe alternative: it
+      forces you to narrow first.
+    teach: web.frameworks.typescript#03

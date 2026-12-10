@@ -1,0 +1,185 @@
+concept: web.frameworks.virtual-dom
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "React legacy docs — Reconciliation (legacy.reactjs.org/docs/reconciliation.html)"
+  - "React docs — Preserving and Resetting State; Render and Commit"
+  - "Svelte docs — overview (compile-time approach)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.virtual-dom#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Redraw everything, cheaply
+    body: >
+      React's promise: whenever state changes, just describe the **whole** UI
+      again, and React makes it so. But rebuilding the real page from scratch
+      on every keystroke would be slow and would lose things like focus and
+      scroll position.
+
+
+      React's answer is the **virtual DOM**: compare a lightweight copy of the
+      old UI with the new one, find the differences, and touch only those
+      parts of the real page. That comparison is called **reconciliation**.
+    tools: [react]
+
+  - id: web.frameworks.virtual-dom#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What the virtual DOM is
+    body: >
+      The **virtual DOM** is a tree of plain JavaScript objects describing
+      what the UI should look like: element types, props and children.
+      Creating these objects is cheap compared with changing the real DOM,
+      which can trigger layout and paint.
+
+
+      On each update React:
+
+      - **renders**: calls your components to build a new virtual tree;
+
+      - **diffs**: compares it with the previous tree;
+
+      - **commits**: applies only the needed changes to the real DOM.
+    tools: [react]
+    see: [web.frontend.browser-rendering]
+
+  - id: web.frameworks.virtual-dom#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How the diff stays fast
+    body: >
+      Comparing two arbitrary trees perfectly is slow. React uses two
+      shortcuts, which makes the diff roughly linear in tree size:
+
+      - **Different element type** at the same spot (a div became a
+        section, or one component became another): React **throws away** the
+        old subtree and builds a new one, losing its state.
+
+      - **Lists use keys**: a stable **key** on each item lets React match
+        items between renders, so reordering moves them instead of
+        rebuilding.
+
+
+      Same type, same key: React keeps the DOM node and component state and
+      just updates changed props.
+    tools: [react]
+
+  - id: web.frameworks.virtual-dom#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Adding an item to a list
+    intro: >
+      A todo list shows Milk and Bread, each with an unsaved text input. You add Eggs at the top.
+    steps:
+      - text: "With index keys: Eggs takes key 0, which belonged to Milk."
+        state: "keys shifted"
+      - text: "React matches by key, so Milk's typed-in input now appears next to Eggs."
+        state: "bug: state on wrong item"
+      - text: "With ID keys: Milk and Bread keep their keys; Eggs gets a new one."
+        state: "keys stable"
+      - text: "React inserts one new node at the top and leaves the others untouched."
+        state: "1 insert, state intact ✓"
+    takeaway: >
+      Keys tell reconciliation which item is which. Stable IDs make updates
+      both correct and cheap.
+    tools: [react]
+
+  - id: web.frameworks.virtual-dom#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Not magic speed**: the virtual DOM adds work; it's fast enough and
+        makes declarative code practical, but hand-tuned DOM code can be
+        faster.
+
+      - **Svelte** and **SolidJS** skip the virtual DOM, compiling or tracking
+        exactly what to update.
+
+      - **Avoid wasted renders** with memo, useMemo and useCallback only when
+        profiling shows a problem.
+
+      - **React DevTools Profiler** shows which components rendered and why.
+
+      - **React Compiler** (stable since late 2025) can add memoisation
+        automatically.
+    tools: [react, chrome-devtools]
+
+  - id: web.frameworks.virtual-dom#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Virtual DOM = lightweight **object tree** of the UI.
+
+      - Update = **render → diff → commit** only the changes.
+
+      - Different type = **rebuild**; same type + key = **update**.
+
+      - Use **stable keys** in lists.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.virtual-dom#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is reconciliation in React?
+    back: >
+      The process of **comparing the new virtual DOM tree with the previous
+      one** and applying only the differences to the real DOM.
+    deeper: >
+      React assumes different element types produce different trees and uses
+      keys to match list items, making the diff roughly linear instead of very
+      expensive.
+    teach: web.frameworks.virtual-dom#03
+
+  - id: web.frameworks.virtual-dom#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does React use a virtual DOM?
+    back: >
+      So you can **describe the whole UI on every change** while React updates
+      only what actually changed in the real, slower DOM.
+    deeper: >
+      Real DOM changes can trigger layout and paint and lose focus or scroll.
+      Diffing cheap JavaScript objects first keeps declarative code practical.
+    teach: web.frameworks.virtual-dom#02
+
+  - id: web.frameworks.virtual-dom#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The virtual DOM always makes React faster than carefully written plain DOM code.
+    answer: false
+    explain: >
+      Diffing is extra work. Its benefit is making declarative updates fast
+      enough, not beating hand-tuned updates.
+    teach: web.frameworks.virtual-dom#05
+
+  - id: web.frameworks.virtual-dom#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: A component's root changes from a div to a section between renders. What does React do?
+    options:
+      - "Updates the tag name in place, keeping state"
+      - "Destroys the old subtree and builds a new one"
+      - "Ignores the change"
+      - "Throws an error"
+    answer: 1
+    explain: >
+      A different element type means React rebuilds that subtree, and its
+      state is lost.
+    teach: web.frameworks.virtual-dom#03

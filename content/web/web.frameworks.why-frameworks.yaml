@@ -1,0 +1,183 @@
+concept: web.frameworks.why-frameworks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "React docs — Thinking in React; Describing the UI (react.dev)"
+  - "Vue docs — Introduction; Angular docs — What is Angular?"
+  - "Stack Overflow Developer Survey 2024 — Web frameworks"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: web.frameworks.why-frameworks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Keeping the screen in sync
+    body: >
+      A chat app shows an unread count in three places: the tab title, the
+      sidebar and a badge. A new message arrives. With plain DOM code you
+      must remember to update all three, plus the message list, plus the
+      "typing..." indicator. Miss one and the screen lies.
+
+
+      As apps grow, keeping the page in sync with the data by hand becomes the
+      hardest part. **Frontend frameworks** like React, Angular and Vue exist
+      mainly to solve that one problem.
+    tools: [react, angular, vue]
+
+  - id: web.frameworks.why-frameworks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Declarative UI
+    body: >
+      Plain DOM code is **imperative**: you write each step. Find the badge,
+      set its text, add a class, remove another.
+
+
+      Frameworks are **declarative**: you describe what the UI **should look
+      like for the current data**, and the framework works out which DOM
+      changes to make.
+
+      - Data says unread is 3, so the description says "badge shows 3".
+
+      - Data changes to 4; you just update the data.
+
+      - The framework re-runs the description and patches only what changed.
+
+
+      The UI becomes a **function of state**, so it can't drift out of sync.
+    tools: [react]
+
+  - id: web.frameworks.why-frameworks#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What else they give you
+    body: >
+      - **Components**: reusable pieces (Button, Navbar, ProductCard) that
+        bundle markup, logic and style.
+
+      - **State management**: clear rules for where data lives and how
+        changes flow.
+
+      - **Routing**: different screens without full page reloads.
+
+      - **Ecosystem**: component libraries, testing tools, dev servers.
+
+      - **Shared conventions**: a new teammate already knows the structure.
+
+
+      Costs: more JavaScript to download, a build step, and framework churn
+      to keep up with. A simple content page may not need one.
+    tools: [react, vue, angular]
+
+  - id: web.frameworks.why-frameworks#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A new message, two ways
+    intro: >
+      A new chat message arrives and the unread count goes from 3 to 4.
+    steps:
+      - text: "Plain DOM: you update the badge, sidebar and tab title by hand."
+        state: "3 manual updates"
+      - text: "A teammate later adds a fourth place to show the count, but forgets one update path."
+        state: "bug: stale count"
+      - text: "React: you set the unread state to 4."
+        state: "1 state change"
+      - text: "Every component that reads unread re-renders with 4 automatically."
+        state: "all places correct ✓"
+    takeaway: >
+      Change the data once; the framework keeps every view of it in sync.
+    tools: [react]
+
+  - id: web.frameworks.why-frameworks#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **React** (Meta) is the most widely used; **Angular** (Google) is
+        common in enterprises; **Vue** is popular and approachable;
+        **Svelte** compiles away most of the framework.
+
+      - **Meta-frameworks** like **Next.js** (React) and Nuxt (Vue) add
+        routing, server rendering and deployment conventions.
+
+      - Most front-end job listings name a specific framework, usually React.
+
+      - Learn plain JavaScript and the DOM first; frameworks change, the
+        fundamentals don't.
+    tools: [react, angular, vue, nextjs]
+
+  - id: web.frameworks.why-frameworks#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Frameworks keep the **UI in sync with data**.
+
+      - **Declarative**: describe the UI for the state; framework updates DOM.
+
+      - They add **components, routing, state rules, ecosystem**.
+
+      - Cost: **bundle size, build step, churn**.
+
+  # ───────────── RECALL ─────────────
+  - id: web.frameworks.why-frameworks#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does it mean that React is declarative?
+    back: >
+      You describe **what the UI should look like for the current state**,
+      and React figures out the DOM changes, instead of you writing each
+      update step.
+    deeper: >
+      The UI becomes a function of state. When data changes you update state,
+      and React re-renders and patches only what changed.
+    teach: web.frameworks.why-frameworks#02
+
+  - id: web.frameworks.why-frameworks#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: What main problem do frontend frameworks solve?
+    back: >
+      **Keeping the page in sync with changing data** as an app grows, which
+      gets error-prone with hand-written DOM updates.
+    deeper: >
+      They also add components, routing and conventions, but syncing UI and
+      state is the core reason they exist.
+    teach: web.frameworks.why-frameworks#01
+
+  - id: web.frameworks.why-frameworks#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every website should be built with a frontend framework.
+    answer: false
+    explain: >
+      Frameworks add download size and complexity. A simple content site may
+      be better as plain HTML or a static site.
+    teach: web.frameworks.why-frameworks#03
+
+  - id: web.frameworks.why-frameworks#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is a meta-framework built on top of React?
+    options:
+      - "Angular"
+      - "Vue"
+      - "Next.js"
+      - "Express"
+    answer: 2
+    explain: >
+      Next.js adds routing, server rendering and more on top of React.
+    teach: web.frameworks.why-frameworks#05
