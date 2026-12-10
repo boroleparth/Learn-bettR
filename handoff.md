@@ -231,14 +231,14 @@ All 14 `ai.agents` packs are drafted, so the AI domain is complete (36/36). Fact
 The feed prototype is in `app/` and passes typecheck, 23 Vitest tests and a Playwright run in an emulated iPhone (onboarding, lessons, steps, reviews, re-learn, Focus, Map, More, offline reload). Defaults used for the open questions: 15 new concepts a day, draft packs shown with a "draft" tag, name "Learn-bettR", Cloudflare Pages for hosting.
 
 Deploy status (2026-12-10, app thread):
-- **Cloudflare Pages:** the owner is connecting it, production branch `main`. The owner chose to deploy `main` as it is (it stops at the step 2a commit, without the DBMS and remaining Git packs). Don't fast-forward `main` without asking.
+- **Cloudflare Pages:** the owner is connecting it, production branch `main`. On 2026-12-10 the owner OK'd fast-forwarding `main` to the work branch (login + all packs so far). Still update `main` only when the owner asks.
+- **Supabase** project `tegslbpusexvalhwqchn` (URL `https://tegslbpusexvalhwqchn.supabase.co`) is set up: schema run, sign-ups off (verified 2026-12-10); the owner added their own user.
 - **Step 2b coded** (not yet tried against a real Supabase project): optional sign-in with email + password (owner's choice), local-first push/pull sync of one `user_rows` table, server trigger keeps the newest row. Setup steps for the owner: `app/README.md` → "Login and sync". 27 Vitest tests pass.
 
 Next:
 1. **Owner:** finish the Cloudflare connection, install on the iPhone, and use it; collect feel/bug notes.
-2. **Owner:** create the Supabase project, run `app/supabase/schema.sql`, turn off sign-ups, add users, and give the Project URL + publishable key (set as `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` in Cloudflare). The owner created the project and sent the publishable key on 2026-12-10; the URL is still to come.
+2. **Owner:** make sure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set in Cloudflare (Production), then sign in from More on the phone. Add other invitees in Supabase → Authentication → Users.
 3. Test sync end to end on two devices; fix what the owner reports. Real-device checks still needed: scroll-snap feel, safe areas, Add to Home Screen, storage persistence.
-4. Step 2b ships to the live app only when `main` is updated, which needs the owner's OK.
 
 ### 7.3 Then continue other domains
 
