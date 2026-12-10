@@ -1,0 +1,75 @@
+concept: cs.data.bits-bytes-units
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "IEC 80000-13 — binary prefixes (kibi, mebi, gibi)"
+  - "NIST — Prefixes for binary multiples"
+  - "Bryant & O'Hallaron — Computer Systems: A Programmer's Perspective, 3rd ed., §2.1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.data.bits-bytes-units#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Bits, bytes and the units on top
+    body: >
+      A **bit** is one 0 or 1. A **byte** is 8 bits, which gives 2⁸ = **256**
+      possible values (0–255). In general, n bits give 2ⁿ values.
+
+
+      Sizes stack up in two different ways:
+
+      - **Decimal (SI)**: 1 KB = 1,000 bytes, 1 MB = 1,000,000 bytes. Drive
+        makers and network speeds use these.
+
+      - **Binary**: 1 KiB = 1,024 bytes, 1 MiB = 1,024² bytes. Memory and many
+        operating systems count this way, often still labelled "KB" and "GB".
+
+
+      And watch the case: **b** is bits, **B** is bytes. Network speeds are in
+      bits per second.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.data.bits-bytes-units#02
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How many bits are in a byte, and how many values can one byte hold?
+    back: >
+      **8 bits**, giving **256 values** (0 to 255).
+    deeper: >
+      Each extra bit doubles the number of values: 16 bits give 65,536, and
+      32 bits about 4.3 billion. That's why limits in software so often land
+      on powers of two.
+    teach: cs.data.bits-bytes-units#01
+
+  - id: cs.data.bits-bytes-units#03
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A 100 Mbps internet connection downloads 100 megabytes per second.
+    answer: false
+    explain: >
+      Mbps is **megabits** per second. Divide by 8: about **12.5 megabytes**
+      per second at best.
+    teach: cs.data.bits-bytes-units#01
+
+  - id: cs.data.bits-bytes-units#04
+    phase: recall
+    slot: check
+    type: mcq
+    question: A new 1 TB drive shows up as about 931 GB on a computer. Why?
+    options:
+      - "The drive is faulty"
+      - "The maker counts in 1,000s; the OS counts in 1,024s"
+      - "The file system uses up 7% of the space"
+      - "Drives always lose capacity over time"
+    answer: 1
+    explain: >
+      1 TB is 10¹² bytes. Divided by 1,024³, that's about 931 binary
+      gigabytes, which many operating systems label "GB".
+    teach: cs.data.bits-bytes-units#01

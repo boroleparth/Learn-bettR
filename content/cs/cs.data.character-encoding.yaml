@@ -1,0 +1,219 @@
+concept: cs.data.character-encoding
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "The Unicode Standard — ch. 2 (General structure: code points, encoding forms) and §3.11 (Normalization forms)"
+  - "RFC 3629 — UTF-8, a transformation format of ISO 10646"
+  - "MySQL 8.0 Reference Manual — The utf8mb4 character set; utf8mb3 (utf8)"
+  - "MDN Web Docs — String length (UTF-16 code units)"
+  - "Python documentation — Unicode HOWTO"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.data.character-encoding#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why does "café" show as "cafÃ©"?
+    body: >
+      A customer named José signs up, and the confirmation email greets
+      "JosÃ©". Another user's emoji makes the database reject their profile.
+      A field limited to 10 characters cuts a name in the middle of a letter.
+
+
+      Every one of these is an **encoding** bug: confusion about how text is
+      turned into bytes and back. They show up the moment a product has users
+      outside plain English, which is almost every product.
+
+
+      The fix is understanding three things: what a character really is, how
+      it becomes bytes, and why "length" is trickier than it looks.
+
+  - id: cs.data.character-encoding#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Characters, code points and encodings
+    body: >
+      **Unicode** gives every character a number called a **code point**:
+      "A" is U+0041, "é" is U+00E9, "😀" is U+1F600.
+
+
+      An **encoding** turns code points into bytes:
+
+      - **ASCII**: 128 characters, English only, one byte each.
+
+      - **UTF-8**: 1 to 4 bytes per character. Plain English letters stay one
+        byte, so ASCII text is already valid UTF-8. It's the standard for the
+        web, files and APIs.
+
+      - **UTF-16**: 2 or 4 bytes per character. Used inside Java and
+        JavaScript strings, and by Windows.
+
+
+      Unicode is the list of characters; UTF-8 is one way of storing them.
+
+  - id: cs.data.character-encoding#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: How "é" turns into "Ã©"
+    intro: >
+      A program saves the letter "é" as UTF-8, and another program reads the
+      bytes back with the wrong encoding.
+    steps:
+      - text: "The letter é is the code point U+00E9."
+        state: "character é · U+00E9"
+      - text: "Encoded as UTF-8, it becomes two bytes: C3 and A9."
+        state: "bytes C3 A9"
+      - text: "The reader assumes Latin-1, one byte per character. C3 is 'Ã' and A9 is '©'."
+        state: "screen shows Ã©"
+      - text: "Decoded with UTF-8, as it was written, the same two bytes become é again."
+        state: "screen shows é ✓"
+    takeaway: >
+      Bytes mean nothing without knowing their encoding. This garbled text,
+      called mojibake, is always bytes decoded with the wrong encoding.
+
+  - id: cs.data.character-encoding#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why string length is tricky
+    body: >
+      "Length" can mean four different things: bytes, UTF-16 units, code
+      points, or the characters a person sees.
+
+      - In JavaScript, `"😀".length` is **2**, because the emoji takes two
+        UTF-16 units.
+
+      - "é" can be one code point, or "e" plus a combining accent. The two
+        look identical but **don't compare as equal** unless you normalise
+        them first (Unicode forms NFC and NFD).
+
+      - Cutting text by bytes or units can split a character in half, leaving
+        garbage at the end.
+
+
+      For limits users see, count what users see; for storage, count bytes.
+
+  - id: cs.data.character-encoding#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Encoding in real systems
+    body: >
+      - **MySQL**: the old `utf8` charset stores at most 3 bytes per
+        character, so emojis fail. Use **`utf8mb4`**, now MySQL's default.
+
+      - **HTTP**: send a `Content-Type` header that includes
+        `charset=utf-8`, so browsers decode pages correctly.
+
+      - **Python 3** keeps text (`str`) and raw `bytes` separate; you convert
+        with `.encode()` and `.decode()`.
+
+      - **Java** strings are UTF-16 inside; always name the charset when
+        reading or writing files and network data.
+    tools: [mysql, python, java, javascript]
+
+  - id: cs.data.character-encoding#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Unicode** numbers every character; **UTF-8** stores those numbers as
+        1–4 bytes.
+
+      - Use **UTF-8 everywhere**: files, databases, HTTP and APIs.
+
+      - Garbled text means bytes were **decoded with the wrong encoding**.
+
+      - "Length" can mean bytes, units, code points or visible characters.
+
+      - **Normalise** text before comparing; in MySQL, use **utf8mb4**.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.data.character-encoding#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between Unicode and UTF-8?
+    back: >
+      **Unicode** assigns every character a number, its code point. **UTF-8**
+      is an encoding: a way to store those numbers as bytes, 1 to 4 per
+      character.
+    deeper: >
+      Other encodings of the same Unicode characters exist, such as UTF-16.
+      UTF-8 won on the web because plain English text stays one byte per
+      character and is identical to ASCII.
+    teach: cs.data.character-encoding#02
+
+  - id: cs.data.character-encoding#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a name like "José" sometimes appear as "JosÃ©"?
+    back: >
+      The text was stored as UTF-8 but **decoded with a different encoding**,
+      such as Latin-1, so each byte of "é" became a separate character.
+    deeper: >
+      UTF-8 stores é as two bytes, C3 A9. Read one byte per character, those
+      show as Ã and ©. The fix is making every step, from database to HTTP
+      response, agree on UTF-8.
+    teach: cs.data.character-encoding#03
+
+  - id: cs.data.character-encoding#09
+    phase: recall
+    slot: how
+    type: flashcard
+    front: Why might two strings that look exactly the same fail an equality check?
+    back: >
+      A character like "é" can be stored as **one code point or as two** (e
+      plus a combining accent). They look identical but differ in bytes until
+      you **normalise** them.
+    deeper: >
+      Unicode defines normalisation forms such as NFC, which combines
+      characters, and NFD, which splits them. Normalise user input to one form
+      before comparing, searching or using it as a key.
+    teach: cs.data.character-encoding#04
+
+  - id: cs.data.character-encoding#10
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: Which MySQL character set do you need to store emojis?
+    back: >
+      **utf8mb4**. MySQL's older `utf8` charset holds at most 3 bytes per
+      character, and emojis need 4.
+    deeper: >
+      utf8mb4 is MySQL's default in recent versions, but older databases and
+      tables may still use the 3-byte utf8, so emoji inserts fail or get
+      mangled. It's a common migration task.
+    tools: [mysql]
+    teach: cs.data.character-encoding#05
+
+  - id: cs.data.character-encoding#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In JavaScript, "😀".length is 1.
+    answer: false
+    explain: >
+      It's **2**. JavaScript strings count UTF-16 units, and this emoji needs
+      two of them.
+    teach: cs.data.character-encoding#04
+
+  - id: cs.data.character-encoding#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: How many bytes does UTF-8 use for a plain English letter like "A"?
+    options: ["1", "2", "4", "It varies by font"]
+    answer: 0
+    explain: >
+      UTF-8 uses one byte for the first 128 characters, the same as ASCII.
+      Accented letters take 2 bytes and emojis 4.
+    teach: cs.data.character-encoding#02

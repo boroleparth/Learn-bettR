@@ -1,0 +1,74 @@
+concept: cs.data.binary-hex
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bryant & O'Hallaron — Computer Systems: A Programmer's Perspective, 3rd ed., §2.1 (Information storage: hexadecimal notation)"
+  - "Git documentation — Git internals: Git objects (SHA-1 object names)"
+  - "MDN Web Docs — CSS hex colour notation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.data.binary-hex#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Binary and hex in one card
+    body: >
+      Computers store everything as **bits**, 0s and 1s, so numbers are kept
+      in **binary** (base 2). Each place is worth double the one to its right:
+      1, 2, 4, 8, 16… So binary 1101 is 8 + 4 + 1 = **13**.
+
+
+      Binary gets long fast, so developers write it in **hexadecimal** (base
+      16), using the digits 0–9 and A–F. One hex digit stands for exactly
+      **4 bits**: binary 1101 is hex D, and the byte 1111 1111 is **FF**, or 255.
+
+
+      In code, `0b` marks binary and `0x` marks hex: `0xFF` is 255.
+
+  - id: cs.data.binary-hex#02
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where developers meet hex
+    body: >
+      - **Colours**: `#FF5733` is three bytes, red FF, green 57, blue 33.
+
+      - **Git commit IDs** like `3f9a2c1…` are hashes written in hex.
+
+      - **UUIDs**, memory addresses in error messages, and byte dumps in
+        debuggers are all hex.
+
+      - **Octal** (base 8) survives in Unix file permissions: in
+        `chmod 755`, each digit is 3 bits of read/write/execute.
+    tools: [git, linux]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.data.binary-hex#03
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is hexadecimal, and why do developers use it?
+    back: >
+      Base 16, written with 0–9 and A–F. Each hex digit is exactly **4 bits**,
+      so it's a short, readable way to write binary data.
+    deeper: >
+      Two hex digits make one byte, so a byte is always 00 to FF. That neat
+      fit is why colours, hashes, IDs and byte dumps are shown in hex rather
+      than decimal.
+    teach: cs.data.binary-hex#01
+
+  - id: cs.data.binary-hex#04
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is 0xFF in decimal?
+    options: ["15", "255", "256", "100"]
+    answer: 1
+    explain: >
+      FF is 15 × 16 + 15 = 255, the largest value one byte can hold. 256 is
+      the number of possible values, 0 to 255.
+    teach: cs.data.binary-hex#01

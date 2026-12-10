@@ -1,0 +1,232 @@
+concept: cs.data.money-decimals
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Java SE API docs — java.math.BigDecimal and java.math.RoundingMode"
+  - "Python documentation — decimal module (Decimal, rounding modes)"
+  - "PostgreSQL documentation — Numeric types (numeric/decimal vs real/double precision)"
+  - "Stripe API documentation — amounts in the smallest currency unit; zero-decimal currencies"
+  - "ISO 4217 — currency codes and minor units"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.data.money-decimals#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When a cent goes missing
+    body: >
+      A shopping cart adds 0.10 and 0.20 using floats and gets
+      0.30000000000000004. Shown on screen it rounds to 0.30, so nobody
+      notices.
+
+
+      Now run that across millions of orders, refunds, discounts and tax
+      calculations. Tiny errors pile up, totals stop matching the payment
+      provider's records, and the finance team finds that the books don't
+      balance by a few cents. Auditors care about every cent.
+
+
+      Money needs **exact** arithmetic and **deliberate** rounding, which
+      floating-point numbers can't give you.
+    see: [cs.data.floating-point]
+
+  - id: cs.data.money-decimals#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two safe ways to store money
+    body: >
+      **1. Decimal types.** They do arithmetic in base 10, so 0.10 + 0.20 is
+      exactly 0.30. Java has `BigDecimal`, Python has `Decimal`, and SQL has
+      `DECIMAL` / `NUMERIC` with a fixed number of decimal places.
+
+
+      **2. Integers in the smallest unit.** Store cents (or paise) as whole
+      numbers: 19.99 becomes **1999**. Integer arithmetic is always exact and
+      fast.
+
+
+      Either way, store the **currency** alongside the amount, using its
+      ISO 4217 code such as USD, EUR or INR. Currencies differ: most have 2
+      decimal places, but the Japanese yen has none.
+
+  - id: cs.data.money-decimals#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Splitting a bill without losing a cent
+    intro: >
+      Three friends split a bill of 100.00. The amount is stored as integer
+      cents.
+    steps:
+      - text: "Store the total as 10000 cents."
+        state: "total 10000 cents"
+      - text: "Divide by 3: each share is 3333 cents, with 1 cent left over."
+        state: "3333 each · 1 cent left"
+      - text: "Give the leftover cent to one person, for example whoever paid first."
+        state: "3334 + 3333 + 3333"
+      - text: "Check that the shares add back up to the total: no money created or lost."
+        state: "sum is 10000 ✓"
+    takeaway: >
+      Integer cents make rounding a decision you make on purpose, instead of
+      an error that drifts in silently.
+
+  - id: cs.data.money-decimals#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Rounding is a business rule
+    body: >
+      Tax, interest, discounts and currency conversion all force rounding at
+      some point. Two choices matter:
+
+      - **The rounding mode.** "Half up" rounds 2.5 to 3. "Half even", or
+        banker's rounding, rounds 2.5 to 2 and 3.5 to 4, which avoids a bias
+        upwards over many transactions.
+
+      - **Where you round.** Rounding tax on each line item gives a different
+        total from rounding once on the whole order.
+
+
+      These are decided by finance, law or the payment provider, not by
+      whatever the language does by default. Java's `BigDecimal` makes you
+      choose a `RoundingMode` when dividing.
+
+  - id: cs.data.money-decimals#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Money in real systems
+    body: >
+      - **Stripe** takes amounts as integers in the smallest currency unit:
+        19.99 US dollars is sent as 1999, and a zero-decimal currency like the
+        yen is sent as-is.
+
+      - **PostgreSQL**: use `NUMERIC(12, 2)` for prices, never `REAL` or
+        `DOUBLE PRECISION`, which are floating point.
+
+      - **Java** services use `BigDecimal`; **Python** services use
+        `Decimal`.
+
+      - **JavaScript** has no built-in decimal type, so teams use integer
+        cents or a decimal library.
+    tools: [postgresql, java, python, javascript]
+
+  - id: cs.data.money-decimals#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Ways to store a price
+    columns: [Float, Decimal type, Integer cents]
+    rows:
+      - [Exact for money, "No", "Yes", "Yes"]
+      - [Speed, "Fast", "Slower", "Fast"]
+      - [Watch out for, "Rounding errors", "Choosing a rounding mode", "Each currency's decimal places"]
+    takeaway: >
+      Use a decimal type or integer cents, and keep the currency code next to
+      every amount.
+
+  - id: cs.data.money-decimals#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Never use floats for money**: tiny errors pile up.
+
+      - Use a **decimal type** (BigDecimal, Decimal, NUMERIC) or **integer
+        cents**.
+
+      - Always store the **currency code** with the amount.
+
+      - Rounding mode and where you round are **business rules**: choose them
+        deliberately.
+
+      - When splitting amounts, make the parts **add back up** to the total.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.data.money-decimals#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the two safe ways to represent money in software?
+    back: >
+      A **decimal type** (BigDecimal, Decimal, SQL NUMERIC), or an **integer
+      count of the smallest unit**, such as cents. Either way, store the
+      currency code too.
+    deeper: >
+      Both give exact results. Integer cents are fast and simple but you must
+      know each currency's decimal places; decimal types read more naturally
+      but are slower and need an explicit rounding mode.
+    teach: cs.data.money-decimals#02
+
+  - id: cs.data.money-decimals#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are floats a bad choice for storing money?
+    back: >
+      They can't represent most decimal amounts exactly, so small rounding
+      errors creep in and **pile up** across many calculations until totals
+      no longer match.
+    deeper: >
+      The error per operation is tiny, which is what makes it dangerous: it
+      hides behind rounding on screen, then surfaces as reconciliation
+      mismatches that are hard to trace.
+    teach: cs.data.money-decimals#01
+
+  - id: cs.data.money-decimals#10
+    phase: recall
+    slot: how
+    type: flashcard
+    front: How do you split 100.00 three ways without losing or inventing a cent?
+    back: >
+      Work in cents: 10000 ÷ 3 is 3333 remainder 1. Give the leftover cent to
+      one share, giving 3334 + 3333 + 3333 = 10000.
+    deeper: >
+      The rule is that the parts must always add back to the whole. Which
+      share gets the extra cent is a product decision; what matters is that it
+      is decided, not left to floating-point luck.
+    teach: cs.data.money-decimals#03
+
+  - id: cs.data.money-decimals#11
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: How would you send 19.99 US dollars to Stripe's API?
+    back: >
+      As the integer **1999**, Stripe's amount in the smallest currency unit
+      (cents), along with the currency code usd.
+    deeper: >
+      For zero-decimal currencies such as the Japanese yen there are no minor
+      units, so ¥500 is sent as 500. Payment APIs work in integers so no
+      floating-point error can creep in.
+    teach: cs.data.money-decimals#05
+
+  - id: cs.data.money-decimals#12
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Storing prices in a DOUBLE column is fine as long as you round them before showing them.
+    answer: false
+    explain: >
+      Rounding hides the error on screen, but sums, discounts and tax are
+      still computed with inexact values, so totals drift. Store prices as
+      NUMERIC or integer cents.
+    teach: cs.data.money-decimals#01
+
+  - id: cs.data.money-decimals#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which PostgreSQL column type should hold product prices?
+    options: ["REAL", "DOUBLE PRECISION", "NUMERIC(12, 2)", "TEXT"]
+    answer: 2
+    explain: >
+      NUMERIC stores exact decimals. REAL and DOUBLE PRECISION are floating
+      point, and TEXT can't be summed or validated as a number.
+    teach: cs.data.money-decimals#05

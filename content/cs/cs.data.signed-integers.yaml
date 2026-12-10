@@ -1,0 +1,92 @@
+concept: cs.data.signed-integers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Bryant & O'Hallaron — Computer Systems: A Programmer's Perspective, 3rd ed., §2.2–2.3 (Integer representations and arithmetic)"
+  - "Java Language Specification — §4.2.1 (Integral types and values) and §15.18.2 (overflow)"
+  - "Python documentation — Numeric types (integers have unlimited precision)"
+  - "MDN Web Docs — Number.MAX_SAFE_INTEGER"
+  - "PostgreSQL documentation — Numeric types (integer, bigint)"
+  - "YouTube Google+ post, Dec 2014 — Gangnam Style view count exceeded a 32-bit integer"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.data.signed-integers#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Fixed-size integers and overflow
+    body: >
+      Most languages store integers in a fixed number of bits: 8, 16, 32 or
+      64. With n bits, an **unsigned** integer holds 0 to 2ⁿ − 1. A **signed**
+      one uses **two's complement** to cover negatives too: a 32-bit int runs
+      from about −2.1 billion to **2,147,483,647**.
+
+
+      Go past the maximum and the value **overflows**. In Java and C# it
+      silently wraps around to the most negative number. In C it's undefined
+      behaviour.
+
+
+      Some languages differ: **Python** integers never overflow; they just
+      grow. **JavaScript** numbers are floating point, exact only up to
+      2⁵³ − 1.
+
+  - id: cs.data.signed-integers#02
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: When integers ran out for real
+    body: >
+      - **YouTube, 2014**: a hugely popular video's view count passed
+        2,147,483,647, the 32-bit limit, and YouTube moved its counter to
+        64 bits.
+
+      - **Database IDs**: a table with a 32-bit `INT` primary key runs out
+        after about 2.1 billion rows, and inserts start failing. Teams use
+        `BIGINT` for IDs that might grow.
+
+      - **The year 2038 problem**: systems storing Unix time as a signed
+        32-bit number overflow on 19 January 2038.
+    tools: [postgresql, mysql]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.data.signed-integers#03
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is integer overflow?
+    back: >
+      A result too big for the integer's fixed size. In Java and C# it
+      **silently wraps around**, so a huge positive count can turn negative.
+    deeper: >
+      The bits that don't fit are simply dropped. Python avoids this with
+      unlimited-size integers; Java offers Math.addExact, which throws an
+      error instead of wrapping.
+    teach: cs.data.signed-integers#01
+
+  - id: cs.data.signed-integers#04
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Python integers overflow at the same limit as Java's 64-bit long.
+    answer: false
+    explain: >
+      Python integers have **unlimited precision**: they grow as needed and
+      never overflow. Java's long tops out at about 9.2 × 10¹⁸.
+    teach: cs.data.signed-integers#01
+
+  - id: cs.data.signed-integers#05
+    phase: recall
+    slot: check
+    type: mcq
+    question: An orders table uses a signed 32-bit INT as its ID. Roughly how many orders can it hold before IDs run out?
+    options: ["About 65 thousand", "About 2.1 billion", "About 4.3 billion", "Unlimited"]
+    answer: 1
+    explain: >
+      A signed 32-bit integer tops out at 2,147,483,647. 4.3 billion would be
+      the unsigned limit; 65 thousand is 16 bits.
+    teach: cs.data.signed-integers#02

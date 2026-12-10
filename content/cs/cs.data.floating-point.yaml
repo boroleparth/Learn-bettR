@@ -1,0 +1,93 @@
+concept: cs.data.floating-point
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Goldberg — What Every Computer Scientist Should Know About Floating-Point Arithmetic (1991)"
+  - "Python documentation — Floating-Point Arithmetic: Issues and Limitations; math.isclose"
+  - "MDN Web Docs — Number (IEEE 754 double precision), NaN"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.data.floating-point#01
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why 0.1 + 0.2 isn't 0.3
+    body: >
+      **Floating-point** numbers (floats and doubles) store values in binary
+      scientific notation, following the **IEEE 754** standard. A 64-bit
+      double keeps about 15–17 significant decimal digits.
+
+
+      Many simple decimals can't be written exactly in binary, just as 1/3
+      can't be written exactly in decimal. So 0.1 is stored as the nearest
+      binary value, slightly off.
+
+
+      Those tiny errors show up in arithmetic: in JavaScript, Python and Java,
+      0.1 + 0.2 gives **0.30000000000000004**. It isn't a bug in the language;
+      it's how binary floating point works.
+
+  - id: cs.data.floating-point#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Rules for working with floats
+    body: >
+      - **Don't compare with ==.** Check that two values are within a small
+        tolerance instead; Python has `math.isclose` for this.
+
+      - **Don't use floats for money.** Use decimal types or integer cents.
+
+      - **Know the special values**: Infinity, and **NaN** ("not a number"),
+        from operations like 0/0. NaN is not equal to anything, even itself.
+
+      - In **JavaScript**, every number is a double, so these rules apply to
+        all of them.
+    tools: [python, javascript]
+    see: [cs.data.money-decimals]
+
+  # ───────────── RECALL ─────────────
+  - id: cs.data.floating-point#03
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Why does 0.1 + 0.2 not equal exactly 0.3 in most languages?
+    back: >
+      Floats are stored in **binary**, and 0.1 and 0.2 have no exact binary
+      form. Their tiny rounding errors add up to 0.30000000000000004.
+    deeper: >
+      This comes from the IEEE 754 standard every mainstream language uses,
+      not from any one language. Decimal types avoid it by doing arithmetic in
+      base 10, at some cost in speed.
+    teach: cs.data.floating-point#01
+
+  - id: cs.data.floating-point#04
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In JavaScript, NaN === NaN is true.
+    answer: false
+    explain: >
+      NaN is not equal to anything, **including itself**. Use Number.isNaN()
+      to check for it.
+    teach: cs.data.floating-point#02
+
+  - id: cs.data.floating-point#05
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two doubles come out of different calculations. How should you check whether they are "equal"?
+    options:
+      - "Compare them with =="
+      - "Check that their difference is within a small tolerance"
+      - "Convert both to strings and compare"
+      - "Round both to whole numbers first"
+    answer: 1
+    explain: >
+      Tiny rounding errors make == unreliable for computed values. A tolerance
+      check, like Python's math.isclose, treats nearly equal values as equal.
+    teach: cs.data.floating-point#02

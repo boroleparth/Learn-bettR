@@ -1,0 +1,260 @@
+concept: cs.data.dates-timezones
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "ISO 8601 — Date and time format"
+  - "IANA Time Zone Database (tz database)"
+  - "PostgreSQL documentation — Date/time types (timestamp with and without time zone)"
+  - "Python documentation — datetime and zoneinfo modules"
+  - "Java SE API docs — java.time (Instant, ZonedDateTime, ZoneId)"
+  - "MDN Web Docs — Date and Temporal"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: cs.data.dates-timezones#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The meeting that showed the wrong time
+    body: >
+      A manager in New York books a call for 9:00. A colleague in India sees
+      it at the wrong hour. A nightly report misses an hour of orders the day
+      the clocks change. "Today's sales" give different totals depending on
+      which server ran the query.
+
+
+      Time looks simple and is one of the most bug-prone areas in software.
+      The world has hundreds of time zones, many shift for daylight saving
+      time (DST), and countries change their rules.
+
+
+      A few clear rules prevent almost all of these bugs.
+
+  - id: cs.data.dates-timezones#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Instants vs local times
+    body: >
+      - An **instant** is one moment on the global timeline, the same
+        everywhere: when an order was placed or a log line was written. Store
+        it in **UTC**, or as **Unix time**, seconds since 1 January 1970 UTC.
+
+      - A **local date-time** is a wall-clock reading such as "9:00 on 3
+        March". It only becomes an instant once you add a **time zone**.
+
+
+      Time zones have **IANA names** such as `Asia/Kolkata` or
+      `America/New_York`. An **offset** such as +05:30 is not enough on its
+      own: places change offset with DST.
+
+
+      Write times as **ISO 8601**, for example 2026-03-03T14:00:00Z, where Z
+      means UTC.
+
+  - id: cs.data.dates-timezones#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Store in UTC, show in local time
+    intro: >
+      A user in New York books a call for 9:00 their time on 3 March 2026.
+      A colleague in India will see it.
+    steps:
+      - text: "The app takes the input together with the user's time zone."
+        state: "09:00 · America/New_York"
+      - text: "The server converts it to UTC. New York is UTC−5 in early March, before its daylight saving starts."
+        state: "stored 2026-03-03T14:00:00Z"
+      - text: "The colleague in India opens the invite, and the app converts the instant to Asia/Kolkata, UTC+5:30."
+        state: "shown 19:30 IST"
+      - text: "Both people see the same moment in their own local time; only the display differs."
+        state: "one instant · two local views"
+    takeaway: >
+      Store instants in UTC, convert to local time only at the edges, and
+      keep the user's zone name.
+
+  - id: cs.data.dates-timezones#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Daylight saving traps
+    body: >
+      When clocks jump forward, some local times **never happen** (2:30 may
+      be skipped). When they fall back, some local times **happen twice**.
+
+
+      So "add one day" is not always "add 24 hours": across a DST change, a
+      day can be 23 or 25 hours long.
+
+
+      **Recurring events** like "every day at 9:00" must be stored as a
+      **local time plus a zone name**, not as a single UTC instant.
+      Otherwise the reminder drifts by an hour when DST starts or ends.
+
+
+      And never hard-code offsets: time zone rules change, so rely on the
+      IANA database your platform updates.
+
+  - id: cs.data.dates-timezones#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: "Real case: \"yesterday's orders\""
+    body: >
+      An Indian company's dashboard shows "yesterday's orders". The query
+      selects orders where the date in UTC equals yesterday.
+
+
+      But India is UTC+5:30, so orders placed between midnight and 5:30 in
+      the morning in India fall on the **previous UTC day**. The dashboard is
+      quietly wrong every single day.
+
+
+      The fix: decide which time zone defines a business day, here
+      Asia/Kolkata, convert that day's local start and end to UTC instants,
+      and query between them. Also check scheduled jobs: servers usually run
+      in UTC, so a "midnight" job may run at 5:30 in the morning in India.
+
+  - id: cs.data.dates-timezones#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Time in real tools
+    body: >
+      - **PostgreSQL**: `timestamptz` stores an instant, normalised to UTC;
+        plain `timestamp` stores a wall-clock value with no zone. Use
+        timestamptz for events.
+
+      - **Java**: `java.time` gives `Instant` for instants and
+        `ZonedDateTime` for local times with a zone.
+
+      - **Python**: use time-zone-aware datetimes with the `zoneinfo` module.
+
+      - **JavaScript**: the old `Date` object is error-prone; the newer
+        **Temporal** API is its modern replacement.
+
+      - **Servers and logs** usually run in UTC.
+    tools: [postgresql, java, python, javascript]
+
+  - id: cs.data.dates-timezones#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Instant vs local date-time
+    columns: [Instant (UTC), Local date-time + zone]
+    rows:
+      - [What it is, "One global moment", "A wall-clock reading somewhere"]
+      - [Use it for, "Logs, created_at, event times", "Birthdays, recurring meetings, opening hours"]
+      - [Needs a zone name, "No", "Yes"]
+    takeaway: >
+      Record when things happened as instants; record what people schedule as
+      local time plus a zone.
+
+  - id: cs.data.dates-timezones#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Store **instants in UTC**; convert to local time only when showing
+        them.
+
+      - Keep the user's **IANA zone name**, not just an offset.
+
+      - **DST** skips and repeats local times; a day isn't always 24 hours.
+
+      - Store **recurring events** as local time plus zone.
+
+      - Define **which zone a business day** uses before writing date queries.
+
+      - Exchange times in **ISO 8601**.
+
+  # ───────────── RECALL ─────────────
+  - id: cs.data.dates-timezones#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between an instant and a local date-time?
+    back: >
+      An **instant** is one moment for everyone, best stored in UTC. A **local
+      date-time** is a wall-clock reading that needs a time zone to become an
+      instant.
+    deeper: >
+      "Order placed at 2026-03-03T14:00:00Z" is an instant. "Store opens at
+      9:00" is a local time: it's a different instant in every city, and even
+      shifts within one city when daylight saving starts.
+    teach: cs.data.dates-timezones#02
+
+  - id: cs.data.dates-timezones#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should backends store timestamps in UTC?
+    back: >
+      UTC is the same everywhere and has no daylight saving, so stored times
+      stay unambiguous and comparable. You convert to local time only for
+      display.
+    deeper: >
+      Storing local times without zones makes it impossible to tell which
+      moment was meant, and DST creates duplicate or missing hours. UTC
+      sidesteps both, and the user's zone is applied at the edges.
+    teach: cs.data.dates-timezones#03
+
+  - id: cs.data.dates-timezones#11
+    phase: recall
+    slot: how
+    type: flashcard
+    front: Why isn't "add one day" always the same as "add 24 hours"?
+    back: >
+      On days when **daylight saving** starts or ends, a local day is 23 or 25
+      hours long, so the same local time tomorrow is not exactly 24 hours away.
+    deeper: >
+      Date libraries distinguish the two: java.time has plusDays versus
+      plusHours, and Temporal separates calendar arithmetic from exact
+      durations. Pick the one that matches the intent.
+    teach: cs.data.dates-timezones#04
+
+  - id: cs.data.dates-timezones#12
+    phase: recall
+    slot: tools
+    type: flashcard
+    front: In PostgreSQL, what is the difference between timestamptz and timestamp?
+    back: >
+      **timestamptz** stores an instant, normalised to UTC. Plain **timestamp**
+      stores a wall-clock value with no time zone. Use timestamptz for events.
+    deeper: >
+      Despite its name, timestamptz doesn't keep the original zone: it
+      converts input to UTC and shows results in the session's zone. Store the
+      user's zone name in its own column if you need it.
+    tools: [postgresql]
+    teach: cs.data.dates-timezones#06
+
+  - id: cs.data.dates-timezones#13
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Storing a user's UTC offset, like +05:30, is enough to know their time zone.
+    answer: false
+    explain: >
+      Many zones change offset with **daylight saving**, and countries change
+      their rules. Store the IANA zone name, such as Europe/London.
+    teach: cs.data.dates-timezones#02
+
+  - id: cs.data.dates-timezones#14
+    phase: recall
+    slot: check
+    type: mcq
+    question: A user wants a reminder every day at 8:00 their local time. How should the app store it?
+    options:
+      - "The UTC instant of the first reminder, repeated every 24 hours"
+      - "The local time 08:00 plus the user's IANA time zone"
+      - "The UTC offset only"
+      - "The server's local time"
+    answer: 1
+    explain: >
+      A fixed UTC instant repeated every 24 hours drifts by an hour across
+      daylight saving changes. Local time plus zone name keeps it at 8:00.
+    teach: cs.data.dates-timezones#04
