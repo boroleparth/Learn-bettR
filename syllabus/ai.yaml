@@ -61,3 +61,15 @@ topics:
       - {id: ai.agents.failure-modes, title: "Why agents fail: compounding errors, loops and cost", tier: important, prereqs: [ai.agents.agent-loop]}
       - {id: ai.agents.evaluating-agents, title: "Evaluating and observing agents: traces and evals", tier: good, prereqs: [ai.agents.failure-modes, ai.apps.evaluating], tools: [opentelemetry]}
       - {id: ai.agents.coding-agents, title: "Coding agents: how they work and using them responsibly", tier: important, prereqs: [ai.agents.guardrails, eng.process.code-review], tools: [claude-code, github-copilot], aliases: [copilot, AI pair programmer, code review of AI code]}
+
+  - id: ai.patterns
+    title: Agentic design patterns
+    stage: 4
+    concepts:
+      - {id: ai.patterns.overview, title: "Agentic design patterns: the building blocks", tier: important, prereqs: [ai.agents.workflows-vs-agents]}
+      - {id: ai.patterns.prompt-chaining, title: "Prompt chaining with checks between steps", tier: important, prereqs: [ai.patterns.overview], aliases: [pipeline of prompts, gate]}
+      - {id: ai.patterns.routing, title: "Routing: sending each input to the right handler", tier: important, prereqs: [ai.patterns.overview], aliases: [classifier, model routing]}
+      - {id: ai.patterns.parallelization, title: "Parallelization: sectioning and voting", tier: good, prereqs: [ai.patterns.overview], aliases: [fan-out, self-consistency, ensembles]}
+      - {id: ai.patterns.orchestrator-workers, title: "Orchestrator-workers", tier: important, prereqs: [ai.patterns.overview, ai.agents.multi-agent], aliases: [subagents, planner-executor]}
+      - {id: ai.patterns.evaluator-optimizer, title: "Evaluator-optimizer: generate, critique, refine", tier: important, prereqs: [ai.patterns.overview, ai.apps.evaluating], aliases: [reflection, LLM-as-judge loop]}
+      - {id: ai.patterns.resilience, title: "Making LLM calls reliable: retries, fallbacks and caching", tier: important, prereqs: [ai.apps.llm-apis], tools: [claude-api, openai-api], aliases: [model fallback, prompt caching, timeouts]}

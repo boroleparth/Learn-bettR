@@ -21,6 +21,12 @@ topics:
       - {id: eng.git.undoing, title: "Undoing changes: revert, reset, restore", tier: important, prereqs: [eng.git.commits-snapshots], tools: [git]}
       - {id: eng.git.workflows, title: "Branching workflows: feature branches, trunk-based, GitFlow", tier: important, prereqs: [eng.git.pull-requests]}
       - {id: eng.git.gitignore-tags, title: ".gitignore and tags", tier: good, prereqs: [eng.git.commits-snapshots], tools: [git]}
+      - {id: eng.git.stash, title: "Stashing work in progress", tier: important, prereqs: [eng.git.branches], tools: [git], aliases: [git stash]}
+      - {id: eng.git.interactive-rebase, title: "Cleaning up history: interactive rebase, squash and amend", tier: important, prereqs: [eng.git.merge-vs-rebase, eng.git.commit-messages], tools: [git], aliases: [squash, fixup, git commit --amend]}
+      - {id: eng.git.cherry-pick, title: "Cherry-pick: copying a commit to another branch", tier: important, prereqs: [eng.git.branches], tools: [git], aliases: [hotfix backport]}
+      - {id: eng.git.reflog-recovery, title: "Recovering lost work with reflog", tier: good, prereqs: [eng.git.undoing], tools: [git], aliases: [detached HEAD]}
+      - {id: eng.git.bisect, title: "Finding the commit that broke it: git bisect", tier: good, prereqs: [eng.git.commits-snapshots], tools: [git]}
+      - {id: eng.git.hooks, title: "Git hooks and pre-commit checks", tier: good, prereqs: [eng.git.commits-snapshots], tools: [git], aliases: [pre-commit, husky]}
 
   - id: eng.linux
     title: Linux and the command line

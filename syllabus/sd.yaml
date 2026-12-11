@@ -93,3 +93,10 @@ topics:
       - {id: sd.cases.news-feed, title: "Design a news feed", tier: good, prereqs: [sd.cases.approach, sd.caching.distributed-cache, sd.async.pub-sub]}
       - {id: sd.cases.notification-system, title: "Design a notification system", tier: good, prereqs: [sd.cases.approach, sd.async.message-queues]}
       - {id: sd.cases.file-storage, title: "Design a file storage service", tier: good, prereqs: [sd.cases.approach, sd.data.object-storage, net.infra.cdn]}
+      - {id: sd.cases.search-autocomplete, title: "Design search autocomplete", tier: good, prereqs: [sd.cases.approach, dsa.trees.trie, sd.caching.distributed-cache]}
+      - {id: sd.cases.web-crawler, title: "Design a web crawler", tier: good, prereqs: [sd.cases.approach, dsa.graphs.bfs, sd.async.message-queues]}
+      - {id: sd.cases.video-streaming, title: "Design a video streaming service", tier: good, prereqs: [sd.cases.approach, sd.data.object-storage, net.infra.cdn]}
+      - {id: sd.cases.ride-sharing, title: "Design a ride-sharing service", tier: good, prereqs: [sd.cases.approach, sd.data.sharding, net.app.websockets], aliases: [geohash, location tracking]}
+      - {id: sd.cases.ticket-booking, title: "Design a ticket booking system", tier: good, prereqs: [sd.cases.approach, dbms.transactions.optimistic-pessimistic], aliases: [seat hold, double booking]}
+      - {id: sd.cases.payment-system, title: "Design a payment system", tier: good, prereqs: [sd.cases.approach, sd.async.idempotent-consumers, dbms.transactions.acid], aliases: [ledger, reconciliation]}
+      - {id: sd.cases.key-value-store, title: "Design a distributed key-value store", tier: good, prereqs: [sd.data.consistent-hashing, sd.data.replication, sd.data.cap-theorem], tools: [dynamodb, cassandra]}

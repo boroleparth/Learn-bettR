@@ -65,6 +65,7 @@ topics:
         title: What design patterns are
         concepts:
           - {id: oop.patterns.intro.what-are-patterns, title: "Design patterns and the GoF categories", tier: important, prereqs: [oop.solid.overview], aliases: [gang of four]}
+          - {id: oop.patterns.intro.anti-patterns, title: "Anti-patterns and pattern overuse", tier: good, prereqs: [oop.patterns.intro.what-are-patterns], aliases: [god object, golden hammer]}
       - id: oop.patterns.creational
         title: Creational patterns
         concepts:
@@ -78,6 +79,7 @@ topics:
           - {id: oop.patterns.structural.decorator, title: "Decorator", tier: important, prereqs: [oop.relations.composition-over-inheritance], tools: [python, typescript]}
           - {id: oop.patterns.structural.facade, title: "Facade", tier: good, prereqs: [oop.patterns.intro.what-are-patterns]}
           - {id: oop.patterns.structural.proxy, title: "Proxy", tier: good, prereqs: [oop.patterns.intro.what-are-patterns]}
+          - {id: oop.patterns.structural.composite, title: "Composite", tier: good, prereqs: [oop.patterns.intro.what-are-patterns], tools: [react], aliases: [tree of objects]}
       - id: oop.patterns.behavioral
         title: Behavioural patterns
         concepts:
@@ -85,10 +87,15 @@ topics:
           - {id: oop.patterns.behavioral.strategy, title: "Strategy", tier: important, prereqs: [oop.pillars.polymorphism]}
           - {id: oop.patterns.behavioral.iterator, title: "Iterator", tier: good, prereqs: [oop.patterns.intro.what-are-patterns], tools: [python, java]}
           - {id: oop.patterns.behavioral.command, title: "Command", tier: good, prereqs: [oop.patterns.intro.what-are-patterns]}
+          - {id: oop.patterns.behavioral.state, title: "State (and state machines)", tier: important, prereqs: [oop.patterns.behavioral.strategy], aliases: [finite state machine]}
+          - {id: oop.patterns.behavioral.template-method, title: "Template method", tier: good, prereqs: [oop.pillars.inheritance]}
+          - {id: oop.patterns.behavioral.chain-of-responsibility, title: "Chain of responsibility (and middleware)", tier: important, prereqs: [oop.patterns.intro.what-are-patterns], tools: [express, spring], aliases: [middleware pipeline]}
       - id: oop.patterns.architectural
         title: Architectural patterns
         concepts:
           - {id: oop.patterns.architectural.mvc, title: "Model-View-Controller (MVC)", tier: important, prereqs: [oop.relations.coupling-cohesion], tools: [spring, django]}
+          - {id: oop.patterns.architectural.repository, title: "Repository pattern", tier: important, prereqs: [oop.relations.dependency-injection], tools: [spring, prisma], aliases: [data access layer, DAO]}
+          - {id: oop.patterns.architectural.layered-clean, title: "Layered and clean architecture", tier: important, prereqs: [oop.patterns.architectural.mvc, oop.solid.dip], aliases: [hexagonal, ports and adapters, onion architecture]}
 
   - id: oop.practice
     title: OOP in practice

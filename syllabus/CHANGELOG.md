@@ -1,5 +1,19 @@
 # Syllabus changelog
 
+## v0.6 — 2026-12-11 (deeper Git, design patterns and system design)
+
+The owner asked for more on Git, design patterns (for normal and AI development) and system design. All three already had packs, so this goes deeper.
+
+**New topic `ai.patterns` — Agentic design patterns (7):** the building blocks; prompt chaining; routing; parallelization; orchestrator-workers; evaluator-optimizer; making LLM calls reliable (retries, fallbacks, caching).
+
+**Added to `oop.patterns` (7):** anti-patterns and pattern overuse; composite; state; template method; chain of responsibility (and middleware); repository; layered and clean architecture.
+
+**Added to `eng.git` (6):** stash; interactive rebase, squash and amend; cherry-pick; reflog recovery; bisect; hooks and pre-commit checks.
+
+**Added to `sd.cases` (7):** search autocomplete; web crawler; video streaming; ride-sharing; ticket booking; payment system; distributed key-value store.
+
+Totals: 568 concepts (526 main feed; 50 brief, 476 full). Tiers: 201 core · 262 important · 105 good.
+
 ## v0.5 — 2026-12-10 (agentic AI)
 
 The owner asked for AI and agentic AI to be covered properly: agentic AI is booming and they find it hard to understand. The `ai` domain goes from 22 to 36 concepts and is no longer marked proposed.
