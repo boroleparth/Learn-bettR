@@ -1,0 +1,180 @@
+concept: interview.technical.project-deep-dive
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. V (Behavioral questions: interview preparation grid)"
+  - "Tech Interview Handbook (Yangshun Tay) — Behavioral interview: projects"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.technical.project-deep-dive#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Why MongoDB?
+    body: >
+      "I see you used MongoDB here. Why not PostgreSQL?"
+
+
+      Many freshers answer "it was in the tutorial". The interviewer was
+      testing whether you **made decisions** or just followed steps. Your
+      projects are the one topic where you should be the expert in the room,
+      so treat them as a deep-dive you prepare for.
+
+  - id: interview.technical.project-deep-dive#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Know each project cold
+    body: >
+      For your top 1–2 projects, be ready to explain:
+
+
+      - **Problem**: who it's for and why it matters.
+
+      - **Architecture**: components, data flow, a quick sketch.
+
+      - **Your part**: exactly what you built, if it was a team project.
+
+      - **Decisions**: why this stack, what you traded off.
+
+      - **Hardest bug** and how you found it.
+
+      - **Results** and **what you'd change** now.
+
+  - id: interview.technical.project-deep-dive#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A two-minute project pitch
+    intro: >
+      An expense tracker built with React, Node.js and PostgreSQL.
+    steps:
+      - text: "Problem: hostel friends splitting bills lost track of who owed whom."
+        state: "why it exists"
+      - text: "Architecture: React front end, Express API, PostgreSQL."
+        state: "big picture"
+      - text: "Decision: relational DB because balances need transactions."
+        state: "trade-off shown"
+      - text: "Hard bug: double-charging on retries; fixed with idempotency keys."
+        state: "depth shown"
+      - text: "Result: 40 users; next I'd add tests and CI."
+        state: "reflection ✓"
+    takeaway: >
+      Problem, design, decision, struggle, result.
+
+  - id: interview.technical.project-deep-dive#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Answering why questions
+    body: >
+      A good "why" answer gives the **reason**, the **alternative**, and the
+      **cost**:
+
+
+      "I picked PostgreSQL because balances must update atomically, and SQL
+      transactions handle that. MongoDB would have been faster to start with,
+      but I'd need care with multi-document updates."
+
+
+      If you truly didn't choose, say so, then say what you'd choose now and
+      why.
+
+  - id: interview.technical.project-deep-dive#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Technical rounds** often open with "walk me through a project".
+
+      - **Follow-ups** go deep: "How would it handle 10× users?" ties to system
+        design.
+
+      - **GitHub**: interviewers may open your repo; a clear README with a
+        diagram helps.
+    tools: [github, postgresql, mongodb]
+
+  - id: interview.technical.project-deep-dive#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Shallow vs deep project answers
+    columns: [Shallow, Deep]
+    rows:
+      - [Why this stack, Tutorial used it, Reason plus trade-off]
+      - [Your role, We built it, I built the API and DB schema]
+      - [Problems faced, None really, A specific bug and its fix]
+    takeaway: >
+      Specifics and decisions show real ownership.
+
+  - id: interview.technical.project-deep-dive#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Prepare **1–2 projects** in depth.
+
+      - Cover **problem, architecture, your part, decisions, bug, result**.
+
+      - "Why" answers: **reason, alternative, cost**.
+
+      - Say **I** for your work; be honest about the team's.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.technical.project-deep-dive#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What should you be ready to explain about each main project?
+    back: >
+      **Problem, architecture, your exact role, key decisions and trade-offs,
+      hardest bug, results, and what you'd change.**
+    deeper: >
+      Interviewers probe the decisions and bugs most, because they show real
+      understanding.
+    teach: interview.technical.project-deep-dive#02
+
+  - id: interview.technical.project-deep-dive#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do interviewers ask why you chose a technology?
+    back: >
+      To see whether you **made decisions with trade-offs** or only followed
+      instructions.
+    deeper: >
+      A strong answer names the reason, the alternative and its cost; "I
+      didn't choose, but now I'd pick X because ..." is also fine.
+    teach: interview.technical.project-deep-dive#04
+
+  - id: interview.technical.project-deep-dive#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In a team project, it's best to present all the work as your own.
+    answer: false
+    explain: >
+      Follow-up questions expose it quickly. Say clearly what you built and
+      what teammates did.
+    teach: interview.technical.project-deep-dive#02
+
+  - id: interview.technical.project-deep-dive#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Asked why you used Redis in your project, which answer is best?
+    options:
+      - "Everyone uses Redis."
+      - "It was in the course."
+      - "Pages were slow; Redis caching cut load time but risks stale data."
+      - "I don't remember."
+    answer: 2
+    explain: >
+      It gives the reason, the result and the trade-off.
+    teach: interview.technical.project-deep-dive#04

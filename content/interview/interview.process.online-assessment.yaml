@@ -1,0 +1,192 @@
+concept: interview.process.online-assessment
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "HackerRank — Candidate support documentation (test format, scoring, proctoring)"
+  - "Competitive Programmer's Handbook (Laaksonen) — ch. 2 (Time complexity: estimating efficiency from input size)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.process.online-assessment#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: 90 minutes, two problems
+    body: >
+      The email says: "Online assessment, 90 minutes, webcam on." You open it
+      to find aptitude questions, some MCQs on OS and DBMS, and two coding
+      problems.
+
+
+      Most fresher pipelines filter hardest here. Knowing the format, the
+      scoring and how to spend your time turns a stressful test into a plan.
+
+  - id: interview.process.online-assessment#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What's inside
+    body: >
+      - **Aptitude**: quant, logical, verbal.
+
+      - **Technical MCQs**: OOP, DBMS, OS, networks, output-of-code questions.
+
+      - **Coding**: usually 1–3 problems, judged on **hidden test cases**,
+        often with partial credit per case passed.
+
+      - **Proctoring**: webcam, screen and tab-switch monitoring are common.
+
+  - id: interview.process.online-assessment#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Read the constraints
+    body: >
+      The input limits tell you how fast your solution must be. A rough guide
+      is **about 10⁸ simple operations per second**:
+
+
+      - n ≤ 20: exponential (2ⁿ) can pass.
+
+      - n ≤ 5,000: O(n²) is usually fine.
+
+      - n ≤ 10⁵ or 10⁶: aim for **O(n log n)** or O(n).
+
+
+      Pick the approach to match the limit before you write code.
+    see: [dsa.complexity.common-classes]
+
+  - id: interview.process.online-assessment#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Spending 90 minutes
+    intro: >
+      Two coding problems plus a short MCQ section.
+    steps:
+      - text: "Skim everything first (3 min)."
+        state: "spot the easier problem"
+      - text: "Solve the easier problem fully and submit."
+        state: "points banked"
+      - text: "On the harder one, submit a brute force first."
+        state: "partial credit"
+      - text: "Optimise if time remains; test edge cases."
+        state: "more cases pass"
+      - text: "Finish MCQs; never leave them blank if no penalty."
+        state: "done ✓"
+    takeaway: >
+      Bank points early, then improve.
+
+  - id: interview.process.online-assessment#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Edge cases that fail hidden tests
+    body: >
+      - **Empty or single-element** input.
+
+      - **Large values**: sums overflowing 32-bit ints in C++ or Java.
+
+      - **Duplicates and negatives**.
+
+      - **Exact I/O format**: extra spaces or prompts break checkers.
+
+
+      Before submitting, run your code on **custom input** for each.
+
+  - id: interview.process.online-assessment#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **Platforms**: HackerRank, HackerEarth, Codility, Mercer Mettl, AMCAT,
+        and TCS iON for TCS NQT.
+
+      - **Practice**: timed contests on LeetCode or Codeforces build the same
+        speed.
+
+      - **Languages**: C++, Java and Python are always offered; pick the one
+        you're fastest in.
+    tools: [cpp, java, python]
+
+  - id: interview.process.online-assessment#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Input size to target complexity
+    columns: [Max n, Target]
+    rows:
+      - [Tiny, "≤ 20", "O(2ⁿ)"]
+      - [Small, "≤ 5,000", "O(n²)"]
+      - [Large, "≤ 10⁶", "O(n log n) or O(n)"]
+    takeaway: >
+      Constraints are a hint about the intended solution.
+
+  - id: interview.process.online-assessment#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Expect **aptitude, CS MCQs and coding**, proctored.
+
+      - Read **constraints** to choose complexity.
+
+      - **Easy problem first**; brute force for partial credit.
+
+      - Test **edge cases** with custom input.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.process.online-assessment#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What complexity should you aim for when n can be 10⁵?
+    back: >
+      **O(n log n) or better**; O(n²) would be about 10¹⁰ steps, far too slow.
+    deeper: >
+      A rough budget is 10⁸ simple operations per second. 10⁵ × log 10⁵ is
+      under 2 million.
+    teach: interview.process.online-assessment#03
+
+  - id: interview.process.online-assessment#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why submit a brute-force solution before optimising?
+    back: >
+      Many platforms give **partial credit per test case**, so a correct slow
+      solution banks points.
+    deeper: >
+      It also gives you a reference to check your optimised version against.
+    teach: interview.process.online-assessment#04
+
+  - id: interview.process.online-assessment#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Passing the sample test cases means your solution will pass the hidden ones.
+    answer: false
+    explain: >
+      Hidden tests add edge cases and large inputs. Test empty, large and
+      duplicate inputs yourself.
+    teach: interview.process.online-assessment#05
+
+  - id: interview.process.online-assessment#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: With 60 minutes for two problems, what's the best first move?
+    options:
+      - "Start the harder one to get it out of the way"
+      - "Skim both, then fully solve the easier one"
+      - "Write optimal solutions for both before testing"
+      - "Spend 30 minutes on each regardless"
+    answer: 1
+    explain: >
+      Skimming finds the quick win; banking it early protects your score.
+    teach: interview.process.online-assessment#04

@@ -1,0 +1,190 @@
+concept: interview.technical.when-stuck
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. VII (Optimise and solve techniques)"
+  - "George Pólya — How to Solve It (heuristics: simplify, special cases, work backwards)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.technical.when-stuck#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The blank stare
+    body: >
+      Ten minutes in, no idea how to continue. Your mind goes blank and the
+      silence gets louder.
+
+
+      Everyone gets stuck; interviewers expect it. What they watch is **what
+      you do next**. A short list of moves to try, said out loud, turns being
+      stuck into evidence of good problem solving.
+
+  - id: interview.technical.when-stuck#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Moves to try
+    body: >
+      - **Say where you are**: "I have O(n²); I'm looking for something
+        faster."
+
+      - **Go back to examples**: work a new, bigger one by hand.
+
+      - **Simplify**: smaller input, sorted input, no duplicates.
+
+      - **Try patterns**: hash map, two pointers, sorting, BFS/DFS, DP.
+
+      - **Fall back**: code the brute force, then improve.
+
+  - id: interview.technical.when-stuck#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Taking hints well
+    body: >
+      Hints are normal; interviewers give them to keep you moving.
+
+
+      - **Listen fully**, then repeat the hint in your words.
+
+      - **Use it** right away: "So if I sort first, then ..."
+
+      - **Don't argue** or ignore it to stick with your idea.
+
+
+      Using a hint well scores much better than staying stuck alone.
+
+  - id: interview.technical.when-stuck#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Getting unstuck aloud
+    intro: >
+      Stuck on 'longest substring without repeating characters'.
+    steps:
+      - text: "State it: 'Brute force checks every substring, O(n³).'"
+        state: "baseline said"
+      - text: "Hand-trace 'abcabcbb' and notice the window repeats."
+        state: "observation"
+      - text: "Pattern: a sliding window with a set of seen characters."
+        state: "idea found"
+      - text: "Code the window, test 'bbbb' and the empty string."
+        state: "solved ✓"
+    takeaway: >
+      Examples by hand often reveal the pattern.
+    see: [dsa.patterns.pattern-recognition]
+
+  - id: interview.technical.when-stuck#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Phrases that help
+    body: >
+      - "Let me try a bigger example to see the pattern."
+
+      - "What if the array were sorted? Would that help?"
+
+      - "I'll write the brute force first so we have something working."
+
+      - "Can I take a moment to think quietly?"
+
+
+      Each one keeps the interviewer in the loop while you think.
+
+  - id: interview.technical.when-stuck#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Every coding round** has a stuck moment for most candidates.
+
+      - **Practice** being stuck on purpose: try hard problems for 20 minutes
+        using these moves before reading the solution.
+
+      - **At work**: the same moves (reproduce, simplify, compare examples)
+        are how bugs get solved.
+
+  - id: interview.technical.when-stuck#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Stuck badly vs stuck well
+    columns: [Badly, Well]
+    rows:
+      - [Talking, Silence, Say what you're trying]
+      - [Approach, Stare at the code, "Examples, simplify, patterns"]
+      - [Hints, Ignore or argue, Repeat and use at once]
+    takeaway: >
+      Being stuck is normal; how you handle it is scored.
+
+  - id: interview.technical.when-stuck#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Say **where you are** and what you're trying.
+
+      - **Examples, simplify, patterns, brute force**.
+
+      - Take hints: **repeat, then use**.
+
+      - Ask for a **quiet moment** if needed.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.technical.when-stuck#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What moves can you try when stuck on a coding problem?
+    back: >
+      **Restate where you are, hand-trace examples, simplify the input, try
+      known patterns, or code the brute force.**
+    deeper: >
+      Doing them aloud lets the interviewer follow and nudge you.
+    teach: interview.technical.when-stuck#02
+
+  - id: interview.technical.when-stuck#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does hand-tracing a bigger example help when stuck?
+    back: >
+      Working it by hand shows **what you naturally repeat or reuse**, which
+      often reveals the pattern.
+    deeper: >
+      Tracing 'abcabcbb' shows a window sliding forward, which suggests the
+      sliding-window technique.
+    teach: interview.technical.when-stuck#04
+
+  - id: interview.technical.when-stuck#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Taking a hint means you've failed the round.
+    answer: false
+    explain: >
+      Hints are common. Using one well often scores better than staying stuck
+      alone.
+    teach: interview.technical.when-stuck#03
+
+  - id: interview.technical.when-stuck#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: The interviewer hints 'what if the array were sorted?'. Best response?
+    options:
+      - "Say you prefer your own approach"
+      - "Repeat the idea and explore how sorting helps"
+      - "Ask for the full solution"
+      - "Stay silent and keep typing"
+    answer: 1
+    explain: >
+      Acknowledge and use the hint right away; it shows you can take feedback.
+    teach: interview.technical.when-stuck#03

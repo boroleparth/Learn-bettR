@@ -1,0 +1,181 @@
+concept: interview.technical.fundamentals-rapid-fire
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. VI (Big O) and ch. VII (Technical questions: knowledge-based)"
+  - "Tech Interview Handbook (Yangshun Tay) — Interview cheatsheet and common fundamentals"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.technical.fundamentals-rapid-fire#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Ten questions in ten minutes
+    body: >
+      "Process vs thread? What's an index? TCP vs UDP? What's ACID?
+      Polymorphism?"
+
+
+      Many fresher rounds fire short CS questions one after another. The
+      knowledge lives in your other lessons; this card is about the **answer
+      shape**: short, correct, with one example, and honest when you're
+      unsure.
+
+  - id: interview.technical.fundamentals-rapid-fire#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The answer shape
+    body: >
+      Aim for about **20–40 seconds**:
+
+
+      1. **One-line definition** in plain words.
+
+      2. **One concrete example** or use.
+
+      3. **One nuance or trade-off**, if you know it.
+
+
+      Then stop. If they want more, they'll ask, and you'll know which
+      direction they care about.
+
+  - id: interview.technical.fundamentals-rapid-fire#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Answering process vs thread
+    intro: >
+      Define, example, nuance, stop.
+    steps:
+      - text: "Definition: a process is a running program with its own memory."
+        state: "core idea"
+      - text: "A thread runs inside a process and shares its memory."
+        state: "contrast"
+      - text: "Example: Chrome tabs run as processes; a server uses threads per request."
+        state: "concrete"
+      - text: "Nuance: threads are cheaper but share-memory bugs (races) appear."
+        state: "depth ✓"
+    takeaway: >
+      Three sentences beat a two-minute ramble.
+    see: [os.threads.process-vs-thread]
+
+  - id: interview.technical.fundamentals-rapid-fire#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: When you don't know
+    body: >
+      Bluffing is spotted fast and costs more than a gap.
+
+
+      - **Partly know**: "I'm not fully sure, but I believe ... because ..."
+
+      - **Don't know**: "I haven't worked with that. Is it related to ...?"
+        Then reason from what you do know.
+
+      - **Blanking**: ask for a moment, or ask to come back to it.
+
+  - id: interview.technical.fundamentals-rapid-fire#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: The usual list
+    body: >
+      Topics that come up again and again:
+
+
+      - **OOP**: four pillars, overloading vs overriding, interface vs abstract
+        class.
+
+      - **OS**: process vs thread, deadlock, paging.
+
+      - **DBMS**: ACID, normalisation, indexes, joins.
+
+      - **Networks**: TCP vs UDP, what happens when you type a URL, HTTP vs
+        HTTPS.
+    see: [oop.pillars.polymorphism, dbms.transactions.acid, net.transport.tcp-vs-udp, net.journey.url-to-page]
+
+  - id: interview.technical.fundamentals-rapid-fire#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Weak vs strong quick answers
+    columns: [Weak, Strong]
+    rows:
+      - [Length, Two minutes of everything, 30 seconds then stop]
+      - [Content, Textbook recitation, "Definition, example, nuance"]
+      - [Unsure, Bluff confidently, Reason aloud honestly]
+    takeaway: >
+      Short and correct, then let them steer.
+
+  - id: interview.technical.fundamentals-rapid-fire#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Definition, example, nuance**, then stop.
+
+      - Aim for **20–40 seconds**.
+
+      - Don't bluff; **reason aloud** when unsure.
+
+      - Revise the **usual list** across OOP, OS, DBMS and networks.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.technical.fundamentals-rapid-fire#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a good structure for a quick fundamentals answer?
+    back: >
+      **One-line definition, one example, one nuance**, in about 30 seconds,
+      then stop.
+    deeper: >
+      Stopping lets the interviewer pick the follow-up, so you go deep where
+      they care.
+    teach: interview.technical.fundamentals-rapid-fire#02
+
+  - id: interview.technical.fundamentals-rapid-fire#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is bluffing worse than admitting you don't know?
+    back: >
+      Interviewers spot it with one follow-up, and it makes them **doubt your
+      other answers** too.
+    deeper: >
+      "I'm not sure, but I'd reason that ..." shows honesty and thinking, which
+      they value.
+    teach: interview.technical.fundamentals-rapid-fire#04
+
+  - id: interview.technical.fundamentals-rapid-fire#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A longer, more detailed answer always scores better in rapid-fire rounds.
+    answer: false
+    explain: >
+      Long answers eat time and bury the key point. Be crisp and let them ask
+      for depth.
+    teach: interview.technical.fundamentals-rapid-fire#02
+
+  - id: interview.technical.fundamentals-rapid-fire#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You're asked about a database feature you've never used. Best response?
+    options:
+      - "Make up a confident answer"
+      - "Say you don't know and go silent"
+      - "Say you haven't used it, then reason from related concepts"
+      - "Change the topic"
+    answer: 2
+    explain: >
+      Honest plus reasoning shows how you think, which is what's being tested.
+    teach: interview.technical.fundamentals-rapid-fire#04

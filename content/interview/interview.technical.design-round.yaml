@@ -1,0 +1,193 @@
+concept: interview.technical.design-round
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Alex Xu — System Design Interview, vol. 1, ch. 3 (A framework for system design interviews)"
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. 7 (Object-oriented design) and ch. 9 (Scalability and system design)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.technical.design-round#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Design a parking lot
+    body: >
+      "Design a parking lot." "Design a URL shortener."
+
+
+      For a fresher, this round isn't about knowing how Google scales. It
+      checks whether you can **structure an open problem**: ask what's needed,
+      sketch something sensible, and discuss trade-offs. A simple framework
+      does most of the work.
+
+  - id: interview.technical.design-round#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two flavours
+    body: >
+      - **High-level design (HLD)**: services, databases, caches and how
+        requests flow. Example: URL shortener.
+
+      - **Low-level design (LLD)**: classes, their fields, methods and
+        relationships. Example: parking lot, library system.
+
+
+      Freshers get LLD at least as often as HLD. Ask which one is expected if
+      it isn't clear.
+
+  - id: interview.technical.design-round#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The framework
+    body: >
+      1. **Requirements**: core features, and for HLD the scale (users, QPS).
+
+      2. **Interface**: APIs (HLD) or key methods (LLD).
+
+      3. **Data model**: tables, or classes and relationships.
+
+      4. **Sketch**: boxes and arrows, or a class diagram.
+
+      5. **Deep dive** on one part, then **trade-offs** and what you'd improve.
+    see: [sd.cases.approach]
+
+  - id: interview.technical.design-round#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Parking lot in LLD
+    intro: >
+      Multi-level lot; small, medium and large spots; tickets with fees.
+    steps:
+      - text: "Clarify: vehicle types, spot sizes, payment by the hour?"
+        state: "scope agreed"
+      - text: "Entities: ParkingLot, Level, Spot, Vehicle, Ticket."
+        state: "classes listed"
+      - text: "Relationships: a lot has levels; a level has spots."
+        state: "composition"
+      - text: "Key method: park(vehicle) finds a free spot that fits, issues a ticket."
+        state: "behaviour"
+      - text: "Extend: fee rules as a strategy class."
+        state: "design pattern ✓"
+    takeaway: >
+      Nouns become classes; verbs become methods.
+
+  - id: interview.technical.design-round#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: URL shortener in five minutes
+    body: >
+      - **Requirements**: shorten a URL; redirect fast; many more reads than
+        writes.
+
+      - **APIs**: POST /shorten returns a code; GET /code redirects.
+
+      - **Data**: one table mapping code to long URL.
+
+      - **Design**: app servers behind a load balancer, a database, and a
+        cache for hot codes.
+
+      - **Trade-off**: random codes vs a counter encoded in base62.
+    see: [sd.cases.url-shortener]
+
+  - id: interview.technical.design-round#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Product companies** may include a design round even for freshers,
+        often LLD.
+
+      - **Whiteboard tools** like Excalidraw or a shared doc replace a real
+        whiteboard online.
+
+      - **At work**: design docs follow the same flow of requirements, design,
+        alternatives and risks.
+
+  - id: interview.technical.design-round#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: HLD vs LLD
+    columns: [HLD, LLD]
+    rows:
+      - [Focus, Services and data flow, Classes and methods]
+      - [Example, URL shortener, Parking lot]
+      - [Key skill, Scaling trade-offs, OOP modelling]
+    takeaway: >
+      Ask which one is expected before you start.
+
+  - id: interview.technical.design-round#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Requirements first**, always.
+
+      - Framework: **requirements → interface → data → sketch → deep dive**.
+
+      - LLD: nouns → classes, verbs → methods.
+
+      - End with **trade-offs** and improvements.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.technical.design-round#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What framework works for a fresher design round?
+    back: >
+      **Requirements → interface (APIs or methods) → data model → sketch →
+      deep dive and trade-offs.**
+    deeper: >
+      It applies to both HLD (URL shortener) and LLD (parking lot); only the
+      level of detail changes.
+    teach: interview.technical.design-round#03
+
+  - id: interview.technical.design-round#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why start a design round with requirements?
+    back: >
+      The right design depends on **what's needed and at what scale**; without
+      that, any design is a guess.
+    deeper: >
+      Asking also shows the interviewer you think like an engineer, not a
+      memoriser of diagrams.
+    teach: interview.technical.design-round#01
+
+  - id: interview.technical.design-round#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A good design answer starts by drawing as many components as possible.
+    answer: false
+    explain: >
+      Start with requirements and a simple design, then add parts only when a
+      requirement needs them.
+    teach: interview.technical.design-round#03
+
+  - id: interview.technical.design-round#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: In an LLD round for a library system, what's a sensible first step after clarifying?
+    options:
+      - "Choose a database"
+      - "List the main entities like Book, Member and Loan"
+      - "Draw a load balancer"
+      - "Write the full code"
+    answer: 1
+    explain: >
+      LLD starts by finding entities (nouns) that become classes.
+    teach: interview.technical.design-round#04

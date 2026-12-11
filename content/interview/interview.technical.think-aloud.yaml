@@ -1,0 +1,188 @@
+concept: interview.technical.think-aloud
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. VII (Technical questions: the problem-solving flowchart)"
+  - "Google — How we hire: interview tips (communicate your thought process)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.technical.think-aloud#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The silent genius problem
+    body: >
+      Two candidates solve the same problem. One codes in silence for 20
+      minutes and gets it right. The other talks through questions, ideas and
+      trade-offs, and needs a hint.
+
+
+      Interviewers often prefer the second. They're scoring **how you think**,
+      and they can only score what they hear. Silence also stops them from
+      helping when you head the wrong way.
+
+  - id: interview.technical.think-aloud#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Clarify before solving
+    body: >
+      - **Restate** the problem in your own words.
+
+      - Ask about **inputs**: types, size, sorted or not, duplicates,
+        negatives.
+
+      - Ask about **outputs**: one answer or all, return format, what if none.
+
+      - Work one **small example** by hand together with the interviewer.
+
+      - Confirm **constraints** that decide the approach.
+
+  - id: interview.technical.think-aloud#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What to say while working
+    body: >
+      - Your **approach** before code: "I'll use a hash map to ..."
+
+      - **Trade-offs**: "Sorting is O(n log n) but avoids extra space."
+
+      - **What you're checking**: "Let me trace this with the empty array."
+
+      - **When unsure**: "I'm considering two options ..."
+
+
+      Pause to think quietly when needed; just say you're doing it.
+
+  - id: interview.technical.think-aloud#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The first two minutes
+    intro: >
+      Prompt: 'Find the duplicate numbers in an array.'
+    steps:
+      - text: "Restate: return every value that appears more than once."
+        state: "shared understanding"
+      - text: "Ask: how large is the array, and is it sorted?"
+        state: "constraints known"
+      - text: "Ask: return order, and what if there are none?"
+        state: "output defined"
+      - text: "Trace [3, 1, 3, 2, 1] by hand."
+        state: "answer [3, 1] ✓"
+    takeaway: >
+      Two minutes of questions prevent twenty minutes on the wrong problem.
+
+  - id: interview.technical.think-aloud#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Narrating a trade-off
+    body: >
+      "Brute force compares every pair: O(n²) time, O(1) space. With a hash
+      set I can do one pass: O(n) time but O(n) space. Since n can be 10⁵,
+      I'll take the hash set unless memory is tight. Is it?"
+
+
+      One short paragraph shows complexity knowledge, judgement, and invites
+      the interviewer in.
+
+  - id: interview.technical.think-aloud#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Coding interviews** at most companies explicitly score
+        communication alongside correctness.
+
+      - **Pair programming** and code reviews at work need the same habit.
+
+      - **Practice**: solve problems aloud alone or with a friend; record
+        yourself once and listen back.
+
+  - id: interview.technical.think-aloud#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Silent vs think-aloud
+    columns: [Silent, Think-aloud]
+    rows:
+      - [Interviewer sees, Only the final code, Your reasoning]
+      - [Wrong turn, Found late, Corrected early with hints]
+      - [Partial solution, Looks like failure, Still earns credit]
+    takeaway: >
+      Talking turns a partial answer into partial credit.
+
+  - id: interview.technical.think-aloud#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Restate, ask, example** before solving.
+
+      - Say your **approach and trade-offs** before coding.
+
+      - Narrate checks; announce quiet thinking.
+
+      - Interviewers score **reasoning**, not just output.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.technical.think-aloud#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What should you clarify before solving a coding problem?
+    back: >
+      **Inputs** (size, sorted, duplicates, negatives), **outputs** (format,
+      edge cases) and **constraints**, then trace a small example.
+    deeper: >
+      Constraints decide the approach: n ≤ 100 allows brute force; n = 10⁵
+      needs O(n log n) or better.
+    teach: interview.technical.think-aloud#02
+
+  - id: interview.technical.think-aloud#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does thinking aloud help even if you solve the problem anyway?
+    back: >
+      The interviewer is scoring **how you think**; they can only score what
+      they hear.
+    deeper: >
+      It also lets them steer you early, and it earns credit for good reasoning
+      even if you don't finish.
+    teach: interview.technical.think-aloud#01
+
+  - id: interview.technical.think-aloud#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Asking clarifying questions makes you look unprepared.
+    answer: false
+    explain: >
+      Interviewers expect it; many problems are deliberately vague to see if
+      you ask.
+    teach: interview.technical.think-aloud#02
+
+  - id: interview.technical.think-aloud#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: You're given a problem. What's the best first thing to do?
+    options:
+      - "Start coding the first idea"
+      - "Restate it and ask about inputs and edge cases"
+      - "Ask for the optimal solution"
+      - "Stay silent and think for 10 minutes"
+    answer: 1
+    explain: >
+      Clarifying first avoids solving the wrong problem and shows structured
+      thinking.
+    teach: interview.technical.think-aloud#04

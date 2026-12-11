@@ -1,0 +1,183 @@
+concept: interview.process.pipeline
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. I–III (The interview process; behind the scenes)"
+  - "Company careers pages for campus hiring (e.g. TCS NQT, Infosys, Amazon University Recruiting) — process descriptions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.process.pipeline#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A funnel, not a single test
+    body: >
+      Hundreds apply for a fresher role; a handful get offers. Nobody is
+      rejected by "the interview". People drop out at **each stage of a
+      funnel**: resume screen, online test, technical rounds, HR.
+
+
+      Knowing the stages lets you prepare for each one on purpose, instead of
+      treating hiring as one big exam.
+
+  - id: interview.process.pipeline#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The usual stages
+    body: >
+      1. **Apply**: campus drive, job portal, careers page or **referral**.
+
+      2. **Resume screen**: software (ATS) plus a recruiter's quick read.
+
+      3. **Online assessment**: aptitude, CS MCQs and coding problems.
+
+      4. **Technical interviews**: usually 1–3 rounds on coding, fundamentals
+         and projects.
+
+      5. **Managerial and HR**: fit, attitude, logistics.
+
+      6. **Offer**: letter, background check, joining date.
+
+  - id: interview.process.pipeline#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One candidate's campus drive
+    intro: >
+      Priya applies through her college's placement cell to a product company.
+    steps:
+      - text: "Pre-placement talk, then she registers."
+        state: "applied"
+      - text: "Resume shortlisted on CGPA and skills."
+        state: "screen passed"
+      - text: "90-minute online test: aptitude plus 2 coding problems."
+        state: "OA cleared"
+      - text: "Two technical rounds the next day."
+        state: "tech cleared"
+      - text: "HR round, then the result the same evening."
+        state: "offer ✓"
+    takeaway: >
+      Campus drives compress the funnel into a day or two.
+
+  - id: interview.process.pipeline#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Off-campus is slower
+    body: >
+      Applying off-campus, the same stages are **spread over weeks**:
+
+
+      - Resume screen can take days; many applications get no reply.
+
+      - The OA link arrives by email with a deadline.
+
+      - Interviews are scheduled one round at a time.
+
+
+      A **referral** usually speeds up the resume stage, but you still sit
+      every round.
+
+  - id: interview.process.pipeline#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **Service companies** (TCS, Infosys, Wipro) run large national tests
+        such as TCS NQT, then shorter interviews.
+
+      - **Product companies** lean on coding OAs on HackerRank or similar,
+        then deeper technical rounds.
+
+      - **Startups** may replace the OA with a take-home task or a call with a
+        founder.
+
+      - Track every application in a simple sheet: stage, date, next step.
+
+  - id: interview.process.pipeline#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Campus vs off-campus
+    columns: [Campus, Off-campus]
+    rows:
+      - [Entry, Placement cell, "Portals, referrals, careers pages"]
+      - [Timeline, One or two days, Weeks]
+      - [Screen, Often CGPA cut-offs, Resume and keywords]
+      - [Competition, Your batch, Everyone applying]
+    takeaway: >
+      Same stages; the pace and the filter differ.
+
+  - id: interview.process.pipeline#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Hiring is a **funnel**: apply → screen → OA → tech → HR → offer.
+
+      - Each stage needs **different preparation**.
+
+      - Referrals speed up **screening**, not interviews.
+
+      - Track applications so nothing slips.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.process.pipeline#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the usual stages of a fresher hiring process?
+    back: >
+      **Apply → resume screen → online assessment → technical rounds →
+      managerial/HR → offer.**
+    deeper: >
+      Campus drives run them in a day or two; off-campus hiring spreads them
+      over weeks.
+    teach: interview.process.pipeline#02
+
+  - id: interview.process.pipeline#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does seeing hiring as a funnel help you prepare?
+    back: >
+      Each stage filters on **different things**, so you can find and fix the
+      stage where you're dropping out.
+    deeper: >
+      No OA invites suggests a resume problem; failing OAs points to coding
+      practice; failing interviews points to communication or depth.
+    teach: interview.process.pipeline#01
+
+  - id: interview.process.pipeline#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A referral lets you skip the technical interviews.
+    answer: false
+    explain: >
+      A referral mainly gets your resume looked at. You still clear every
+      round.
+    teach: interview.process.pipeline#04
+
+  - id: interview.process.pipeline#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You apply to 30 companies and get no OA invites. Which stage is most likely failing?
+    options:
+      - "Technical interviews"
+      - "Resume screening"
+      - "HR round"
+      - "Offer negotiation"
+    answer: 1
+    explain: >
+      OA invites come after the resume screen, so the resume (or targeting) is
+      the first thing to fix.
+    teach: interview.process.pipeline#02

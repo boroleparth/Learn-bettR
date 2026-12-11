@@ -1,0 +1,177 @@
+concept: interview.technical.coding-round-strategy
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. VII (Problem-solving flowchart: brute force, optimise, walk through, implement, test)"
+  - "Tech Interview Handbook (Yangshun Tay) — Coding interview cheatsheet"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.technical.coding-round-strategy#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Optimal or nothing?
+    body: >
+      Faced with "find two numbers that add up to a target", some candidates
+      freeze, hunting for the clever solution. Others say: "Brute force checks
+      every pair in O(n²). Can I do better? A hash map gives O(n)." Then they
+      code it and test it.
+
+
+      The second path is a **repeatable process**, and it's what interviewers
+      want to see.
+
+  - id: interview.technical.coding-round-strategy#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The five-step loop
+    body: >
+      1. **Clarify** the problem and constraints.
+
+      2. **Brute force**: say it and its complexity, even if slow.
+
+      3. **Optimise**: find the bottleneck; try a pattern (hash map, two
+         pointers, sorting, BFS, DP).
+
+      4. **Code** cleanly with good names.
+
+      5. **Test**: trace an example, then edge cases; state final complexity.
+    see: [dsa.patterns.pattern-recognition]
+
+  - id: interview.technical.coding-round-strategy#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two Sum, the loop in action
+    intro: >
+      Return indices of two numbers in the array that sum to a target.
+    steps:
+      - text: "Clarify: exactly one answer? Same element twice?"
+        state: "rules agreed"
+      - text: "Brute force: check every pair."
+        state: "O(n²) time, O(1) space"
+      - text: "Bottleneck: searching for target − x. Store seen values in a hash map."
+        state: "O(n) time, O(n) space"
+      - text: "Code it, trace [2, 7, 11, 15] with target 9."
+        state: "returns [0, 1]"
+      - text: "Edge cases: no pair, negatives, duplicates."
+        state: "tested ✓"
+    takeaway: >
+      Name the slow step, then pick a structure that removes it.
+
+  - id: interview.technical.coding-round-strategy#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Finding the bottleneck
+    body: >
+      Ask: "What is my code doing repeatedly that it shouldn't?"
+
+
+      - **Repeated search** in a list → hash set or map.
+
+      - **Comparing all pairs** in sorted data → two pointers.
+
+      - **Recomputing subproblems** → memoisation or DP.
+
+      - **Finding min/max repeatedly** → heap.
+
+  - id: interview.technical.coding-round-strategy#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Live coding rounds** on CoderPad, HackerRank or a shared Google Doc.
+
+      - **Practice**: solve LeetCode problems with the five steps out loud,
+        and time yourself (about 30–40 minutes per medium).
+
+      - **At work**: the same loop of naive first, measure, optimise is how
+        performance work is done.
+
+  - id: interview.technical.coding-round-strategy#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Bottleneck to tool
+    columns: [Tool, Typical gain]
+    rows:
+      - [Repeated lookup, Hash map or set, "O(n) → O(1) per lookup"]
+      - [Pairs in sorted data, Two pointers, "O(n²) → O(n)"]
+      - [Overlapping subproblems, DP or memo, "Exponential → polynomial"]
+    takeaway: >
+      Most optimisations remove one repeated piece of work.
+
+  - id: interview.technical.coding-round-strategy#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Clarify → brute force → optimise → code → test.**
+
+      - Always state **complexity** at each step.
+
+      - Optimise by finding the **repeated work**.
+
+      - Test with an example and **edge cases** before saying done.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.technical.coding-round-strategy#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the five steps of a coding round?
+    back: >
+      **Clarify, brute force, optimise, code, test**, stating complexity as
+      you go.
+    deeper: >
+      Two Sum: pairs in O(n²), then a hash map of seen values for O(n), then
+      trace and edge cases.
+    teach: interview.technical.coding-round-strategy#02
+
+  - id: interview.technical.coding-round-strategy#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why state a brute-force solution first?
+    back: >
+      It proves you **understand the problem**, gives a fallback, and makes the
+      bottleneck visible to optimise.
+    deeper: >
+      Interviewers often give credit for a correct brute force, and it anchors
+      the discussion of improvements.
+    teach: interview.technical.coding-round-strategy#01
+
+  - id: interview.technical.coding-round-strategy#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You should only start talking once you've found the optimal solution.
+    answer: false
+    explain: >
+      Start with brute force and improve aloud. Waiting silently for the
+      perfect idea wastes time and hides your reasoning.
+    teach: interview.technical.coding-round-strategy#02
+
+  - id: interview.technical.coding-round-strategy#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your solution scans a list inside a loop to check if a value exists. What's the usual fix?
+    options:
+      - "Sort the list every time"
+      - "Use a hash set for O(1) lookups"
+      - "Add a second nested loop"
+      - "Use recursion"
+    answer: 1
+    explain: >
+      Repeated lookups are the bottleneck; a hash set makes each one O(1) on
+      average.
+    teach: interview.technical.coding-round-strategy#04

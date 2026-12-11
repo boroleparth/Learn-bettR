@@ -1,0 +1,180 @@
+concept: interview.process.round-types
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. I–II (The interview process; behavioural questions)"
+  - "Alex Xu — System Design Interview, vol. 1, ch. 3 (A framework for system design interviews)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.process.round-types#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Four rounds, four questions
+    body: >
+      Each round asks a different question about you:
+
+
+      - **Technical**: can you solve problems and write working code?
+
+      - **Design**: can you think about bigger systems?
+
+      - **Managerial**: will you own your work and grow?
+
+      - **HR**: will you fit, and will you join?
+
+
+      Preparing the same way for all four is the most common mistake.
+
+  - id: interview.process.round-types#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What each round checks
+    body: >
+      - **Technical**: DSA coding, CS fundamentals (OOP, DBMS, OS, networks)
+        and your projects.
+
+      - **System design**: for freshers, often a simple high-level design or
+        class design (LLD).
+
+      - **Managerial**: past work, decisions, handling pressure and mistakes.
+
+      - **HR**: motivation, communication, relocation, notice period and pay
+        expectations.
+
+  - id: interview.process.round-types#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Preparing per round
+    intro: >
+      A week before a four-round loop.
+    steps:
+      - text: "Technical: daily timed problems, revise core CS."
+        state: "coding + fundamentals"
+      - text: "Design: practise one URL shortener and one class design."
+        state: "basic design"
+      - text: "Managerial: write 4–5 STAR stories."
+        state: "stories ready"
+      - text: "HR: research the company; know your answers on location and pay."
+        state: "logistics ready ✓"
+    takeaway: >
+      Different rounds, different preparation.
+
+  - id: interview.process.round-types#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Company flavours
+    body: >
+      - **Amazon**: technical rounds include questions on its Leadership
+        Principles, and one interviewer is a "bar raiser".
+
+      - **Google**: several coding rounds plus a "Googleyness" behavioural
+        round.
+
+      - **Service companies**: one technical round mixing coding and
+        fundamentals, then HR.
+
+
+      Read the company's own careers pages and recent candidate write-ups.
+
+  - id: interview.process.round-types#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **Product companies** typically run 3–5 rounds, sometimes in one day.
+
+      - **Startups** may merge rounds into a long call with the founder or CTO.
+
+      - **Scheduling emails** usually name the round type; ask the recruiter
+        if they don't. That's a normal question.
+
+  - id: interview.process.round-types#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Round types
+    columns: [Main question, Prepare]
+    rows:
+      - [Technical, "Can you solve and code?", "DSA, CS basics, projects"]
+      - [Design, "Can you think in systems?", "HLD/LLD basics"]
+      - [Managerial, "Will you own and grow?", STAR stories]
+      - [HR, "Will you fit and join?", "Company research, logistics"]
+    takeaway: >
+      Match your preparation to the round's question.
+
+  - id: interview.process.round-types#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Technical, design, managerial, HR** each test something different.
+
+      - Freshers' design rounds are **basic HLD or LLD**.
+
+      - Managerial and HR rely on **stories and research**.
+
+      - It's fine to **ask the recruiter** what each round covers.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.process.round-types#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a managerial round assess?
+    back: >
+      **Ownership, judgement and growth**: how you handled past work,
+      decisions, pressure and mistakes.
+    deeper: >
+      Expect "tell me about a time" questions; STAR stories are the best
+      preparation.
+    teach: interview.process.round-types#02
+
+  - id: interview.process.round-types#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why prepare differently for each round?
+    back: >
+      Each round asks a **different question** about you, so strength in one
+      doesn't carry to another.
+    deeper: >
+      Great coders still fail managerial rounds with vague stories, and vice
+      versa.
+    teach: interview.process.round-types#01
+
+  - id: interview.process.round-types#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The HR round is a formality once you clear the technical rounds.
+    answer: false
+    explain: >
+      Candidates do get rejected at HR, for poor communication, attitude or
+      mismatched expectations.
+    teach: interview.process.round-types#02
+
+  - id: interview.process.round-types#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: For a fresher, what does a system design round most often involve?
+    options:
+      - "Designing a global database from scratch"
+      - "A basic high-level design or class design"
+      - "Only aptitude questions"
+      - "Salary negotiation"
+    answer: 1
+    explain: >
+      Freshers are usually asked basic HLD (like a URL shortener) or LLD
+      (class design), not deep distributed systems.
+    teach: interview.process.round-types#02

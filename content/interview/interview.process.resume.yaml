@@ -1,0 +1,194 @@
+concept: interview.process.resume
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. III (Special situations) and resume guidance"
+  - "Harvard Office of Career Services — Resume and cover letter guide (action verbs, bullet structure)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.process.resume#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A few seconds to pass
+    body: >
+      A recruiter with a pile of fresher resumes skims each one quickly. Before
+      that, software may have parsed it and checked for keywords.
+
+
+      Your resume has one job: **get you to the next round**. That means
+      clear structure a machine can read, and a few lines that make a human
+      want to ask you about them.
+
+  - id: interview.process.resume#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Structure for a fresher
+    body: >
+      - **One page**. Name, phone, email, GitHub and LinkedIn at the top.
+
+      - **Education**: degree, college, CGPA, year.
+
+      - **Skills**: languages, frameworks, tools; only ones you can discuss.
+
+      - **Projects** and **internships**: the core of the page.
+
+      - **Achievements**: contests, hackathons, open source.
+
+
+      Use standard headings so an **ATS** (applicant tracking system) can find
+      each section.
+
+  - id: interview.process.resume#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Bullets that work
+    body: >
+      Each bullet: **action verb + what you built + how + result**.
+
+
+      - Start with a verb: built, designed, reduced, automated.
+
+      - Name the tech: React, Node.js, PostgreSQL.
+
+      - Add a number when honest: users, speed-up, test coverage.
+
+      - Mirror **keywords from the job description** where they're true.
+
+  - id: interview.process.resume#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Rewriting a weak bullet
+    intro: >
+      Start: 'Worked on a website for expenses.'
+    steps:
+      - text: "Lead with an action verb."
+        state: "Built ..."
+      - text: "Say what and with which tech."
+        state: "React + Node.js expense tracker"
+      - text: "Add who used it."
+        state: "used by 40 classmates"
+      - text: "Add one measurable improvement."
+        state: "load time 3 s → 1 s ✓"
+    takeaway: >
+      Specific, technical and measured beats vague and long.
+
+  - id: interview.process.resume#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Formatting for ATS
+    body: >
+      - A **simple one-column layout** parses most reliably.
+
+      - Avoid text inside images, icons, tables or text boxes; some parsers
+        drop it.
+
+      - Use common fonts and plain headings like "Projects" and "Experience".
+
+      - Send PDF unless the posting asks for Word.
+
+
+      Then read it as a human would: the best project should be visible in
+      the top half.
+
+  - id: interview.process.resume#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it matters
+    body: >
+      - **ATS tools** such as Workday, Greenhouse and Lever store and search
+        resumes for recruiters.
+
+      - **Interviewers** read your resume minutes before the call and ask
+        about whatever stands out.
+
+      - **GitHub** links get clicked: pin your best repos with a clear README.
+    tools: [github]
+
+  - id: interview.process.resume#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Weak vs strong resume lines
+    columns: [Weak, Strong]
+    rows:
+      - [Verb, Worked on, Built / reduced]
+      - [Detail, A website, React + Node.js expense tracker]
+      - [Result, None, 40 users; 3 s → 1 s]
+    takeaway: >
+      Every line should invite a good interview question.
+
+  - id: interview.process.resume#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **One page**, standard headings, one column.
+
+      - Bullets: **verb + what + how + result**.
+
+      - Mirror **job keywords** honestly.
+
+      - Be ready to discuss **every line** in depth.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.process.resume#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What makes a strong resume bullet?
+    back: >
+      **Action verb + what you built + the tech used + a measurable result.**
+    deeper: >
+      'Built a React + Node.js expense tracker used by 40 classmates; cut load
+      time from 3 s to 1 s.'
+    teach: interview.process.resume#03
+
+  - id: interview.process.resume#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a simple single-column layout?
+    back: >
+      ATS parsers read plain text most reliably; **images, tables and columns**
+      can scramble or drop content.
+    deeper: >
+      A resume the software can't parse may never reach a recruiter's search
+      results.
+    teach: interview.process.resume#05
+
+  - id: interview.process.resume#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Listing every technology you've touched makes your resume stronger.
+    answer: false
+    explain: >
+      Interviewers ask about what you list. List only what you can discuss
+      confidently.
+    teach: interview.process.resume#02
+
+  - id: interview.process.resume#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which resume bullet is strongest?
+    options:
+      - "Responsible for backend tasks."
+      - "Worked with a team on an app."
+      - "Built a Flask API with Redis caching; cut response time 60%."
+      - "Good knowledge of many languages."
+    answer: 2
+    explain: >
+      It has a verb, specific tech and a measured result.
+    teach: interview.process.resume#04
