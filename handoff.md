@@ -53,7 +53,7 @@ Key documents:
 - **Supabase** for invite-only login and sync (step 2b), sign-in by **email + password**; sign-in is optional.
 - **Deploys:** GitHub Pages from `main`; update `main` only on the owner's OK.
 - **Dark only**, reels-style.
-- **UI look (2026-12-10):** black background (#0b0b0f), each card in a rounded box with small inner boxes for answers/states/tables, a domain-colour spine on the left edge that fills during a lesson, squared paper on recall cards, one-line header. Fonts (bundled, offline): Bricolage Grotesque titles, Atkinson Hyperlegible Next body, JetBrains Mono for names/states. The owner found a sparse, unboxed version "too filled" and the blue-grey background worse; keep it organised and uncluttered.
+- **UI look (2026-12-10):** black background (#0b0b0f), each card in a rounded box with small inner boxes for answers/states/tables, a domain-colour spine on the left edge that fills during a lesson, squared paper on recall cards, each card is one box with a header row (topic, lesson count) and a footer row (subject, star, flag). New versions load automatically on reopen (service worker autoUpdate). Fonts (bundled, offline): Bricolage Grotesque titles, Atkinson Hyperlegible Next body, JetBrains Mono for names/states. The owner found a sparse, unboxed version "too filled" and the blue-grey background worse; keep it organised and uncluttered.
 - **Prototype first:** step 2a is the full feed with no backend; accounts and sync come in 2b.
 
 **Content**
