@@ -1,0 +1,186 @@
+concept: apti.logical.coding-decoding
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — A Modern Approach to Verbal and Non-Verbal Reasoning, Section I ch. 4 (Coding-Decoding)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.logical.coding-decoding#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: COLD becomes DPME
+    body: >
+      In a secret code, COLD is written DPME. How is WARM written?
+
+
+      Compare letter by letter: C → D, O → P, L → M, D → E. Each moves **one
+      step forward**, so WARM becomes **XBSN**. Coding questions hide a small
+      rule; your job is to line up the original and the code and read the rule
+      off.
+
+  - id: apti.logical.coding-decoding#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Common code types
+    body: >
+      - **Shift**: each letter moves + n or − n (sometimes + 1, + 2, + 3 by
+        position).
+
+      - **Opposite letters**: A ↔ Z, B ↔ Y; positions sum to **27**.
+
+      - **Reversal**: the word or its halves are written backwards.
+
+      - **Number codes**: letters become positions, sums or products.
+
+      - **Word codes**: whole words map to code words; find shared words
+        across sentences.
+
+  - id: apti.logical.coding-decoding#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Finding the rule
+    intro: >
+      GIVE is coded as TREV. How is it built?
+    steps:
+      - text: "Positions: G 7, I 9, V 22, E 5."
+        state: "7, 9, 22, 5"
+      - text: "Code positions: T 20, R 18, E 5, V 22."
+        state: "20, 18, 5, 22"
+      - text: "7 + 20 = 27, 9 + 18 = 27, and so on."
+        state: "opposite letters"
+      - text: "Apply it to BOX: B ↔ Y, O ↔ L, X ↔ C."
+        state: "YLC ✓"
+    takeaway: >
+      If the shift isn't constant, test whether pairs add to 27.
+
+  - id: apti.logical.coding-decoding#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Word codes by elimination
+    body: >
+      'sky is blue' is 'ta na pa' and 'blue is good' is 'na pa ka'. What is
+      the code for 'sky'?
+
+
+      The shared words 'is' and 'blue' match the shared codes 'na' and 'pa'.
+      What's left over in the first sentence must pair up: 'sky' = **ta**, and
+      from the second, 'good' = ka.
+
+
+      Word codes don't keep word order, so match by overlap, not position.
+
+  - id: apti.logical.coding-decoding#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** include a few coding-decoding questions in nearly
+        every reasoning section.
+
+      - **Ciphers**: a fixed shift is the Caesar cipher; letter-to-letter
+        mapping is a substitution cipher. Both are trivial to break, which is
+        why real systems use proper encryption.
+
+      - **Encodings** like Base64 and ROT13 are the same idea in software.
+    see: [net.crypto.hashing-vs-encryption]
+
+  - id: apti.logical.coding-decoding#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Shift vs opposite
+    columns: [Shift by n, Opposite letter]
+    rows:
+      - [Test, Same gap for each pair, Each pair sums to 27]
+      - [A becomes, A + n, Z]
+      - [M becomes (n = 1), N, N]
+    takeaway: >
+      Check the gap first, then the sum to 27.
+
+  - id: apti.logical.coding-decoding#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Line up letters and compare **positions**.
+
+      - Constant gap: **shift**. Sum of 27: **opposite letters**.
+
+      - Word codes: match **shared words to shared codes**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.logical.coding-decoding#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you recognise an opposite-letter code?
+    back: >
+      Each original and coded letter's positions **add up to 27** (A ↔ Z,
+      B ↔ Y).
+    deeper: >
+      GIVE → TREV: 7 + 20, 9 + 18, 22 + 5, 5 + 22 all equal 27.
+    teach: apti.logical.coding-decoding#03
+
+  - id: apti.logical.coding-decoding#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why match word codes by shared words rather than position?
+    back: >
+      Code words are often **shuffled**; only the overlap between sentences
+      reliably pins each word to its code.
+    deeper: >
+      'sky is blue' = 'ta na pa', 'blue is good' = 'na pa ka': the overlap
+      gives is and blue, so sky = ta.
+    teach: apti.logical.coding-decoding#04
+
+  - id: apti.logical.coding-decoding#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A letter code always shifts every letter by the same amount.
+    answer: false
+    explain: >
+      Shifts can vary by position (+ 1, + 2, + 3), alternate direction, or use
+      opposite letters.
+    teach: apti.logical.coding-decoding#02
+
+  - id: apti.logical.coding-decoding#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: If PENCIL is coded as RGPEKN, how is BOX coded?
+    options:
+      - "CPY"
+      - "DQZ"
+      - "DPZ"
+      - "ZMV"
+    answer: 1
+    explain: >
+      Each letter moves + 2: B → D, O → Q, X → Z.
+    teach: apti.logical.coding-decoding#02
+
+  - id: apti.logical.coding-decoding#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: If CAT is coded as 24 (sum of letter positions), what is DOG?
+    options:
+      - "24"
+      - "25"
+      - "26"
+      - "27"
+    answer: 2
+    explain: >
+      D 4 + O 15 + G 7 = 26.
+    teach: apti.logical.coding-decoding#02

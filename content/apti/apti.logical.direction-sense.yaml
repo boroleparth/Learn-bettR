@@ -1,0 +1,200 @@
+concept: apti.logical.direction-sense
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — A Modern Approach to Verbal and Non-Verbal Reasoning, Section I ch. 8 (Direction Sense Test)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.logical.direction-sense#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Three turns, where now?
+    body: >
+      You walk 10 m south, turn left and walk 6 m, turn left again and walk
+      18 m. How far are you from the start?
+
+
+      Holding it all in your head is where mistakes creep in. Sketch it: you
+      end up 8 m north and 6 m east of the start, so **10 m away**, to the
+      north-east. Direction questions are a sketch plus Pythagoras.
+
+  - id: apti.logical.direction-sense#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Turns and compass
+    body: >
+      - Draw **north up, east right**.
+
+      - A **right turn** moves clockwise: N → E → S → W → N.
+
+      - A **left turn** moves anticlockwise: N → W → S → E → N.
+
+      - Net displacement: add up north–south and east–west separately, then
+        **distance = √(x² + y²)**.
+
+  - id: apti.logical.direction-sense#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Shadows and the sun
+    body: >
+      - The sun rises in the **east**, so morning shadows fall to the
+        **west**.
+
+      - It sets in the **west**, so evening shadows fall to the **east**.
+
+      - At noon in India the shadow points roughly **north**.
+
+
+      If your shadow is on your left in the morning, the west is on your left,
+      so you're facing **south**.
+
+  - id: apti.logical.direction-sense#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Tracking the walk
+    intro: >
+      10 m south, turn left, 6 m, turn left, 18 m.
+    steps:
+      - text: "Face south and walk 10 m."
+        state: "y = −10"
+      - text: "Left from south is east; walk 6 m."
+        state: "x = +6"
+      - text: "Left from east is north; walk 18 m."
+        state: "y = −10 + 18 = +8"
+      - text: "Distance √(6² + 8²)."
+        state: "10 m north-east ✓"
+    takeaway: >
+      Track x and y separately, then combine.
+
+  - id: apti.logical.direction-sense#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Facing after turns
+    body: >
+      Facing north, you turn right, right again, then left. Which way now?
+
+
+      Right from north is east; right again is south; left from south is
+      **east**.
+
+
+      Shortcut: count right turns as + 90° and left turns as − 90°. Here + 90 +
+      90 − 90 = + 90°, a net single right turn from north: east.
+
+  - id: apti.logical.direction-sense#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: walking paths, final facing direction, and shadow
+        questions.
+
+      - **Coding rounds**: robot-on-a-grid problems use exactly these turn
+        rules, usually as a direction array.
+
+      - **Maps and games**: headings and turns as ± 90° rotations.
+
+  - id: apti.logical.direction-sense#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Turning from each direction
+    columns: [Right turn, Left turn]
+    rows:
+      - [Facing north, East, West]
+      - [Facing east, South, North]
+      - [Facing south, West, East]
+      - [Facing west, North, South]
+    takeaway: >
+      Right is clockwise; left is anticlockwise.
+
+  - id: apti.logical.direction-sense#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Sketch** with north up.
+
+      - Right = **clockwise**, left = **anticlockwise**.
+
+      - Add x and y separately; distance by **Pythagoras**.
+
+      - Morning shadow **west**, evening shadow **east**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.logical.direction-sense#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you find the straight-line distance after a walk with turns?
+    back: >
+      Sum the **north–south** and **east–west** movements separately, then
+      take **√(x² + y²)**.
+    deeper: >
+      8 m north and 6 m east gives √(64 + 36) = 10 m, to the north-east.
+    teach: apti.logical.direction-sense#02
+
+  - id: apti.logical.direction-sense#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do morning shadows fall to the west?
+    back: >
+      The sun is in the **east** in the morning, and a shadow points away from
+      the light.
+    deeper: >
+      In the evening the sun is west, so shadows point east. These two facts
+      settle most shadow-direction questions.
+    teach: apti.logical.direction-sense#03
+
+  - id: apti.logical.direction-sense#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: At sunrise, your shadow falls towards the east.
+    answer: false
+    explain: >
+      The sun is in the east, so the shadow falls west.
+    teach: apti.logical.direction-sense#03
+
+  - id: apti.logical.direction-sense#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Ravi walks 3 km north, turns right and walks 4 km. How far is he from the start?
+    options:
+      - "7 km"
+      - "5 km"
+      - "1 km"
+      - "6 km"
+    answer: 1
+    explain: >
+      Right from north is east; √(3² + 4²) = 5 km, to the north-east.
+    teach: apti.logical.direction-sense#04
+
+  - id: apti.logical.direction-sense#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: Facing west, you turn left, then left again, then right. Which way do you face?
+    options:
+      - "North"
+      - "South"
+      - "East"
+      - "West"
+    answer: 1
+    explain: >
+      Left from west is south, left again is east, then right from east is
+      south. Net turn − 90°: one left from west.
+    teach: apti.logical.direction-sense#05

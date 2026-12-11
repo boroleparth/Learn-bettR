@@ -1,0 +1,191 @@
+concept: apti.logical.syllogisms
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — A Modern Approach to Verbal and Non-Verbal Reasoning, Section II ch. 1 (Logic / Syllogism)"
+  - "Copi, Cohen & McMahon — Introduction to Logic, 14th ed., ch. 5–6 (Categorical propositions and syllogisms)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.logical.syllogisms#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Dogs, animals and cats
+    body: >
+      All dogs are animals. Some animals are cats. Does it follow that some
+      dogs are cats?
+
+
+      It sounds plausible, but no. The "some animals" that are cats might be
+      entirely outside the dogs. A conclusion only **follows** if it's true in
+      **every** possible picture of the statements. Venn diagrams make that
+      check quick.
+
+  - id: apti.logical.syllogisms#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Four statement types
+    body: >
+      - **All A are B**: circle A fully inside B.
+
+      - **No A is B**: A and B don't touch.
+
+      - **Some A are B**: A and B overlap at least a little.
+
+      - **Some A are not B**: part of A lies outside B.
+
+
+      Ignore real-world facts: if the question says "All cats are cars", treat
+      it as true.
+
+  - id: apti.logical.syllogisms#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Quick combination rules
+    body: >
+      - All + All → **All** (All A are B, All B are C → All A are C).
+
+      - All + No → **No** (All A are B, No B is C → No A is C).
+
+      - Some + All → **Some** (Some A are B, All B are C → Some A are C).
+
+      - All + Some, Some + Some → **no definite conclusion**.
+
+      - "All A are B" also gives **"Some B are A"**, but not "All B are A".
+
+  - id: apti.logical.syllogisms#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Testing a conclusion
+    intro: >
+      All pens are books. No book is a chair. Do 'No pen is a chair' and 'Some books are pens' follow?
+    steps:
+      - text: "Draw pens inside books."
+        state: "pens ⊂ books"
+      - text: "Draw chairs fully outside books."
+        state: "books ∩ chairs = ∅"
+      - text: "Pens sit inside books, so they can't touch chairs."
+        state: "I follows"
+      - text: "Every pen is a book, so some books are pens."
+        state: "II follows ✓"
+    takeaway: >
+      Draw the minimal picture, then try to break each conclusion.
+
+  - id: apti.logical.syllogisms#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Either-or conclusions
+    body: >
+      Statements: Some A are B. Some B are C.
+
+      Conclusions: (I) Some A are C. (II) No A is C.
+
+
+      Neither follows alone: A and C may or may not overlap. But between them
+      they cover **every** case, so the answer is **"either I or II
+      follows"**. Look for this pair: a "some" and a "no" about the same two
+      terms.
+
+  - id: apti.logical.syllogisms#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** (TCS, Capgemini, banking-style tests) have whole
+        syllogism sets.
+
+      - **Code logic**: the same reasoning checks whether one condition implies
+        another, as in reviewing a complex if or a SQL WHERE clause.
+
+      - **Set operations**: subset, disjoint and overlap are exactly All, No and
+        Some.
+
+  - id: apti.logical.syllogisms#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Statement to diagram
+    columns: [Diagram, Converts to]
+    rows:
+      - [All A are B, A inside B, Some B are A]
+      - [No A is B, Separate circles, No B is A]
+      - [Some A are B, Overlap, Some B are A]
+      - [Some A are not B, Part of A outside B, Nothing definite]
+    takeaway: >
+      'All' only converts to 'some' the other way round.
+
+  - id: apti.logical.syllogisms#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - A conclusion must hold in **every** valid diagram.
+
+      - All + All = **All**; All + No = **No**; Some + All = **Some**.
+
+      - Some + Some: **nothing definite**.
+
+      - A "some" and "no" pair on the same terms: **either-or**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.logical.syllogisms#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: When does a syllogism conclusion follow?
+    back: >
+      Only when it's true in **every** possible diagram of the statements, not
+      just one.
+    deeper: >
+      'All dogs are animals, some animals are cats' allows a diagram where no
+      dog is a cat, so 'some dogs are cats' doesn't follow.
+    teach: apti.logical.syllogisms#01
+
+  - id: apti.logical.syllogisms#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do two "some" statements give no definite conclusion?
+    back: >
+      The two overlaps can be in **different places**, so the outer terms may
+      or may not meet.
+    deeper: >
+      Some A are B and some B are C: the B's that are A might not be the B's
+      that are C.
+    teach: apti.logical.syllogisms#03
+
+  - id: apti.logical.syllogisms#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: All A are B means all B are A.
+    answer: false
+    explain: >
+      A sits inside B; B can be bigger. It only gives 'some B are A'.
+    teach: apti.logical.syllogisms#03
+
+  - id: apti.logical.syllogisms#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: All roses are flowers. Some flowers are red. Which conclusion follows?
+    options:
+      - "Some roses are red"
+      - "All flowers are roses"
+      - "Some flowers are roses"
+      - "No rose is red"
+    answer: 2
+    explain: >
+      All roses are flowers converts to some flowers are roses. Nothing
+      definite links roses and red.
+    teach: apti.logical.syllogisms#03

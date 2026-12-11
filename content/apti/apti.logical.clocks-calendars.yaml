@@ -1,0 +1,201 @@
+concept: apti.logical.clocks-calendars
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 27–28 (Calendar; Clocks)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.logical.clocks-calendars#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The angle at 3:40
+    body: >
+      What's the angle between the clock hands at 3:40?
+
+
+      Many people say 120° by counting the 4 gaps between 4 and 8. But the hour
+      hand has moved most of the way from 3 to 4 by then. The real answer is
+      **130°**. Clock and calendar questions are a few speeds and counts
+      that are easy to remember once you see where they come from.
+
+  - id: apti.logical.clocks-calendars#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Clock facts
+    body: >
+      - Minute hand: **6° per minute**. Hour hand: **0.5° per minute** (30°
+        per hour).
+
+      - So the minute hand gains **5.5° per minute**.
+
+      - Angle at H:M = **|30H − 5.5M|**; if over 180°, subtract from 360°.
+
+      - Hands overlap **11 times in 12 hours** (22 a day), every 65 5/11
+        minutes.
+
+  - id: apti.logical.clocks-calendars#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Calendar facts
+    body: >
+      - **Leap year**: divisible by 4; century years only if divisible by
+        **400** (2000 yes, 1900 no).
+
+      - **Odd days**: extra days beyond whole weeks. Normal year = **1**, leap
+        year = **2**.
+
+      - The same date moves **1 weekday** forward after a normal year and **2**
+        after a leap year (once 29 February has passed).
+
+  - id: apti.logical.clocks-calendars#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Angle at 3:40
+    intro: >
+      Use |30H − 5.5M| with H = 3, M = 40.
+    steps:
+      - text: "30 × 3."
+        state: "90"
+      - text: "5.5 × 40."
+        state: "220"
+      - text: "|90 − 220|."
+        state: "130°"
+      - text: "Under 180°, so it's the answer."
+        state: "130° ✓"
+    takeaway: >
+      The hour hand moves too; the formula accounts for it.
+
+  - id: apti.logical.clocks-calendars#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Shifting weekdays
+    body: >
+      1 January 2025 was a Wednesday. What day was 1 January 2026?
+
+
+      2025 isn't a leap year, so it has 365 days = 52 weeks + **1 odd day**.
+      Move one day forward: **Thursday**.
+
+
+      Going from 1 January 2024 to 2025 crosses 29 February 2024, so that
+      shift is **2** days.
+
+  - id: apti.logical.clocks-calendars#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: hand angles, overlap times and day-of-week questions.
+
+      - **Date bugs**: the 1900/2000 leap rule and 29 February break real
+        software; date libraries in Java (java.time) and Python (datetime)
+        handle them for you.
+
+      - **Coding rounds**: "day of the week for a date" is a classic problem.
+    tools: [java, python]
+
+  - id: apti.logical.clocks-calendars#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Leap or not?
+    columns: [Leap year, Reason]
+    rows:
+      - [2024, "Yes", Divisible by 4]
+      - [1900, "No", Century not divisible by 400]
+      - [2000, "Yes", Divisible by 400]
+      - [2100, "No", Century not divisible by 400]
+    takeaway: >
+      Centuries are leap years only when divisible by 400.
+
+  - id: apti.logical.clocks-calendars#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Minute hand **6°/min**, hour hand **0.5°/min**, gap **5.5°/min**.
+
+      - Angle = **|30H − 5.5M|**.
+
+      - Overlaps: **11 in 12 hours**.
+
+      - Leap: ÷ 4, centuries ÷ **400**; normal year shifts **1** weekday.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.logical.clocks-calendars#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What formula gives the angle between the hands at H:M?
+    back: >
+      **|30H − 5.5M|** degrees; subtract from 360° if over 180°.
+    deeper: >
+      30H places the hour hand at the hour; 5.5M is the minute hand's 6° per
+      minute minus the hour hand's 0.5°.
+    teach: apti.logical.clocks-calendars#02
+
+  - id: apti.logical.clocks-calendars#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do clock hands overlap only 11 times in 12 hours?
+    back: >
+      The minute hand gains 360° on the hour hand every **720 ÷ 11 ≈ 65.45
+      minutes**, which fits 11 times in 720 minutes.
+    deeper: >
+      There's no overlap between 11 and 1 except at 12:00, which is shared by
+      both 12-hour halves.
+    teach: apti.logical.clocks-calendars#02
+
+  - id: apti.logical.clocks-calendars#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every year divisible by 4, including 1900, is a leap year.
+    answer: false
+    explain: >
+      Century years must be divisible by 400. 1900 wasn't a leap year; 2000
+      was.
+    teach: apti.logical.clocks-calendars#03
+
+  - id: apti.logical.clocks-calendars#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the angle between the clock hands at 2:30?
+    options:
+      - "90°"
+      - "105°"
+      - "120°"
+      - "135°"
+    answer: 1
+    explain: >
+      |30 × 2 − 5.5 × 30| = |60 − 165| = 105°.
+    teach: apti.logical.clocks-calendars#04
+
+  - id: apti.logical.clocks-calendars#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: If 10 March of a non-leap year is a Monday, what day is 10 March the next year (also non-leap)?
+    options:
+      - "Monday"
+      - "Tuesday"
+      - "Wednesday"
+      - "Sunday"
+    answer: 1
+    explain: >
+      365 days in between is 1 odd day, so the weekday moves forward one:
+      Tuesday.
+    teach: apti.logical.clocks-calendars#05

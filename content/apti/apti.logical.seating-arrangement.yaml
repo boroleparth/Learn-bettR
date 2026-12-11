@@ -1,0 +1,191 @@
+concept: apti.logical.seating-arrangement
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — A Modern Approach to Verbal and Non-Verbal Reasoning, Section I ch. 10 (Sitting Arrangement)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.logical.seating-arrangement#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Five friends, one bench
+    body: >
+      Five friends sit on a bench. R is in the middle. P is at the right end. Q
+      is just left of R. T isn't next to P. Who's at the left end?
+
+
+      Start with what's **fixed** (R in seat 3, P in seat 5), then place the
+      rest. Q is seat 2, T can't be seat 4, so T is seat 1 and S seat 4.
+      Answer: **T**. Arrangement questions reward the order in which you use
+      the clues.
+
+  - id: apti.logical.seating-arrangement#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Method
+    body: >
+      1. **Draw the slots** (a row of seats or a circle).
+
+      2. Place **fixed** clues first: ends, middle, exact positions.
+
+      3. Then **adjacent** clues (immediately left or right).
+
+      4. Then **negative** clues (not next to, not at the end).
+
+      5. If stuck, **branch** into two cases and kill the one that breaks a
+         clue.
+
+  - id: apti.logical.seating-arrangement#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Whose left?
+    body: >
+      - **In a row facing north** (towards you reading): their left is your
+        left.
+
+      - **Facing south**: their left is your right. Read the question for
+        facing direction.
+
+      - **Circle facing the centre**: their **left is clockwise**, right is
+        anticlockwise.
+
+      - **Circle facing outward**: reversed.
+
+  - id: apti.logical.seating-arrangement#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Solving the bench
+    intro: >
+      Seats 1–5 left to right, all facing north.
+    steps:
+      - text: "R in the middle; P at the right end."
+        state: "_ _ R _ P"
+      - text: "Q immediately left of R."
+        state: "_ Q R _ P"
+      - text: "T not next to P, so T isn't seat 4."
+        state: "T Q R _ P"
+      - text: "S fills the last seat."
+        state: "T Q R S P ✓"
+    takeaway: >
+      Fixed clues first, negatives last.
+
+  - id: apti.logical.seating-arrangement#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Circles
+    body: >
+      Six people around a round table facing the centre. A sits opposite D. B
+      is second to A's left.
+
+
+      Draw six seats. Put A at the top; D at the bottom. Second to A's left
+      (clockwise) is two seats clockwise from A.
+
+
+      In a circle, **fix one person first**; it only removes rotations, not
+      real choices.
+
+  - id: apti.logical.seating-arrangement#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: linear and circular sets with 4–5 questions per set,
+        often the most time-consuming part.
+
+      - **Constraint solving**: the same pattern drives scheduling tools and
+        backtracking problems like N-Queens.
+
+      - **Interviews**: logic puzzles are sometimes asked live to see how you
+        structure the search.
+    see: [apti.logical.puzzles]
+
+  - id: apti.logical.seating-arrangement#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Linear vs circular
+    columns: [Linear row, Circle]
+    rows:
+      - [Ends, Two ends exist, No ends]
+      - [Start with, End or middle seat, Fix any one person]
+      - [Facing centre left, Depends on facing, Clockwise]
+    takeaway: >
+      Circles have no ends, so fix someone to begin.
+
+  - id: apti.logical.seating-arrangement#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Draw slots; **fixed → adjacent → negative** clues.
+
+      - **Branch** when stuck; discard broken cases.
+
+      - Circle facing centre: **left = clockwise**.
+
+      - Check every clue at the end.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.logical.seating-arrangement#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: In what order should you use seating clues?
+    back: >
+      **Fixed positions** first, then **adjacency**, then **negative** clues;
+      branch into cases if needed.
+    deeper: >
+      Fixed clues cut the possibilities most; negatives mostly eliminate the
+      last few options.
+    teach: apti.logical.seating-arrangement#02
+
+  - id: apti.logical.seating-arrangement#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is left clockwise for people facing the centre of a circle?
+    back: >
+      Facing inwards, each person's left hand points around the table in the
+      **clockwise** direction when viewed from above.
+    deeper: >
+      If they face outwards, it flips: left becomes anticlockwise.
+    teach: apti.logical.seating-arrangement#03
+
+  - id: apti.logical.seating-arrangement#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In a circle facing the centre, a person's left is the anticlockwise direction.
+    answer: false
+    explain: >
+      Facing the centre, left is clockwise. It's anticlockwise only when facing
+      outward.
+    teach: apti.logical.seating-arrangement#03
+
+  - id: apti.logical.seating-arrangement#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: A, B, C, D sit in a row facing north. B is at the left end, D is right of C, and A is not next to B. Who is second from left?
+    options:
+      - "A"
+      - "C"
+      - "D"
+      - "B"
+    answer: 1
+    explain: >
+      B is seat 1. A can't be seat 2. C and D must fit with D right of C, so
+      B C D A or B C A D; A isn't next to B either way. Seat 2 is C.
+    teach: apti.logical.seating-arrangement#04

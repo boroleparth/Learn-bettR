@@ -1,0 +1,186 @@
+concept: apti.logical.blood-relations
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — A Modern Approach to Verbal and Non-Verbal Reasoning, Section I ch. 5 (Blood Relations)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.logical.blood-relations#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: My mother's only daughter
+    body: >
+      Pointing to a boy, Riya says, "His mother is the only daughter of my
+      mother." How is Riya related to the boy?
+
+
+      Read it slowly: the only daughter of Riya's mother is **Riya herself**.
+      So Riya is his **mother**. Blood-relation questions are wordy on
+      purpose; a tiny family tree removes the confusion.
+
+  - id: apti.logical.blood-relations#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Draw the tree
+    body: >
+      - Put each **generation on its own level**: grandparents above parents
+        above children.
+
+      - Mark gender: **+ male, − female**. Never assume gender from a name.
+
+      - Join spouses with **=**, siblings with a horizontal line, parent to
+        child with a vertical line.
+
+      - Read the question from the **end** of the chain back to the speaker.
+
+  - id: apti.logical.blood-relations#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Resolving a chain
+    intro: >
+      A is B's brother. C is A's mother. D is C's father. How is D related to B?
+    steps:
+      - text: "A and B are siblings."
+        state: "same generation"
+      - text: "C is A's mother, so also B's mother."
+        state: "C one level up"
+      - text: "D is C's father."
+        state: "D two levels up"
+      - text: "Mother's father of B."
+        state: "maternal grandfather ✓"
+    takeaway: >
+      Climb the tree one link at a time; siblings share parents.
+
+  - id: apti.logical.blood-relations#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Relation names to know
+    body: >
+      - Parent's sibling's child: **cousin**.
+
+      - Sibling's child: **nephew or niece**.
+
+      - Parent's brother: **uncle**; parent's sister: **aunt**.
+
+      - Spouse's parent: **father- or mother-in-law**; child's spouse:
+        **son- or daughter-in-law**.
+
+      - Spouse's sibling, or sibling's spouse: **brother- or sister-in-law**.
+
+  - id: apti.logical.blood-relations#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: two or three blood-relation questions are common in
+        reasoning sections, including coded ones (A + B means A is B's father).
+
+      - **Data modelling**: family trees are a textbook self-referencing table
+        (person with parent IDs), and relations are graph walks.
+
+      - **Interviews**: tracing relationships in a tree is the same as finding
+        an ancestor path.
+
+  - id: apti.logical.blood-relations#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Easily confused relations
+    columns: [Relation, Why]
+    rows:
+      - [Mother's brother's son, Cousin, Child of a parent's sibling]
+      - [Brother's son, Nephew, Child of your sibling]
+      - [Father's only son, You (if male), Only son means no other]
+    takeaway: >
+      'Only' usually points back to the speaker.
+
+  - id: apti.logical.blood-relations#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Draw **generations as levels**; mark **+ / −** for gender.
+
+      - Work the chain **one link at a time**.
+
+      - "Only son/daughter of my parent" is often the **speaker**.
+
+      - Don't assume gender from a name.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.logical.blood-relations#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the fastest reliable method for blood-relation questions?
+    back: >
+      Draw a small **family tree** with generations as levels and gender
+      marked, then trace the chain link by link.
+    deeper: >
+      Keeping each generation on one level makes "grandfather" or "nephew"
+      obvious from the vertical distance.
+    teach: apti.logical.blood-relations#02
+
+  - id: apti.logical.blood-relations#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why shouldn't you infer gender from a name in these questions?
+    back: >
+      Questions often use names that fit either gender, and the answer can
+      change (brother vs sister, uncle vs aunt).
+    deeper: >
+      If gender isn't stated or implied by a relation word, the answer may be
+      "cannot be determined".
+    teach: apti.logical.blood-relations#02
+
+  - id: apti.logical.blood-relations#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Your mother's brother's son is your nephew.
+    answer: false
+    explain: >
+      He's your cousin. A nephew is your sibling's son.
+    teach: apti.logical.blood-relations#04
+
+  - id: apti.logical.blood-relations#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Arun says of a girl, "She is the daughter of my grandfather's only son." Who is she to Arun?
+    options:
+      - "Cousin"
+      - "Sister"
+      - "Aunt"
+      - "Niece"
+    answer: 1
+    explain: >
+      Grandfather's only son is Arun's father, so his daughter is Arun's
+      sister.
+    teach: apti.logical.blood-relations#03
+
+  - id: apti.logical.blood-relations#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: P is Q's father. R is P's sister. S is R's son. How is S related to Q?
+    options:
+      - "Brother"
+      - "Nephew"
+      - "Cousin"
+      - "Uncle"
+    answer: 2
+    explain: >
+      R is Q's aunt (father's sister), so R's son S is Q's cousin.
+    teach: apti.logical.blood-relations#03

@@ -1,0 +1,171 @@
+concept: apti.logical.puzzles
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — A Modern Approach to Verbal and Non-Verbal Reasoning, Section I ch. 11 (Puzzle Test)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.logical.puzzles#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who codes in what?
+    body: >
+      Amit, Bina and Chetan each use a different language: Java, Python or Go.
+      Amit uses neither Java nor Go. Bina doesn't use Java.
+
+
+      Amit must use Python. That leaves Go for Bina, and Java for Chetan.
+      Bigger puzzles have five people and three attributes, but the method is
+      the same: **a grid, ticks and crosses**.
+
+  - id: apti.logical.puzzles#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The grid method
+    body: >
+      - Rows are **people**; columns are **attribute values** (language,
+        city, floor).
+
+      - Mark ✓ for a certainty and ✗ for an impossibility.
+
+      - Each row and each column has **exactly one ✓** per attribute, so a
+        lone empty cell must be ✓.
+
+      - Use **direct** clues first, then negatives, then conditional (if-then)
+        clues.
+
+  - id: apti.logical.puzzles#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Filling the grid
+    intro: >
+      Amit, Bina, Chetan; Java, Python, Go. Amit: not Java, not Go. Bina: not Java.
+    steps:
+      - text: "Mark Amit ✗ Java and ✗ Go."
+        state: "Amit: only Python left"
+      - text: "Amit ✓ Python; cross Python for others."
+        state: "Python taken"
+      - text: "Bina ✗ Java and ✗ Python."
+        state: "Bina ✓ Go"
+      - text: "Chetan gets the last one."
+        state: "Chetan ✓ Java ✓"
+    takeaway: >
+      Each ✓ creates ✗s in its row and column.
+
+  - id: apti.logical.puzzles#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Floor puzzles
+    body: >
+      Five people live on floors 1–5, one per floor. A lives above C. B lives
+      on floor 3. D lives directly below E.
+
+
+      Floor puzzles are a vertical seating arrangement. Fix B on 3. D and E
+      need two consecutive floors: 1–2 or 4–5. Then try each case against "A
+      above C" and keep the one that works. **Branching** on a pair clue
+      is often the fastest route.
+    see: [apti.logical.seating-arrangement]
+
+  - id: apti.logical.puzzles#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** and bank-style exams use multi-attribute puzzles as
+        their hardest reasoning sets.
+
+      - **Constraint satisfaction**: Sudoku solvers, timetable tools and
+        package dependency resolvers work the same way: eliminate, then
+        branch.
+
+      - **Debugging**: ruling out causes one by one is grid logic.
+
+  - id: apti.logical.puzzles#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Clue types
+    columns: [Strength, Use]
+    rows:
+      - [Direct (A lives in Delhi), Strongest, First]
+      - [Negative (B isn't on 2), Medium, To eliminate]
+      - [Conditional (if X then Y), Weakest alone, To branch]
+    takeaway: >
+      Use the clues that pin things down before those that only rule out.
+
+  - id: apti.logical.puzzles#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Draw a **grid**: people × attribute values.
+
+      - One ✓ per row and column; a lone empty cell is ✓.
+
+      - **Direct → negative → conditional** clues.
+
+      - **Branch** on pair clues and discard failures.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.logical.puzzles#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the grid method for logic puzzles?
+    back: >
+      A table of **people × attribute values**, marked ✓ or ✗, where each row
+      and column ends with exactly one ✓.
+    deeper: >
+      When a row has only one empty cell left, that cell must be ✓, and it
+      creates ✗s in its column.
+    teach: apti.logical.puzzles#02
+
+  - id: apti.logical.puzzles#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why branch on clues like "D is directly below E"?
+    back: >
+      They allow only a **few placements**; trying each and checking the
+      other clues quickly removes the wrong ones.
+    deeper: >
+      With B fixed on floor 3, D and E fit only on 1–2 or 4–5: two cases to
+      test.
+    teach: apti.logical.puzzles#04
+
+  - id: apti.logical.puzzles#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You should apply puzzle clues in the order they are given.
+    answer: false
+    explain: >
+      Start with the most definite clues, whatever their order. Early vague
+      clues often only help at the end.
+    teach: apti.logical.puzzles#02
+
+  - id: apti.logical.puzzles#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Boxes P, Q and R hold an apple, a mango and a banana. P has no apple. Q has the banana. What is in R?
+    options:
+      - "Apple"
+      - "Mango"
+      - "Banana"
+      - "Cannot be determined"
+    answer: 0
+    explain: >
+      Q has banana, P isn't apple so P has mango, leaving apple for R.
+    teach: apti.logical.puzzles#03

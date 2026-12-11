@@ -1,0 +1,206 @@
+concept: apti.logical.series
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — A Modern Approach to Verbal and Non-Verbal Reasoning, Section I ch. 2 (Series Completion)"
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 35 (Odd Man Out and Series)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.logical.series#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: What comes next?
+    body: >
+      2, 6, 12, 20, 30, ?
+
+
+      Staring at the numbers rarely helps. A short checklist does: look at the
+      **differences** (4, 6, 8, 10). They grow by 2, so the next difference
+      is 12 and the answer is **42**. Series questions test whether you have a
+      fast, ordered way to hunt for the rule.
+
+  - id: apti.logical.series#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The pattern checklist
+    body: >
+      Try these in order:
+
+
+      1. **Differences**, then differences of differences.
+
+      2. **Ratios**: × 2, × 3, or × 2 + 1.
+
+      3. **Squares and cubes**, plus or minus a little (n² + 1).
+
+      4. **Primes** or Fibonacci-like sums.
+
+      5. **Two interleaved series**: odd and even positions follow separate
+         rules.
+
+  - id: apti.logical.series#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Letter series
+    body: >
+      - Convert letters to positions: A = 1 ... Z = 26. **EJOTY** marks 5, 10,
+        15, 20, 25.
+
+      - Opposite letter: positions add to **27** (A–Z, B–Y, M–N).
+
+      - Then use the same checklist: B, E, H, K is + 3 each, so next is N.
+
+      - Past Z, wrap around to A.
+
+  - id: apti.logical.series#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Cracking 5, 11, 23, 47, ?
+    intro: >
+      Apply the checklist one step at a time.
+    steps:
+      - text: "Differences: 6, 12, 24."
+        state: "doubling"
+      - text: "That hints at a × 2 rule; test term × 2."
+        state: "5 × 2 = 10"
+      - text: "10 + 1 = 11, 11 × 2 + 1 = 23, 23 × 2 + 1 = 47."
+        state: "rule: × 2 + 1"
+      - text: "47 × 2 + 1."
+        state: "95 ✓"
+    takeaway: >
+      Differences that double point to a multiply rule.
+
+  - id: apti.logical.series#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Two series in one
+    body: >
+      1, 10, 3, 20, 5, 30, ?
+
+
+      Neither differences nor ratios fit. Split by position: odd places are
+      1, 3, 5 and even places are 10, 20, 30. The next term is in an odd
+      place, so it's **7**.
+
+
+      Jumps that go up and down are the giveaway.
+
+  - id: apti.logical.series#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** (TCS NQT, Infosys, Wipro) put number and letter
+        series in the reasoning section.
+
+      - **Debugging**: spotting a pattern in IDs, timestamps or retry delays
+        (1, 2, 4, 8) is the same skill.
+
+      - **Coding rounds**: many easy problems are "find the rule and compute
+        the nth term".
+    see: [apti.quant.ages-progressions]
+
+  - id: apti.logical.series#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Spotting the rule
+    columns: [Clue, Likely rule]
+    rows:
+      - [Differences, "Same each time", Add a constant]
+      - [Differences, "Grow steadily", Second-level differences]
+      - [Differences, Double each time, Multiply (often ± 1)]
+      - [Terms, "Up, down, up", Two interleaved series]
+    takeaway: >
+      Differences first; the shape of the differences tells you the rule.
+
+  - id: apti.logical.series#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Checklist: **differences, ratios, squares and cubes, primes,
+        interleaved**.
+
+      - Letters: A = 1, **EJOTY**, opposites sum to **27**.
+
+      - Up-and-down jumps: split **odd and even positions**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.logical.series#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What order of checks cracks most number series?
+    back: >
+      **Differences**, then **ratios**, then **squares/cubes**, then
+      **primes**, then **two interleaved series**.
+    deeper: >
+      Second differences catch n(n + 1) patterns like 2, 6, 12, 20. Doubling
+      differences usually mean a × 2 rule.
+    teach: apti.logical.series#02
+
+  - id: apti.logical.series#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a series that jumps up and down suggest two series?
+    back: >
+      A single smooth rule rarely reverses direction; alternating positions
+      often follow **separate rules**.
+    deeper: >
+      1, 10, 3, 20, 5, 30 is 1, 3, 5 interleaved with 10, 20, 30.
+    teach: apti.logical.series#05
+
+  - id: apti.logical.series#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If the differences aren't constant, the series has no simple rule.
+    answer: false
+    explain: >
+      Check second differences, ratios and interleaving. 2, 6, 12, 20 has
+      differences 4, 6, 8 that themselves rise by 2.
+    teach: apti.logical.series#02
+
+  - id: apti.logical.series#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: What comes next? 3, 8, 15, 24, 35, ?
+    options:
+      - "46"
+      - "48"
+      - "49"
+      - "50"
+    answer: 1
+    explain: >
+      These are n² − 1 for n = 2 to 6; next is 7² − 1 = 48. Differences 5, 7,
+      9, 11, 13 agree.
+    teach: apti.logical.series#04
+
+  - id: apti.logical.series#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: What comes next? C, F, I, L, ?
+    options:
+      - "M"
+      - "N"
+      - "O"
+      - "P"
+    answer: 2
+    explain: >
+      Positions 3, 6, 9, 12 rise by 3; next is 15 = O.
+    teach: apti.logical.series#03
