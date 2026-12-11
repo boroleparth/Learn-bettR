@@ -4,7 +4,7 @@
 >
 > **Keep it current:** at the end of each session, update §6 (Progress) and §7 (Next steps), add any new decisions to §2, then commit it with the rest of the work.
 >
-> Last updated: 2026-12-11. All 568 packs are live (`main` = `a3a475b`). **Design picked: B Glow** (owner, 2026-12-11); it's the default on the work branch and goes live when the owner OKs updating `main`. Still pending: Git as a top-level Map entry, and the Aptitude and Interview tabs (not built).
+> Last updated: 2026-12-11. All 568 packs and the **B Glow** look (owner's pick) are live: `main` = `5d7144f`, deployed and checked on the site. Still pending: Git as a top-level Map entry, and the Aptitude and Interview tabs (not built).
 
 ---
 
@@ -259,7 +259,7 @@ cards:
 - 27 Vitest tests pass. The design was checked in an emulated iPhone; real-device checks are the owner's.
 
 **Waiting on the owner:**
-1. ~~Design pick~~: **B Glow chosen** (2026-12-11), default on the work branch. Waiting for the owner's OK to fast-forward `main` so it goes live.
+1. ~~Design pick~~: **B Glow chosen and live** (2026-12-11, `main` fast-forwarded to `5d7144f` with the owner's OK).
 2. ~~New lessons live now or later~~: done, the owner chose "Live now" and they deployed on 2026-12-11.
 3. **Git as a top-level Map entry** is built in the app thread and ships with the chosen design.
 
