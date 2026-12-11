@@ -86,16 +86,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -0.0
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--safe-top) + 16px) 20px 16px 28px;
+  padding: calc(var(--safe-top) + 14px) 14px 14px 20px;
   position: relative;
-}
-/* Recall cards sit on squared paper, so test mode reads differently from lessons at a glance. */
-.frame.recall .card-body {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--accent) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--accent) 4%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
 }
 .spine {
   position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
@@ -106,33 +98,39 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -0.0
 .spine-seg.on { background: var(--accent); }
 .frame.recall .spine-seg.on { background: repeating-linear-gradient(var(--accent) 0 8px, transparent 8px 13px); }
 
-.frame-head { max-width: 600px; width: 100%; margin: 0 auto; display: flex; align-items: baseline; gap: 12px; }
-.crumb { flex: 1; min-width: 0; text-align: left; }
-.crumb-title { display: block; font-size: 0.8rem; font-weight: 700; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.frame-meta { flex: none; display: flex; gap: 8px; align-items: baseline; }
-.label { font-size: 0.78rem; color: var(--muted); }
-.tag { font-size: 0.7rem; color: var(--muted); opacity: 0.8; }
-.tag::before { content: "· "; }
 .frame-main {
-  flex: 1; min-height: 0; overflow-y: auto;
+  height: 100%; overflow-y: auto; scrollbar-width: none;
   display: flex; flex-direction: column; justify-content: safe center;
-  padding: 20px 34px 20px 0;
   max-width: 600px; width: 100%; margin: 0 auto;
 }
-.side-actions { position: absolute; right: 4px; bottom: 16px; display: flex; flex-direction: column; gap: 0; opacity: 0.7; }
-.side-actions svg { width: 19px; height: 19px; }
-.side-actions button {
-  width: 40px; height: 40px; border-radius: 50%; color: var(--muted);
-  display: flex; align-items: center; justify-content: center;
+.frame-main::-webkit-scrollbar { display: none; }
+
+/* The card: one box with a header row, the content, and a footer row. */
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; display: flex; flex-direction: column; }
+.frame.recall .panel {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
 }
-.side-actions button:active { background: var(--raised); }
-.side-actions button.on { color: var(--amber); }
+.panel-head { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px 12px; border-bottom: 1px solid var(--line); }
+.crumb { flex: 1; min-width: 0; text-align: left; }
+.crumb-title { display: block; font-size: 0.82rem; font-weight: 700; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.label { flex: none; font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.panel-body { padding: 20px 18px 22px; }
+.panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 18px; border-top: 1px solid var(--line); }
+.panel-domain { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--muted); min-width: 0; }
+.panel-domain .dot { width: 7px; height: 7px; }
+.tag { font-size: 0.68rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.panel-actions { display: flex; }
+.panel-actions button { width: 40px; height: 40px; border-radius: 50%; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.panel-actions svg { width: 18px; height: 18px; }
+.panel-actions button:active { background: var(--raised); }
+.panel-actions button.on { color: var(--amber); }
 
 /* ───────── card content ───────── */
-.card-body {
-  display: flex; flex-direction: column; gap: 16px;
-  background-color: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px 20px;
-}
+.card-body { display: flex; flex-direction: column; gap: 16px; }
 .card-title { font-size: 1.55rem; line-height: 1.15; margin: 0; font-weight: 700; font-variation-settings: "opsz" 48; text-wrap: balance; }
 .card-title.question { font-size: 1.3rem; line-height: 1.18; font-weight: 600; }
 .eyebrow { font-size: 0.8rem; color: var(--muted); margin-bottom: -10px; }

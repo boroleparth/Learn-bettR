@@ -19,6 +19,7 @@ export function CardFrame({ cardId, label, progress, inFocus, children }: Props)
   const concept = content.concepts[conceptId];
   const color = domainColor(concept.domain);
   const marked = bookmarks.has(cardId);
+  const nodes = content.syllabus.nodes;
   const recall = content.cards[cardId]?.phase === "recall";
 
   return (
@@ -31,24 +32,32 @@ export function CardFrame({ cardId, label, progress, inFocus, children }: Props)
           <span className="spine-seg on" />
         )}
       </div>
-      <header className="frame-head">
-        <button className="crumb" onClick={() => !inFocus && openFocus(conceptId, cardId)} disabled={inFocus}>
-          <span className="crumb-title">{concept.title}</span>
-        </button>
-        <div className="frame-meta">
-          <span className="label">{label}</span>
-          {concept.status === "draft" && <span className="tag">draft</span>}
+      <div className="frame-main">
+        <div className="panel">
+          <header className="panel-head">
+            <button className="crumb" onClick={() => !inFocus && openFocus(conceptId, cardId)} disabled={inFocus}>
+              <span className="crumb-title">{concept.title}</span>
+            </button>
+            <span className="label">{label}</span>
+          </header>
+          <div className="panel-body">{children}</div>
+          <footer className="panel-foot">
+            <span className="panel-domain">
+              <span className="dot" style={{ background: color }} />
+              {nodes[concept.domain]?.title}
+              {concept.status === "draft" && <span className="tag">draft</span>}
+            </span>
+            <span className="panel-actions">
+              <button aria-label={marked ? "Remove bookmark" : "Bookmark"} className={marked ? "on" : ""} onClick={() => toggleBookmark(cardId)}>
+                <StarIcon filled={marked} />
+              </button>
+              <button aria-label="Flag a problem" onClick={() => openFlag(cardId)}>
+                <FlagIcon />
+              </button>
+            </span>
+          </footer>
         </div>
-      </header>
-      <div className="frame-main">{children}</div>
-      <aside className="side-actions">
-        <button aria-label={marked ? "Remove bookmark" : "Bookmark"} className={marked ? "on" : ""} onClick={() => toggleBookmark(cardId)}>
-          <StarIcon filled={marked} />
-        </button>
-        <button aria-label="Flag a problem" onClick={() => openFlag(cardId)}>
-          <FlagIcon />
-        </button>
-      </aside>
+      </div>
     </article>
   );
 }
