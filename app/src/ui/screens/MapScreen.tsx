@@ -1,3 +1,4 @@
+import { LargeTitle } from "../LargeTitle";
 import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../db/db";
@@ -73,7 +74,7 @@ export function MapScreen({ active }: { active: boolean }) {
 
   return (
     <div className={active ? "screen page" : "screen page hidden"}>
-      <h1 className="page-title">Map</h1>
+      <LargeTitle title="Map" />
       <p className="muted page-sub">
         <span className="dot known" /> known <span className="dot learning" /> learning <span className="dot new" /> new
       </p>

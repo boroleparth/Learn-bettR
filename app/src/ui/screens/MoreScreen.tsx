@@ -1,3 +1,4 @@
+import { LargeTitle } from "../LargeTitle";
 import { useRef } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../db/db";
@@ -47,7 +48,7 @@ export function MoreScreen({ active, needRefresh, onUpdate }: { active: boolean;
 
   return (
     <div className={active ? "screen page" : "screen page hidden"}>
-      <h1 className="page-title">More</h1>
+      <LargeTitle title="More" />
 
       {needRefresh && (
         <button className="banner" onClick={onUpdate}>
