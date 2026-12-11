@@ -1,0 +1,169 @@
+concept: interview.behavioral.strengths-weaknesses
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. V (Weaknesses)"
+  - "Tech Interview Handbook (Yangshun Tay) — Behavioral interview questions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.behavioral.strengths-weaknesses#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: I'm a perfectionist
+    body: >
+      "What's your biggest weakness?" "I'm a perfectionist; I work too hard."
+
+
+      Interviewers hear this constantly and it tells them nothing, or worse,
+      that you're dodging. The question is really about **self-awareness**:
+      can you name a real gap and show you're working on it?
+
+  - id: interview.behavioral.strengths-weaknesses#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Answer shapes
+    body: >
+      **Strength**: name one relevant to the role, then **prove it** with a
+      quick example.
+
+
+      **Weakness**:
+
+      - A **real** but not job-breaking gap.
+
+      - What it **cost** you once.
+
+      - What you're **doing about it**, with evidence of progress.
+
+  - id: interview.behavioral.strengths-weaknesses#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A weakness answer
+    intro: >
+      Weakness: hesitating to ask for help.
+    steps:
+      - text: "Name it: I used to stay stuck too long before asking for help."
+        state: "real gap"
+      - text: "Cost: in my internship I lost two days on a config issue."
+        state: "honest impact"
+      - text: "Fix: I now time-box to an hour, then ask with notes on what I tried."
+        state: "concrete change"
+      - text: "Progress: my mentor said my questions became quick and focused."
+        state: "evidence ✓"
+    takeaway: >
+      Real gap, real cost, real fix.
+
+  - id: interview.behavioral.strengths-weaknesses#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: A strength answer
+    body: >
+      "One strength is debugging methodically. In my project, payments were
+      sometimes duplicated. I reproduced it with a script, traced it to client
+      retries, and added idempotency keys. It hasn't recurred since."
+
+
+      One claim, one story, one result. Pick a strength that matters for this
+      role.
+
+  - id: interview.behavioral.strengths-weaknesses#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **HR and managerial rounds** ask these in almost every loop.
+
+      - **Variations**: "What would your friends say you need to improve?" or
+        "What feedback have you received?"
+
+      - **At work**: performance reviews ask the same thing; self-awareness is
+        valued there too.
+
+  - id: interview.behavioral.strengths-weaknesses#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Weakness answers
+    columns: [Weak, Strong]
+    rows:
+      - [Choice, Disguised strength, A real gap]
+      - [Detail, None, What it cost once]
+      - [Ending, That's just me, Steps taken and progress]
+    takeaway: >
+      Honesty plus a plan beats a humblebrag.
+
+  - id: interview.behavioral.strengths-weaknesses#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Strength: **claim + example + result**.
+
+      - Weakness: **real gap, cost, fix, progress**.
+
+      - Avoid humblebrags and job-critical gaps.
+
+      - Prepare one of each, tailored to the role.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.behavioral.strengths-weaknesses#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What makes a good weakness answer?
+    back: >
+      A **real** gap that isn't core to the job, what it **cost** you, and
+      what you're **doing about it** with some progress.
+    deeper: >
+      'I stayed stuck too long before asking; I now time-box to an hour and
+      ask with notes.'
+    teach: interview.behavioral.strengths-weaknesses#02
+
+  - id: interview.behavioral.strengths-weaknesses#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does "I'm a perfectionist" usually fall flat?
+    back: >
+      It sounds rehearsed and **avoids the question**, which is testing
+      self-awareness.
+    deeper: >
+      A genuine, managed weakness shows honesty and growth, which interviewers
+      actually look for.
+    teach: interview.behavioral.strengths-weaknesses#01
+
+  - id: interview.behavioral.strengths-weaknesses#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: For a backend role, 'I struggle with writing code' is a good honest weakness.
+    answer: false
+    explain: >
+      Be honest but pick a gap that isn't core to the job, and show how you're
+      improving it.
+    teach: interview.behavioral.strengths-weaknesses#02
+
+  - id: interview.behavioral.strengths-weaknesses#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which strength answer is strongest?
+    options:
+      - "I'm a quick learner."
+      - "I'm hard-working and passionate."
+      - "I learn fast: I picked up Go in two weeks to ship an internship feature."
+      - "I have no weaknesses."
+    answer: 2
+    explain: >
+      It backs the claim with a specific example and outcome.
+    teach: interview.behavioral.strengths-weaknesses#04

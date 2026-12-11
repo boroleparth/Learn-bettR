@@ -1,0 +1,174 @@
+concept: interview.behavioral.why-this-company
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. V (Behavioral preparation)"
+  - "Tech Interview Handbook (Yangshun Tay) — Behavioral interview: why do you want to work here"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.behavioral.why-this-company#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Because it's a big brand?
+    body: >
+      "Why do you want to work here?" "It's a reputed company with good
+      growth."
+
+
+      That answer fits every company, so it says nothing about this one. The
+      question checks whether you've **done your homework** and whether the
+      role fits what you want. Fifteen minutes of research makes a specific
+      answer easy.
+
+  - id: interview.behavioral.why-this-company#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What to research
+    body: >
+      - **Product**: what they build, who uses it. Try it if you can.
+
+      - **Tech**: engineering blog, open-source repos, stack in job posts.
+
+      - **Recent news**: launches, funding, expansion.
+
+      - **Role**: what this team does and what the job description stresses.
+
+      - **Values**: the culture page, in their own words.
+
+  - id: interview.behavioral.why-this-company#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building a specific answer
+    intro: >
+      A backend role at a payments company.
+    steps:
+      - text: "Product: I use their UPI app; it's fast and reliable."
+        state: "personal link"
+      - text: "Tech: their blog post on idempotent payment APIs caught my interest."
+        state: "specific detail"
+      - text: "Fit: I built idempotency into my own project."
+        state: "my skills"
+      - text: "Future: I want to learn reliability at their scale."
+        state: "growth ✓"
+    takeaway: >
+      Product, a specific detail, your fit, your growth.
+
+  - id: interview.behavioral.why-this-company#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Why this role, too
+    body: >
+      "Why this role?" is the twin question. Link the job description to your
+      experience:
+
+
+      "The role mentions building REST APIs and working with PostgreSQL. That's
+      exactly what I did in my internship, and I want to go deeper into
+      performance tuning, which your team works on."
+
+
+      Name one or two overlaps; don't list everything.
+
+  - id: interview.behavioral.why-this-company#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where to look
+    body: >
+      - **Engineering blogs** (many companies have one) show real problems they
+        solve.
+
+      - **GitHub** organisations show their open-source work and stack.
+
+      - **LinkedIn** shows what people on the team work on.
+
+      - **Glassdoor** and **AmbitionBox** have candidate interview reviews.
+    tools: [github]
+
+  - id: interview.behavioral.why-this-company#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Generic vs specific
+    columns: [Generic, Specific]
+    rows:
+      - [Reason, Big brand and growth, Their product and tech]
+      - [Proof of research, None, A blog post or feature]
+      - [Link to you, None, How your skills fit]
+    takeaway: >
+      If the answer fits any company, it's too generic.
+
+  - id: interview.behavioral.why-this-company#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Research **product, tech, news, role, values**.
+
+      - Mention **one specific detail**.
+
+      - Link it to **your skills and growth**.
+
+      - Avoid answers that fit **every** company.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.behavioral.why-this-company#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What goes into a strong "why this company" answer?
+    back: >
+      Something **specific** about their product or tech, how **your skills
+      fit**, and what you want to **learn** there.
+    deeper: >
+      'I use your app; your post on idempotent APIs matched work I did; I want
+      to learn reliability at your scale.'
+    teach: interview.behavioral.why-this-company#03
+
+  - id: interview.behavioral.why-this-company#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is "it's a reputed company" a weak answer?
+    back: >
+      It fits **every** company, so it shows no research and no real interest
+      in this one.
+    deeper: >
+      Interviewers use the question to check motivation and preparation; a
+      specific detail shows both.
+    teach: interview.behavioral.why-this-company#01
+
+  - id: interview.behavioral.why-this-company#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Salary is the best reason to give for wanting the job.
+    answer: false
+    explain: >
+      Pay matters, but leading with it suggests you'll leave for more. Focus on
+      the work and growth.
+    teach: interview.behavioral.why-this-company#02
+
+  - id: interview.behavioral.why-this-company#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which shows the best research?
+    options:
+      - "You're a top company."
+      - "I've heard good things."
+      - "Your engineering blog on scaling search matched my project work."
+      - "My friend works here."
+    answer: 2
+    explain: >
+      It names a specific detail and connects it to you.
+    teach: interview.behavioral.why-this-company#03

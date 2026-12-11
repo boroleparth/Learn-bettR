@@ -1,0 +1,180 @@
+concept: interview.behavioral.star-method
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. V (Behavioral questions: S.A.R. / STAR)"
+  - "Amazon Jobs — Interviewing at Amazon: the STAR method"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.behavioral.star-method#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Tell me about a time
+    body: >
+      "Tell me about a time you handled a tight deadline."
+
+
+      Without a structure, answers drift: background goes on too long, what you
+      actually did gets one line, and there's no ending. **STAR** (Situation,
+      Task, Action, Result) is a simple shape that keeps a story short,
+      specific and about **you**.
+
+  - id: interview.behavioral.star-method#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: S, T, A, R
+    body: >
+      - **Situation**: the context, in one or two sentences.
+
+      - **Task**: your responsibility or the goal.
+
+      - **Action**: what **you** did, step by step. This is the longest part.
+
+      - **Result**: the outcome, with a number if you have one, and what you
+        learned.
+
+
+      Aim for about **two minutes** in total.
+
+  - id: interview.behavioral.star-method#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A deadline story in STAR
+    intro: >
+      'Tell me about a time you handled a tight deadline.'
+    steps:
+      - text: "S: Our hackathon team's backend broke 6 hours before the demo."
+        state: "context, short"
+      - text: "T: I owned the API and had to get it stable."
+        state: "my responsibility"
+      - text: "A: I found a missing DB index via logs, added it, and wrote a quick load test."
+        state: "my actions, specific"
+      - text: "R: Responses fell from 4 s to 200 ms; we placed second. I now load-test early."
+        state: "result + lesson ✓"
+    takeaway: >
+      Short S and T, detailed A, measurable R.
+
+  - id: interview.behavioral.star-method#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Build a story bank
+    body: >
+      Prepare **5–6 stories** from projects, internships, college clubs or
+      hackathons. Each can answer several questions:
+
+
+      - A hard technical problem.
+
+      - A conflict or disagreement.
+
+      - A failure or mistake.
+
+      - Leading or helping others.
+
+      - Learning something fast.
+
+
+      Write them in STAR bullet points and say them aloud a few times.
+
+  - id: interview.behavioral.star-method#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Amazon** builds behavioural questions around its Leadership
+        Principles and recommends STAR on its careers site.
+
+      - **Managerial and HR rounds** everywhere use "tell me about a time"
+        questions.
+
+      - **Performance reviews** at work are written in the same
+        situation-action-impact style.
+
+  - id: interview.behavioral.star-method#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Weak vs STAR answer
+    columns: [Weak, STAR]
+    rows:
+      - [Focus, Long background, Mostly actions]
+      - [Pronoun, We did it, I did this part]
+      - [Ending, Trails off, Result and lesson]
+    takeaway: >
+      Spend most of the time on what you did.
+
+  - id: interview.behavioral.star-method#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Situation, Task, Action, Result**.
+
+      - Keep S and T short; make **A** the longest.
+
+      - Say **I**, quantify the result, add a lesson.
+
+      - Prepare a **bank of 5–6 stories**.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.behavioral.star-method#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does STAR stand for?
+    back: >
+      **Situation, Task, Action, Result**: a structure for behavioural
+      answers.
+    deeper: >
+      Keep situation and task brief, give most time to your actions, and end
+      with a measurable result and lesson.
+    teach: interview.behavioral.star-method#02
+
+  - id: interview.behavioral.star-method#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why should Action be the longest part of a STAR answer?
+    back: >
+      The interviewer is assessing **what you did and how you think**, not the
+      background.
+    deeper: >
+      Long situations and vague 'we' actions are the most common reasons
+      behavioural answers score poorly.
+    teach: interview.behavioral.star-method#02
+
+  - id: interview.behavioral.star-method#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Saying 'we' throughout a team story is best because it shows teamwork.
+    answer: false
+    explain: >
+      Credit the team, but say 'I' for your own actions; the interviewer is
+      assessing you.
+    teach: interview.behavioral.star-method#06
+
+  - id: interview.behavioral.star-method#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which part of a STAR answer should usually take the most time?
+    options:
+      - "Situation"
+      - "Task"
+      - "Action"
+      - "Result"
+    answer: 2
+    explain: >
+      Actions show your skills and decisions, so they deserve the most detail.
+    teach: interview.behavioral.star-method#02

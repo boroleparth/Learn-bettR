@@ -1,0 +1,174 @@
+concept: interview.offer.negotiation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Fisher & Ury — Getting to Yes, 3rd ed. (interests, options, BATNA)"
+  - "Haseeb Qureshi — Ten Rules for Negotiating a Job Offer (2016)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.offer.negotiation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Is it rude to ask?
+    body: >
+      You get an offer. You're happy, but the pay is a bit below what similar
+      roles get. Will asking for more make them withdraw it?
+
+
+      Off-campus, a **polite, data-backed** request is normal, and recruiters
+      expect it. The worst usual outcome is "this is our best offer". Campus
+      offers are often fixed for the whole batch, so there's less room there.
+
+  - id: interview.offer.negotiation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How to negotiate politely
+    body: >
+      - **Wait for the written offer**; then negotiate before accepting.
+
+      - **Show enthusiasm** first: you want to join.
+
+      - **Use data**: market ranges or a competing offer. Never invent one.
+
+      - **Ask, then stop**: give a number or range and let them respond.
+
+      - **Look beyond base**: joining bonus, start date, relocation, learning
+        budget.
+
+  - id: interview.offer.negotiation#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A short negotiation email
+    intro: >
+      You have a ₹10 L offer and a competing ₹11.5 L offer.
+    steps:
+      - text: "Thank them and say you're excited about the team."
+        state: "warm opening"
+      - text: "Share the competing offer factually."
+        state: "data, not threats"
+      - text: "Ask if they can get closer to ₹11.5 L fixed pay."
+        state: "clear ask"
+      - text: "Say you'd love to sign quickly if so."
+        state: "easy yes ✓"
+    takeaway: >
+      Warm, factual, specific, and ready to close.
+
+  - id: interview.offer.negotiation#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Your best alternative
+    body: >
+      Negotiation books call your fallback the **BATNA**: best alternative to a
+      negotiated agreement.
+
+
+      - With **another offer**, your BATNA is strong; you can ask with
+        confidence.
+
+      - With **no alternative**, ask more gently, maybe for non-salary items.
+
+      - **Never bluff** about offers; recruiters may ask for proof, and the
+        industry is small.
+
+  - id: interview.offer.negotiation#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Off-campus and lateral offers** almost always leave some room.
+
+      - **Campus placements** often have fixed packages and rules about
+        accepting the first offer; check your placement cell's policy.
+
+      - **Market data**: Levels.fyi, Glassdoor and AmbitionBox list pay by
+        company and role.
+
+  - id: interview.offer.negotiation#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Weak vs strong negotiation
+    columns: [Weak, Strong]
+    rows:
+      - [Tone, Demanding or apologetic, Warm and factual]
+      - [Basis, I need more, Market data or real offer]
+      - [Ask, Vague, Specific number or range]
+      - [Scope, Base only, "Base, bonus, start date"]
+    takeaway: >
+      Polite and specific gets the best results.
+
+  - id: interview.offer.negotiation#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Negotiate **after** the written offer, **before** accepting.
+
+      - Be **enthusiastic, factual, specific**.
+
+      - Know your **BATNA**; never fake an offer.
+
+      - Campus offers are often **fixed**; check the rules.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.offer.negotiation#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a BATNA?
+    back: >
+      Your **best alternative to a negotiated agreement**: what you'll do if
+      this negotiation fails.
+    deeper: >
+      A competing offer is a strong BATNA. Without one, ask more gently or for
+      non-salary items.
+    teach: interview.offer.negotiation#04
+
+  - id: interview.offer.negotiation#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why negotiate after the written offer and not before?
+    back: >
+      Once they've decided to hire you, you have the **most leverage**, and
+      the numbers are concrete.
+    deeper: >
+      Before an offer, pushing on pay can hurt your chances; after it, a polite
+      ask is routine.
+    teach: interview.offer.negotiation#02
+
+  - id: interview.offer.negotiation#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Politely asking for a better offer usually gets the offer withdrawn.
+    answer: false
+    explain: >
+      Withdrawals are rare for polite, data-backed requests. The usual worst
+      case is a 'no'.
+    teach: interview.offer.negotiation#01
+
+  - id: interview.offer.negotiation#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is the best negotiation message?
+    options:
+      - "Pay me more or I'll leave."
+      - "Sorry to ask, but is there any chance of maybe more?"
+      - "I'm excited to join. I have an offer at ₹11.5 L. Could you get closer?"
+      - "I have three better offers, so match them."
+    answer: 2
+    explain: >
+      Warm, factual and specific, with an honest basis.
+    teach: interview.offer.negotiation#03

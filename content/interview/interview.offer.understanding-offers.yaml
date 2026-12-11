@@ -1,0 +1,179 @@
+concept: interview.offer.understanding-offers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "EPFO — Employees' Provident Fund scheme overview (employer and employee contributions)"
+  - "Carta — Vesting schedules and cliffs explained"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.offer.understanding-offers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: 12 LPA, but less in the bank
+    body: >
+      The offer says **₹12 LPA CTC**. You expect ₹1 lakh a month. The first
+      salary credit is noticeably lower.
+
+
+      **CTC** (cost to company) counts everything the company spends on you,
+      including money you don't get monthly, or at all if targets aren't met.
+      Reading an offer means splitting CTC into what's **fixed**, what's
+      **variable**, and what's **one-time**.
+
+  - id: interview.offer.understanding-offers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What's inside CTC
+    body: >
+      - **Fixed pay**: base salary plus allowances such as HRA. Paid monthly.
+
+      - **Variable or performance bonus**: paid only if targets are met.
+
+      - **Joining bonus**: one-time, sometimes clawed back if you leave early.
+
+      - **Employer PF and gratuity**: saved for you, not paid monthly.
+
+      - **Equity** (ESOPs or RSUs): shares that **vest** over years.
+
+      - **Benefits**: insurance, meals; real value, not cash.
+
+  - id: interview.offer.understanding-offers#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Splitting an example ₹12 L CTC
+    intro: >
+      An illustrative offer; real splits vary by company.
+    steps:
+      - text: "Fixed pay (base + allowances): ₹9.6 L."
+        state: "paid monthly"
+      - text: "Variable bonus: ₹1.2 L."
+        state: "if targets met"
+      - text: "Joining bonus: ₹1 L."
+        state: "year one only"
+      - text: "Employer PF and similar: ₹0.2 L."
+        state: "not in hand"
+      - text: "Monthly in hand ≈ ₹9.6 L ÷ 12, minus tax and your PF."
+        state: "well under ₹1 L ✓"
+    takeaway: >
+      Compare offers on fixed pay first.
+
+  - id: interview.offer.understanding-offers#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Equity and vesting
+    body: >
+      "₹8 lakh in ESOPs over 4 years, 1-year cliff."
+
+
+      - **Vesting**: you earn the shares gradually, often over 4 years.
+
+      - **Cliff**: nothing vests if you leave before 1 year; then a chunk
+        vests at once.
+
+      - **ESOPs** at startups are options you must pay to exercise, and may be
+        worth nothing; **RSUs** at listed companies are shares you can sell.
+
+  - id: interview.offer.understanding-offers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where to check
+    body: >
+      - **Ask HR** for the full breakdown before accepting; it's a normal
+        request.
+
+      - **Read the letter** for bond clauses, notice period, joining-bonus
+        clawbacks and relocation terms.
+
+      - **Salary sites** like Glassdoor, AmbitionBox and Levels.fyi show
+        typical pay for a role.
+
+      - **Use an online in-hand calculator** with the current tax regime.
+
+  - id: interview.offer.understanding-offers#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Reliable vs uncertain money
+    columns: [Reliable, Uncertain]
+    rows:
+      - [Monthly, Fixed pay, Variable bonus]
+      - [One-time, Joining bonus (if no clawback), Startup ESOPs]
+      - [Long-term, Employer PF, Unvested equity]
+    takeaway: >
+      Value fixed pay highest when comparing offers.
+
+  - id: interview.offer.understanding-offers#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **CTC ≠ in-hand**; split fixed, variable, one-time.
+
+      - Compare offers on **fixed pay** first.
+
+      - Equity: check **vesting** and **cliff**.
+
+      - Read the letter for **bonds, clawbacks, notice**.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.offer.understanding-offers#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does CTC include beyond monthly salary?
+    back: >
+      **Variable bonus, joining bonus, employer PF and gratuity, equity and
+      benefits**: things not paid monthly, or not guaranteed.
+    deeper: >
+      That's why monthly in-hand pay is well below CTC ÷ 12, even before tax.
+    teach: interview.offer.understanding-offers#02
+
+  - id: interview.offer.understanding-offers#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why compare offers on fixed pay rather than CTC?
+    back: >
+      Fixed pay is **guaranteed and recurring**; CTC can be inflated by
+      one-time or conditional parts.
+    deeper: >
+      Two ₹12 L offers can differ by lakhs in fixed pay once joining bonuses
+      and variables are removed.
+    teach: interview.offer.understanding-offers#03
+
+  - id: interview.offer.understanding-offers#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Your monthly in-hand salary is CTC divided by 12.
+    answer: false
+    explain: >
+      CTC includes variable, one-time and saved components, and tax and your
+      PF are deducted too.
+    teach: interview.offer.understanding-offers#03
+
+  - id: interview.offer.understanding-offers#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which part of a CTC is usually paid only in the first year?
+    options:
+      - "Base salary"
+      - "HRA"
+      - "Joining bonus"
+      - "Employer PF"
+    answer: 2
+    explain: >
+      A joining bonus is one-time, and some offers claw it back if you leave
+      early.
+    teach: interview.offer.understanding-offers#02

@@ -1,0 +1,187 @@
+concept: interview.behavioral.teamwork-conflict
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. V (Behavioral questions)"
+  - "Tech Interview Handbook (Yangshun Tay) — Behavioral interview questions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.behavioral.teamwork-conflict#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The teammate who disagreed
+    body: >
+      "Tell me about a conflict with a teammate." "Tell me about a time you
+      failed."
+
+
+      These feel risky: admit conflict or failure, and won't you look bad? The
+      opposite is true. Interviewers know every team has friction and every
+      engineer makes mistakes. They want to see you **handle it maturely**:
+      listen, act, own it, learn.
+
+  - id: interview.behavioral.teamwork-conflict#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Conflict stories
+    body: >
+      - Pick a disagreement about **work** (approach, priorities), not
+        personalities.
+
+      - Show you **listened** and understood their view.
+
+      - Show how you resolved it: data, a quick experiment, a compromise, or
+        asking a lead.
+
+      - End with the result and a **good working relationship**.
+
+      - Never make the other person the villain.
+
+  - id: interview.behavioral.teamwork-conflict#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Failure stories
+    body: >
+      - Choose a **real** failure with real stakes, not a disguised win.
+
+      - **Own** your part; don't blame others or luck.
+
+      - Explain what you did to **recover**.
+
+      - Spend time on **what you learned** and how you've applied it since.
+
+  - id: interview.behavioral.teamwork-conflict#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A conflict story in STAR
+    intro: >
+      Teammate wanted MongoDB; you wanted PostgreSQL.
+    steps:
+      - text: "S: Our project team split on the database choice."
+        state: "work disagreement"
+      - text: "T: We had to decide in a day to stay on schedule."
+        state: "stakes"
+      - text: "A: I asked about their reasons, listed needs together, and found we needed transactions."
+        state: "listened + data"
+      - text: "R: We chose PostgreSQL; they owned the schema design, and we stayed friends."
+        state: "resolved ✓"
+    takeaway: >
+      Resolve with listening and facts, and keep the relationship.
+    see: [interview.behavioral.star-method]
+
+  - id: interview.behavioral.teamwork-conflict#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: A failure story, briefly
+    body: >
+      "I promised a demo feature by Friday without checking the API limits. On
+      Thursday we hit rate limits and the demo failed. I told the team early,
+      cached responses as a quick fix, and we demoed on Monday. Since then, I
+      check external limits before committing to dates."
+
+
+      Own it, recover, learn, apply.
+
+  - id: interview.behavioral.teamwork-conflict#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Managerial and HR rounds** ask about conflict, failure and teamwork
+        in some form.
+
+      - **Amazon** ties these to principles like Ownership and "Have Backbone;
+        Disagree and Commit".
+
+      - **At work**: code-review disagreements and missed deadlines are where
+        these skills get used daily.
+
+  - id: interview.behavioral.teamwork-conflict#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Red flags vs green flags
+    columns: [Red flag, Green flag]
+    rows:
+      - [Conflict, They were wrong, I understood their view]
+      - [Failure, It wasn't my fault, I owned my part]
+      - [Ending, Nothing changed, What I do differently now]
+    takeaway: >
+      Ownership and listening are what's being scored.
+
+  - id: interview.behavioral.teamwork-conflict#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Conflict: **about work**, listened, resolved with facts.
+
+      - Failure: **real**, owned, recovered, learned.
+
+      - **Never blame**; never make anyone a villain.
+
+      - Use **STAR** for both.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.behavioral.teamwork-conflict#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What should a good conflict story show?
+    back: >
+      A **work** disagreement where you **listened**, resolved it with facts
+      or compromise, and kept a good relationship.
+    deeper: >
+      Avoid personality clashes and stories where the other person is simply
+      wrong.
+    teach: interview.behavioral.teamwork-conflict#02
+
+  - id: interview.behavioral.teamwork-conflict#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do interviewers ask about failures?
+    back: >
+      To see **ownership and learning**: whether you admit mistakes and change
+      how you work.
+    deeper: >
+      Everyone fails sometimes; blaming others or picking a fake failure is the
+      real warning sign.
+    teach: interview.behavioral.teamwork-conflict#03
+
+  - id: interview.behavioral.teamwork-conflict#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The safest answer to 'tell me about a conflict' is that you've never had one.
+    answer: false
+    explain: >
+      It sounds untrue or inexperienced. Share a real, mild work disagreement
+      and how you handled it.
+    teach: interview.behavioral.teamwork-conflict#02
+
+  - id: interview.behavioral.teamwork-conflict#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which ending best closes a failure story?
+    options:
+      - "It was mostly my teammate's fault."
+      - "Luckily nobody noticed."
+      - "Since then I check API limits before committing to dates."
+      - "I don't really make mistakes."
+    answer: 2
+    explain: >
+      It shows a concrete lesson you now apply.
+    teach: interview.behavioral.teamwork-conflict#05

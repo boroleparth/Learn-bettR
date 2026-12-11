@@ -1,0 +1,170 @@
+concept: interview.behavioral.tell-me-about-yourself
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. V (Tell me about yourself)"
+  - "Tech Interview Handbook (Yangshun Tay) — Self introduction"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.behavioral.tell-me-about-yourself#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The first question
+    body: >
+      "So, tell me about yourself."
+
+
+      It's almost always first, and it sets the tone. Reading your resume
+      aloud or starting from school wastes it. A **60–90 second** answer that
+      points at your strongest work gives the interviewer good things to ask
+      about next.
+
+  - id: interview.behavioral.tell-me-about-yourself#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Present, past, future
+    body: >
+      - **Present**: who you are now. "I'm a final-year CS student focused on
+        backend development."
+
+      - **Past**: two or three highlights that prove it: a project, an
+        internship, a contest.
+
+      - **Future**: why this role fits what you want next.
+
+
+      Tailor the highlights to the job.
+
+  - id: interview.behavioral.tell-me-about-yourself#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Building a 75-second answer
+    intro: >
+      For a backend developer role.
+    steps:
+      - text: "Present: final-year CS student who enjoys backend systems."
+        state: "one line"
+      - text: "Past 1: built an expense API used by 40 classmates."
+        state: "project"
+      - text: "Past 2: internship adding caching that cut response times."
+        state: "experience"
+      - text: "Future: want to build reliable services at scale, as this role does."
+        state: "fit ✓"
+    takeaway: >
+      Each highlight is a hook for the next question.
+
+  - id: interview.behavioral.tell-me-about-yourself#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: What to leave out
+    body: >
+      - **Life story**: school, hometown and hobbies, unless relevant.
+
+      - **Resume recital**: they have it already.
+
+      - **Personal details** like family or age.
+
+      - **Vague traits** with no proof: "I'm hard-working and passionate."
+
+
+      Show the traits through the highlights instead.
+
+  - id: interview.behavioral.tell-me-about-yourself#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Almost every round** opens with it, technical rounds included.
+
+      - **Networking**: a 30-second version works at career fairs and on
+        LinkedIn messages.
+
+      - **Practise aloud** with a timer until it sounds natural, not memorised.
+
+  - id: interview.behavioral.tell-me-about-yourself#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Weak vs strong introductions
+    columns: [Weak, Strong]
+    rows:
+      - [Starts with, Where I grew up, What I do now]
+      - [Content, Resume read aloud, Two or three proofs]
+      - [Ends with, Trails off, Why this role]
+      - [Length, 3+ minutes, 60–90 seconds]
+    takeaway: >
+      Short, relevant and pointing towards this job.
+
+  - id: interview.behavioral.tell-me-about-yourself#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Present → past → future**.
+
+      - **60–90 seconds**.
+
+      - Highlights tailored to the **role**.
+
+      - Leave out the life story and resume recital.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.behavioral.tell-me-about-yourself#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What structure works for "tell me about yourself"?
+    back: >
+      **Present, past, future**: who you are now, two or three proofs, and why
+      this role is next.
+    deeper: >
+      Keep it to 60–90 seconds and tailor the highlights to the job.
+    teach: interview.behavioral.tell-me-about-yourself#02
+
+  - id: interview.behavioral.tell-me-about-yourself#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why mention specific highlights instead of listing traits?
+    back: >
+      Highlights **prove** the traits and give the interviewer **hooks** for
+      follow-up questions you're ready for.
+    deeper: >
+      "Built an API used by 40 classmates" invites a question about your
+      project; "I'm passionate" invites nothing.
+    teach: interview.behavioral.tell-me-about-yourself#03
+
+  - id: interview.behavioral.tell-me-about-yourself#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The best answer walks through your resume from school onwards.
+    answer: false
+    explain: >
+      They have your resume. Pick a few relevant highlights in 60–90 seconds.
+    teach: interview.behavioral.tell-me-about-yourself#04
+
+  - id: interview.behavioral.tell-me-about-yourself#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is the best opening line for a backend role?
+    options:
+      - "I was born in Pune and love cricket."
+      - "As you can see on my resume ..."
+      - "I'm a final-year CS student who builds backend APIs."
+      - "I'm very hard-working and passionate."
+    answer: 2
+    explain: >
+      It states who you are now in terms relevant to the role.
+    teach: interview.behavioral.tell-me-about-yourself#02

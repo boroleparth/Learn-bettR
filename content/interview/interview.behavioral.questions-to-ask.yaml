@@ -1,0 +1,167 @@
+concept: interview.behavioral.questions-to-ask
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gayle Laakmann McDowell — Cracking the Coding Interview, 6th ed., ch. IV (Before the interview: questions to ask)"
+  - "Tech Interview Handbook (Yangshun Tay) — Questions to ask your interviewer"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: interview.behavioral.questions-to-ask#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Any questions for me?
+    body: >
+      Last five minutes: "Do you have any questions for me?" Many candidates
+      say "No, I'm good."
+
+
+      That's a missed chance. Good questions show **real interest**, help you
+      **judge the job**, and end the interview on a conversation instead of a
+      silence. Have three or four ready.
+
+  - id: interview.behavioral.questions-to-ask#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Good questions
+    body: >
+      - **The work**: "What would I work on in my first few months?"
+
+      - **The team**: "How does the team review code and share knowledge?"
+
+      - **Success**: "What does a great first year look like here?"
+
+      - **The interviewer**: "What do you enjoy most about working here?"
+
+      - **Next steps**: "What are the next steps in the process?"
+
+  - id: interview.behavioral.questions-to-ask#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing for the round
+    intro: >
+      Match the question to who's across the table.
+    steps:
+      - text: "Engineer: ask about the stack, code review and on-call."
+        state: "day-to-day work"
+      - text: "Manager: ask about team goals and how success is measured."
+        state: "expectations"
+      - text: "HR: ask about onboarding, training and next steps."
+        state: "logistics"
+      - text: "Any round: ask one follow-up on something they said earlier."
+        state: "shows listening ✓"
+    takeaway: >
+      The best question builds on the conversation.
+
+  - id: interview.behavioral.questions-to-ask#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Questions to avoid
+    body: >
+      - Anything answered on the **careers page** or in the job post.
+
+      - **Pay and leave** in technical rounds; save them for HR or the offer.
+
+      - "**Did I pass?**" It puts the interviewer on the spot.
+
+      - **Yes/no questions** that end the conversation.
+
+  - id: interview.behavioral.questions-to-ask#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **End of almost every round**, technical and HR alike.
+
+      - **Your own decision**: answers about mentoring, on-call and code review
+        tell you a lot about whether you'd grow there.
+
+      - **Write down** what you learn; it helps compare offers later.
+
+  - id: interview.behavioral.questions-to-ask#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Weak vs strong questions
+    columns: [Weak, Strong]
+    rows:
+      - [Type, "Did I get the job?", "What would I work on first?"]
+      - [Research, "What does the company do?", "Asks about their recent blog post"]
+      - [Timing, Salary in a tech round, Salary at the offer stage]
+    takeaway: >
+      Ask what helps you judge the job.
+
+  - id: interview.behavioral.questions-to-ask#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Always have **3–4 questions** ready.
+
+      - Ask about **work, team, success, the interviewer**.
+
+      - Match questions to the **round**.
+
+      - Skip what's on the website, and pay in tech rounds.
+
+  # ───────────── RECALL ─────────────
+  - id: interview.behavioral.questions-to-ask#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are good questions to ask an interviewer?
+    back: >
+      About **the work, the team, what success looks like, and the
+      interviewer's own experience**, plus next steps.
+    deeper: >
+      'What would I work on in my first few months?' and 'How does the team
+      review code?' work in most rounds.
+    teach: interview.behavioral.questions-to-ask#02
+
+  - id: interview.behavioral.questions-to-ask#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why not say "no questions" at the end?
+    back: >
+      It signals **low interest** and wastes your chance to learn whether the
+      job suits you.
+    deeper: >
+      Good questions also leave the interviewer with a final positive
+      impression.
+    teach: interview.behavioral.questions-to-ask#01
+
+  - id: interview.behavioral.questions-to-ask#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The technical round is the best time to ask about salary and leave.
+    answer: false
+    explain: >
+      Engineers usually can't answer it. Save pay and benefits for HR or the
+      offer.
+    teach: interview.behavioral.questions-to-ask#04
+
+  - id: interview.behavioral.questions-to-ask#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which question is best to ask an engineer interviewer?
+    options:
+      - "Did I pass?"
+      - "What does your company do?"
+      - "How does your team handle code reviews?"
+      - "How many leaves do I get?"
+    answer: 2
+    explain: >
+      It's about the day-to-day work and shows genuine interest.
+    teach: interview.behavioral.questions-to-ask#03
