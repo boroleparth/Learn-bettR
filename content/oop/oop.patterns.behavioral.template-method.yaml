@@ -1,0 +1,178 @@
+concept: oop.patterns.behavioral.template-method
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Template Method"
+  - "JUnit 5 User Guide — Test lifecycle methods"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.behavioral.template-method#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Same recipe, different filling
+    body: >
+      Exporting a report as CSV, PDF or Excel always follows the same steps:
+      fetch data, format it, write the file, notify the user. Only "format"
+      and "write" differ. Copying the whole flow three times means three
+      places to fix every bug.
+
+
+      The **Template Method** pattern writes the **fixed sequence once** in a
+      base class and lets subclasses fill in only the steps that vary.
+
+  - id: oop.patterns.behavioral.template-method#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Skeleton plus hooks
+    body: >
+      - A base class has a **template method** that runs the steps in order.
+        Subclasses shouldn't override it.
+
+      - Some steps are **abstract**: each subclass must implement them.
+
+      - Some are **hooks**: optional steps with a default that subclasses may
+        override.
+
+
+      Control stays with the base class: "don't call us, we'll call you".
+
+  - id: oop.patterns.behavioral.template-method#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Exporting a report
+    intro: >
+      Base class ReportExporter with export() as the template method.
+    steps:
+      - text: "export() calls fetchData(), shared in the base class."
+        state: "same for all"
+      - text: "It calls format(), abstract: CsvExporter joins with commas."
+        state: "varies"
+      - text: "It calls write(), abstract: PdfExporter renders pages."
+        state: "varies"
+      - text: "It calls notify(), a hook with a default email."
+        state: "optional override ✓"
+    takeaway: >
+      The order is fixed; only marked steps change.
+
+  - id: oop.patterns.behavioral.template-method#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Template method vs strategy
+    body: >
+      Both vary part of an algorithm.
+
+
+      - **Template method** uses **inheritance**: subclasses override steps.
+        Chosen at compile time.
+
+      - **Strategy** uses **composition**: pass in an object. Can be swapped
+        at runtime.
+
+
+      Modern code often prefers strategy (composition over inheritance), but
+      frameworks still use template methods heavily.
+    see: [oop.patterns.behavioral.strategy, oop.relations.composition-over-inheritance]
+
+  - id: oop.patterns.behavioral.template-method#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **Test frameworks**: JUnit and pytest call your setup, test and
+        teardown steps in a fixed order.
+
+      - **Android**: an Activity's lifecycle (onCreate, onStart, onResume)
+        is a framework-run template you fill in.
+
+      - **Spring**: classes like JdbcTemplate run the fixed parts (connect,
+        handle errors, close) around your code.
+    tools: [junit, android, spring]
+
+  - id: oop.patterns.behavioral.template-method#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Template method vs strategy
+    columns: [Template method, Strategy]
+    rows:
+      - [Mechanism, Inheritance, Composition]
+      - [Swap at runtime, "No", "Yes"]
+      - [Who controls the flow, Base class, Caller or context]
+    takeaway: >
+      Inheritance fixes the skeleton; composition swaps the behaviour.
+
+  - id: oop.patterns.behavioral.template-method#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Base class defines the **fixed sequence**.
+
+      - Subclasses fill in **abstract steps**; hooks are optional.
+
+      - Base class calls you: **inversion of control**.
+
+      - Common in **frameworks and test runners**.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.behavioral.template-method#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the Template Method pattern?
+    back: >
+      A base class defines an algorithm's **fixed sequence of steps**;
+      subclasses override **only the steps that vary**.
+    deeper: >
+      Steps are abstract (must implement) or hooks (optional with a default).
+      JUnit's setup, test, teardown order is an example.
+    teach: oop.patterns.behavioral.template-method#02
+
+  - id: oop.patterns.behavioral.template-method#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a template method instead of copying the flow into each class?
+    back: >
+      The shared steps live in **one place**, so fixes and changes apply to
+      every variant at once.
+    deeper: >
+      Copies drift apart over time; a template keeps the order and shared
+      logic consistent.
+    teach: oop.patterns.behavioral.template-method#01
+
+  - id: oop.patterns.behavioral.template-method#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Subclasses should override the template method itself to change the order of steps.
+    answer: false
+    explain: >
+      The template method fixes the order; subclasses override individual
+      steps. Many languages mark it final.
+    teach: oop.patterns.behavioral.template-method#02
+
+  - id: oop.patterns.behavioral.template-method#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Android calls onCreate, onStart and onResume in order for you. Which pattern is this closest to?
+    options:
+      - "Singleton"
+      - "Template method"
+      - "Adapter"
+      - "Observer"
+    answer: 1
+    explain: >
+      The framework fixes the sequence and you fill in the steps.
+    teach: oop.patterns.behavioral.template-method#05

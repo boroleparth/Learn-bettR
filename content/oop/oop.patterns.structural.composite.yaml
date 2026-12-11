@@ -1,0 +1,171 @@
+concept: oop.patterns.structural.composite
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Composite"
+  - "React documentation — Thinking in React (component trees)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.structural.composite#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Files inside folders inside folders
+    body: >
+      "Show the size of this folder." A folder holds files and other folders,
+      which hold more files and folders. Writing separate code for "a file"
+      and "a folder of folders of files" gets messy fast.
+
+
+      The **Composite** pattern lets you treat **a single item and a group of
+      items the same way**, so one call like size() works on the whole tree.
+
+  - id: oop.patterns.structural.composite#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Leaves and composites
+    body: >
+      - A shared **component** interface, e.g. with a size() method.
+
+      - **Leaf**: a single item (a file) that does the work itself.
+
+      - **Composite**: a container (a folder) that holds components and
+        implements size() by **asking each child** and adding up.
+
+
+      Client code calls size() on anything without checking its type. The
+      recursion lives inside the composite.
+
+  - id: oop.patterns.structural.composite#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Sizing a folder tree
+    intro: >
+      Folder 'docs' holds a.txt (2 KB) and folder 'img' with b.png (5 KB) and c.png (3 KB).
+    steps:
+      - text: "Call size() on docs."
+        state: "composite asks children"
+      - text: "a.txt is a leaf: returns 2."
+        state: "2 KB"
+      - text: "img is a composite: asks b.png and c.png."
+        state: "5 + 3 = 8 KB"
+      - text: "docs adds its children's sizes."
+        state: "10 KB ✓"
+    takeaway: >
+      One method, applied recursively through the tree.
+
+  - id: oop.patterns.structural.composite#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Other trees
+    body: >
+      - **UI**: a panel contains buttons and other panels; render() works on
+        both.
+
+      - **Menus**: a menu contains items and sub-menus.
+
+      - **Org charts**: a manager's team cost includes their reports' teams.
+
+      - **Expressions**: (2 + 3) × 4 is a tree of numbers and operators, each
+        with evaluate().
+
+  - id: oop.patterns.structural.composite#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **React**: components render child components, forming a tree that is
+        treated uniformly.
+
+      - **The DOM**: elements contain elements and text nodes, all of them
+        nodes.
+
+      - **Java Swing and AWT**: a Container is itself a Component.
+
+      - **File systems** and **JSON documents** are natural composites.
+    tools: [react, java, javascript]
+
+  - id: oop.patterns.structural.composite#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Leaf vs composite
+    columns: [Leaf, Composite]
+    rows:
+      - [Holds children, "No", "Yes"]
+      - [Does the work by, Itself, Delegating to children]
+      - [Example, File or button, Folder or panel]
+    takeaway: >
+      Both share one interface, so clients don't care which.
+
+  - id: oop.patterns.structural.composite#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Treat **one item and a group alike**.
+
+      - **Leaf** does the work; **composite** delegates to children.
+
+      - Fits any **tree**: files, UI, menus, expressions.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.structural.composite#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What problem does the Composite pattern solve?
+    back: >
+      It lets client code treat **individual objects and groups of objects
+      the same way** through one interface.
+    deeper: >
+      A folder and a file both have size(); the folder sums its children
+      recursively.
+    teach: oop.patterns.structural.composite#02
+
+  - id: oop.patterns.structural.composite#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does Composite simplify client code?
+    back: >
+      Clients **don't need type checks** or separate code for single items vs
+      groups; the recursion lives in the composite.
+    deeper: >
+      Without it, every caller writes 'if file then ... else loop over
+      children ...'.
+    teach: oop.patterns.structural.composite#03
+
+  - id: oop.patterns.structural.composite#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Composite only works for exactly two levels, like folders containing files.
+    answer: false
+    explain: >
+      Composites can contain composites, so trees of any depth work.
+    teach: oop.patterns.structural.composite#03
+
+  - id: oop.patterns.structural.composite#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is the best fit for the Composite pattern?
+    options:
+      - "Choosing a payment method at runtime"
+      - "A UI where panels contain buttons and other panels"
+      - "Ensuring one database connection"
+      - "Converting one API's interface to another"
+    answer: 1
+    explain: >
+      Nested containers and items sharing one interface form a composite.
+    teach: oop.patterns.structural.composite#04

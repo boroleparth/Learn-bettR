@@ -1,0 +1,180 @@
+concept: oop.patterns.architectural.layered-clean
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Robert C. Martin — Clean Architecture (2017)"
+  - "Alistair Cockburn — Hexagonal Architecture (Ports and Adapters), 2005"
+  - "Martin Fowler — Patterns of Enterprise Application Architecture (2002), Layering"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.architectural.layered-clean#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Where does this code go?
+    body: >
+      A new developer asks where to put the rule "orders over ₹10,000 need
+      approval". In the controller? The SQL? The React form? In a codebase
+      without layers, it ends up in all three, slightly differently.
+
+
+      **Layered** and **clean architecture** give every kind of code a home and
+      rules about **which layer may depend on which**.
+
+  - id: oop.patterns.architectural.layered-clean#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Classic layers
+    body: >
+      - **Presentation**: controllers, API endpoints, UI.
+
+      - **Application or service**: use cases that coordinate work.
+
+      - **Domain**: business rules and entities.
+
+      - **Data access**: repositories, ORM, external APIs.
+
+
+      Each layer calls only the one **below** it. Spring apps commonly use
+      controller, service and repository packages this way.
+
+  - id: oop.patterns.architectural.layered-clean#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Clean and hexagonal twist
+    body: >
+      In classic layering the domain depends on the database layer. **Clean
+      architecture** (and **hexagonal**, or ports and adapters) flips that:
+
+
+      - The **domain is at the centre** and depends on nothing.
+
+      - It defines **interfaces (ports)** it needs, like a payment gateway.
+
+      - Outer **adapters** implement them: PostgreSQL, Razorpay, HTTP.
+
+
+      **Dependencies point inward**, so business rules don't change when tools
+      do.
+    see: [oop.solid.dip]
+
+  - id: oop.patterns.architectural.layered-clean#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Placing the approval rule
+    intro: >
+      'Orders over ₹10,000 need approval.'
+    steps:
+      - text: "Rule goes in the domain: an Order method needsApproval()."
+        state: "one home"
+      - text: "Use case PlaceOrder calls it and, if needed, an Approvals port."
+        state: "application layer"
+      - text: "Controller just maps HTTP to PlaceOrder."
+        state: "thin presentation"
+      - text: "Adapter saves via a repository; domain unaware of SQL."
+        state: "dependencies inward ✓"
+    takeaway: >
+      Business rules live in the domain, not at the edges.
+
+  - id: oop.patterns.architectural.layered-clean#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **Spring Boot** services: controller, service, repository packages.
+
+      - **NestJS** and **Django** apps follow similar separations.
+
+      - **Android** apps often use clean architecture with UI, domain and data
+        layers.
+
+      - **Interviews**: "how would you structure this backend?" expects layers.
+    tools: [spring, django, android]
+
+  - id: oop.patterns.architectural.layered-clean#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Layered vs clean
+    columns: [Classic layered, Clean or hexagonal]
+    rows:
+      - [Centre, Database layer at bottom, Domain at centre]
+      - [Domain depends on, Data layer, Nothing (owns ports)]
+      - [Swap the database, Touches the domain, Swap an adapter]
+    takeaway: >
+      Clean architecture makes the domain independent of tools.
+
+  - id: oop.patterns.architectural.layered-clean#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Layers: **presentation, application, domain, data**.
+
+      - Each layer calls **only inward or below**.
+
+      - Clean/hexagonal: **dependencies point inward**; domain owns ports.
+
+      - Business rules belong in the **domain**.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.architectural.layered-clean#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the dependency rule in clean architecture?
+    back: >
+      **Dependencies point inward**: the domain depends on nothing, and outer
+      layers implement interfaces it defines.
+    deeper: >
+      The domain owns ports such as PaymentGateway; adapters for Razorpay or
+      Stripe live outside and plug in.
+    teach: oop.patterns.architectural.layered-clean#03
+
+  - id: oop.patterns.architectural.layered-clean#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep business rules out of controllers and SQL?
+    back: >
+      So each rule has **one home**, can be **unit tested** without HTTP or a
+      database, and survives tool changes.
+    deeper: >
+      Rules duplicated in UI, controller and SQL drift apart and contradict
+      each other.
+    teach: oop.patterns.architectural.layered-clean#01
+
+  - id: oop.patterns.architectural.layered-clean#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In clean architecture, the domain layer imports the database library directly.
+    answer: false
+    explain: >
+      The domain defines interfaces; the database adapter implements them.
+      Imports point inward.
+    teach: oop.patterns.architectural.layered-clean#03
+
+  - id: oop.patterns.architectural.layered-clean#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a Spring Boot app, where should a discount rule live?
+    options:
+      - "In the controller"
+      - "In the domain or service layer"
+      - "In a SQL trigger"
+      - "In the HTML template"
+    answer: 1
+    explain: >
+      Business rules belong in the domain or service layer, not the edges.
+    teach: oop.patterns.architectural.layered-clean#04

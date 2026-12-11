@@ -1,0 +1,177 @@
+concept: oop.patterns.behavioral.state
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), State"
+  - "XState documentation — Introduction to state machines"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.behavioral.state#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Can you cancel a delivered order?
+    body: >
+      An order can be placed, paid, shipped, delivered or cancelled. Every
+      method, cancel(), ship(), refund(), starts with a long check on the
+      current status. Someone adds "returned" and forgets one check: now
+      delivered orders can be cancelled.
+
+
+      The **State** pattern and its cousin, the **state machine**, make the
+      allowed states and transitions explicit, so impossible moves stay
+      impossible.
+
+  - id: oop.patterns.behavioral.state#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: State machines
+    body: >
+      - A **state machine** lists the **states** and the **transitions**
+        allowed between them (paid → shipped; never delivered → paid).
+
+      - Any request not allowed from the current state is **rejected**.
+
+
+      The **State pattern** implements this in OOP: each state is a class with
+      its own behaviour, and the object **delegates** to its current state
+      object, which can switch it to the next state.
+
+  - id: oop.patterns.behavioral.state#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An order's life
+    intro: >
+      States: Placed, Paid, Shipped, Delivered, Cancelled.
+    steps:
+      - text: "Order starts in Placed; pay() moves it to Paid."
+        state: "Paid"
+      - text: "ship() in Paid moves it to Shipped."
+        state: "Shipped"
+      - text: "cancel() in Shipped: not an allowed transition."
+        state: "rejected, still Shipped"
+      - text: "deliver() moves it to Delivered."
+        state: "Delivered ✓"
+    takeaway: >
+      The current state decides what's allowed.
+
+  - id: oop.patterns.behavioral.state#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: State vs Strategy
+    body: >
+      They look alike: both swap an object's behaviour by delegating to
+      another object.
+
+
+      - **Strategy**: the **caller** picks the behaviour (which fee rule), and
+        it usually doesn't change by itself.
+
+      - **State**: behaviour changes **as the object's state changes**, often
+        triggered by the states themselves.
+    see: [oop.patterns.behavioral.strategy]
+
+  - id: oop.patterns.behavioral.state#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **E-commerce and payments**: order and payment status flows.
+
+      - **Front ends**: XState and similar libraries model UI flows (idle,
+        loading, success, error) as state machines.
+
+      - **Network protocols**: TCP connections move through states like
+        SYN-SENT and ESTABLISHED.
+
+      - **Databases**: a status column plus allowed-transition checks.
+    tools: [react, typescript]
+    see: [net.transport.three-way-handshake]
+
+  - id: oop.patterns.behavioral.state#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Status checks vs state machine
+    columns: [If/else on status, State machine]
+    rows:
+      - [Allowed moves, Scattered in methods, Listed in one place]
+      - [Adding a state, Edit every method, Add one state and its transitions]
+      - [Invalid moves, Easy to miss, Rejected by design]
+    takeaway: >
+      Make allowed transitions explicit.
+
+  - id: oop.patterns.behavioral.state#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **States + allowed transitions**; reject the rest.
+
+      - State pattern: **one class per state**, object delegates to it.
+
+      - Strategy: caller picks; **State: changes itself**.
+
+      - Used in orders, UI flows, protocols.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.behavioral.state#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the State pattern do?
+    back: >
+      It puts each state's behaviour in its **own class**; the object
+      **delegates to its current state**, which can move it to another state.
+    deeper: >
+      It's an OOP way to implement a state machine, with transitions defined
+      by the states.
+    teach: oop.patterns.behavioral.state#02
+
+  - id: oop.patterns.behavioral.state#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why model an order's status as a state machine?
+    back: >
+      All **allowed transitions live in one place**, so invalid moves like
+      cancelling a delivered order are rejected by design.
+    deeper: >
+      Scattered status checks across methods are easy to forget when a new
+      state is added.
+    teach: oop.patterns.behavioral.state#06
+
+  - id: oop.patterns.behavioral.state#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: State and Strategy are the same pattern with different names.
+    answer: false
+    explain: >
+      Similar structure, different intent: Strategy is chosen by the caller;
+      State changes as the object's state changes.
+    teach: oop.patterns.behavioral.state#04
+
+  - id: oop.patterns.behavioral.state#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A fetch UI can be idle, loading, success or error. What best models it?
+    options:
+      - "A singleton"
+      - "A state machine"
+      - "A factory"
+      - "A decorator"
+    answer: 1
+    explain: >
+      A fixed set of states with allowed transitions is a state machine.
+    teach: oop.patterns.behavioral.state#05

@@ -1,0 +1,174 @@
+concept: oop.patterns.behavioral.chain-of-responsibility
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Gamma et al. — Design Patterns (1994), Chain of Responsibility"
+  - "Express documentation — Using middleware"
+  - "Spring Security reference — Architecture (SecurityFilterChain)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.behavioral.chain-of-responsibility#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Every request passes the same gates
+    body: >
+      Each API request must be logged, checked for a valid token,
+      rate-limited and validated before reaching your handler. Putting all of
+      that inside every handler means copy-paste everywhere.
+
+
+      **Chain of responsibility** lines up small handlers. Each one does its
+      job, then **passes the request on** or **stops it**. In web frameworks,
+      this is called **middleware**.
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How the chain works
+    body: >
+      - Each handler has the **same interface** and a reference to the
+        **next** one.
+
+      - A handler can **handle and stop** (reject with 401), **handle and pass
+        on** (log, then continue), or just **pass on**.
+
+      - The sender doesn't know which handler will deal with the request.
+
+      - Handlers can be **added, removed or reordered** without touching the
+        others.
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A request through middleware
+    intro: >
+      GET /orders with an expired token.
+    steps:
+      - text: "Logger records the request and calls next."
+        state: "passed on"
+      - text: "Auth checks the token: expired."
+        state: "stops with 401"
+      - text: "Rate limiter and route handler never run."
+        state: "short-circuited"
+      - text: "Response goes back through earlier middleware."
+        state: "logged 401 ✓"
+    takeaway: >
+      Order matters: cheap, broad checks go first.
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Beyond web requests
+    body: >
+      - **Support escalation**: bot, then support agent, then engineer; each
+        handles what it can.
+
+      - **Approval flows**: expenses under ₹5,000 by a manager, larger by a
+        director.
+
+      - **Event handling in the DOM**: a click bubbles from a button up
+        through its parents until something handles it.
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **Express** middleware: each function calls next() to continue.
+
+      - **Spring Security**: a chain of filters handles authentication and
+        authorisation.
+
+      - **Django** middleware and **ASP.NET** pipelines follow the same
+        idea.
+
+      - **API gateways** apply auth, rate limits and logging as a chain.
+    tools: [express, spring, django]
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Handler choices
+    columns: [Does work, Continues]
+    rows:
+      - [Logger, "Yes", "Yes"]
+      - [Auth failure, "Yes (401)", "No"]
+      - [Not my concern, "No", "Yes"]
+    takeaway: >
+      Each handler decides to act, stop or pass on.
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Handlers in a **chain**; each acts, stops or passes on.
+
+      - Sender doesn't know **who handles** it.
+
+      - Web **middleware** is this pattern.
+
+      - **Order matters**.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.behavioral.chain-of-responsibility#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the chain of responsibility pattern?
+    back: >
+      A request passes along a **chain of handlers**; each can handle it, stop
+      it or pass it to the **next**.
+    deeper: >
+      Express middleware calling next(), Spring Security filters and DOM event
+      bubbling all follow it.
+    teach: oop.patterns.behavioral.chain-of-responsibility#02
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why implement auth and logging as middleware instead of in each handler?
+    back: >
+      Cross-cutting checks live in **one place** and apply to every route; they
+      can be reordered or removed independently.
+    deeper: >
+      Copying them into each handler leads to drift and missed checks.
+    teach: oop.patterns.behavioral.chain-of-responsibility#01
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The order of middleware in a chain doesn't matter.
+    answer: false
+    explain: >
+      Order decides what runs: an auth check placed after the route handler
+      protects nothing.
+    teach: oop.patterns.behavioral.chain-of-responsibility#03
+
+  - id: oop.patterns.behavioral.chain-of-responsibility#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In Express, what does a middleware do to pass the request to the next handler?
+    options:
+      - "Returns null"
+      - "Calls next()"
+      - "Throws an error"
+      - "Restarts the server"
+    answer: 1
+    explain: >
+      Calling next() continues the chain; sending a response ends it.
+    teach: oop.patterns.behavioral.chain-of-responsibility#05

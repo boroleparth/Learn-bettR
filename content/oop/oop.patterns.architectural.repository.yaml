@@ -1,0 +1,180 @@
+concept: oop.patterns.architectural.repository
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — Patterns of Enterprise Application Architecture (2002), Repository"
+  - "Spring Data JPA reference — Working with Spring Data repositories"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.architectural.repository#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: SQL in every corner
+    body: >
+      SQL queries are scattered through controllers, services and even email
+      templates. Switching an index, a table name or the database itself means
+      hunting through the whole codebase, and unit tests need a real database.
+
+
+      The **Repository** pattern puts all data access for an entity behind one
+      interface, like a **collection of objects**: find, save, delete. The rest
+      of the code never sees SQL.
+
+  - id: oop.patterns.architectural.repository#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a repository is
+    body: >
+      - An **interface** per aggregate, e.g. UserRepository with
+        findById, findByEmail, save.
+
+      - An **implementation** that talks to the real store (PostgreSQL via an
+        ORM, MongoDB, an API).
+
+      - Services depend on the **interface**, injected at startup.
+
+
+      Business logic reads like working with objects; storage details stay in
+      one place.
+    see: [oop.relations.dependency-injection]
+
+  - id: oop.patterns.architectural.repository#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Testing a signup service
+    intro: >
+      SignupService needs to check that an email isn't taken.
+    steps:
+      - text: "SignupService depends on the UserRepository interface."
+        state: "no SQL inside"
+      - text: "Production injects PostgresUserRepository."
+        state: "real DB"
+      - text: "Unit tests inject an in-memory fake repository."
+        state: "fast tests"
+      - text: "Swapping databases later changes one class."
+        state: "isolated ✓"
+    takeaway: >
+      Depend on the interface; inject the storage.
+
+  - id: oop.patterns.architectural.repository#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Keep it honest
+    body: >
+      Common mistakes:
+
+
+      - **Leaky repositories** that return ORM query objects, so SQL concerns
+        spread again.
+
+      - **One generic repository** with only CRUD, forcing services to filter
+        in memory.
+
+      - **Wrapping an ORM that already is a repository** with no added value.
+
+
+      Add methods that match real use cases, like findActiveByCity.
+
+  - id: oop.patterns.architectural.repository#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see it
+    body: >
+      - **Spring Data JPA**: you declare a repository interface and Spring
+        generates the implementation.
+
+      - **Prisma** and **SQLAlchemy** often sit behind a hand-written
+        repository layer in Node.js and Python apps.
+
+      - **DAO** (data access object) is an older, similar term you'll meet in
+        Java codebases.
+    tools: [spring, prisma, sqlalchemy]
+
+  - id: oop.patterns.architectural.repository#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Queries everywhere vs repository
+    columns: [Queries everywhere, Repository]
+    rows:
+      - [Change storage, Edit many files, Edit one class]
+      - [Unit testing, Needs a database, Use a fake]
+      - [Readability, Mixed SQL and logic, Logic only]
+    takeaway: >
+      One place for data access, one place to change.
+
+  - id: oop.patterns.architectural.repository#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Interface** that looks like a collection: find, save, delete.
+
+      - Services depend on it via **DI**.
+
+      - **Fakes** make unit tests fast.
+
+      - Don't leak query objects; add **use-case methods**.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.architectural.repository#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the Repository pattern?
+    back: >
+      An interface that hides data access for an entity behind
+      **collection-like methods** (find, save, delete).
+    deeper: >
+      Implementations talk to the real store; business code depends only on
+      the interface, injected at startup.
+    teach: oop.patterns.architectural.repository#02
+
+  - id: oop.patterns.architectural.repository#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do repositories make unit tests easier?
+    back: >
+      Tests can inject an **in-memory fake** instead of a real database.
+    deeper: >
+      The service only knows the interface, so it can't tell the difference.
+      Integration tests still check the real implementation.
+    teach: oop.patterns.architectural.repository#03
+
+  - id: oop.patterns.architectural.repository#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A repository should return raw ORM query objects so callers can build any query.
+    answer: false
+    explain: >
+      That leaks storage details back into business code. Return domain
+      objects and add specific methods.
+    teach: oop.patterns.architectural.repository#04
+
+  - id: oop.patterns.architectural.repository#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In Spring Data JPA, what do you usually write for a repository?
+    options:
+      - "Full SQL for every method"
+      - "Only an interface; Spring generates the implementation"
+      - "A singleton connection class"
+      - "Nothing; entities save themselves"
+    answer: 1
+    explain: >
+      Spring Data derives queries from method names and annotations on the
+      interface.
+    teach: oop.patterns.architectural.repository#05

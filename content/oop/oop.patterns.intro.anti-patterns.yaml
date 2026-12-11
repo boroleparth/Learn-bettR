@@ -1,0 +1,182 @@
+concept: oop.patterns.intro.anti-patterns
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Brown et al. — AntiPatterns: Refactoring Software, Architectures, and Projects in Crisis (1998)"
+  - "Martin Fowler — Refactoring, 2nd ed. (2018), ch. 3 (Bad smells in code)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: oop.patterns.intro.anti-patterns#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Patterns everywhere, clarity nowhere
+    body: >
+      A fresher learns design patterns and applies them all: a factory for a
+      class with one constructor, a singleton for config, a strategy with one
+      strategy. The code now needs six files to do what one function did.
+
+
+      An **anti-pattern** is a common solution that **looks reasonable but
+      causes more harm than good**. Knowing them, including "patterns
+      everywhere", is as useful as knowing the patterns.
+
+  - id: oop.patterns.intro.anti-patterns#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Classic anti-patterns
+    body: >
+      - **God object**: one class that knows and does everything.
+
+      - **Golden hammer**: using a favourite tool or pattern for every
+        problem.
+
+      - **Spaghetti code**: tangled control flow with no clear structure.
+
+      - **Copy-paste programming**: duplicated logic that drifts apart.
+
+      - **Premature optimisation**: complex code for speed nobody measured.
+
+      - **Singleton abuse**: global state hidden behind a pattern name.
+
+  - id: oop.patterns.intro.anti-patterns#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Taming a god object
+    intro: >
+      An OrderManager class has 3,000 lines: pricing, payments, emails and stock.
+    steps:
+      - text: "List its responsibilities."
+        state: "4 separate jobs"
+      - text: "Extract PricingService, PaymentService, Notifier, Inventory."
+        state: "one job each"
+      - text: "OrderManager now coordinates them."
+        state: "thin coordinator"
+      - text: "Each piece gets its own tests."
+        state: "easier to change ✓"
+    takeaway: >
+      Split by responsibility, not by line count.
+    see: [oop.solid.srp]
+
+  - id: oop.patterns.intro.anti-patterns#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: When not to use a pattern
+    body: >
+      Ask before adding one:
+
+
+      - Is there a **real, current** problem it solves, not an imagined
+        future one? (**YAGNI**: you aren't gonna need it.)
+
+      - Is there **more than one** variant today (two strategies, two
+        products)?
+
+      - Will a teammate understand it faster than the plain version?
+
+
+      If not, write the simple code and refactor to a pattern when the need
+      appears.
+
+  - id: oop.patterns.intro.anti-patterns#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see them
+    body: >
+      - **Code reviews** often flag god classes and duplicated logic first.
+
+      - **Static analysis** tools like SonarQube report "code smells" such as
+        huge classes and long methods.
+
+      - **Legacy codebases** at service companies often include god objects;
+        refactoring them safely is a valued skill.
+    see: [eng.process.clean-code, eng.process.technical-debt]
+
+  - id: oop.patterns.intro.anti-patterns#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Pattern vs anti-pattern
+    columns: [Pattern, Anti-pattern]
+    rows:
+      - [Solves, A real recurring problem, An imagined or wrong one]
+      - [Effect, Clearer and more flexible, More complex or fragile]
+      - [Example, Strategy for 5 fee rules, Factory for one class]
+    takeaway: >
+      The same pattern can be either, depending on the need.
+
+  - id: oop.patterns.intro.anti-patterns#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Anti-pattern: **looks right, causes harm**.
+
+      - Know **god object, golden hammer, copy-paste, premature
+        optimisation**.
+
+      - **YAGNI**: add patterns when the need is real.
+
+      - Split god objects **by responsibility**.
+
+  # ───────────── RECALL ─────────────
+  - id: oop.patterns.intro.anti-patterns#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a god object?
+    back: >
+      A class that **knows and does too much**, mixing many responsibilities,
+      so every change touches it.
+    deeper: >
+      Fix it by extracting one class per responsibility and leaving a thin
+      coordinator. It violates the single responsibility principle.
+    teach: oop.patterns.intro.anti-patterns#02
+
+  - id: oop.patterns.intro.anti-patterns#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can adding design patterns make code worse?
+    back: >
+      Each pattern adds **indirection and files**; without a real need, it's
+      complexity with no benefit.
+    deeper: >
+      A factory for a single class or a strategy with one strategy is the
+      golden hammer at work. YAGNI says wait for the need.
+    teach: oop.patterns.intro.anti-patterns#04
+
+  - id: oop.patterns.intro.anti-patterns#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Using more design patterns always makes code more professional.
+    answer: false
+    explain: >
+      Patterns solve specific problems. Used without that problem, they make
+      code harder to read and change.
+    teach: oop.patterns.intro.anti-patterns#01
+
+  - id: oop.patterns.intro.anti-patterns#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A developer uses microservices for every project, even a tiny one. Which anti-pattern?
+    options:
+      - "God object"
+      - "Golden hammer"
+      - "Spaghetti code"
+      - "Copy-paste programming"
+    answer: 1
+    explain: >
+      Applying one favourite tool to every problem is the golden hammer.
+    teach: oop.patterns.intro.anti-patterns#02
