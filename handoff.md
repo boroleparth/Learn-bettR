@@ -4,7 +4,7 @@
 >
 > **Keep it current:** at the end of each session, update §6 (Progress) and §7 (Next steps), add any new decisions to §2, then commit it with the rest of the work.
 >
-> Last updated: 2026-12-11, after the aptitude packs were completed.
+> Last updated: 2026-12-11, after the last packs (interview) were drafted: all 541 concepts now have packs.
 
 ---
 
@@ -194,11 +194,11 @@ cards:
 
 ---
 
-## 6. Progress (as of 2026-12-10)
+## 6. Progress (as of 2026-12-11)
 
 **Syllabus v0.5:** 541 concepts in 12 domains. 50 are brief and 491 full; 499 appear in the main feed. Tiers: 201 core · 249 important · 91 good. The tool registry has 101 tools.
 
-**Packs drafted: 523 of 541.** All are `status: draft`; the owner hasn't reviewed any yet.
+**Packs drafted: 541 of 541 (complete, 2026-12-11).** All are `status: draft`; the owner hasn't reviewed any yet.
 
 | Domain | Concepts | Drafted | Notes |
 |---|---|---|---|
@@ -213,9 +213,9 @@ cards:
 | eng (tools and practices) | 74 | **74** ✅ | git 11, linux 11, containers 8, cicd 7, testing 10, cloud 10, observability 8, process 9 |
 | sd (system design) | 48 | **48** ✅ | basics 6, scaling 5, caching 6, data 8, async 7, architecture 5, reliability 4, cases 7 |
 | apti (aptitude tab) | 24 | **24** ✅ | quant 11, logical 8, verbal 3, di 2 |
-| interview (interview tab) | 18 | 0 | |
+| interview (interview tab) | 18 | **18** ✅ | process 4, technical 6, behavioural 6, offer 2 |
 
-**Latest preview build:** 523 packs, 4,961 cards (`python3 -m pipeline build --include-drafts`).
+**Latest preview build:** 541 packs, 5,165 cards (`python3 -m pipeline build --include-drafts`).
 
 **Design artifact:** a design canvas of the card designs (Learn row and Review row) at https://claude.ai/artifact/LtxcMcijkWwaRn5LJ6Sdt1 (slug `a11ed661-c023-43fe-89eb-7aa4f650c536`).
 
@@ -243,8 +243,8 @@ Next:
 
 ### 7.3 Then continue other domains
 
-- **Default:** curriculum order (see `python3 -m pipeline status`). All of eng, dbms, web, os, sd and apti are done. Packs are being drafted in a project thread in job-value order: `interview` is last. Each finished topic is pushed to the work branch (owner OK'd, 2026-12-10).
-- **Ask the owner** which domain to do next if it isn't obvious. Suggested order for job value: `eng` (Git first), `web`, `dbms`, `os`, `sd`, then the `interview` and `apti` tabs.
+- **Drafting is complete:** every one of the 541 concepts has a pack (all `status: draft`), pushed to the work branch on 2026-12-11. New content work is now review and fixes: the owner reads packs and approves them, and reported errors are fixed in place.
+- **Going live:** the deployed app only shows packs that are on `main`. The packs drafted since `main` was last updated reach the phone when the owner asks for `main` to be updated.
 - **OS scope (decided 2026-12-10):** keep all 46 OS concepts as full packs; no further trimming.
 
 ### 7.4 Waiting on the owner
@@ -266,5 +266,5 @@ Next:
    - **v0.3:** hardware topics removed.
    - **v0.4:** company-grade tuning and brief/full depth.
    - **v0.5:** agentic AI topic and two LLM concepts added.
-5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete) → eng.git (complete) → dbms (complete) → rest of eng (complete, 2026-12-10) → web (complete, 2026-12-10) → os (complete, 2026-12-10) → sd (complete, 2026-12-11) → apti (complete, 2026-12-11). The PWA step 2a was built in between.
+5. **Packs drafted** in this order: cs → oop → dsa → net → ai (complete) → eng.git (complete) → dbms (complete) → rest of eng (complete, 2026-12-10) → web (complete, 2026-12-10) → os (complete, 2026-12-10) → sd (complete, 2026-12-11) → apti (complete, 2026-12-11) → interview (complete, 2026-12-11): all 541 drafted. The PWA step 2a was built in between.
 6. The DBMS packs (51 new) were drafted in a project thread on branch `claude/project-thread-3me392`; merge it into the work branch when the owner OKs it.
