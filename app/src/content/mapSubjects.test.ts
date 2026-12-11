@@ -21,7 +21,7 @@ describe("mapSubjects", () => {
     } as unknown as Syllabus;
     const list = mapSubjects(s);
     expect(list.map((x) => x.id)).toEqual(["cs", "eng.git", "eng", "sd"]);
-    expect(list[1]).toMatchObject({ title: "Git and version control", children: ["eng.git.branches"] });
+    expect(list[1]).toMatchObject({ title: "Git and version control", short: "Git", children: ["eng.git.branches"] });
     expect(list[2].children).toEqual(["eng.linux"]);
   });
 });

@@ -345,3 +345,25 @@ table.compare { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
 
 /* lesson progress line under the card header: used by the preview themes (themes.css) */
 .head-progress { display: none; }
+
+/* ───────── Map: a 2-column grid of subject squares, and a page per subject ───────── */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile {
+  aspect-ratio: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; text-align: left;
+  padding: 14px; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform 0.12s;
+}
+.tile:active { transform: scale(0.97); }
+.tile-icon { color: var(--accent); display: flex; }
+.tile-name { margin-top: auto; font-weight: 600; font-size: 16px; line-height: 1.2; letter-spacing: -0.01em; }
+.tile-meta { margin: 4px 0 8px; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+.tile-all { --accent: var(--text); background: var(--card); border-style: dashed; border-color: rgba(255, 255, 255, 0.16); }
+.page > .back { display: block; width: 100%; text-align: left; color: var(--blue); font-size: 17px; padding: 6px 0 0; margin-bottom: -6px; }
+.subject-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.subject-head .grow { display: flex; flex-direction: column; gap: 8px; }
+.subject-badge {
+  width: 64px; height: 64px; border-radius: 18px; flex: none; display: grid; place-items: center; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card));
+}

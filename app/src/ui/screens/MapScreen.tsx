@@ -1,5 +1,5 @@
 import { LargeTitle } from "../LargeTitle";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../db/db";
 import { masteryOf, type Mastery } from "../../srs/srs";
@@ -7,6 +7,7 @@ import type { Content } from "../../content/types";
 import { mapSubjects } from "../../content/mapSubjects";
 import { useApp } from "../app-context";
 import { domainColor } from "../theme";
+import { SubjectIcon } from "../subjectIcons";
 
 function conceptsUnder(content: Content, nodeId: string): string[] {
   const node = content.syllabus.nodes[nodeId];
@@ -17,6 +18,13 @@ function conceptsUnder(content: Content, nodeId: string): string[] {
 export function MapScreen({ active }: { active: boolean }) {
   const { content, openFocus } = useApp();
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  /** the subject whose page is open; null shows the grid of subject tiles */
+  const [subject, setSubject] = useState<string | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const go = (id: string | null) => {
+    setSubject(id);
+    pageRef.current?.scrollTo({ top: 0 });
+  };
   const data = useLiveQuery(async () => {
     const [states, learned] = await Promise.all([db.cardState.toArray(), db.conceptState.toArray()]);
     return { states: new Map(states.map((s) => [s.cardId, s])), learned: new Set(learned.map((l) => l.conceptId)) };
@@ -73,30 +81,83 @@ export function MapScreen({ active }: { active: boolean }) {
     );
   };
 
+  const bar = (k: { known: number; learning: number; total: number }) => (
+    <span className="bar">
+      <span className="bar-known" style={{ width: `${(100 * k.known) / Math.max(1, k.total)}%` }} />
+      <span className="bar-learning" style={{ width: `${(100 * k.learning) / Math.max(1, k.total)}%` }} />
+    </span>
+  );
+
+  const subjects = mapSubjects(content.syllabus);
+  const sub = subjects.find((x) => x.id === subject);
+  const cls = active ? "screen page" : "screen page hidden";
+
+  // A subject's own page: its progress, then its topics (tap a topic to list its lessons).
+  if (sub) {
+    const k = counts(sub.children.flatMap((c) => conceptsUnder(content, c)));
+    return (
+      <div className={cls} ref={pageRef} key={sub.id}>
+        <button className="back" onClick={() => go(null)}>
+          ‹ Map
+        </button>
+        <LargeTitle title={sub.title} />
+        <div className="subject-head" style={{ ["--accent" as string]: domainColor(sub.id) }}>
+          <span className="subject-badge">
+            <SubjectIcon id={sub.id} size={34} />
+          </span>
+          <span className="grow">
+            <span className="muted small">
+              {k.known} known · {k.learning} learning · {k.total} lessons
+            </span>
+            {bar(k)}
+          </span>
+        </div>
+        <div className="map-domain" style={{ ["--accent" as string]: domainColor(sub.id) }}>
+          {sub.children.map((t) => renderNode(t, 0))}
+        </div>
+      </div>
+    );
+  }
+
+  // The grid: one square per subject, two to a row, and a last square with progress across everything.
+  const all = counts(Object.keys(nodes).filter((id) => nodes[id].kind === "concept"));
   return (
-    <div className={active ? "screen page" : "screen page hidden"}>
+    <div className={cls} ref={pageRef} key="grid">
       <LargeTitle title="Map" />
       <p className="muted page-sub">
         <span className="dot known" /> known <span className="dot learning" /> learning <span className="dot new" /> new
       </p>
-      {mapSubjects(content.syllabus).map(({ id: d, title, children }) => {
-        const k = counts(children.flatMap((c) => conceptsUnder(content, c)));
-        return (
-          <div className="map-domain" key={d} style={{ ["--accent" as string]: domainColor(d) }}>
-            <button className="map-domain-head" onClick={() => toggle(d)}>
-              <span className="map-domain-title">{title}</span>
-              <span className="muted small">
-                {k.known} known · {k.learning} learning · {k.ready}/{k.total} written
+      <div className="tiles">
+        {subjects.map(({ id, short, children }) => {
+          const k = counts(children.flatMap((c) => conceptsUnder(content, c)));
+          return (
+            <button className="tile" key={id} style={{ ["--accent" as string]: domainColor(id) }} onClick={() => go(id)}>
+              <span className="tile-icon">
+                <SubjectIcon id={id} size={30} />
               </span>
-              <span className="bar">
-                <span className="bar-known" style={{ width: `${(100 * k.known) / Math.max(1, k.total)}%` }} />
-                <span className="bar-learning" style={{ width: `${(100 * k.learning) / Math.max(1, k.total)}%` }} />
+              <span className="tile-name">{short}</span>
+              <span className="tile-meta">
+                {k.known}/{k.total} known
+                <br />
+                {k.learning} learning
               </span>
+              {bar(k)}
             </button>
-            {open[d] && children.map((t) => renderNode(t, 0))}
-          </div>
-        );
-      })}
+          );
+        })}
+        <div className="tile tile-all">
+          <span className="tile-icon">
+            <SubjectIcon id="all" size={30} />
+          </span>
+          <span className="tile-name">Everything</span>
+          <span className="tile-meta">
+            {all.known}/{all.total} known
+            <br />
+            {all.learning} learning
+          </span>
+          {bar(all)}
+        </div>
+      </div>
     </div>
   );
 }

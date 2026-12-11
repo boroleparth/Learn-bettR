@@ -263,6 +263,8 @@ cards:
 2. ~~New lessons live now or later~~: done, the owner chose "Live now" and they deployed on 2026-12-11.
 3. **Git as a top-level Map entry: built** (2026-12-11) in `app/src/content/mapSubjects.ts` (`PROMOTED_TOPICS`), shown just above Engineering Tools in Git orange-red; display only. Live (`main` = `6b04e20`, owner's OK).
 
+4. **Map as square tiles: built on the work branch, not live** (2026-12-11). The owner picked mockup B (glow tiles, 2 × 7, with an "Everything" 14th tile); tapping a tile opens that subject's own page (`MapScreen.tsx`, `ui/subjectIcons.tsx`). Waiting on the owner's OK to update `main`.
+
 **After that:**
 - Build the **Aptitude and Interview tabs** (APP-DESIGN step 4). Their packs exist but are hidden until then.
 - **Sync on two devices**: the owner signs in from More on each, and confirms progress carries over. Add other invitees in Supabase → Authentication → Users.
