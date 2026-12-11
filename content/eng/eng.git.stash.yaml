@@ -1,0 +1,173 @@
+concept: eng.git.stash
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pro Git, 2nd ed. (Chacon & Straub), §7.3 Stashing and Cleaning"
+  - "git-stash documentation (git-scm.com)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.stash#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Urgent bug, half-done feature
+    body: >
+      You're halfway through a feature, files changed everywhere, when a
+      teammate says production is broken and you need to look at main **right
+      now**. Your work isn't ready to commit, and switching branches with these
+      changes is risky.
+
+
+      **Stash** puts your uncommitted changes on a shelf, gives you a clean
+      working tree, and lets you bring them back later.
+
+  - id: eng.git.stash#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How stash works
+    body: >
+      - `git stash` saves your modified and staged changes and resets the
+        working tree to the last commit.
+
+      - Stashes form a **stack**: `git stash list` shows them, newest first.
+
+      - `git stash pop` re-applies the newest and removes it; `git stash
+        apply` re-applies but keeps it.
+
+      - **Untracked files are not stashed by default**; add `-u` to include
+        them.
+
+  - id: eng.git.stash#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Shelving work for a hotfix
+    intro: >
+      On feature/cart with unfinished changes; main needs a fix.
+    steps:
+      - text: "Run git stash -u with a short message."
+        state: "working tree clean"
+      - text: "Switch to main, create a hotfix branch, fix and push."
+        state: "fix shipped"
+      - text: "Switch back to feature/cart."
+        state: "changes still shelved"
+      - text: "Run git stash pop."
+        state: "work restored ✓"
+    takeaway: >
+      Stash, switch, fix, switch back, pop.
+
+  - id: eng.git.stash#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Stash pitfalls
+    body: >
+      - **Conflicts on pop**: if the branch changed the same lines, you
+        resolve conflicts; the stash stays until you drop it.
+
+      - **Forgotten stashes** pile up: name them with a message and check
+        `git stash list`.
+
+      - **Long-lived stashes** are risky: they're local only and not pushed.
+        For anything longer than a quick switch, a **WIP commit on a branch**
+        is safer.
+
+  - id: eng.git.stash#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Hotfixes and reviews**: quickly checking out another branch to test
+        a teammate's PR.
+
+      - **Pulling with local edits**: stash, pull, pop when Git refuses to
+        pull over your changes.
+
+      - **IDEs**: VS Code and IntelliJ expose stash in their Git panels
+        (IntelliJ also has its own "shelve").
+    tools: [git]
+
+  - id: eng.git.stash#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Stash vs WIP commit
+    columns: [Stash, WIP commit on a branch]
+    rows:
+      - [Pushed to remote, "No", "Yes, if you push"]
+      - [Best for, Minutes-long switches, Hours or days]
+      - [Visible in history, "No", "Yes (squash later)"]
+    takeaway: >
+      Stash for quick switches; commit for anything longer.
+
+  - id: eng.git.stash#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - `git stash` shelves changes; `pop` brings them back.
+
+      - Add **-u** for untracked files.
+
+      - Stashes are **local only**; name them.
+
+      - For longer pauses, use a **WIP commit**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.stash#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between git stash pop and git stash apply?
+    back: >
+      **pop** re-applies the stash and removes it; **apply** re-applies it and
+      **keeps** it in the stash list.
+    deeper: >
+      If pop hits a conflict, the stash is kept so you don't lose it; drop it
+      after resolving.
+    teach: eng.git.stash#02
+
+  - id: eng.git.stash#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why stash before switching branches with uncommitted changes?
+    back: >
+      Git may refuse the switch, or carry your changes onto the other branch;
+      stashing gives a **clean working tree**.
+    deeper: >
+      Uncommitted edits aren't tied to a branch, so they follow you unless you
+      stash or commit them.
+    teach: eng.git.stash#01
+
+  - id: eng.git.stash#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A plain git stash also saves brand-new untracked files.
+    answer: false
+    explain: >
+      Untracked files stay behind unless you use -u (or --include-untracked).
+    teach: eng.git.stash#02
+
+  - id: eng.git.stash#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You'll pause a feature for three days to work on another task. Safest option?
+    options:
+      - "Stash it and hope you remember"
+      - "Commit it as WIP on its branch and push"
+      - "Copy files to the desktop"
+      - "Discard the changes"
+    answer: 1
+    explain: >
+      A pushed WIP commit is backed up and visible; squash it later.
+    teach: eng.git.stash#04

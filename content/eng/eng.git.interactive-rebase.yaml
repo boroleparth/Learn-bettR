@@ -1,0 +1,176 @@
+concept: eng.git.interactive-rebase
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pro Git, 2nd ed. (Chacon & Straub), §7.6 Rewriting History"
+  - "git-rebase documentation (git-scm.com), interactive mode and --autosquash"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.interactive-rebase#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: "fix, fix again, typo, oops"
+    body: >
+      Your branch has eight commits: "add cart", "fix", "fix again", "typo",
+      "oops", "wip". The code is good, but the history tells reviewers nothing.
+
+
+      **Interactive rebase** lets you **rewrite your own branch's history**
+      before others see it: squash fixes into the real commit, reword messages,
+      reorder or drop commits. The result: a few clean commits that tell the
+      story.
+
+  - id: eng.git.interactive-rebase#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The tools
+    body: >
+      - `git commit --amend`: change the **last** commit (message or content).
+
+      - `git rebase -i HEAD~5`: opens a list of the last 5 commits with an
+        action per line:
+
+        - **pick** keep, **reword** edit message, **squash** merge into the
+          previous and combine messages, **fixup** merge and discard the
+          message, **drop** delete, **edit** pause to change it.
+
+      - Reorder by moving lines.
+
+  - id: eng.git.interactive-rebase#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Cleaning up before a PR
+    intro: >
+      Commits: add cart, fix, typo, add checkout, wip.
+    steps:
+      - text: "Run git rebase -i on the last 5 commits."
+        state: "editor opens"
+      - text: "Mark 'fix' and 'typo' as fixup under 'add cart'."
+        state: "merged into add cart"
+      - text: "Mark 'wip' as fixup under 'add checkout'."
+        state: "2 commits left"
+      - text: "Save; push with --force-with-lease to your branch."
+        state: "clean history ✓"
+    takeaway: >
+      Squash noise into meaningful commits before review.
+
+  - id: eng.git.interactive-rebase#04
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The golden rule
+    body: >
+      Rewriting creates **new commits with new hashes**. Anyone who already
+      pulled the old ones now has a diverged history.
+
+
+      - **Only rewrite commits that are yours and unshared**, or on a branch
+        only you use.
+
+      - When you must update a pushed branch you own, use `git push
+        --force-with-lease`, which refuses if someone else pushed meanwhile.
+
+      - Never rewrite **main** or shared branches.
+
+  - id: eng.git.interactive-rebase#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Before opening a PR**: many teams expect tidy commits.
+
+      - **Squash and merge** on GitHub squashes a PR into one commit
+        automatically, a server-side alternative.
+
+      - `git commit --fixup` plus `git rebase -i --autosquash` places fixes
+        under the right commit for you.
+    tools: [git, github]
+
+  - id: eng.git.interactive-rebase#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Squash vs fixup
+    columns: [squash, fixup]
+    rows:
+      - [Merges into previous, "Yes", "Yes"]
+      - [Commit message, Combines both, Keeps only the previous]
+      - [Use for, Meaningful partial work, Typos and small fixes]
+    takeaway: >
+      Fixup silently absorbs small corrections.
+
+  - id: eng.git.interactive-rebase#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - `--amend` fixes the last commit; `rebase -i` edits many.
+
+      - **pick, reword, squash, fixup, drop, edit**.
+
+      - Rewrite **only unshared** history.
+
+      - Update your own pushed branch with **--force-with-lease**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.interactive-rebase#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What can interactive rebase do?
+    back: >
+      Edit a range of commits: **reword, squash, fixup, reorder, drop** or
+      pause to **edit** them.
+    deeper: >
+      Started with git rebase -i and a base such as HEAD~5. Each commit gets
+      new hashes afterwards.
+    teach: eng.git.interactive-rebase#02
+
+  - id: eng.git.interactive-rebase#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why shouldn't you rewrite history that others have pulled?
+    back: >
+      Rewritten commits get **new hashes**, so others' copies diverge and their
+      next pull becomes a mess of duplicates and conflicts.
+    deeper: >
+      Rewrite only your own unshared branch; use --force-with-lease when
+      updating it on the remote.
+    teach: eng.git.interactive-rebase#04
+
+  - id: eng.git.interactive-rebase#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Plain git push --force and --force-with-lease are equally safe.
+    answer: false
+    explain: >
+      --force-with-lease refuses if the remote has commits you haven't seen;
+      plain --force overwrites them.
+    teach: eng.git.interactive-rebase#04
+
+  - id: eng.git.interactive-rebase#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want to fold a 'typo' commit into the commit before it, discarding its message. Which action?
+    options:
+      - "pick"
+      - "reword"
+      - "fixup"
+      - "drop"
+    answer: 2
+    explain: >
+      fixup merges into the previous commit and keeps only that commit's
+      message.
+    teach: eng.git.interactive-rebase#06

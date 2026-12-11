@@ -1,0 +1,172 @@
+concept: eng.git.cherry-pick
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pro Git, 2nd ed. (Chacon & Straub), §5.3 Maintaining a Project (cherry-picking)"
+  - "git-cherry-pick documentation (git-scm.com)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.cherry-pick#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One fix, two branches
+    body: >
+      A security fix lands on main. Customers are on the release-2.3 branch,
+      which is weeks behind main. Merging main would drag in dozens of
+      unfinished features.
+
+
+      **Cherry-pick** copies **just that one commit's changes** onto
+      release-2.3 as a new commit.
+
+  - id: eng.git.cherry-pick#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How it works
+    body: >
+      - `git cherry-pick <hash>` takes the **changes** introduced by that
+        commit and applies them on your current branch.
+
+      - The result is a **new commit** with a **new hash**, even if the
+        content matches.
+
+      - Conflicts are possible, as with a merge.
+
+      - `-x` adds a line noting the original commit, useful for tracking
+        backports.
+
+  - id: eng.git.cherry-pick#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Backporting a fix
+    intro: >
+      Fix commit a1b2c3d is on main; release-2.3 needs it.
+    steps:
+      - text: "Check out release-2.3 and pull."
+        state: "on the release branch"
+      - text: "Run git cherry-pick -x a1b2c3d."
+        state: "new commit created"
+      - text: "Resolve conflicts if any, then run the tests."
+        state: "verified"
+      - text: "Push and tag the patch release."
+        state: "2.3.1 shipped ✓"
+    takeaway: >
+      Copy only what's needed; record where it came from.
+
+  - id: eng.git.cherry-pick#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: When not to cherry-pick
+    body: >
+      - **Moving many commits** between active branches: merge or rebase
+        instead; mass cherry-picks create duplicate commits and confusing
+        history.
+
+      - **Commits that depend on earlier ones**: picking one alone may break
+        the build.
+
+      - **Instead of fixing your branching**: if you cherry-pick constantly,
+        the workflow needs a rethink.
+
+  - id: eng.git.cherry-pick#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Release branches** and **LTS versions**: backporting fixes is the
+        classic use.
+
+      - **Rescuing a commit** made on the wrong branch: pick it onto the right
+        one, then remove it from the wrong one.
+
+      - **GitHub and GitLab** have bots and buttons that open backport PRs via
+        cherry-pick.
+    tools: [git, github]
+
+  - id: eng.git.cherry-pick#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Cherry-pick vs merge
+    columns: [Cherry-pick, Merge]
+    rows:
+      - [Brings over, Chosen commits only, The whole branch]
+      - [Commit identity, New hashes (copies), Original commits]
+      - [Best for, Backports and rescues, Integrating feature work]
+    takeaway: >
+      Cherry-pick is surgical; merge is wholesale.
+
+  - id: eng.git.cherry-pick#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Copies one commit's **changes** as a **new commit**.
+
+      - Classic use: **backporting fixes** to release branches.
+
+      - Use **-x** to record the source.
+
+      - Don't use it to move whole branches.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.cherry-pick#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does git cherry-pick do?
+    back: >
+      Applies the **changes from a specific commit** onto the current branch
+      as a **new commit** with a new hash.
+    deeper: >
+      Typical use is backporting a fix from main to a release branch. Add -x to
+      note the original hash.
+    teach: eng.git.cherry-pick#02
+
+  - id: eng.git.cherry-pick#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why cherry-pick a fix instead of merging main into a release branch?
+    back: >
+      Merging would bring **every** change on main, including unfinished
+      features; cherry-pick brings **only the fix**.
+    deeper: >
+      Release branches should stay stable, receiving only selected fixes.
+    teach: eng.git.cherry-pick#01
+
+  - id: eng.git.cherry-pick#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A cherry-picked commit keeps the same hash as the original.
+    answer: false
+    explain: >
+      It's a new commit with a different parent, so it gets a new hash.
+    teach: eng.git.cherry-pick#02
+
+  - id: eng.git.cherry-pick#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You committed a fix to the wrong branch. What's a clean way to move it?
+    options:
+      - "Delete the repository"
+      - "Cherry-pick it onto the right branch, then remove it from the wrong one"
+      - "Merge both branches"
+      - "Copy the files by hand"
+    answer: 1
+    explain: >
+      Cherry-pick copies the commit; then reset or revert it on the wrong
+      branch.
+    teach: eng.git.cherry-pick#05

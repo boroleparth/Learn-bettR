@@ -1,0 +1,172 @@
+concept: eng.git.bisect
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pro Git, 2nd ed. (Chacon & Straub), §7.10 Debugging with Git (binary search)"
+  - "git-bisect documentation (git-scm.com)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.bisect#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: It worked last month
+    body: >
+      Checkout was fine in last month's release. Now it's broken, and 1,000
+      commits have landed since. Reading them all would take days.
+
+
+      **git bisect** runs a **binary search** through history: test the
+      middle, halve the range, repeat. About **10 tests** find the exact
+      commit that broke it.
+    see: [dsa.searching.binary-search]
+
+  - id: eng.git.bisect#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How bisect works
+    body: >
+      1. `git bisect start`.
+
+      2. Mark a **bad** commit (usually the current one) and a **good** one
+         (the last known working version).
+
+      3. Git checks out a commit halfway between. You test it and mark it good
+         or bad.
+
+      4. Repeat until Git names the **first bad commit**.
+
+      5. `git bisect reset` returns you to where you started.
+
+  - id: eng.git.bisect#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Hunting the broken commit
+    intro: >
+      1,000 commits between the good tag v2.0 and today.
+    steps:
+      - text: "Start, mark HEAD bad and v2.0 good."
+        state: "1,000 candidates"
+      - text: "Test the commit Git checks out; checkout works: mark good."
+        state: "~500 left"
+      - text: "Keep testing and marking."
+        state: "~250, ~125, ..."
+      - text: "After about 10 rounds Git names the commit."
+        state: "culprit found ✓"
+    takeaway: >
+      Each test halves the search; log₂(1,000) ≈ 10.
+
+  - id: eng.git.bisect#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Let a script do it
+    body: >
+      If a test or script can detect the bug, **git bisect run** automates the
+      whole search: it runs the script on each commit, treating exit code 0 as
+      good and most non-zero codes as bad.
+
+
+      Write a small failing test for the bug, then let bisect find the commit
+      while you get coffee. Code **125** tells bisect to skip a commit that
+      can't be tested (for example, one that doesn't build).
+
+  - id: eng.git.bisect#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Regressions**: performance drops or bugs that "suddenly" appeared.
+
+      - **Large projects**: the Linux kernel community uses bisect routinely
+        to pin down regressions.
+
+      - **Prerequisite**: small, buildable commits make bisect far more
+        useful; another reason for good commit hygiene.
+    tools: [git, linux]
+    see: [eng.git.commit-messages]
+
+  - id: eng.git.bisect#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Commits to search vs tests needed
+    columns: [Linear search, Bisect]
+    rows:
+      - [100 commits, Up to 100, About 7]
+      - ["1,000 commits", "Up to 1,000", About 10]
+      - ["10,000 commits", "Up to 10,000", About 14]
+    takeaway: >
+      Binary search scales logarithmically.
+
+  - id: eng.git.bisect#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Bisect is **binary search** over commits.
+
+      - Mark one **bad** and one **good**, then test and mark.
+
+      - **bisect run** automates it with a script.
+
+      - Always finish with **bisect reset**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.bisect#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does git bisect do?
+    back: >
+      **Binary-searches** commit history between a known good and a known bad
+      commit to find the **first bad commit**.
+    deeper: >
+      Each step halves the range, so 1,000 commits need about 10 tests. bisect
+      run automates it with a script.
+    teach: eng.git.bisect#02
+
+  - id: eng.git.bisect#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do small, buildable commits make bisect more useful?
+    back: >
+      Bisect can only point to a commit; if commits are huge or don't build,
+      the answer is **vague or untestable**.
+    deeper: >
+      A small culprit commit shows the cause almost immediately.
+    teach: eng.git.bisect#05
+
+  - id: eng.git.bisect#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Bisect needs you to test every commit between good and bad.
+    answer: false
+    explain: >
+      It tests only about log₂(n) commits, halving the range each time.
+    teach: eng.git.bisect#03
+
+  - id: eng.git.bisect#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Roughly how many tests does bisect need for 500 commits?
+    options:
+      - "About 9"
+      - "About 50"
+      - "About 250"
+      - "500"
+    answer: 0
+    explain: >
+      log₂(500) ≈ 9.
+    teach: eng.git.bisect#06

@@ -1,0 +1,176 @@
+concept: eng.git.hooks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pro Git, 2nd ed. (Chacon & Straub), §8.3 Git Hooks"
+  - "pre-commit framework documentation (pre-commit.com)"
+  - "Husky documentation"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.hooks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Caught before it's committed
+    body: >
+      A PR fails CI ten minutes after you push: a lint error, a forgotten
+      debug print, a badly formatted file. You fix it, push again, wait again.
+
+
+      **Git hooks** are scripts Git runs automatically at certain moments,
+      such as just before a commit. A **pre-commit** hook can run the linter
+      and formatter in seconds and stop the commit if something is wrong.
+
+  - id: eng.git.hooks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How hooks work
+    body: >
+      - Hooks are executable scripts in **.git/hooks**, named after the
+        event.
+
+      - **pre-commit**: runs before a commit is created; non-zero exit stops
+        it.
+
+      - **commit-msg**: checks the message (for example, a required format).
+
+      - **pre-push**: runs before pushing, e.g. quick tests.
+
+      - The **.git** folder isn't committed, so hooks **aren't shared**
+        automatically.
+
+  - id: eng.git.hooks#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Sharing hooks with the team
+    body: >
+      Tools keep hook config **in the repository** and install it for
+      everyone:
+
+
+      - **pre-commit** (Python-based, works for any language): a
+        .pre-commit-config.yaml lists checks like formatters and secret
+        scanners.
+
+      - **Husky** (JavaScript projects): hooks configured alongside
+        package.json, often with lint-staged to check only changed files.
+
+  - id: eng.git.hooks#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A commit with a pre-commit hook
+    intro: >
+      Hooks run a formatter, a linter and a secret scanner.
+    steps:
+      - text: "You run git commit."
+        state: "hook starts"
+      - text: "Formatter fixes spacing in two files."
+        state: "files changed, commit stops"
+      - text: "You stage the fixes and commit again."
+        state: "hooks re-run"
+      - text: "Linter and secret scan pass."
+        state: "commit created ✓"
+    takeaway: >
+      Problems are caught in seconds, on your machine.
+
+  - id: eng.git.hooks#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Formatting**: Prettier, Black or gofmt on every commit.
+
+      - **Secret scanning**: blocking API keys before they reach GitHub.
+
+      - **Commit message rules**: Conventional Commits checks via commit-msg.
+
+      - **Not a replacement for CI**: anyone can skip hooks with --no-verify,
+        so CI must run the same checks.
+    tools: [git, npm, github-actions]
+
+  - id: eng.git.hooks#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Hooks vs CI
+    columns: [Git hooks, CI]
+    rows:
+      - [Runs, On your machine, On a shared server]
+      - [Speed of feedback, Seconds, Minutes]
+      - [Can be skipped, "Yes (--no-verify)", "No (if required)"]
+    takeaway: >
+      Hooks give fast feedback; CI is the real gate.
+
+  - id: eng.git.hooks#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Hooks are scripts Git runs at **events**.
+
+      - **pre-commit**, **commit-msg**, **pre-push** are common.
+
+      - Share them with **pre-commit** or **Husky**.
+
+      - Hooks can be skipped; **CI must still check**.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.hooks#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a pre-commit hook?
+    back: >
+      A script Git runs **before creating a commit**; if it exits non-zero,
+      the commit is **blocked**.
+    deeper: >
+      Typical checks: formatter, linter, secret scanner. Tools like pre-commit
+      and Husky share them across a team.
+    teach: eng.git.hooks#02
+
+  - id: eng.git.hooks#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a tool like pre-commit or Husky instead of plain .git/hooks?
+    back: >
+      Files in .git/hooks **aren't committed**, so teammates don't get them;
+      the tools keep hook config **in the repo**.
+    deeper: >
+      Everyone then runs the same checks after a one-time install.
+    teach: eng.git.hooks#03
+
+  - id: eng.git.hooks#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With pre-commit hooks in place, CI no longer needs to run linting.
+    answer: false
+    explain: >
+      Hooks can be bypassed with --no-verify or never installed. CI is the
+      enforced check.
+    teach: eng.git.hooks#05
+
+  - id: eng.git.hooks#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which hook should block commits whose message doesn't follow the team format?
+    options:
+      - "pre-push"
+      - "commit-msg"
+      - "post-merge"
+      - "pre-rebase"
+    answer: 1
+    explain: >
+      commit-msg receives the message and can reject it.
+    teach: eng.git.hooks#02

@@ -1,0 +1,171 @@
+concept: eng.git.reflog-recovery
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Pro Git, 2nd ed. (Chacon & Straub), §7.1 Revision Selection (RefLog) and §10.7 Maintenance and Data Recovery"
+  - "git-reflog and git-gc documentation (git-scm.com)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: eng.git.reflog-recovery#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: I ran reset --hard
+    body: >
+      You meant to undo one commit, ran a hard reset to the wrong place, and
+      three commits of work vanished from git log. Panic.
+
+
+      They're almost certainly **still there**. Git keeps a **reflog**, a
+      private diary of everywhere HEAD and your branches have pointed. Find the
+      entry from before the mistake and jump back.
+
+  - id: eng.git.reflog-recovery#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What the reflog is
+    body: >
+      - Every time HEAD moves (commit, checkout, reset, rebase, merge), Git
+        writes a line to the reflog.
+
+      - `git reflog` lists them, newest first, each with a hash.
+
+      - Commits no branch points to aren't deleted immediately; they stay until
+        garbage collection, by default for **weeks** (30 days for unreachable
+        reflog entries).
+
+      - The reflog is **local only**: it isn't pushed or cloned.
+
+  - id: eng.git.reflog-recovery#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Undoing a bad reset
+    intro: >
+      A hard reset jumped back 3 commits by mistake.
+    steps:
+      - text: "Run git reflog."
+        state: "see the history of HEAD"
+      - text: "Find the line before 'reset: moving to ...'."
+        state: "hash 9f8e7d6"
+      - text: "Create a safety branch there: git branch rescue 9f8e7d6."
+        state: "work is safe"
+      - text: "Reset your branch to it, or merge rescue."
+        state: "commits back ✓"
+    takeaway: >
+      Find the old position in the reflog, then point a branch at it.
+
+  - id: eng.git.reflog-recovery#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Detached HEAD
+    body: >
+      Checking out a commit hash directly puts you in **detached HEAD**: no
+      branch is following your new commits. Switch away and those commits look
+      lost.
+
+
+      Fix: before leaving, run `git switch -c new-branch`. If you already left,
+      find the commit in the reflog and create a branch at it.
+
+  - id: eng.git.reflog-recovery#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Botched rebases**: the reflog shows where the branch was before the
+        rebase started.
+
+      - **Deleted branches**: their last commit is still in the reflog for a
+        while.
+
+      - **Limits**: changes that were **never committed** (or stashed) are not
+        in the reflog; commit often.
+    tools: [git]
+
+  - id: eng.git.reflog-recovery#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Recoverable with reflog?
+    columns: [Recoverable, Why]
+    rows:
+      - [Commits lost by reset or rebase, "Yes", Still in the object store]
+      - [Deleted local branch, "Yes", Its tip is logged]
+      - [Uncommitted edits discarded, "No", Never saved as a commit]
+    takeaway: >
+      Committed work is hard to lose; uncommitted work isn't.
+
+  - id: eng.git.reflog-recovery#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Reflog logs every **HEAD move**, locally.
+
+      - Lost commits survive for **weeks** before cleanup.
+
+      - Recover: **reflog → find hash → branch or reset**.
+
+      - Uncommitted changes **can't** be recovered this way.
+
+  # ───────────── RECALL ─────────────
+  - id: eng.git.reflog-recovery#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does git reflog show?
+    back: >
+      A **local history of where HEAD and branches pointed**: every commit,
+      checkout, reset, merge and rebase, with hashes.
+    deeper: >
+      It isn't pushed or cloned. Use it to find commits that no branch points
+      to any more.
+    teach: eng.git.reflog-recovery#02
+
+  - id: eng.git.reflog-recovery#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can commits "lost" by a hard reset usually be recovered?
+    back: >
+      Git doesn't delete them at once; they stay in the object store until
+      **garbage collection**, and the reflog still lists their hashes.
+    deeper: >
+      Create a branch at the hash from the reflog to make them reachable again.
+    teach: eng.git.reflog-recovery#02
+
+  - id: eng.git.reflog-recovery#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The reflog can restore edits you never committed or stashed.
+    answer: false
+    explain: >
+      The reflog tracks commits. Discarded uncommitted changes were never
+      saved, so Git can't bring them back.
+    teach: eng.git.reflog-recovery#05
+
+  - id: eng.git.reflog-recovery#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You deleted a local branch by mistake an hour ago. Best first step?
+    options:
+      - "Re-clone the repository"
+      - "Look up its last commit in git reflog and create a branch there"
+      - "Ask GitHub support"
+      - "Accept the loss"
+    answer: 1
+    explain: >
+      The branch's last commit is still in the reflog; point a new branch at
+      it.
+    teach: eng.git.reflog-recovery#03
