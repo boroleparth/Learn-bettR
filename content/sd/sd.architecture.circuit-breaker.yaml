@@ -1,0 +1,189 @@
+concept: sd.architecture.circuit-breaker
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Nygard — Release It!, 2nd ed., ch. 5 (Stability patterns)"
+  - "Martin Fowler — CircuitBreaker (2014)"
+  - "AWS Builders' Library — Timeouts, retries, and backoff with jitter"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.architecture.circuit-breaker#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One slow service takes down five
+    body: >
+      The recommendations service gets slow: 30 seconds per call. The product
+      page calls it with no timeout. Threads pile up waiting, the product
+      service runs out of threads, then the checkout page that calls
+      products freezes too. A non-essential feature has taken down the shop.
+
+
+      This is a **cascading failure**. Three simple tools stop it:
+      **timeouts**, **retries with backoff**, and **circuit breakers**.
+    tools: [java, spring]
+    see: [sd.architecture.monolith-vs-microservices]
+
+  - id: sd.architecture.circuit-breaker#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Timeouts and retries
+    body: >
+      - **Timeouts**: never wait forever. Set a deadline based on the
+        dependency's normal latency (such as p99 plus margin).
+
+      - **Retries**: retry only **transient** failures, a limited number of
+        times, with **exponential backoff and jitter**.
+
+      - **Retry budget**: cap retries as a share of traffic so retries don't
+        multiply load during an outage.
+
+
+      Retries need **idempotent** operations, or they can double effects.
+    tools: [aws]
+    see: [sd.async.idempotent-consumers]
+
+  - id: sd.architecture.circuit-breaker#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Circuit breakers
+    body: >
+      A **circuit breaker** wraps calls to a dependency and tracks failures:
+
+
+      - **Closed**: calls pass through normally.
+
+      - **Open**: after too many failures, calls **fail immediately** (or use
+        a fallback) without touching the dependency.
+
+      - **Half-open**: after a cool-down, a few trial calls go through; success
+        closes the breaker, failure reopens it.
+
+
+      It **fails fast**, frees resources and gives the sick service room to
+      recover.
+    tools: [java, spring]
+
+  - id: sd.architecture.circuit-breaker#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The breaker saves the product page
+    intro: >
+      Product page calls recommendations with a 300 ms timeout and a circuit breaker.
+    steps:
+      - text: "Recommendations slows; calls start timing out."
+        state: "breaker closed, failures rising"
+      - text: "Failure rate passes 50%; the breaker opens."
+        state: "calls fail instantly"
+      - text: "Product page shows 'Popular items' as a fallback."
+        state: "page fast, degraded ✓"
+      - text: "After 30 s, a trial call succeeds; the breaker closes."
+        state: "recovered"
+    takeaway: >
+      Fail fast and degrade gracefully instead of waiting and collapsing.
+    tools: [spring]
+
+  - id: sd.architecture.circuit-breaker#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Resilience4j** (Java) and **Polly** (.NET) provide breakers, retries
+        and bulkheads.
+
+      - **Netflix Hystrix** popularised the pattern.
+
+      - **Service meshes** (Istio, Envoy) add timeouts, retries and outlier
+        detection without code changes.
+
+      - **Bulkheads** isolate thread pools per dependency so one can't starve
+        the rest.
+    tools: [java, spring, kubernetes]
+
+  - id: sd.architecture.circuit-breaker#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Circuit breaker states
+    columns: [Calls to dependency, Moves on when]
+    rows:
+      - [Closed, All pass through, Failures pass threshold]
+      - [Open, None; fail fast, Cool-down ends]
+      - [Half-open, A few trial calls, Trials succeed or fail]
+    takeaway: >
+      The breaker probes recovery carefully instead of flooding the service.
+
+  - id: sd.architecture.circuit-breaker#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Always set **timeouts**.
+
+      - **Retry** transient errors with backoff, jitter and a cap.
+
+      - **Circuit breaker**: closed → open → half-open.
+
+      - Provide **fallbacks**; prevent cascading failures.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.architecture.circuit-breaker#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does a circuit breaker do?
+    back: >
+      It stops calling a **failing dependency** for a while, **failing fast**
+      or using a fallback, then tests recovery with a few trial calls.
+    deeper: >
+      States: closed (normal), open (blocking calls), half-open (testing).
+      It prevents threads piling up and gives the dependency time to recover.
+    teach: sd.architecture.circuit-breaker#03
+
+  - id: sd.architecture.circuit-breaker#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can aggressive retries make an outage worse?
+    back: >
+      Every failing call is **repeated**, multiplying load on a service
+      that's already struggling: a **retry storm**.
+    deeper: >
+      Use capped retries with exponential backoff and jitter, retry budgets,
+      and circuit breakers to stop retrying when a service is clearly down.
+    teach: sd.architecture.circuit-breaker#02
+
+  - id: sd.architecture.circuit-breaker#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Calls without timeouts are safe as long as the dependency usually responds quickly.
+    answer: false
+    explain: >
+      When it hangs, callers wait forever and exhaust threads, spreading the
+      failure.
+    teach: sd.architecture.circuit-breaker#01
+
+  - id: sd.architecture.circuit-breaker#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In the half-open state, what does a circuit breaker do?
+    options:
+      - "Blocks all calls"
+      - "Allows a few trial calls to test recovery"
+      - "Retries every call 10 times"
+      - "Restarts the dependency"
+    answer: 1
+    explain: >
+      Successful trials close the breaker; failures reopen it.
+    teach: sd.architecture.circuit-breaker#06

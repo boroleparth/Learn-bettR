@@ -1,0 +1,187 @@
+concept: sd.architecture.rate-limiting
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Stripe Engineering — Scaling your API with rate limiters (2017)"
+  - "Cloudflare Blog — How we built rate limiting capable of scaling to millions of domains"
+  - "NGINX Docs — Limiting access to proxied HTTP resources"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.architecture.rate-limiting#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One script, one outage
+    body: >
+      A customer writes a buggy script that calls your API in a tight loop:
+      5,000 requests a second. Your servers slow down for **every** customer.
+      Elsewhere, a bot is trying thousands of passwords against the login
+      endpoint.
+
+
+      **Rate limiting** caps how many requests a client can make in a time
+      window. Excess requests get **HTTP 429 Too Many Requests**, and the
+      system stays healthy for everyone else.
+    tools: [nginx, redis]
+    see: [sd.architecture.api-gateway]
+
+  - id: sd.architecture.rate-limiting#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Token bucket and leaky bucket
+    body: >
+      - **Token bucket**: a bucket holds up to N tokens, refilled at a steady
+        rate. Each request spends one; no token, request rejected. Allows
+        **short bursts** up to N while capping the average. Most common.
+
+      - **Leaky bucket**: requests enter a queue that drains at a **fixed
+        rate**; overflow is dropped. Produces a perfectly **smooth** output
+        rate, but bursts wait or drop.
+    tools: [nginx]
+
+  - id: sd.architecture.rate-limiting#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Window-based counters
+    body: >
+      - **Fixed window**: count requests per calendar minute. Simple, but a
+        client can send 2× the limit across a window boundary (end of one
+        minute plus start of the next).
+
+      - **Sliding window log**: store timestamps of recent requests; exact but
+        memory-heavy.
+
+      - **Sliding window counter**: blend the current and previous window's
+        counts by overlap. Accurate enough and cheap.
+
+
+      In a distributed system, counters live in a **shared store** like Redis
+      so all servers agree.
+    tools: [redis]
+
+  - id: sd.architecture.rate-limiting#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A token bucket in action
+    intro: >
+      Bucket size 10, refill 1 token per second. A client is idle, then bursts.
+    steps:
+      - text: "After a quiet period the bucket is full."
+        state: "10 tokens"
+      - text: "The client sends 10 requests at once; all pass."
+        state: "0 tokens"
+      - text: "An 11th request arrives immediately; it gets 429."
+        state: "rejected"
+      - text: "Three seconds later, 3 tokens have refilled; 3 more requests pass."
+        state: "steady 1/s ✓"
+    takeaway: >
+      Bursts are allowed up to the bucket size; the long-run rate is the
+      refill rate.
+    tools: [redis]
+
+  - id: sd.architecture.rate-limiting#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **GitHub's API** allows 5,000 requests per hour per token and returns
+        remaining-quota headers.
+
+      - **Stripe** layers several limiters, including per-user and
+        load-shedding.
+
+      - **nginx limit_req** implements a leaky bucket.
+
+      - **Clients** should back off on 429 and respect the Retry-After header.
+    tools: [github, nginx, redis, cloudflare]
+
+  - id: sd.architecture.rate-limiting#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Rate-limiting algorithms
+    columns: [Bursts, Accuracy]
+    rows:
+      - [Token bucket, Allowed up to size, Good]
+      - [Leaky bucket, Smoothed out, Good]
+      - [Fixed window, 2× at boundaries, Rough]
+      - [Sliding window, Controlled, High]
+    takeaway: >
+      Token bucket is the usual default; sliding windows fix boundary spikes.
+
+  - id: sd.architecture.rate-limiting#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Rate limits protect **fairness and stability**; reply **429**.
+
+      - **Token bucket**: bursts OK, average capped.
+
+      - **Leaky bucket**: smooth fixed output.
+
+      - Windows: fixed (boundary spikes) vs **sliding**.
+
+      - Share counters via **Redis**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.architecture.rate-limiting#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does the token bucket algorithm work?
+    back: >
+      Tokens refill at a **steady rate** up to a maximum; each request
+      **spends a token**, and requests with no token available are rejected.
+    deeper: >
+      Bucket size sets the allowed burst; refill rate sets the long-term
+      average. It's used by AWS, Stripe and many gateways.
+    teach: sd.architecture.rate-limiting#02
+
+  - id: sd.architecture.rate-limiting#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can a fixed-window limiter let through twice the limit?
+    back: >
+      A client can send the full limit at the **end of one window** and again
+      at the **start of the next**, a double burst within seconds.
+    deeper: >
+      Sliding window algorithms weigh recent windows to smooth this boundary
+      effect.
+    teach: sd.architecture.rate-limiting#03
+
+  - id: sd.architecture.rate-limiting#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Each API server can keep its own local counter and still enforce a global per-user limit.
+    answer: false
+    explain: >
+      Requests spread across servers, so counts must be shared, for example
+      in Redis.
+    teach: sd.architecture.rate-limiting#03
+
+  - id: sd.architecture.rate-limiting#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which HTTP status code signals that a client hit a rate limit?
+    options:
+      - "403"
+      - "404"
+      - "429"
+      - "503"
+    answer: 2
+    explain: >
+      429 Too Many Requests, often with a Retry-After header.
+    teach: sd.architecture.rate-limiting#01

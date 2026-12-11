@@ -1,0 +1,189 @@
+concept: sd.architecture.monolith-vs-microservices
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Newman — Building Microservices, 2nd ed., ch. 1"
+  - "Martin Fowler — MonolithFirst (2015) and Microservices (2014)"
+  - "Amazon Prime Video Tech Blog — Scaling up the Prime Video audio/video monitoring service (2023)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.architecture.monolith-vs-microservices#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Netflix did it, so should we?
+    body: >
+      A five-person startup splits its app into twelve microservices because
+      "that's how Netflix scales". Six months later, a simple feature touches
+      four services, local setup needs fifteen containers, and bugs hide in
+      network calls.
+
+
+      Meanwhile, in 2023 an Amazon Prime Video team published how moving one
+      service **back** to a monolith cut its costs by 90%. Architecture
+      should fit the team and the problem, not the trend.
+    tools: [docker, kubernetes]
+    see: [sd.scaling.stateless-services]
+
+  - id: sd.architecture.monolith-vs-microservices#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The monolith
+    body: >
+      A **monolith** is one deployable application containing all features,
+      usually with one database.
+
+
+      - **Pros**: simple to build, test, debug and deploy; function calls
+        instead of network calls; easy transactions.
+
+      - **Cons**: as it grows, teams step on each other; one bug can take
+        everything down; you scale the whole thing even if one part is hot;
+        long builds.
+
+
+      A **modular monolith** with clear internal boundaries gets many
+      benefits without distribution.
+    tools: [spring, django]
+
+  - id: sd.architecture.monolith-vs-microservices#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Microservices
+    body: >
+      **Microservices** split the system into small services, each owning one
+      business capability and **its own data**, talking over the network.
+
+
+      - **Pros**: teams deploy **independently**; scale hot parts alone;
+        failures are more contained; pick tech per service.
+
+      - **Cons**: network latency and failures, **distributed data**
+        (no easy joins or transactions), harder testing and debugging, heavy
+        ops needs (CI/CD, observability, service discovery).
+    tools: [kubernetes, docker, grpc]
+
+  - id: sd.architecture.monolith-vs-microservices#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: When to split a service out
+    intro: >
+      A growing e-commerce monolith has 60 engineers working in one codebase.
+    steps:
+      - text: "Deploys queue up; teams block each other on releases."
+        state: "team friction"
+      - text: "Search traffic is 10× everything else and needs its own scaling."
+        state: "uneven load"
+      - text: "Extract Search as a service with its own index and API."
+        state: "first service"
+      - text: "Keep the rest modular until another clear reason appears."
+        state: "split by need ✓"
+    takeaway: >
+      Split when team size or uneven scaling demands it, one seam at a time.
+    tools: [elasticsearch]
+
+  - id: sd.architecture.monolith-vs-microservices#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Shopify** and **Basecamp** run large, successful modular monoliths.
+
+      - **Netflix, Uber and Amazon** run thousands of microservices, with
+        huge platform teams to support them.
+
+      - **Conway's law**: system structure mirrors team structure.
+
+      - **"Distributed monolith"**: services that must deploy together, the
+        worst of both worlds.
+    tools: [kubernetes, opentelemetry]
+
+  - id: sd.architecture.monolith-vs-microservices#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Monolith vs microservices
+    columns: [Monolith, Microservices]
+    rows:
+      - [Deployment, One unit, Many independent units]
+      - [Data, Shared database, Database per service]
+      - [Calls between parts, In-process, Over the network]
+      - [Fits, Small to mid teams, Many teams at scale]
+    takeaway: >
+      Start monolith; extract services when the pain is real.
+
+  - id: sd.architecture.monolith-vs-microservices#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Monolith**: simple, one deploy; can become a bottleneck for teams.
+
+      - **Microservices**: independent deploys and scaling; network and data
+        complexity.
+
+      - Each service **owns its data**.
+
+      - Start with a **modular monolith**; split by need.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.architecture.monolith-vs-microservices#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are microservices?
+    back: >
+      An architecture of **small, independently deployable services**, each
+      owning one capability and **its own data**, communicating over the
+      network.
+    deeper: >
+      They let many teams work and scale independently, at the cost of
+      network failures, distributed data and operational overhead.
+    teach: sd.architecture.monolith-vs-microservices#03
+
+  - id: sd.architecture.monolith-vs-microservices#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do experts often recommend starting with a monolith?
+    back: >
+      It's **simpler and faster** to build early on, and service boundaries
+      are easier to draw **once the domain is understood**.
+    deeper: >
+      Splitting too early often creates a distributed monolith. A modular
+      monolith keeps the option to extract services later.
+    teach: sd.architecture.monolith-vs-microservices#02
+
+  - id: sd.architecture.monolith-vs-microservices#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Microservices should share one database to keep data consistent.
+    answer: false
+    explain: >
+      Sharing a database couples services tightly; each should own its data.
+    teach: sd.architecture.monolith-vs-microservices#03
+
+  - id: sd.architecture.monolith-vs-microservices#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is a strong reason to extract a microservice?
+    options:
+      - "It's fashionable"
+      - "One component needs very different scaling and its own team"
+      - "The code has a few long files"
+      - "To use more containers"
+    answer: 1
+    explain: >
+      Independent scaling and ownership are the main benefits.
+    teach: sd.architecture.monolith-vs-microservices#04

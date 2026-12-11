@@ -1,0 +1,183 @@
+concept: sd.architecture.service-discovery
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kubernetes Docs — Service and DNS for Services and Pods"
+  - "Microservices.io — Service registry; client-side and server-side discovery"
+  - "HashiCorp Consul Docs — Service discovery"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.architecture.service-discovery#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The address that keeps changing
+    body: >
+      The orders service needs to call payments. Yesterday payments ran on
+      three machines with fixed IPs. Today it runs as eight containers that
+      autoscale, restart and move between hosts every few minutes, each time
+      with a new IP.
+
+
+      Hard-coding addresses no longer works. **Service discovery** lets a
+      service find healthy instances of another **by name**, at runtime.
+    tools: [kubernetes, docker]
+    see: [sd.architecture.monolith-vs-microservices]
+
+  - id: sd.architecture.service-discovery#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The service registry
+    body: >
+      At the core is a **service registry**: a live list of instances and
+      their addresses for each service name.
+
+
+      - Instances **register** on startup (or the platform registers them).
+
+      - **Health checks** remove dead instances.
+
+      - Callers **look up** the name to get current addresses.
+
+
+      The registry must itself be highly available, often backed by
+      consistent stores like etcd or Consul.
+    tools: [kubernetes]
+
+  - id: sd.architecture.service-discovery#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Client-side vs server-side discovery
+    body: >
+      - **Client-side**: the caller queries the registry and picks an
+        instance itself (its own load balancing). Fewer hops, but every
+        client needs the logic.
+
+      - **Server-side**: the caller sends to a stable address (a load
+        balancer or virtual IP), which looks up and forwards. Simple clients,
+        one extra hop.
+
+
+      **DNS** is the simplest discovery: a name resolves to current IPs.
+      **Service meshes** (Istio, Linkerd) move discovery into sidecar proxies.
+    tools: [kubernetes, nginx]
+
+  - id: sd.architecture.service-discovery#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Discovery in Kubernetes
+    intro: >
+      The orders pod calls the payments Service by name.
+    steps:
+      - text: "Orders sends an HTTP request to the name 'payments'."
+        state: "DNS lookup"
+      - text: "Cluster DNS resolves it to the Service's stable virtual IP."
+        state: "virtual IP"
+      - text: "The node's networking forwards to one ready payments pod."
+        state: "pod chosen"
+      - text: "A pod fails its readiness check and is removed from the endpoints."
+        state: "traffic avoids it ✓"
+    takeaway: >
+      Kubernetes Services give stable names over constantly changing pods.
+    tools: [kubernetes]
+
+  - id: sd.architecture.service-discovery#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Kubernetes Services + CoreDNS** handle discovery inside clusters.
+
+      - **Consul** and **etcd** act as registries outside Kubernetes.
+
+      - **Netflix Eureka** was an early client-side registry.
+
+      - **AWS Cloud Map** and load balancer target groups do it on AWS.
+    tools: [kubernetes, aws]
+
+  - id: sd.architecture.service-discovery#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Client-side vs server-side discovery
+    columns: [Client-side, Server-side]
+    rows:
+      - [Who picks the instance, The caller, A load balancer or proxy]
+      - [Extra network hop, "No", "Yes"]
+      - [Client complexity, Higher, Lower]
+    takeaway: >
+      Platforms like Kubernetes default to server-side for simplicity.
+
+  - id: sd.architecture.service-discovery#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Discovery = find instances **by name** at runtime.
+
+      - **Registry** + **health checks** keep the list current.
+
+      - Client-side vs server-side lookup.
+
+      - Kubernetes: **Services + DNS**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.architecture.service-discovery#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is service discovery?
+    back: >
+      A mechanism that lets services **find the current network addresses**
+      of other services' healthy instances **by name**.
+    deeper: >
+      It relies on a registry updated as instances start, stop and fail health
+      checks. DNS, Kubernetes Services, Consul and Eureka are examples.
+    teach: sd.architecture.service-discovery#02
+
+  - id: sd.architecture.service-discovery#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can't microservices just use hard-coded IP addresses?
+    back: >
+      Instances **autoscale, restart and move**, so their IPs change
+      constantly; fixed addresses would quickly point at nothing.
+    deeper: >
+      Discovery decouples callers from where instances run, and health
+      checks route around failures.
+    teach: sd.architecture.service-discovery#01
+
+  - id: sd.architecture.service-discovery#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A Kubernetes Service's IP changes every time a pod restarts.
+    answer: false
+    explain: >
+      The Service keeps a stable virtual IP; pod IPs change behind it.
+    teach: sd.architecture.service-discovery#04
+
+  - id: sd.architecture.service-discovery#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In client-side discovery, who chooses which instance to call?
+    options:
+      - "The registry"
+      - "The calling service"
+      - "The DNS provider"
+      - "The database"
+    answer: 1
+    explain: >
+      The caller looks up instances and load-balances itself.
+    teach: sd.architecture.service-discovery#03

@@ -1,0 +1,188 @@
+concept: sd.architecture.api-gateway
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Microservices.io — API Gateway / Backends for Frontends pattern"
+  - "AWS Docs — What is Amazon API Gateway?"
+  - "Kong Docs — Gateway overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.architecture.api-gateway#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Twenty services, one front door
+    body: >
+      A mobile app needs data from users, orders, products and reviews
+      services. Should the app call each one directly, knowing every
+      address, handling auth with each, making four round trips on a slow
+      phone network?
+
+
+      An **API gateway** gives clients **one entry point**. It routes requests
+      to the right services and handles shared concerns like auth and rate
+      limits in one place.
+    tools: [aws, nginx]
+    see: [sd.architecture.monolith-vs-microservices, net.infra.proxy-vs-reverse-proxy]
+
+  - id: sd.architecture.api-gateway#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a gateway does
+    body: >
+      An **API gateway** is a reverse proxy specialised for APIs:
+
+
+      - **Routing**: path or host to service.
+
+      - **Authentication**: verify tokens once, pass identity on.
+
+      - **Rate limiting** and quotas per client.
+
+      - **TLS termination**, logging, metrics, CORS.
+
+      - **Aggregation**: combine several service calls into one response.
+
+      - **Protocol translation**: REST outside, gRPC inside.
+    tools: [aws, nginx, grpc]
+
+  - id: sd.architecture.api-gateway#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Risks and variants
+    body: >
+      - **Single point of failure**: run it redundantly behind a load
+        balancer.
+
+      - **Bottleneck and extra hop**: keep it fast and thin.
+
+      - **Business logic creep**: gateways should route and protect, not hold
+        domain rules.
+
+
+      **Backends for Frontends (BFF)**: a separate gateway per client type
+      (web, mobile) shaped for that client's needs. **GraphQL** gateways let
+      clients ask for exactly the fields they need.
+    tools: [graphql, nginx]
+
+  - id: sd.architecture.api-gateway#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A mobile home screen request
+    intro: >
+      The app requests its home screen in one call to the gateway.
+    steps:
+      - text: "The gateway terminates TLS and validates the JWT."
+        state: "user 42 authenticated"
+      - text: "It checks the client's rate limit."
+        state: "allowed"
+      - text: "It calls profile, orders and recommendations services in parallel."
+        state: "3 internal calls"
+      - text: "It merges the results into one response for the phone."
+        state: "1 round trip for the app ✓"
+    takeaway: >
+      The gateway turns many internal calls into one external one.
+    tools: [aws, grpc]
+
+  - id: sd.architecture.api-gateway#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS API Gateway**, **Kong**, **Apigee** and **Envoy** are common
+        gateways.
+
+      - **Kubernetes Ingress** and Gateway API route external traffic into
+        clusters.
+
+      - **Netflix** pioneered the BFF style with device-specific gateways.
+
+      - **Apollo Federation** stitches GraphQL services behind one gateway.
+    tools: [aws, kubernetes, graphql, nginx]
+
+  - id: sd.architecture.api-gateway#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: API gateway vs load balancer
+    columns: [API gateway, Load balancer]
+    rows:
+      - [Main job, Route and protect APIs, Spread traffic over instances]
+      - [Understands, "Paths, auth, quotas", Connections and health]
+      - [Typical layer, Edge of the system, In front of each service]
+    takeaway: >
+      Gateways decide where and whether; load balancers decide which instance.
+
+  - id: sd.architecture.api-gateway#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Gateway = **single entry point** for clients.
+
+      - Routing, **auth, rate limits**, TLS, aggregation.
+
+      - Keep it **thin** and redundant.
+
+      - **BFF**: one gateway per client type.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.architecture.api-gateway#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does an API gateway do?
+    back: >
+      It's the **single entry point** for clients, routing requests to
+      backend services and handling **auth, rate limiting, TLS** and logging.
+    deeper: >
+      It can also aggregate several service calls into one response and
+      translate protocols. Examples: AWS API Gateway, Kong, Envoy.
+    teach: sd.architecture.api-gateway#02
+
+  - id: sd.architecture.api-gateway#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why handle authentication at the gateway?
+    back: >
+      Tokens are verified **once, consistently**, instead of every service
+      reimplementing it; services receive a trusted identity.
+    deeper: >
+      Services may still check permissions for their own resources. Internal
+      traffic should also be protected, such as with mTLS.
+    teach: sd.architecture.api-gateway#02
+
+  - id: sd.architecture.api-gateway#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Business rules like discount calculation belong in the API gateway.
+    answer: false
+    explain: >
+      Gateways should stay thin; domain logic belongs in services.
+    teach: sd.architecture.api-gateway#03
+
+  - id: sd.architecture.api-gateway#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Web and mobile clients need differently shaped data. Which pattern helps?
+    options:
+      - "One shared database"
+      - "Backends for Frontends"
+      - "Sticky sessions"
+      - "Round robin"
+    answer: 1
+    explain: >
+      A BFF per client type tailors responses to that client.
+    teach: sd.architecture.api-gateway#03
