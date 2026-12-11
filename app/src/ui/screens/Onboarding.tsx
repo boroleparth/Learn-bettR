@@ -43,7 +43,7 @@ export function Onboarding() {
       {step === 0 && (
         <div className="onb">
           <div className="onb-spines" aria-hidden>
-            {["#5eb0ff", "#ffb547", "#ff7aa8", "#8f86ff", "#9bd35a"].map((c) => (
+            {["#0a84ff", "#ff9f0a", "#ff375f", "#5e5ce6", "#30d158"].map((c) => (
               <span key={c} style={{ background: c }} />
             ))}
           </div>

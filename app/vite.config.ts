@@ -21,8 +21,8 @@ export default defineConfig({
         orientation: "portrait",
         start_url: base,
         scope: base,
-        background_color: "#0b0b0f",
-        theme_color: "#0b0b0f",
+        background_color: "#000000",
+        theme_color: "#000000",
         icons: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
@@ -30,7 +30,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,svg,json,woff2}"],
+        globPatterns: ["**/*.{js,css,html,png,svg,json}"],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: "index.html",
       },
