@@ -1,0 +1,199 @@
+concept: apti.quant.ages-progressions
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 8 and 9 (Problems on Ages; Progressions)"
+  - "NCERT Mathematics, Class 10, ch. 5 (Arithmetic Progressions); Class 11, ch. 9 (Sequences and Series)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.ages-progressions#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The gap never changes
+    body: >
+      A father is three times his son's age. In 15 years he'll be twice the
+      son's age. How old are they?
+
+
+      The key fact: everyone ages at the same rate, so the **difference in ages
+      stays fixed** while the **ratio changes**. One unknown and one equation
+      give son 15, father 45. Progressions are the same kind of steady
+      pattern, written as a formula.
+
+  - id: apti.quant.ages-progressions#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Age problems
+    body: >
+      - Let the **present** age be x; "n years ago" is x − n and "after n
+        years" is x + n for **everyone**.
+
+      - The **difference** between two people's ages never changes.
+
+      - Turn each sentence into one equation; two people usually need just
+        one variable.
+
+  - id: apti.quant.ages-progressions#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: AP and GP
+    body: >
+      - **Arithmetic progression** (add d each time): nth term = a + (n − 1)d;
+        sum = n ÷ 2 × (first + last).
+
+      - **Geometric progression** (multiply by r): nth term = a × rⁿ⁻¹; sum =
+        a(rⁿ − 1) ÷ (r − 1).
+
+      - Infinite GP with |r| < 1: sum = **a ÷ (1 − r)**.
+
+      - 1 + 2 + ... + n = **n(n + 1) ÷ 2**; 1 to 100 adds to 5,050.
+
+  - id: apti.quant.ages-progressions#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Father and son
+    intro: >
+      Father is 3× son's age now; in 15 years he'll be 2×.
+    steps:
+      - text: "Son = S, father = 3S."
+        state: "one variable"
+      - text: "In 15 years: 3S + 15 = 2(S + 15)."
+        state: "3S + 15 = 2S + 30"
+      - text: "Solve for S."
+        state: "S = 15, father 45"
+      - text: "Check: in 15 years, 60 and 30."
+        state: "2× ✓"
+    takeaway: >
+      Add the same years to both people, then solve one equation.
+
+  - id: apti.quant.ages-progressions#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Summing an AP fast
+    body: >
+      Sum of 3, 7, 11, ... for 20 terms?
+
+
+      a = 3, d = 4. Last term = 3 + 19 × 4 = 79. Sum = 20 ÷ 2 × (3 + 79) =
+      10 × 82 = **820**.
+
+
+      Pairing first and last (Gauss's trick) is why the formula works: every
+      pair has the same sum.
+
+  - id: apti.quant.ages-progressions#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: age riddles, nth term and sum questions, and as the
+        base for number series.
+
+      - **Algorithms**: 1 + 2 + ... + n gives the O(n²) cost of nested loops;
+        a doubling array's copies form a GP summing to under 2n.
+
+      - **Backoff**: retry delays of 1, 2, 4, 8 seconds are a GP.
+    see: [apti.logical.series]
+
+  - id: apti.quant.ages-progressions#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: AP vs GP
+    columns: [AP, GP]
+    rows:
+      - [Step, Add d, Multiply by r]
+      - [nth term, a + (n − 1)d, a × rⁿ⁻¹]
+      - [Example, "3, 7, 11, 15", "2, 6, 18, 54"]
+    takeaway: >
+      Constant difference means AP; constant ratio means GP.
+
+  - id: apti.quant.ages-progressions#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Age **difference is fixed**; the ratio changes.
+
+      - AP: a + (n − 1)d; sum **n ÷ 2 × (first + last)**.
+
+      - GP: a × rⁿ⁻¹; infinite sum **a ÷ (1 − r)**.
+
+      - 1 + ... + n = **n(n + 1) ÷ 2**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.ages-progressions#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the sum of the first n terms of an AP?
+    back: >
+      **n ÷ 2 × (first term + last term)**, or n ÷ 2 × (2a + (n − 1)d).
+    deeper: >
+      3, 7, 11, ... for 20 terms: last = 79, sum = 10 × 82 = 820.
+    teach: apti.quant.ages-progressions#03
+
+  - id: apti.quant.ages-progressions#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is age difference the key fact in age problems?
+    back: >
+      Everyone ages **at the same rate**, so the gap between two people is the
+      same at every point in time.
+    deeper: >
+      Ratios change (3× now, 2× later), but a 30-year gap stays 30 years. That
+      lets one variable describe both people.
+    teach: apti.quant.ages-progressions#02
+
+  - id: apti.quant.ages-progressions#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If a father is 3 times his son's age now, he will still be 3 times as old in 10 years.
+    answer: false
+    explain: >
+      The difference stays fixed, so the ratio shrinks over time: 45 and 15
+      become 55 and 25.
+    teach: apti.quant.ages-progressions#02
+
+  - id: apti.quant.ages-progressions#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the 6th term of the GP 2, 6, 18, ...?
+    options:
+      - "162"
+      - "486"
+      - "1,458"
+      - "324"
+    answer: 1
+    explain: >
+      a × r⁵ = 2 × 243 = 486.
+    teach: apti.quant.ages-progressions#03
+
+  - id: apti.quant.ages-progressions#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the sum of the whole numbers from 1 to 50?
+    options:
+      - "1,250"
+      - "1,275"
+      - "2,500"
+      - "2,550"
+    answer: 1
+    explain: >
+      50 × 51 ÷ 2 = 1,275.
+    teach: apti.quant.ages-progressions#03

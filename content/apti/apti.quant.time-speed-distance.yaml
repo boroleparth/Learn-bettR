@@ -1,0 +1,192 @@
+concept: apti.quant.time-speed-distance
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 17–19 (Time and Distance; Trains; Boats and Streams)"
+  - "Arun Sharma — How to Prepare for Quantitative Aptitude for the CAT, Part 2 (Time, speed and distance)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.time-speed-distance#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: 60 there, 40 back
+    body: >
+      You drive to a city at 60 km/h and come back at 40 km/h. Average speed?
+
+
+      Not 50. You spend **more time** at the slower speed, so the average is
+      pulled down: **48 km/h**. Average speed is always total distance ÷ total
+      time. Trains, boats and races all build on that one rule plus relative
+      speed.
+
+  - id: apti.quant.time-speed-distance#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Core rules
+    body: >
+      - **Distance = speed × time**. Convert km/h to m/s with **× 5/18**
+        (72 km/h = 20 m/s).
+
+      - **Average speed** = total distance ÷ total time. For equal distances
+        at a and b: **2ab ÷ (a + b)**.
+
+      - **Relative speed**: same direction, **subtract**; opposite
+        directions, **add**.
+
+  - id: apti.quant.time-speed-distance#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Trains and boats
+    body: >
+      - A train passing a **pole or person** covers its own length.
+
+      - Passing a **platform or bridge**: train length + platform length.
+
+      - Two trains passing: **sum of lengths ÷ relative speed**.
+
+      - **Boats**: downstream = boat + stream; upstream = boat − stream. So
+        boat speed = (down + up) ÷ 2 and stream = (down − up) ÷ 2.
+
+  - id: apti.quant.time-speed-distance#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A train crossing a platform
+    intro: >
+      A 150 m train at 72 km/h crosses a 250 m platform. How long?
+    steps:
+      - text: "Convert speed: 72 × 5/18."
+        state: "20 m/s"
+      - text: "Distance to clear the platform: 150 + 250."
+        state: "400 m"
+      - text: "Time = 400 ÷ 20."
+        state: "20 seconds ✓"
+    takeaway: >
+      Add the train's own length, and match units before dividing.
+
+  - id: apti.quant.time-speed-distance#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Chasing and meeting
+    body: >
+      - **Opposite directions**: two cars 300 km apart drive towards each
+        other at 60 and 40 km/h. Closing speed 100 km/h, so they meet in **3
+        hours**.
+
+      - **Same direction**: a thief at 40 km/h has a 10 km lead; police at 60
+        km/h gain 20 km/h, catching up in **30 minutes**.
+
+  - id: apti.quant.time-speed-distance#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: trains, boats, relative speed and average speed
+        appear in almost every quant section.
+
+      - **Networking**: transfer time = size ÷ bandwidth, plus distance ÷
+        signal speed for latency.
+
+      - **Maps apps** estimate arrival with total distance ÷ expected speed
+        per road segment.
+
+  - id: apti.quant.time-speed-distance#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Relative speed
+    columns: [Same direction, Opposite directions]
+    rows:
+      - [Relative speed, Difference, Sum]
+      - [60 and 40 km/h, 20 km/h, 100 km/h]
+      - [Typical question, Overtaking or chasing, Meeting or crossing]
+    takeaway: >
+      Moving apart or together in opposite directions adds speeds.
+
+  - id: apti.quant.time-speed-distance#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - km/h to m/s: **× 5/18**.
+
+      - Equal distances: average = **2ab ÷ (a + b)**.
+
+      - Same direction subtract; opposite **add**.
+
+      - Trains add **lengths**; boats: down = b + s, up = b − s.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.time-speed-distance#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the average speed for equal distances at a and b km/h?
+    back: >
+      **2ab ÷ (a + b)**, the harmonic mean, not (a + b) ÷ 2.
+    deeper: >
+      60 and 40 give 4,800 ÷ 100 = 48 km/h. Total distance ÷ total time always
+      works when the formula doesn't fit.
+    teach: apti.quant.time-speed-distance#02
+
+  - id: apti.quant.time-speed-distance#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is the average of 60 and 40 km/h over equal distances below 50?
+    back: >
+      You spend **more time** at the slower speed, so it gets more weight.
+    deeper: >
+      120 km each way: 2 hours at 60 and 3 hours at 40. 240 km ÷ 5 hours = 48
+      km/h.
+    teach: apti.quant.time-speed-distance#01
+
+  - id: apti.quant.time-speed-distance#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A train crossing a platform covers only the platform's length.
+    answer: false
+    explain: >
+      It must clear the platform completely: train length plus platform length.
+    teach: apti.quant.time-speed-distance#03
+
+  - id: apti.quant.time-speed-distance#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: A boat goes 12 km/h downstream and 8 km/h upstream. Speed of the stream?
+    options:
+      - "2 km/h"
+      - "4 km/h"
+      - "10 km/h"
+      - "1 km/h"
+    answer: 0
+    explain: >
+      Stream = (12 − 8) ÷ 2 = 2 km/h; the boat's own speed is 10 km/h.
+    teach: apti.quant.time-speed-distance#03
+
+  - id: apti.quant.time-speed-distance#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: A 200 m train at 36 km/h passes a pole. How long does it take?
+    options:
+      - "10 s"
+      - "20 s"
+      - "36 s"
+      - "5.6 s"
+    answer: 1
+    explain: >
+      36 km/h = 10 m/s; 200 ÷ 10 = 20 seconds.
+    teach: apti.quant.time-speed-distance#04

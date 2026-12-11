@@ -1,0 +1,184 @@
+concept: apti.quant.profit-loss
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 11 (Profit and Loss)"
+  - "Arun Sharma — How to Prepare for Quantitative Aptitude for the CAT, Part 2 (Profit and loss)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.profit-loss#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Marked up, then on sale
+    body: >
+      A shop buys a jacket for ₹800, tags it 25% higher at ₹1,000, then offers
+      10% off. Did it make money, and how much percent?
+
+
+      It sells for ₹900, so profit is ₹100 on a cost of ₹800: **12.5%**. Three
+      prices are in play, **cost**, **marked** and **selling**, and each
+      percentage is taken on a different one. Keeping them apart is the whole
+      topic.
+
+  - id: apti.quant.profit-loss#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three prices
+    body: >
+      - **CP** (cost price): what the seller paid. **Profit% and loss% are on
+        CP** unless stated otherwise.
+
+      - **MP** (marked or list price): the tag. **Discount% is on MP**.
+
+      - **SP** (selling price): what the buyer pays.
+
+
+      SP = CP × (1 + profit% ÷ 100) and SP = MP × (1 − discount% ÷ 100).
+
+  - id: apti.quant.profit-loss#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Markup then discount
+    intro: >
+      CP ₹800, marked up 25%, then sold at 10% discount.
+    steps:
+      - text: "MP = 800 × 1.25."
+        state: "MP = ₹1,000"
+      - text: "SP = 1,000 × 0.90."
+        state: "SP = ₹900"
+      - text: "Profit = SP − CP = 900 − 800."
+        state: "₹100"
+      - text: "Profit% = 100 ÷ 800 × 100; shortcut 25 − 10 − 2.5."
+        state: "12.5% ✓"
+    takeaway: >
+      Markup m% then discount d% nets m − d − md ÷ 100 percent.
+
+  - id: apti.quant.profit-loss#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Two classic traps
+    body: >
+      - **Same SP, x% gain on one, x% loss on the other**: always a net
+        **loss of x² ÷ 100 percent**. At 20% each way, a 4% loss.
+
+      - **False weights**: a trader sells at cost but uses a 900 g weight for
+        1 kg. Gain = 100 ÷ 900 = **11.11%**: the error over what is actually
+        given.
+
+      - **CP of 12 = SP of 10**: profit = (12 − 10) ÷ 10 = **20%**.
+
+  - id: apti.quant.profit-loss#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** ask markup, discount, and successive discount
+        questions in nearly every quant section.
+
+      - **E-commerce**: "MRP ₹2,000, 40% off, extra 10% with a card" is a
+        successive discount of 46%, not 50%.
+
+      - **Pricing a SaaS plan**: gross margin is profit over revenue, which is
+        a different base from profit over cost.
+
+  - id: apti.quant.profit-loss#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Which base does each percent use?
+    columns: [Base, Formula]
+    rows:
+      - [Profit or loss %, CP, (SP − CP) ÷ CP]
+      - [Discount %, MP, (MP − SP) ÷ MP]
+      - [Markup %, CP, (MP − CP) ÷ CP]
+    takeaway: >
+      Discount works on MP; everything else works on CP.
+
+  - id: apti.quant.profit-loss#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Profit and loss % on **CP**; discount % on **MP**.
+
+      - Markup m then discount d: **m − d − md ÷ 100**.
+
+      - Same SP with x% up and x% down: **loss of x² ÷ 100 %**.
+
+      - Successive discounts **don't add**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.profit-loss#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: On which price are profit% and discount% calculated?
+    back: >
+      Profit% and loss% on **cost price**; discount% on **marked price**.
+    deeper: >
+      CP ₹800, MP ₹1,000, SP ₹900 gives a 10% discount (100 of 1,000) and a
+      12.5% profit (100 of 800).
+    teach: apti.quant.profit-loss#02
+
+  - id: apti.quant.profit-loss#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a 20% gain on one item and 20% loss on another lose money overall?
+    back: >
+      With equal SPs, the loss-making item had the **higher cost**, so its 20%
+      is a bigger amount.
+    deeper: >
+      SP ₹120 each: CPs are ₹100 and ₹150. Total CP ₹250, SP ₹240, loss
+      ₹10 = 4% = 20² ÷ 100.
+    teach: apti.quant.profit-loss#04
+
+  - id: apti.quant.profit-loss#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Successive discounts of 40% and 10% equal a single 50% discount.
+    answer: false
+    explain: >
+      The second works on the reduced price: 0.6 × 0.9 = 0.54, a 46% discount.
+    teach: apti.quant.profit-loss#05
+
+  - id: apti.quant.profit-loss#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: The cost price of 12 pens equals the selling price of 10 pens. Profit percent?
+    options:
+      - "16.67%"
+      - "20%"
+      - "25%"
+      - "10%"
+    answer: 1
+    explain: >
+      Gain of 2 pens on SP of 10 pens' cost: 2 ÷ 10 = 20%.
+    teach: apti.quant.profit-loss#04
+
+  - id: apti.quant.profit-loss#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: An item is marked 20% above cost and sold at 10% off. Profit percent?
+    options:
+      - "10%"
+      - "8%"
+      - "12%"
+      - "6%"
+    answer: 1
+    explain: >
+      20 − 10 − 200 ÷ 100 = 8%. Check: 100 → 120 → 108.
+    teach: apti.quant.profit-loss#03

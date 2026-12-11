@@ -1,0 +1,201 @@
+concept: apti.quant.permutations-combinations
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 30 (Permutations and Combinations)"
+  - "Rosen — Discrete Mathematics and Its Applications, 8th ed., ch. 6 (Counting)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.permutations-combinations#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Captain or just a team?
+    body: >
+      From 10 players, how many ways to pick a **captain, vice-captain and
+      keeper**? 10 × 9 × 8 = **720**.
+
+
+      How many ways to pick **any 3 players** for a team? Far fewer: **120**,
+      because swapping the three around gives the same team. The single
+      question to ask is: **does order matter?**
+
+  - id: apti.quant.permutations-combinations#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Counting rules
+    body: >
+      - **Multiply** for "and" (choose a shirt and a trouser); **add** for
+        "or" (go by bus or by train).
+
+      - **Permutations** (order matters): nPr = n! ÷ (n − r)!.
+
+      - **Combinations** (order doesn't): nCr = n! ÷ (r! × (n − r)!).
+
+      - nCr = nPr ÷ r!, because each group of r can be ordered r! ways.
+
+  - id: apti.quant.permutations-combinations#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Special arrangements
+    body: >
+      - **Repeated letters**: n! ÷ (p! × q! ...) for letters repeated p, q ...
+        times. LEVEL = 5! ÷ (2! × 2!) = 30.
+
+      - **Circular** seating of n people: **(n − 1)!**, because rotations are
+        the same.
+
+      - **Together**: glue them into one block, arrange, then arrange inside
+        the block.
+
+      - **"At least one"**: total minus "none".
+
+  - id: apti.quant.permutations-combinations#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: At least one woman
+    intro: >
+      A committee of 3 from 5 men and 4 women must include at least 1 woman.
+    steps:
+      - text: "All committees: 9C3."
+        state: "84"
+      - text: "Committees with no woman: 5C3."
+        state: "10"
+      - text: "Subtract: 84 − 10."
+        state: "74 ✓"
+    takeaway: >
+      For at least one, count the complement and subtract.
+
+  - id: apti.quant.permutations-combinations#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Keeping two people together
+    body: >
+      In how many ways can 5 friends sit in a row if A and B must sit together?
+
+
+      Glue A and B into one block: now 4 units, arranged in **4! = 24** ways.
+      Inside the block, A and B swap in **2! = 2** ways. Total **48**.
+
+
+      For "never together", subtract from all arrangements: 120 − 48 = 72.
+
+  - id: apti.quant.permutations-combinations#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: committees, word arrangements, seating and digits.
+
+      - **Security**: password strength is a counting problem; 8 characters
+        from 62 symbols gives 62⁸ options.
+
+      - **Testing**: the number of input combinations to cover drives
+        pairwise testing.
+
+      - **Algorithms**: subsets (2ⁿ) and orderings (n!) set brute-force cost.
+    see: [apti.quant.probability]
+
+  - id: apti.quant.permutations-combinations#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Permutation or combination?
+    columns: [Permutation, Combination]
+    rows:
+      - [Order matters, Yes, No]
+      - [Formula, n! ÷ (n − r)!, n! ÷ (r!(n − r)!)]
+      - [Pick 3 of 10, 720, 120]
+      - [Cue words, "Arrange, rank, assign roles", "Choose, select, team"]
+    takeaway: >
+      Roles or positions mean permutation; a plain group means combination.
+
+  - id: apti.quant.permutations-combinations#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - "And" **multiplies**, "or" **adds**.
+
+      - Order matters: **nPr**; order doesn't: **nCr = nPr ÷ r!**.
+
+      - Repeats: divide by **p! q!**; circle: **(n − 1)!**.
+
+      - At least one: **total − none**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.permutations-combinations#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between nPr and nCr?
+    back: >
+      nPr counts **ordered** arrangements; nCr counts **unordered** groups.
+      nCr = nPr ÷ r!.
+    deeper: >
+      Picking 3 of 10 for named roles: 720. Picking 3 of 10 as a team: 720 ÷ 6
+      = 120.
+    teach: apti.quant.permutations-combinations#02
+
+  - id: apti.quant.permutations-combinations#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is circular seating (n − 1)! rather than n!?
+    back: >
+      Rotating everyone one seat gives the **same arrangement**, so each one is
+      counted n times in n!.
+    deeper: >
+      Fix one person's seat to remove rotations, then arrange the remaining n
+      − 1 people: (n − 1)!.
+    teach: apti.quant.permutations-combinations#03
+
+  - id: apti.quant.permutations-combinations#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Choosing a 3-person team from 10 people can be done in 10P3 = 720 ways.
+    answer: false
+    explain: >
+      A team has no order, so it's 10C3 = 120. 720 counts ordered picks.
+    teach: apti.quant.permutations-combinations#07
+
+  - id: apti.quant.permutations-combinations#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: In how many ways can the letters of BANANA be arranged?
+    options:
+      - "720"
+      - "120"
+      - "60"
+      - "36"
+    answer: 2
+    explain: >
+      6! ÷ (3! × 2!) = 720 ÷ 12 = 60 (three A's, two N's).
+    teach: apti.quant.permutations-combinations#03
+
+  - id: apti.quant.permutations-combinations#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: How many 3-person committees from 5 men and 4 women have at least one woman?
+    options:
+      - "84"
+      - "74"
+      - "60"
+      - "80"
+    answer: 1
+    explain: >
+      9C3 − 5C3 = 84 − 10 = 74.
+    teach: apti.quant.permutations-combinations#04

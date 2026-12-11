@@ -1,0 +1,203 @@
+concept: apti.quant.percentages
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 10 (Percentage)"
+  - "Arun Sharma — How to Prepare for Quantitative Aptitude for the CAT, Part 2 (Percentages)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.percentages#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Up 20%, down 20%, back to start?
+    body: >
+      Your salary rises 20%, then a bad year cuts it 20%. Are you back where
+      you started?
+
+
+      No. ₹100 becomes ₹120, and 20% of 120 is 24, leaving **₹96**. The second
+      change works on a new base. That one idea, **always ask "percent of
+      what?"**, solves most percentage traps in aptitude tests.
+
+  - id: apti.quant.percentages#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The core formulas
+    body: >
+      - **Percent change** = (new − old) ÷ old × 100. The base is the
+        **old** value.
+
+      - **x% of y = y% of x**: 8% of 50 = 50% of 8 = 4.
+
+      - **Successive changes** a% then b%: net = a + b + ab ÷ 100. Use
+        negative numbers for decreases.
+
+      - **Multiplying factors**: +15% is × 1.15; −15% is × 0.85.
+
+  - id: apti.quant.percentages#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Fractions worth memorising
+    body: >
+      - 1/2 = 50%, 1/4 = 25%, 1/5 = 20%, 1/8 = 12.5%
+
+      - 1/3 ≈ 33.33%, 1/6 ≈ 16.67%, 1/7 ≈ 14.29%, 1/9 ≈ 11.11%
+
+      - 1/11 ≈ 9.09%, 1/12 ≈ 8.33%
+
+
+      They turn percentages into quick fractions: 37.5% of 640 is 3/8 of 640
+      = 240.
+
+  - id: apti.quant.percentages#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Price up, consumption down
+    intro: >
+      Petrol price rises 25%. By how much must a family cut use to keep spending the same?
+    steps:
+      - text: "Spend = price × quantity; spend must stay fixed."
+        state: "price × qty constant"
+      - text: "Price factor 1.25 = 5/4, so quantity factor must be 4/5."
+        state: "qty × 0.8"
+      - text: "Drop = 1 − 4/5 = 1/5."
+        state: "cut 20%"
+      - text: "General rule: cut = r ÷ (100 + r) × 100 = 25 ÷ 125 × 100."
+        state: "20% ✓"
+    takeaway: >
+      A 25% rise needs only a 20% cut, because the base changed.
+
+  - id: apti.quant.percentages#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: More than, less than
+    body: >
+      "A earns 25% more than B." How much less does B earn than A?
+
+
+      Let B = 100, so A = 125. The gap is 25, but now the base is A:
+      25 ÷ 125 = **20%**.
+
+
+      Rule: if A is r% more than B, then B is r ÷ (100 + r) × 100 percent
+      less than A. The same idea as the price and consumption card.
+
+  - id: apti.quant.percentages#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** use percentages everywhere: directly, and inside
+        profit, interest and data-interpretation questions.
+
+      - **Product metrics**: "conversion up 2%" could mean 2 percentage
+        points or 2% relative. Always check which.
+
+      - **Performance work**: "p99 latency down 30%" is a percent change
+        from the old value.
+
+      - **Offers and tax**: GST on a discounted price is a successive change.
+
+  - id: apti.quant.percentages#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Successive changes on ₹100
+    columns: [Net change, Final value]
+    rows:
+      - [+20% then −20%, −4%, ₹96]
+      - [+10% then +10%, +21%, ₹121]
+      - [−10% then +20%, +8%, ₹108]
+      - [+50% then −50%, −25%, ₹75]
+    takeaway: >
+      Net = a + b + ab ÷ 100; equal up and down always loses.
+
+  - id: apti.quant.percentages#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Percent change uses the **old** value as base.
+
+      - Successive: **a + b + ab ÷ 100**.
+
+      - Rise r% needs a cut of **r ÷ (100 + r)** to stay level.
+
+      - Memorise the **fraction table** for speed.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.percentages#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the net effect of successive changes of a% and b%?
+    back: >
+      **a + b + ab ÷ 100** percent, with decreases written as negative.
+    deeper: >
+      +20% then −20% gives 20 − 20 − 400 ÷ 100 = −4%. It's the same as
+      multiplying the factors: 1.2 × 0.8 = 0.96.
+    teach: apti.quant.percentages#02
+
+  - id: apti.quant.percentages#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why doesn't +20% followed by −20% return to the start?
+    back: >
+      The second change is taken on the **new, larger base**, so the drop is
+      bigger than the rise.
+    deeper: >
+      ₹100 → ₹120 adds 20; 20% of ₹120 removes 24. Any equal rise and fall
+      gives a net loss of r² ÷ 100 percent.
+    teach: apti.quant.percentages#01
+
+  - id: apti.quant.percentages#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If A is 25% more than B, then B is 25% less than A.
+    answer: false
+    explain: >
+      The base changes. With B = 100 and A = 125, B is 25 ÷ 125 = 20% less.
+    teach: apti.quant.percentages#05
+
+  - id: apti.quant.percentages#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Sugar's price rises by 25%. By what percent must use fall to keep spending the same?
+    options:
+      - "15%"
+      - "20%"
+      - "25%"
+      - "33.33%"
+    answer: 1
+    explain: >
+      Cut = 25 ÷ 125 × 100 = 20%.
+    teach: apti.quant.percentages#04
+
+  - id: apti.quant.percentages#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is 37.5% of 640?
+    options:
+      - "200"
+      - "220"
+      - "240"
+      - "260"
+    answer: 2
+    explain: >
+      37.5% = 3/8, and 3/8 of 640 = 240.
+    teach: apti.quant.percentages#03

@@ -1,0 +1,187 @@
+concept: apti.quant.ratio-proportion
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 12 (Ratio and Proportion)"
+  - "Arun Sharma — How to Prepare for Quantitative Aptitude for the CAT, Part 2 (Ratio, proportion and variation)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.ratio-proportion#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Splitting the bill fairly
+    body: >
+      Three friends put ₹2,000, ₹3,000 and ₹5,000 into a small business and
+      make ₹1,200 profit. Who gets what?
+
+
+      Shares follow the **ratio** of investment, 2 : 3 : 5. Total parts = 10,
+      so one part = ₹120, giving ₹240, ₹360 and ₹600. Ratios sit underneath
+      partnership, mixtures, time and work, and speed questions.
+
+  - id: apti.quant.ratio-proportion#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Ratio basics
+    body: >
+      - A ratio a : b compares sizes; it doesn't give amounts until you
+        know one **part** value.
+
+      - **Split a total** T in a : b : c: each share = T × its part ÷ (a + b + c).
+
+      - **Proportion**: a : b = c : d means **a × d = b × c**.
+
+      - **Direct** variation: one doubles, the other doubles. **Inverse**:
+        one doubles, the other halves (workers and days).
+
+  - id: apti.quant.ratio-proportion#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Chaining two ratios
+    intro: >
+      A : B = 2 : 3 and B : C = 4 : 5. Find A : B : C.
+    steps:
+      - text: "B appears in both but as 3 and 4; make them equal."
+        state: "LCM of 3 and 4 = 12"
+      - text: "Scale the first ratio by 4: A : B = 8 : 12."
+        state: "8 : 12"
+      - text: "Scale the second by 3: B : C = 12 : 15."
+        state: "12 : 15"
+      - text: "Combine on the common B."
+        state: "8 : 12 : 15"
+    takeaway: >
+      Make the shared term equal using its LCM, then merge.
+
+  - id: apti.quant.ratio-proportion#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Adding to both sides
+    body: >
+      Two numbers are in 3 : 5. Adding 9 to each makes them 3 : 4. Find them.
+
+
+      Write them as 3x and 5x. Then (3x + 9) ÷ (5x + 9) = 3 ÷ 4, so
+      12x + 36 = 15x + 27 and **x = 3**. The numbers are **9 and 15**.
+      Check: 18 : 24 = 3 : 4.
+
+
+      Adding the same amount to both terms **changes** the ratio.
+
+  - id: apti.quant.ratio-proportion#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: partnership profit, coins in a bag, salaries and
+        ages in a given ratio.
+
+      - **Scaling**: a recipe or a server fleet scaled from 4 to 10 units
+        keeps resource ratios fixed.
+
+      - **Design**: screen aspect ratios (16 : 9) and image resizing.
+
+      - **Traffic splitting**: a 90 : 10 canary split sends 1 in 10 requests
+        to the new version.
+
+  - id: apti.quant.ratio-proportion#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Direct or inverse?
+    columns: [Direct, Inverse]
+    rows:
+      - [Rule, x ÷ y stays fixed, x × y stays fixed]
+      - [Example, Cost and quantity, Workers and days]
+      - [Doubling x, y doubles, y halves]
+    takeaway: >
+      Ask whether more of one means more or less of the other.
+
+  - id: apti.quant.ratio-proportion#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Share = total × part ÷ **sum of parts**.
+
+      - Chain ratios by making the **common term equal** (LCM).
+
+      - a : b = c : d means **ad = bc**.
+
+      - Adding the same number to both terms **changes** the ratio.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.ratio-proportion#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: "How do you divide a total in the ratio a : b : c?"
+    back: >
+      Each share = total × its part ÷ **(a + b + c)**.
+    deeper: >
+      ₹1,200 in 2 : 3 : 5 has 10 parts of ₹120 each, giving ₹240, ₹360 and
+      ₹600. They should add back to the total.
+    teach: apti.quant.ratio-proportion#02
+
+  - id: apti.quant.ratio-proportion#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must the shared term be made equal before combining ratios?
+    back: >
+      Each ratio uses its **own unit**; only when B has the same number in
+      both are the units the same.
+    deeper: >
+      In A : B = 2 : 3 and B : C = 4 : 5, B is "3 parts" in one and "4 parts"
+      in the other. Scaling to 12 in both gives 8 : 12 : 15.
+    teach: apti.quant.ratio-proportion#03
+
+  - id: apti.quant.ratio-proportion#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding the same number to both terms of a ratio keeps the ratio the same.
+    answer: false
+    explain: >
+      3 : 5 becomes 18 : 24 = 3 : 4 after adding 9. Only multiplying or
+      dividing both keeps it.
+    teach: apti.quant.ratio-proportion#04
+
+  - id: apti.quant.ratio-proportion#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: "If A : B = 2 : 3 and B : C = 4 : 5, what is A : C?"
+    options:
+      - "2 : 5"
+      - "8 : 15"
+      - "6 : 5"
+      - "4 : 9"
+    answer: 1
+    explain: >
+      A : B : C = 8 : 12 : 15, so A : C = 8 : 15.
+    teach: apti.quant.ratio-proportion#03
+
+  - id: apti.quant.ratio-proportion#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: "₹4,500 is split among P, Q and R in the ratio 4 : 5 : 6. What does R get?"
+    options:
+      - "₹1,200"
+      - "₹1,500"
+      - "₹1,800"
+      - "₹2,000"
+    answer: 2
+    explain: >
+      15 parts of ₹300 each; R gets 6 × 300 = ₹1,800.
+    teach: apti.quant.ratio-proportion#02

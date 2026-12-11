@@ -1,0 +1,184 @@
+concept: apti.quant.time-work
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 15–16 (Time and Work; Pipes and Cistern)"
+  - "Arun Sharma — How to Prepare for Quantitative Aptitude for the CAT, Part 2 (Time and work)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.time-work#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two developers, one feature
+    body: >
+      Asha can build a feature alone in 10 days; Ravi in 15. Working together,
+      how long?
+
+
+      Not 12.5 days, the average. Together they're **faster** than either
+      alone. The trick is to add **rates** (work per day), not times. They
+      finish in **6 days**.
+
+  - id: apti.quant.time-work#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Think in rates
+    body: >
+      - Finishing a job in **n days** means a rate of **1/n of the job per
+        day**.
+
+      - People working together: **add rates**. Two people: time = ab ÷ (a + b).
+
+      - **Pipes and cisterns**: filling pipes add, leaks and drains
+        **subtract**.
+
+      - **Man-days**: M₁D₁H₁ ÷ W₁ = M₂D₂H₂ ÷ W₂ (men, days, hours, work).
+
+  - id: apti.quant.time-work#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: The LCM shortcut
+    intro: >
+      Asha takes 10 days, Ravi 15. Avoid fractions by picking a job size.
+    steps:
+      - text: "Let total work = LCM(10, 15)."
+        state: "30 units"
+      - text: "Asha's rate = 30 ÷ 10; Ravi's = 30 ÷ 15."
+        state: "3 and 2 units/day"
+      - text: "Together = 3 + 2."
+        state: "5 units/day"
+      - text: "Time = 30 ÷ 5."
+        state: "6 days ✓"
+    takeaway: >
+      Set work = LCM of the times so every rate is a whole number.
+
+  - id: apti.quant.time-work#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: A tank with a leak
+    body: >
+      A pipe fills a tank in 6 hours. A leak empties a full tank in 9 hours.
+      With both, how long to fill?
+
+
+      Work = LCM(6, 9) = 18 units. Pipe +3/h, leak −2/h, net **+1/h**, so
+      **18 hours**.
+
+
+      If the net rate comes out negative, the tank never fills.
+
+  - id: apti.quant.time-work#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: two or three workers, someone leaving midway, pipes
+        with leaks, and men-days questions.
+
+      - **Throughput**: two consumers processing 300 and 200 messages a second
+        drain a queue at 500 a second, while producers "fill" it.
+
+      - **Project planning**: adding people rarely scales perfectly in real
+        life, but these questions assume it does.
+
+  - id: apti.quant.time-work#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Times vs rates
+    columns: [Add times, Add rates]
+    rows:
+      - [When, Tasks done one after another, Working at the same time]
+      - [A 10 days and B 15 days, 25 days in sequence, 6 days together]
+    takeaway: >
+      Parallel work combines rates; sequential work combines times.
+
+  - id: apti.quant.time-work#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - n days alone means rate **1/n per day**.
+
+      - Together: **add rates**; two people take **ab ÷ (a + b)**.
+
+      - Leaks **subtract**.
+
+      - Use **work = LCM of times** to avoid fractions.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.time-work#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: A finishes a job in a days, B in b days. How long together?
+    back: >
+      **ab ÷ (a + b)** days, because their rates 1/a and 1/b add.
+    deeper: >
+      10 and 15 days give 150 ÷ 25 = 6 days. With the LCM method: 30 units of
+      work at 3 + 2 units a day.
+    teach: apti.quant.time-work#02
+
+  - id: apti.quant.time-work#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do you add rates instead of times for people working together?
+    back: >
+      Working at once, each person's **output per day** adds; time is what you
+      get by dividing the job by that total.
+    deeper: >
+      Adding times would mean they took turns. Together they must finish
+      sooner than the faster person alone.
+    teach: apti.quant.time-work#01
+
+  - id: apti.quant.time-work#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If A takes 10 days and B takes 15, together they take 12.5 days.
+    answer: false
+    explain: >
+      Together they're faster than either alone: 6 days. Averaging times is the
+      classic trap.
+    teach: apti.quant.time-work#03
+
+  - id: apti.quant.time-work#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: 12 workers build a wall in 10 days. How many days would 20 workers take?
+    options:
+      - "5"
+      - "6"
+      - "8"
+      - "16"
+    answer: 1
+    explain: >
+      Work = 120 worker-days; 120 ÷ 20 = 6 days.
+    teach: apti.quant.time-work#02
+
+  - id: apti.quant.time-work#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: A pipe fills a tank in 4 hours and a drain empties it in 12 hours. Both open, time to fill?
+    options:
+      - "6 hours"
+      - "8 hours"
+      - "3 hours"
+      - "16 hours"
+    answer: 0
+    explain: >
+      Work 12 units; +3 − 1 = 2 units/hour; 12 ÷ 2 = 6 hours.
+    teach: apti.quant.time-work#04

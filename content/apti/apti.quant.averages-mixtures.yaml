@@ -1,0 +1,204 @@
+concept: apti.quant.averages-mixtures
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 6 and 20 (Average; Alligation or Mixture)"
+  - "Arun Sharma — How to Prepare for Quantitative Aptitude for the CAT, Part 2 (Averages; Alligations)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.averages-mixtures#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The ₹45 rice blend
+    body: >
+      A shop mixes rice at ₹40/kg with rice at ₹60/kg and sells the blend at
+      ₹45/kg without loss. In what ratio did it mix them?
+
+
+      Setting up an equation works, but **alligation** answers in one line:
+      the ratio is (60 − 45) : (45 − 40) = **3 : 1**. Averages and mixtures
+      are the same idea: a weighted middle value.
+
+  - id: apti.quant.averages-mixtures#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Averages
+    body: >
+      - **Average** = sum ÷ count, so **sum = average × count**. Most
+        questions are solved by working with sums.
+
+      - Adding or removing a member: compare the sums before and after.
+
+      - **Weighted average**: (n₁a₁ + n₂a₂) ÷ (n₁ + n₂). Two group averages
+        can't just be averaged unless the groups are the same size.
+
+  - id: apti.quant.averages-mixtures#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The alligation rule
+    body: >
+      Mixing a cheaper item at price c with a dearer one at price d to get a
+      mean price m:
+
+
+      **cheap : dear = (d − m) : (m − c)**
+
+
+      Each item's share is the distance of the **other** item from the mean.
+      It works for any weighted average: prices, concentrations, speeds over
+      equal times, or marks.
+
+  - id: apti.quant.averages-mixtures#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Alligation on the rice blend
+    intro: >
+      Rice at ₹40/kg and ₹60/kg, blended to ₹45/kg.
+    steps:
+      - text: "Cheap c = 40, dear d = 60, mean m = 45."
+        state: "c < m < d"
+      - text: "Cheap share = d − m = 60 − 45."
+        state: "15"
+      - text: "Dear share = m − c = 45 − 40."
+        state: "5"
+      - text: "Ratio 15 : 5; check (3 × 40 + 1 × 60) ÷ 4 = 45."
+        state: "3 : 1 ✓"
+    takeaway: >
+      The mean sits nearer the item used more.
+
+  - id: apti.quant.averages-mixtures#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Repeated dilution
+    body: >
+      A can holds 40 L of milk. 4 L is taken out and replaced with water, and
+      this is done twice. How much milk is left?
+
+
+      Each round keeps (1 − 4/40) = 0.9 of the milk. After n rounds:
+      **milk = 40 × 0.9ⁿ**. After 2 rounds, 40 × 0.81 = **32.4 L**.
+
+
+      The formula is x × (1 − y ÷ x)ⁿ for x litres with y litres replaced n
+      times.
+
+  - id: apti.quant.averages-mixtures#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: averages of marks or ages, a new member joining, and
+        mixtures of two grades.
+
+      - **Metrics**: average latency across two regions must be weighted by
+        each region's traffic.
+
+      - **Blended rates**: a team's average cost with two salary bands is an
+        alligation problem.
+
+      - **Grades**: CGPA is a credit-weighted average.
+
+  - id: apti.quant.averages-mixtures#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Simple vs weighted average
+    columns: [Simple, Weighted]
+    rows:
+      - [Use when, Each item counts once, Groups differ in size]
+      - [Formula, Sum ÷ count, Σ(weight × value) ÷ Σweight]
+      - [Example, Average of 5 marks, Class average of two sections]
+    takeaway: >
+      Different group sizes always need weights.
+
+  - id: apti.quant.averages-mixtures#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Think in **sums**: sum = average × count.
+
+      - Alligation: **cheap : dear = (d − m) : (m − c)**.
+
+      - Repeated replacement: **x × (1 − y ÷ x)ⁿ** remains.
+
+      - Never average two averages of different-sized groups.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.averages-mixtures#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the alligation rule?
+    back: >
+      Mixing price c with price d to get mean m: **cheap : dear = (d − m) :
+      (m − c)**.
+    deeper: >
+      For ₹40 and ₹60 blended to ₹45, cheap : dear = 15 : 5 = 3 : 1. It
+      applies to any weighted average of two values.
+    teach: apti.quant.averages-mixtures#03
+
+  - id: apti.quant.averages-mixtures#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why work with sums instead of averages when a member joins?
+    back: >
+      Sums **add and subtract** directly; averages don't, because the count
+      changes too.
+    deeper: >
+      Old sum = old average × old count; new sum = new average × new count.
+      The newcomer is the difference between the two sums.
+    teach: apti.quant.averages-mixtures#02
+
+  - id: apti.quant.averages-mixtures#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The combined average of two classes is the average of their two averages.
+    answer: false
+    explain: >
+      Only if the classes are the same size. Otherwise weight each average by
+      its class size.
+    teach: apti.quant.averages-mixtures#02
+
+  - id: apti.quant.averages-mixtures#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: 30 students average 40 kg. Including the teacher, the average rises by 1 kg. Teacher's weight?
+    options:
+      - "41 kg"
+      - "61 kg"
+      - "70 kg"
+      - "71 kg"
+    answer: 3
+    explain: >
+      New sum 31 × 41 = 1,271; old sum 30 × 40 = 1,200; teacher = 71 kg.
+    teach: apti.quant.averages-mixtures#02
+
+  - id: apti.quant.averages-mixtures#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: Tea at ₹120/kg and ₹180/kg is mixed to make ₹160/kg. In what ratio?
+    options:
+      - "1 : 2"
+      - "2 : 1"
+      - "1 : 3"
+      - "3 : 2"
+    answer: 0
+    explain: >
+      Cheap : dear = (180 − 160) : (160 − 120) = 20 : 40 = 1 : 2.
+    teach: apti.quant.averages-mixtures#04

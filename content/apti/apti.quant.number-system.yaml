@@ -1,0 +1,211 @@
+concept: apti.quant.number-system
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, ch. 1–2 (Numbers; HCF and LCM)"
+  - "Arun Sharma — How to Prepare for Quantitative Aptitude for the CAT, Part 1 (Number systems)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.quant.number-system#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Three bells, one question
+    body: >
+      Three bells ring every 6, 8 and 12 minutes. They ring together at
+      noon. When do they next ring together?
+
+
+      You could list times for each bell, but there's a one-line answer:
+      the **LCM** of 6, 8 and 12, which is 24. So 12:24.
+      Online tests are full of questions like this, where a known rule
+      saves a minute of brute force.
+
+  - id: apti.quant.number-system#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Divisibility rules
+    body: >
+      - **2**: last digit even. **5**: last digit 0 or 5.
+
+      - **3**: digit sum divisible by 3. **9**: digit sum divisible by 9.
+
+      - **4**: last two digits divisible by 4. **8**: last three digits
+        divisible by 8.
+
+      - **6**: divisible by both 2 and 3.
+
+      - **11**: (sum of odd-place digits) − (sum of even-place digits) is 0
+        or a multiple of 11.
+
+  - id: apti.quant.number-system#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: HCF and LCM
+    body: >
+      - **HCF** (GCD): the largest number dividing all of them. From prime
+        factors, take each common prime at its **lowest** power.
+
+      - **LCM**: the smallest number all of them divide. Take every prime at
+        its **highest** power.
+
+      - For **two** numbers only: HCF × LCM = product of the numbers.
+
+
+      Cue words: "largest that divides" or "equal groups" means HCF;
+      "together again" or "smallest that all divide" means LCM.
+
+  - id: apti.quant.number-system#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: HCF and LCM of 36 and 48
+    intro: >
+      Use prime factors, then check with the two-number rule.
+    steps:
+      - text: "Factorise: 36 = 2² × 3², 48 = 2⁴ × 3."
+        state: "primes 2 and 3"
+      - text: "HCF: lowest powers, 2² × 3."
+        state: "HCF = 12"
+      - text: "LCM: highest powers, 2⁴ × 3²."
+        state: "LCM = 144"
+      - text: "Check: 12 × 144 = 1,728 and 36 × 48 = 1,728."
+        state: "✓ matches"
+    takeaway: >
+      Lowest powers for HCF, highest powers for LCM.
+
+  - id: apti.quant.number-system#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Remainders and unit digits
+    body: >
+      - **Least number leaving remainder 5** when divided by 12, 15 and 20:
+        LCM(12, 15, 20) = 60, so the answer is 60 + 5 = **65**.
+
+      - **Unit digit of powers** repeats in cycles of at most 4. For 7: 7,
+        9, 3, 1. For 7²³, take 23 ÷ 4, remainder 3, so the unit digit is the
+        3rd in the cycle: **3**.
+
+      - A remainder of 0 in the cycle step means the **last** item in the
+        cycle.
+
+  - id: apti.quant.number-system#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** (TCS NQT, Infosys, Accenture, AMCAT) open the quant
+        section with divisibility, HCF/LCM and remainder questions.
+
+      - **Scheduling**: cron jobs every 6 and 8 minutes coincide every 24
+        minutes, which is the LCM.
+
+      - **Tiling and packing**: the largest square tile for a 36 × 48 floor
+        is the HCF, 12.
+
+      - **Coding rounds** reuse GCD (Euclid) for fractions and cycles.
+
+  - id: apti.quant.number-system#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: HCF or LCM?
+    columns: [HCF, LCM]
+    rows:
+      - [Asks for, Largest common divisor, Smallest common multiple]
+      - [Prime powers, Lowest, Highest]
+      - [Cue words, "Largest tile, equal groups", "Together again, least number"]
+      - [Size vs inputs, ≤ smallest input, ≥ largest input]
+    takeaway: >
+      "Split into" points to HCF; "meet again" points to LCM.
+
+  - id: apti.quant.number-system#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Digit sum for **3 and 9**; last digits for **2, 4, 5, 8**;
+        alternating sum for **11**.
+
+      - HCF: **lowest** prime powers; LCM: **highest**.
+
+      - Two numbers: **HCF × LCM = product**.
+
+      - Unit digits cycle every **4** powers.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.quant.number-system#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you find HCF and LCM from prime factors?
+    back: >
+      HCF takes each **common** prime at its **lowest** power; LCM takes
+      **every** prime at its **highest** power.
+    deeper: >
+      36 = 2² × 3² and 48 = 2⁴ × 3 give HCF 2² × 3 = 12 and LCM 2⁴ × 3² = 144.
+      For two numbers, HCF × LCM equals their product.
+    teach: apti.quant.number-system#03
+
+  - id: apti.quant.number-system#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is the answer to "when do they meet again" an LCM?
+    back: >
+      Each event repeats at multiples of its own interval; they coincide at
+      the **smallest common multiple**.
+    deeper: >
+      Bells every 6, 8 and 12 minutes ring at multiples of each. The first
+      time that is a multiple of all three is LCM = 24 minutes.
+    teach: apti.quant.number-system#01
+
+  - id: apti.quant.number-system#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: HCF × LCM equals the product of the numbers for any three numbers.
+    answer: false
+    explain: >
+      The rule holds only for two numbers. For 2, 4 and 6: HCF 2 × LCM 12 = 24,
+      but the product is 48.
+    teach: apti.quant.number-system#03
+
+  - id: apti.quant.number-system#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two numbers have HCF 6 and LCM 180. One of them is 36. What is the other?
+    options:
+      - "24"
+      - "30"
+      - "45"
+      - "60"
+    answer: 1
+    explain: >
+      Other = 6 × 180 ÷ 36 = 30. Check: HCF(36, 30) = 6, LCM = 180.
+    teach: apti.quant.number-system#04
+
+  - id: apti.quant.number-system#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: What is the unit digit of 3⁴⁵?
+    options:
+      - "1"
+      - "3"
+      - "7"
+      - "9"
+    answer: 1
+    explain: >
+      Cycle for 3 is 3, 9, 7, 1. 45 ÷ 4 leaves remainder 1, so the first: 3.
+    teach: apti.quant.number-system#05
