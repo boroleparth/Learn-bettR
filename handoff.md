@@ -233,9 +233,7 @@ cards:
 
 **Latest preview build:** 568 packs, 5,470 cards (`python3 -m pipeline build --include-drafts`). Validator: all checks passed. Pipeline tests: 18 passed (one test was adjusted on 2026-12-10 to delete the real `os.sync.mutex` pack from its temp repo, since it assumed that pack was missing).
 
-**What's live vs. on the work branch (2026-12-11):**
-- `main` = `db0486b` (iOS look, round 2) and holds the first **541 packs**. Deployed.
-- The work branch is `main` plus 7 commits: syllabus v0.6 and its **27 new packs** (ai.patterns 7, oop.patterns 7, eng.git 6, sd.cases 7), and this handoff. They go live when `main` is next updated (§7.2).
+**What's live (2026-12-11, 4:50 PM IST):** the owner chose "Live now", so `main` was fast-forwarded to `a3a475b` (content and handoff only, no app changes) and deployed successfully. The site now has all **568 packs**, including the 27 from v0.6.
 - `apti` and `interview` packs are on `main`, but the app hides `feed: tab` domains from the main feed, and their tabs aren't built yet, so the owner can't see them in the app.
 
 **Design artifact:** a design canvas of the card designs (Learn row and Review row) at https://claude.ai/artifact/LtxcMcijkWwaRn5LJ6Sdt1 (slug `a11ed661-c023-43fe-89eb-7aa4f650c536`).
@@ -260,7 +258,7 @@ cards:
 
 **Waiting on the owner:**
 1. **Design pick: A Graphite, B Glow (recommended) or C Light.** Screenshots `option-a.png`, `option-b.png` and `option-c.png` are in the app thread. All three drop the colour bar for a small coloured subject label, a thin progress line under the title, and a coloured dot on the Map. Picking C ends "dark only". Nothing deploys until they pick.
-2. **New lessons live now or with the next app update?** (asked 2026-12-11 in the drafting thread). If "now", fast-forward `main` to the work branch. Otherwise the app thread ships them with the chosen design.
+2. ~~New lessons live now or later~~: done, the owner chose "Live now" and they deployed on 2026-12-11.
 3. **Git as a top-level Map entry** is built in the app thread and ships with the chosen design.
 
 **After that:**
