@@ -259,7 +259,7 @@ cards:
 - 27 Vitest tests pass. The design was checked in an emulated iPhone; real-device checks are the owner's.
 
 **Waiting on the owner:**
-1. **Design pick: A Graphite, B Glow (recommended) or C Light.** Screenshots `option-a.png`, `option-b.png` and `option-c.png` are in the app thread. All three drop the colour bar for a small coloured subject label, a thin progress line under the title, and a coloured dot on the Map. Picking C ends "dark only". Nothing deploys until they pick.
+1. ~~Design pick~~: **B Glow chosen** (2026-12-11), default on the work branch. Waiting for the owner's OK to fast-forward `main` so it goes live.
 2. ~~New lessons live now or later~~: done, the owner chose "Live now" and they deployed on 2026-12-11.
 3. **Git as a top-level Map entry** is built in the app thread and ships with the chosen design.
 
