@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../db/db";
 import { masteryOf, type Mastery } from "../../srs/srs";
 import type { Content } from "../../content/types";
+import { mapSubjects } from "../../content/mapSubjects";
 import { useApp } from "../app-context";
 import { domainColor } from "../theme";
 
@@ -78,12 +79,12 @@ export function MapScreen({ active }: { active: boolean }) {
       <p className="muted page-sub">
         <span className="dot known" /> known <span className="dot learning" /> learning <span className="dot new" /> new
       </p>
-      {content.syllabus.domains.map((d) => {
-        const k = counts(conceptsUnder(content, d));
+      {mapSubjects(content.syllabus).map(({ id: d, title, children }) => {
+        const k = counts(children.flatMap((c) => conceptsUnder(content, c)));
         return (
           <div className="map-domain" key={d} style={{ ["--accent" as string]: domainColor(d) }}>
             <button className="map-domain-head" onClick={() => toggle(d)}>
-              <span className="map-domain-title">{nodes[d].title}</span>
+              <span className="map-domain-title">{title}</span>
               <span className="muted small">
                 {k.known} known · {k.learning} learning · {k.ready}/{k.total} written
               </span>
@@ -92,7 +93,7 @@ export function MapScreen({ active }: { active: boolean }) {
                 <span className="bar-learning" style={{ width: `${(100 * k.learning) / Math.max(1, k.total)}%` }} />
               </span>
             </button>
-            {open[d] && (content.syllabus.children[d] ?? []).map((t) => renderNode(t, 0))}
+            {open[d] && children.map((t) => renderNode(t, 0))}
           </div>
         );
       })}

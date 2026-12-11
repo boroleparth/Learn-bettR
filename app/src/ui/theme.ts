@@ -12,6 +12,7 @@ const DOMAIN_COLORS: Record<string, string> = {
   ai: "#5e5ce6", // indigo
   apti: "#8e8e93", // gray
   interview: "#ac8e68", // brown
+  "eng.git": "#f05133", // Git's own orange-red (its own subject on the Map)
 };
 
 // iOS light-appearance colours, for the light theme (the dark ones are too pale on white).
@@ -28,6 +29,7 @@ const DOMAIN_COLORS_LIGHT: Record<string, string> = {
   ai: "#5856d6",
   apti: "#6e6e73",
   interview: "#8a6d4a",
+  "eng.git": "#d9412a",
 };
 
 export type ThemeId = "a" | "b" | "c";
