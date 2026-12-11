@@ -1,0 +1,98 @@
+/* Design preview themes, picked with ?theme=a|b|c (see ui/theme.ts). Without one, global.css applies unchanged.
+   Shared by all three: no colour strip; the subject shows as a small coloured label and dot, and a lesson's
+   progress is a thin line under the card header. */
+
+/* ───────── shared structure ───────── */
+[data-theme] .spine { display: none; }
+[data-theme] .frame { padding-left: 14px; }
+[data-theme] .head-progress { display: flex; gap: 3px; padding: 0 18px; margin-top: -1px; }
+[data-theme] .head-progress span { flex: 1; height: 2px; border-radius: 1px; background: var(--line); }
+[data-theme] .head-progress span.on { background: var(--accent); }
+[data-theme] .panel-head { border-bottom: 0; padding-bottom: 10px; }
+[data-theme] .crumb-title { font-size: 0.78rem; letter-spacing: 0.01em; }
+[data-theme] .panel-body { padding-top: 18px; }
+[data-theme] .map-domain-head::before { display: none; }
+[data-theme] .map-domain-head { padding-left: 16px; }
+[data-theme] .map-domain-title { display: flex; align-items: center; gap: 9px; }
+[data-theme] .map-domain-title::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+[data-theme] .map-topic, [data-theme] .map-concept { padding-left: 16px; }
+[data-theme] .answer { border-left: 0; }
+
+/* ───────── A · Graphite: soft dark grey, raised cards ───────── */
+[data-theme="a"] {
+  --bg: #17171a;
+  --card: #232328;
+  --raised: #2f2f35;
+  --line: rgba(255, 255, 255, 0.09);
+  --soft: rgba(240, 240, 247, 0.86);
+  --muted: rgba(235, 235, 245, 0.58);
+}
+[data-theme="a"] .panel { border: 1px solid rgba(255, 255, 255, 0.06); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); }
+[data-theme="a"] .tabbar { background: rgba(52, 52, 58, 0.72); }
+[data-theme="a"] .navbar, [data-theme="a"] .focus-bar { background: rgba(28, 28, 32, 0.82); }
+[data-theme="a"] .dot.new { background: #55555e; }
+
+/* ───────── B · Glow: deep blue-black, a soft glow in the subject's colour ───────── */
+[data-theme="b"] {
+  --bg: #0e1016;
+  --card: rgba(29, 32, 42, 0.78);
+  --raised: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.09);
+  --soft: rgba(236, 238, 248, 0.86);
+  --muted: rgba(220, 224, 240, 0.58);
+}
+[data-theme="b"] .frame::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+    radial-gradient(90% 40% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+}
+[data-theme="b"] .frame-main { position: relative; }
+[data-theme="b"] .panel {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+[data-theme="b"] .reveal, [data-theme="b"] .state-chip, [data-theme="b"] .table-wrap { background: rgba(0, 0, 0, 0.22); }
+[data-theme="b"] .tabbar { background: rgba(36, 40, 52, 0.6); }
+[data-theme="b"] .navbar, [data-theme="b"] .focus-bar { background: rgba(16, 18, 26, 0.8); }
+[data-theme="b"] .page { background: radial-gradient(120% 40% at 50% 0%, rgba(94, 92, 230, 0.16), transparent 70%); }
+[data-theme="b"] .map-domain, [data-theme="b"] .group { border: 1px solid rgba(255, 255, 255, 0.07); }
+[data-theme="b"] .dot.new { background: #4a5068; }
+
+/* ───────── C · Light: iOS light appearance ───────── */
+[data-theme="c"] {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --raised: #eef0f4;
+  --line: rgba(60, 60, 67, 0.16);
+  --text: #000000;
+  --soft: rgba(28, 28, 30, 0.86);
+  --muted: rgba(60, 60, 67, 0.62);
+  --right: #28a745;
+  --right-bg: rgba(52, 199, 89, 0.14);
+  --wrong: #e0392f;
+  --wrong-bg: rgba(255, 59, 48, 0.1);
+  --amber: #e68a00;
+  --blue: #007aff;
+}
+[data-theme="c"] .panel { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06); }
+[data-theme="c"] .map-domain, [data-theme="c"] .group { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
+[data-theme="c"] .md strong { color: #000; }
+[data-theme="c"] code { color: color-mix(in srgb, var(--accent) 80%, black); }
+[data-theme="c"] .grade.right { color: #fff; }
+[data-theme="c"] .chip.primary, [data-theme="c"] .step.current .step-num { color: #fff; }
+[data-theme="c"] .tabbar {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+[data-theme="c"] .tab { color: rgba(60, 60, 67, 0.75); }
+[data-theme="c"] .tab.on { background: rgba(0, 0, 0, 0.06); }
+[data-theme="c"] .navbar, [data-theme="c"] .focus-bar { background: rgba(249, 249, 249, 0.85); }
+[data-theme="c"] .switch { background: #e9e9eb; }
+[data-theme="c"] .dot.new { background: #c7c7cc; }
+[data-theme="c"] .toast { background: rgba(30, 30, 32, 0.9); }
+[data-theme="c"] .backdrop { background: rgba(0, 0, 0, 0.3); }
+[data-theme="c"] .map-domain-head:active, [data-theme="c"] .map-topic:active,
+[data-theme="c"] .map-concept:active:not(:disabled), [data-theme="c"] .link-row:active { background: rgba(0, 0, 0, 0.05); }

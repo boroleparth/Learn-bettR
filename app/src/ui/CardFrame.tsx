@@ -40,6 +40,13 @@ export function CardFrame({ cardId, label, progress, inFocus, children }: Props)
             </button>
             <span className="label">{label}</span>
           </header>
+          {progress && (
+            <div className="head-progress" aria-hidden>
+              {Array.from({ length: progress.total }, (_, i) => (
+                <span key={i} className={i <= progress.index ? "on" : ""} />
+              ))}
+            </div>
+          )}
           <div className="panel-body">{children}</div>
           <footer className="panel-foot">
             <span className="panel-domain">

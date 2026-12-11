@@ -3,6 +3,10 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { startSync } from "./sync/sync";
 import "./styles/global.css";
+import "./styles/themes.css";
+import { applyPreviewTheme } from "./ui/theme";
+
+applyPreviewTheme();
 
 startSync();
 

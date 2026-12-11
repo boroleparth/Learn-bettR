@@ -342,3 +342,6 @@ table.compare { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
 }
 .option:active:not(:disabled), .chip:active:not(:disabled), .grade:active, .cta:active, .banner:active, .reveal:active { transform: scale(0.97); }
 .map-domain-head:active, .map-topic:active, .map-concept:active:not(:disabled), .link-row:active { background: rgba(255, 255, 255, 0.06); }
+
+/* lesson progress line under the card header: used by the preview themes (themes.css) */
+.head-progress { display: none; }
