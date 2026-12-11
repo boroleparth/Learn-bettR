@@ -4,7 +4,7 @@
 >
 > **Keep it current:** at the end of each session, update §6 (Progress) and §7 (Next steps), add any new decisions to §2, then commit it with the rest of the work.
 >
-> Last updated: 2026-12-11. Live on `main` = `6b04e20`: all 568 packs, the **B Glow** look (owner's pick) and **Git as its own subject on the Map**. Still pending: the Aptitude and Interview tabs (not built).
+> Last updated: 2026-12-11. Live on `main` = `be510ca`: all 568 packs, the **B Glow** look (owner's pick), **Git as its own subject on the Map**, and the **Map as square tiles**. Still pending: the Aptitude and Interview tabs (not built).
 
 ---
 
@@ -263,7 +263,7 @@ cards:
 2. ~~New lessons live now or later~~: done, the owner chose "Live now" and they deployed on 2026-12-11.
 3. **Git as a top-level Map entry: built** (2026-12-11) in `app/src/content/mapSubjects.ts` (`PROMOTED_TOPICS`), shown just above Engineering Tools in Git orange-red; display only. Live (`main` = `6b04e20`, owner's OK).
 
-4. **Map as square tiles: built on the work branch, not live** (2026-12-11). The owner picked mockup B (glow tiles, 2 × 7, with an "Everything" 14th tile); tapping a tile opens that subject's own page (`MapScreen.tsx`, `ui/subjectIcons.tsx`). Waiting on the owner's OK to update `main`.
+4. **Map as square tiles: live** (2026-12-11, `main` = `be510ca`, owner's OK). The owner picked mockup B (glow tiles, 2 × 7, with an "Everything" 14th tile); tapping a tile opens that subject's own page (`MapScreen.tsx`, `ui/subjectIcons.tsx`).
 
 **After that:**
 - Build the **Aptitude and Interview tabs** (APP-DESIGN step 4). Their packs exist but are hidden until then.
