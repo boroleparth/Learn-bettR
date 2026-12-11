@@ -4,7 +4,7 @@
 >
 > **Keep it current:** at the end of each session, update §6 (Progress) and §7 (Next steps), add any new decisions to §2, then commit it with the rest of the work.
 >
-> Last updated: 2026-12-11 (about 4:30 PM IST), full consolidation at the owner's request: content (568/568 drafted, syllabus v0.6), app state (live on GitHub Pages, iOS-style design, design options A/B/C awaiting the owner's pick), every owner decision and preference with dates, and the open choices.
+> Last updated: 2026-12-11, 4:50 PM IST. All 568 packs are live on the site (`main` = `a3a475b`, content-only deploy after the owner chose "Live now"). Still pending: the owner's A/B/C design pick, Git as a top-level Map entry (ships with the design), and the Aptitude and Interview tabs (not built).
 
 ---
 
