@@ -1,0 +1,191 @@
+concept: sd.reliability.redundancy-failover
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS Docs — Regions and Availability Zones; RDS Multi-AZ"
+  - "Google SRE Book — ch. 26 (Data Integrity), ch. 23 (Managing Critical State)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 5 (Handling node outages)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.reliability.redundancy-failover#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The spare tyre principle
+    body: >
+      A car carries a spare tyre. A puncture still happens, but it becomes a
+      15-minute delay instead of a stranded trip. The spare only helps if
+      it's inflated and you know how to fit it.
+
+
+      Systems work the same way: **redundancy** is the spare, and
+      **failover** is fitting it. Both must be **tested**, or the spare turns
+      out to be flat exactly when you need it.
+    tools: [aws]
+    see: [sd.reliability.spof]
+
+  - id: sd.reliability.redundancy-failover#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Active-active vs active-passive
+    body: >
+      - **Active-active**: all copies serve traffic. If one fails, the others
+        take its share. Uses all capacity; needs stateless services or
+        careful data sync.
+
+      - **Active-passive** (hot/warm standby): a standby waits, kept in sync,
+        and takes over on failure. Simpler for databases; standby capacity
+        sits idle.
+
+
+      Spread copies across **failure domains**: servers, racks,
+      **availability zones**, regions.
+    tools: [aws, aws-rds]
+    see: [sd.data.replication]
+
+  - id: sd.reliability.redundancy-failover#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Failover and its pitfalls
+    body: >
+      **Failover** detects a failure and switches traffic to a healthy copy.
+
+
+      - **Detection**: health checks and heartbeats; too sensitive causes
+        false failovers, too slow lengthens outages.
+
+      - **Split brain**: two nodes both think they're the leader and accept
+        writes. Prevent with **quorum** or fencing.
+
+      - **Data loss** if async replicas lagged.
+
+      - **Capacity**: survivors must handle the extra load (N+1 planning).
+
+
+      Practise failovers regularly.
+    tools: [kubernetes, postgresql]
+
+  - id: sd.reliability.redundancy-failover#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An availability zone goes dark
+    intro: >
+      An app runs in zones A and B; each zone has app servers. The primary DB is in A, standby in B.
+    steps:
+      - text: "Zone A loses power."
+        state: "half the servers gone"
+      - text: "The load balancer's health checks mark zone A unhealthy."
+        state: "traffic → zone B"
+      - text: "The managed DB promotes the zone B standby within a minute or two."
+        state: "new primary"
+      - text: "Autoscaling adds servers in B to carry the full load."
+        state: "service restored ✓"
+    takeaway: >
+      Multi-zone redundancy turns a data-centre failure into a short blip.
+    tools: [aws-elb, aws-rds, aws-ec2]
+
+  - id: sd.reliability.redundancy-failover#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Multi-AZ** is the standard baseline on AWS, GCP and Azure.
+
+      - **Multi-region** active-active is used by the largest apps; it's much
+        harder because of data replication across distance.
+
+      - **DNS failover** (Route 53 health checks) shifts traffic between
+        regions.
+
+      - **Game days** rehearse failovers on purpose.
+    tools: [aws, gcp, azure, aws-rds]
+
+  - id: sd.reliability.redundancy-failover#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Active-active vs active-passive
+    columns: [Active-active, Active-passive]
+    rows:
+      - [Standby capacity, In use, Idle]
+      - [Failover speed, Instant, Seconds to minutes]
+      - [Complexity, Higher, Lower]
+      - [Typical use, Stateless app tier, Databases]
+    takeaway: >
+      Active-active for app servers; active-passive is common for data.
+
+  - id: sd.reliability.redundancy-failover#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Redundancy**: extra copies across failure domains.
+
+      - **Active-active** vs **active-passive**.
+
+      - **Failover** needs good detection; beware **split brain**.
+
+      - Plan capacity (N+1) and **test** failovers.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.reliability.redundancy-failover#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between active-active and active-passive redundancy?
+    back: >
+      **Active-active**: all copies serve traffic at once. **Active-passive**:
+      a standby waits and takes over only when the primary fails.
+    deeper: >
+      Active-active uses all capacity and fails over instantly but needs
+      stateless design or data sync. Active-passive is simpler, common for
+      databases.
+    teach: sd.reliability.redundancy-failover#02
+
+  - id: sd.reliability.redundancy-failover#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is split brain dangerous?
+    back: >
+      Two nodes both act as **leader** and accept writes, so data
+      **diverges** and may conflict or be lost.
+    deeper: >
+      It happens when nodes can't see each other but both are alive.
+      Quorum-based election or fencing the old leader prevents it.
+    teach: sd.reliability.redundancy-failover#03
+
+  - id: sd.reliability.redundancy-failover#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Having a standby server guarantees a smooth failover.
+    answer: false
+    explain: >
+      Untested failover often fails: stale replicas, wrong configs, slow
+      detection.
+    teach: sd.reliability.redundancy-failover#03
+
+  - id: sd.reliability.redundancy-failover#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Three servers each run at 80% load. One fails. What's the problem?
+    options:
+      - "None"
+      - "The other two can't absorb the extra load"
+      - "Split brain"
+      - "DNS failure"
+    answer: 1
+    explain: >
+      Survivors would need 120% each; plan N+1 spare capacity.
+    teach: sd.reliability.redundancy-failover#03

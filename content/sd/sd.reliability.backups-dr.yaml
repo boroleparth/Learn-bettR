@@ -1,0 +1,186 @@
+concept: sd.reliability.backups-dr
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS Whitepaper — Disaster Recovery of Workloads on AWS"
+  - "GitLab — Postmortem of database outage of January 31, 2017"
+  - "Google SRE Book — ch. 26 (Data Integrity)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.reliability.backups-dr#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Five backup methods, none worked
+    body: >
+      In 2017, a GitLab engineer accidentally deleted a production database
+      directory. The team turned to backups and found that **five** backup
+      and replication methods had been silently failing or weren't set up
+      right. They restored from a six-hour-old snapshot taken by luck.
+
+
+      Replicas don't save you from deleting data: they copy the deletion.
+      Only **tested backups** and a **disaster recovery** plan do.
+    tools: [postgresql, github]
+    see: [sd.reliability.redundancy-failover]
+
+  - id: sd.reliability.backups-dr#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: RPO and RTO
+    body: >
+      Two numbers define a recovery plan:
+
+
+      - **RPO (recovery point objective)**: how much data you can afford to
+        **lose**, measured in time. RPO of 1 hour means backups at least
+        hourly.
+
+      - **RTO (recovery time objective)**: how long you can be **down** before
+        service is restored.
+
+
+      Lower RPO and RTO cost more: continuous replication and hot standbys
+      versus nightly backups and rebuilding from scratch.
+    tools: [aws]
+
+  - id: sd.reliability.backups-dr#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Backup and DR practices
+    body: >
+      - **3-2-1 rule**: 3 copies, on 2 kinds of storage, 1 off-site.
+
+      - **Point-in-time recovery**: base backups plus logs (WAL) let you
+        restore to just before a mistake.
+
+      - **Immutable / separate-account** backups survive ransomware and
+        accidental deletes.
+
+      - **Test restores** regularly: an untested backup isn't a backup.
+
+      - **DR strategies**, cheapest to fastest: backup and restore, pilot
+        light, warm standby, multi-site active-active.
+    tools: [aws-s3, postgresql]
+
+  - id: sd.reliability.backups-dr#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Recovering from a bad migration
+    intro: >
+      At 14:05 a migration wrongly deletes a column's data. Postgres has nightly backups plus continuous WAL archiving.
+    steps:
+      - text: "Replicas already applied the bad change."
+        state: "replicas no help"
+      - text: "Restore last night's base backup to a new instance."
+        state: "state at 02:00"
+      - text: "Replay archived WAL up to 14:04."
+        state: "state at 14:04 ✓"
+      - text: "Copy the lost column back into production."
+        state: "data recovered"
+    takeaway: >
+      Point-in-time recovery undoes mistakes that replication faithfully
+      copies.
+    tools: [postgresql, aws-s3]
+
+  - id: sd.reliability.backups-dr#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS RDS** offers automated backups with point-in-time restore.
+
+      - **S3 versioning and Object Lock** protect against deletes and
+        ransomware.
+
+      - **Regulated industries** (banks) must document and test DR plans.
+
+      - **DR drills** restore systems in another region on a schedule.
+    tools: [aws-rds, aws-s3, aws]
+
+  - id: sd.reliability.backups-dr#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: RPO vs RTO
+    columns: [RPO, RTO]
+    rows:
+      - [Measures, Data loss window, Downtime]
+      - [Question, "How much can we lose?", "How fast must we recover?"]
+      - [Driven by, Backup frequency, Restore speed and standby]
+    takeaway: >
+      RPO is about data; RTO is about time to recover.
+
+  - id: sd.reliability.backups-dr#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Replication ≠ backup: replicas copy mistakes.
+
+      - **RPO** = acceptable data loss; **RTO** = acceptable downtime.
+
+      - **3-2-1**, point-in-time recovery, off-site copies.
+
+      - **Test restores** regularly.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.reliability.backups-dr#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What do RPO and RTO mean?
+    back: >
+      **RPO**: the maximum acceptable **data loss**, as a time window.
+      **RTO**: the maximum acceptable **downtime** before recovery.
+    deeper: >
+      An RPO of 5 minutes needs near-continuous backup; an RTO of 5 minutes
+      needs a ready standby. Both drive cost.
+    teach: sd.reliability.backups-dr#02
+
+  - id: sd.reliability.backups-dr#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why aren't database replicas a substitute for backups?
+    back: >
+      Replicas **copy every change**, including accidental deletes and bad
+      migrations, so the mistake is everywhere within seconds.
+    deeper: >
+      Backups with point-in-time recovery let you go back to before the
+      mistake. Replicas protect against hardware failure, not human error.
+    teach: sd.reliability.backups-dr#04
+
+  - id: sd.reliability.backups-dr#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: If backup jobs report success every night, restores will work.
+    answer: false
+    explain: >
+      Backups can be incomplete or unusable; only tested restores prove it.
+    teach: sd.reliability.backups-dr#03
+
+  - id: sd.reliability.backups-dr#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A business can lose at most 15 minutes of orders. Which target does that set?
+    options:
+      - "RTO of 15 minutes"
+      - "RPO of 15 minutes"
+      - "99.9% SLA"
+      - "p99 of 15 minutes"
+    answer: 1
+    explain: >
+      Acceptable data loss is the recovery point objective.
+    teach: sd.reliability.backups-dr#06

@@ -1,0 +1,190 @@
+concept: sd.reliability.health-checks
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kubernetes Docs — Configure Liveness, Readiness and Startup Probes"
+  - "AWS Builders' Library — Implementing health checks"
+  - "Google SRE Book — ch. 22 (Addressing Cascading Failures: load shedding)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.reliability.health-checks#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The health check that caused the outage
+    body: >
+      A service's health check also pinged the database. One day the
+      database slowed briefly. Every instance failed its check at once, the
+      load balancer removed **all** of them, and a small slowdown became a
+      full outage.
+
+
+      **Health checks** tell the platform which instances should get traffic.
+      Designed well, they route around failures. Designed badly, they
+      **amplify** them.
+    tools: [kubernetes, aws-elb]
+    see: [net.infra.load-balancer]
+
+  - id: sd.reliability.health-checks#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Kinds of health checks
+    body: >
+      - **Liveness**: "is the process stuck?" Failing it **restarts** the
+        instance. Keep it simple and local.
+
+      - **Readiness**: "can I take traffic right now?" Failing it **removes**
+        the instance from the load balancer without restarting it (warming
+        up, overloaded).
+
+      - **Startup**: gives slow-starting apps time before liveness applies.
+
+
+      **Shallow** checks test the process itself; **deep** checks test
+      dependencies, and must be used carefully.
+    tools: [kubernetes]
+
+  - id: sd.reliability.health-checks#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Graceful degradation
+    body: >
+      When parts fail, keep the **core** working with reduced features:
+
+
+      - show cached or default recommendations if that service is down;
+
+      - turn off non-essential features with **feature flags**;
+
+      - **shed load**: reject low-priority requests early with 503 to protect
+        important ones;
+
+      - serve **read-only** mode if writes are unavailable.
+
+
+      Decide in advance which features are critical.
+    tools: [redis]
+    see: [sd.architecture.circuit-breaker]
+
+  - id: sd.reliability.health-checks#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A pod that's alive but not ready
+    intro: >
+      A Kubernetes pod starts and must load a 2 GB model before serving.
+    steps:
+      - text: "Startup probe allows up to 2 minutes for loading."
+        state: "starting"
+      - text: "Liveness passes: the process responds."
+        state: "not restarted"
+      - text: "Readiness fails until the model is loaded."
+        state: "no traffic yet"
+      - text: "Model loaded; readiness passes and the pod joins the Service."
+        state: "serving ✓"
+    takeaway: >
+      Separate "alive" from "ready" so slow starts aren't killed or flooded.
+    tools: [kubernetes]
+
+  - id: sd.reliability.health-checks#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Kubernetes** probes: liveness, readiness, startup.
+
+      - **AWS ELB** target health checks hit a path like /health.
+
+      - **Netflix** degrades gracefully: if personalisation fails, show
+        popular titles.
+
+      - **Fail open**: if all instances look unhealthy, some load balancers
+        keep sending traffic rather than dropping everything.
+    tools: [kubernetes, aws-elb]
+
+  - id: sd.reliability.health-checks#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Liveness vs readiness
+    columns: [Liveness, Readiness]
+    rows:
+      - [Asks, "Is it stuck?", "Can it serve now?"]
+      - [On failure, Restart, Remove from traffic]
+      - ["Check dependencies?", "No", Carefully]
+    takeaway: >
+      Restart only for real hangs; use readiness for temporary trouble.
+
+  - id: sd.reliability.health-checks#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Liveness** → restart; **readiness** → stop traffic.
+
+      - Keep liveness **shallow**; be careful with deep checks.
+
+      - **Degrade gracefully**: fallbacks, flags, load shedding.
+
+      - Bad health checks can **amplify** outages.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.reliability.health-checks#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between a liveness and a readiness check?
+    back: >
+      **Liveness** asks if the process is stuck (failure → **restart**);
+      **readiness** asks if it can serve now (failure → **removed from
+      traffic**).
+    deeper: >
+      Kubernetes uses both, plus startup probes for slow boots. Readiness
+      handles warm-up and temporary overload without restarts.
+    teach: sd.reliability.health-checks#02
+
+  - id: sd.reliability.health-checks#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can health checks that test the database be dangerous?
+    back: >
+      A brief database problem makes **every instance fail at once**, so all
+      are pulled from traffic or restarted, turning a blip into an outage.
+    deeper: >
+      Keep liveness local. If readiness checks dependencies, combine with
+      fail-open behaviour and avoid restarts.
+    teach: sd.reliability.health-checks#01
+
+  - id: sd.reliability.health-checks#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: When the recommendations service fails, the whole product page should return an error.
+    answer: false
+    explain: >
+      Degrade gracefully: show the page with fallback or no recommendations.
+    teach: sd.reliability.health-checks#03
+
+  - id: sd.reliability.health-checks#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A pod is warming its cache for 30 seconds. Which check should fail during that time?
+    options:
+      - "Liveness"
+      - "Readiness"
+      - "Both"
+      - "Neither"
+    answer: 1
+    explain: >
+      It's alive but not ready; it shouldn't be restarted or receive traffic.
+    teach: sd.reliability.health-checks#06

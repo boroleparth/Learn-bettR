@@ -1,0 +1,195 @@
+concept: sd.reliability.spof
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Google SRE Book — ch. 22 (Addressing Cascading Failures)"
+  - "AWS Well-Architected Framework — Reliability pillar"
+  - "AWS — Summary of the Amazon S3 Service Disruption in us-east-1 (2017)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.reliability.spof#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Five redundant servers, one database
+    body: >
+      A team proudly runs five web servers behind a load balancer: "we're
+      highly available". Then the single database server's disk fails, and
+      all five web servers return errors. So does the site.
+
+
+      A **single point of failure (SPOF)** is any component whose failure
+      stops the whole system. Finding them, and removing the ones that
+      matter, is the first job of reliability design.
+    tools: [postgresql, aws-elb]
+    see: [sd.basics.availability]
+
+  - id: sd.reliability.spof#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Where SPOFs hide
+    body: >
+      Obvious ones: a single database, a single load balancer, a single
+      server.
+
+
+      Less obvious:
+
+
+      - one **availability zone** or **region**;
+
+      - a shared **DNS** provider or certificate;
+
+      - a **config service** or **auth** service everything calls;
+
+      - one engineer who alone knows how to deploy;
+
+      - an external **API** with no fallback.
+
+
+      Walk every request path and ask: "if this disappeared, what breaks?"
+    tools: [aws, cloudflare]
+
+  - id: sd.reliability.spof#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Removing them
+    body: >
+      - **Redundancy**: run two or more of each critical component.
+
+      - **Spread across failure domains**: multiple zones, sometimes regions.
+
+      - **Graceful degradation**: let non-critical features fail without
+        taking core ones down.
+
+      - **Fallbacks and caches** for external dependencies.
+
+
+      Not every SPOF is worth removing: weigh the **cost** of redundancy
+      against the **impact** and **likelihood** of failure.
+    tools: [aws]
+    see: [sd.reliability.redundancy-failover]
+
+  - id: sd.reliability.spof#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Auditing a simple web app
+    intro: >
+      Architecture: DNS → one load balancer → 3 app servers → 1 Postgres, all in one zone.
+    steps:
+      - text: "App servers: three of them, so not a SPOF."
+        state: "✓ redundant"
+      - text: "Load balancer and database: one each."
+        state: "2 SPOFs found"
+      - text: "Everything in one zone: a zone outage kills all."
+        state: "zone SPOF"
+      - text: "Fix: managed multi-zone load balancer and a standby database in another zone."
+        state: "SPOFs removed ✓"
+    takeaway: >
+      Redundancy is only as strong as the least redundant link.
+    tools: [aws-elb, aws-rds]
+
+  - id: sd.reliability.spof#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS S3's 2017 outage** in us-east-1 broke many sites that depended on
+        that one region.
+
+      - **The 2021 Facebook outage** hit DNS and internal tools at once,
+        locking engineers out.
+
+      - **Chaos engineering** (Netflix Chaos Monkey) kills components on
+        purpose to find hidden SPOFs.
+
+      - **Design reviews** usually include a SPOF checklist.
+    tools: [aws-s3, aws]
+
+  - id: sd.reliability.spof#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: SPOF and common fix
+    columns: [What breaks, Typical fix]
+    rows:
+      - [Single database, All reads and writes, Standby replica with failover]
+      - [Single load balancer, All incoming traffic, Managed or paired balancers]
+      - [Single zone, Everything in it, Spread across zones]
+    takeaway: >
+      Each critical layer needs at least two of everything.
+
+  - id: sd.reliability.spof#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - SPOF = one failure **stops everything**.
+
+      - Hidden in DBs, LBs, zones, DNS, shared services, people.
+
+      - Fix with **redundancy** across failure domains.
+
+      - Weigh cost against impact.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.reliability.spof#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a single point of failure?
+    back: >
+      A component whose failure **alone** makes the whole system (or a
+      critical feature) stop working.
+    deeper: >
+      Common ones are a lone database, load balancer, zone or shared service.
+      Redundancy across failure domains removes them.
+    teach: sd.reliability.spof#02
+
+  - id: sd.reliability.spof#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why isn't running several app servers enough for high availability?
+    back: >
+      Other layers, like the **database, load balancer or zone**, may still be
+      single points of failure.
+    deeper: >
+      Availability is limited by the weakest critical component in the request
+      path. Audit every layer.
+    teach: sd.reliability.spof#04
+
+  - id: sd.reliability.spof#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every single point of failure should be removed regardless of cost.
+    answer: false
+    explain: >
+      Redundancy costs money and complexity; remove SPOFs where impact
+      justifies it.
+    teach: sd.reliability.spof#03
+
+  - id: sd.reliability.spof#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Two database replicas run in the same data centre. What SPOF remains?
+    options:
+      - "The replicas"
+      - "The data centre itself"
+      - "The SQL language"
+      - "None"
+    answer: 1
+    explain: >
+      A power or network failure there takes down both copies.
+    teach: sd.reliability.spof#02
