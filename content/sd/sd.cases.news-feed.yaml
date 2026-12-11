@@ -1,0 +1,182 @@
+concept: sd.cases.news-feed
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 11 (Design a news feed system)"
+  - "Twitter Engineering — Timelines at Scale (QCon 2013)"
+  - "Facebook Engineering — Serving Facebook Multifeed"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.news-feed#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The celebrity problem
+    body: >
+      Opening your feed should show recent posts from everyone you follow,
+      in under 200 ms. Easy for a user following 300 people.
+
+
+      Now a celebrity with 100 million followers posts a photo. Should the
+      system copy that post into 100 million feeds instantly? Or should every
+      follower's app go looking for it? The answer, usually **both**, is the
+      heart of the **news feed** design.
+    tools: [redis]
+    see: [sd.async.pub-sub, sd.caching.distributed-cache]
+
+  - id: sd.cases.news-feed#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Fan-out on write vs on read
+    body: >
+      - **Fan-out on write** (push): when someone posts, add the post ID to
+        each follower's **precomputed feed** (a Redis list). Reading is fast;
+        writing is costly for users with huge followings.
+
+      - **Fan-out on read** (pull): when a user opens their feed, fetch recent
+        posts from everyone they follow and merge. Writing is cheap; reading
+        is slow for users following many.
+    tools: [redis]
+
+  - id: sd.cases.news-feed#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The hybrid and the data
+    body: >
+      Most real systems use a **hybrid**:
+
+
+      - Push posts from **normal users** into followers' feeds.
+
+      - **Pull** posts from the few **celebrities** a user follows at read
+        time and merge them in.
+
+
+      Data: posts in a database (sharded by post or user ID), the **follow
+      graph** in its own store, feeds as lists of **post IDs** in Redis,
+      media in S3 + CDN. A **ranking** step may reorder by relevance.
+    tools: [redis, postgresql, aws-s3, cassandra]
+
+  - id: sd.cases.news-feed#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A normal user posts
+    intro: >
+      Priya, with 400 followers, posts a photo.
+    steps:
+      - text: "The post service saves the post and photo, then publishes PostCreated."
+        state: "stored"
+      - text: "Fan-out workers fetch Priya's 400 followers from the graph service."
+        state: "400 targets"
+      - text: "They prepend the post ID to each follower's cached feed list."
+        state: "feeds updated"
+      - text: "A follower opens the app; the feed service reads IDs and hydrates posts."
+        state: "feed in ≈ 100 ms ✓"
+    takeaway: >
+      Precomputing feeds moves work from read time to write time.
+    tools: [kafka, redis]
+
+  - id: sd.cases.news-feed#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Deep-dive topics
+    body: >
+      - **Twitter** pioneered the hybrid: fan-out for most, merge celebrity
+        tweets at read time.
+
+      - **Ranking**: ML models score candidate posts; feeds are no longer
+        purely chronological.
+
+      - **Pagination**: cursor-based, using the last post ID seen.
+
+      - **Inactive users**: skip fan-out for them; build on login.
+    tools: [redis, kafka]
+
+  - id: sd.cases.news-feed#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Push vs pull feeds
+    columns: [Fan-out on write, Fan-out on read]
+    rows:
+      - [Post cost, High for big followings, Low]
+      - [Feed read cost, Low, High]
+      - [Freshness, Slight delay, Fresh]
+      - [Best for, Normal users, Celebrities]
+    takeaway: >
+      Hybrid: push for most, pull for the few with huge audiences.
+
+  - id: sd.cases.news-feed#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Push**: precompute feeds on post; fast reads.
+
+      - **Pull**: assemble on read; cheap writes.
+
+      - **Hybrid** solves the celebrity problem.
+
+      - Feeds hold **post IDs** in Redis; hydrate on read.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.news-feed#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is fan-out on write?
+    back: >
+      When a user posts, the post ID is **pushed into each follower's
+      precomputed feed**, so reading a feed is a quick lookup.
+    deeper: >
+      Feeds are often Redis lists of post IDs. The cost is high for users with
+      millions of followers.
+    teach: sd.cases.news-feed#02
+
+  - id: sd.cases.news-feed#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do feed systems use a hybrid of push and pull?
+    back: >
+      Pushing a **celebrity's** post to millions of feeds is too slow and
+      costly, while pulling for **everyone** makes reads slow.
+    deeper: >
+      Push for normal users; pull celebrity posts at read time and merge. Each
+      approach handles the case it's good at.
+    teach: sd.cases.news-feed#03
+
+  - id: sd.cases.news-feed#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Feed caches should store full post content for every follower.
+    answer: false
+    explain: >
+      Store post IDs and hydrate from a post cache; copying content wastes
+      memory.
+    teach: sd.cases.news-feed#03
+
+  - id: sd.cases.news-feed#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A user with 80 million followers posts. Which approach fits?
+    options:
+      - "Fan-out on write to all followers immediately"
+      - "Pull the post into followers' feeds at read time"
+      - "Email every follower"
+      - "Store it only in the CDN"
+    answer: 1
+    explain: >
+      Reading celebrity posts on demand avoids 80 million writes.
+    teach: sd.cases.news-feed#06

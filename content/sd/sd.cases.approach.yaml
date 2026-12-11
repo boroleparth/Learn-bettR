@@ -1,0 +1,186 @@
+concept: sd.cases.approach
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 3 (A framework for system design interviews)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 1"
+  - "Google SRE Workbook — Non-abstract large system design"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.approach#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Forty-five minutes, a blank whiteboard
+    body: >
+      "Design Instagram." You have 45 minutes and a marker. Panicked
+      candidates either freeze or start drawing random boxes. Calm ones
+      follow the **same four steps every time**, whatever the prompt.
+
+
+      A repeatable framework keeps you from forgetting requirements, running
+      out of time before the interesting parts, or designing in silence. It
+      works just as well for real design docs.
+    tools: [aws]
+    see: [sd.basics.requirements, sd.basics.estimation]
+
+  - id: sd.cases.approach#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The four steps
+    body: >
+      - **1. Clarify requirements** (≈5 min): core features, users, scale,
+        latency, consistency. Write them down.
+
+      - **2. Estimate** (≈3 min): QPS, storage, bandwidth. Only what changes
+        the design.
+
+      - **3. High-level design** (≈15 min): APIs, main components, data model,
+        and the path of a key request.
+
+      - **4. Deep dive** (≈15 min): bottlenecks, scaling, failure handling,
+        trade-offs, chosen with the interviewer.
+
+
+      Save a minute to **summarise**.
+    tools: [aws]
+
+  - id: sd.cases.approach#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Habits that impress
+    body: >
+      - **Think aloud**: the reasoning is what's graded.
+
+      - **Start simple**, then evolve: one server, then scale the bottleneck.
+
+      - **Name trade-offs** for each choice, and the alternative you rejected.
+
+      - **Use numbers**: "5k QPS fits on a few servers".
+
+      - **Ask, don't assume**, when a choice depends on requirements.
+
+      - **Cover failure**: what if this component dies?
+    tools: [aws]
+
+  - id: sd.cases.approach#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Applying it to a photo app
+    intro: >
+      Prompt: design a photo-sharing app.
+    steps:
+      - text: "Requirements: upload, follow, feed; 10M daily users; feed under 300 ms."
+        state: "scope agreed"
+      - text: "Estimate: ~5k feed QPS, ~10 TB of photos a day."
+        state: "reads dominate"
+      - text: "High level: API, Postgres for metadata, S3 + CDN for photos, Redis feed cache."
+        state: "diagram drawn"
+      - text: "Deep dive: feed generation for celebrities, cache invalidation."
+        state: "trade-offs discussed ✓"
+    takeaway: >
+      The framework turns any prompt into a structured conversation.
+    tools: [postgresql, aws-s3, redis, cloudflare]
+
+  - id: sd.cases.approach#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Design docs** follow the same flow: context and goals, scale,
+        proposal, alternatives, risks.
+
+      - **Interview rubrics** typically score requirements gathering,
+        high-level design, deep dive and communication.
+
+      - **Common mistakes**: skipping requirements, over-engineering, ignoring
+        the data model, never mentioning failures.
+    tools: [jira]
+
+  - id: sd.cases.approach#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Interview time budget
+    columns: [Minutes, Output]
+    rows:
+      - [Requirements, About 5, Features and targets]
+      - [Estimation, About 3, QPS and storage]
+      - [High-level design, About 15, Diagram and APIs]
+      - [Deep dive, About 15, Bottlenecks and trade-offs]
+    takeaway: >
+      Protect time for the deep dive; that's where you stand out.
+
+  - id: sd.cases.approach#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Requirements → estimates → high-level → deep dive.**
+
+      - Think aloud; start simple; evolve.
+
+      - Name **trade-offs** and **failure** handling.
+
+      - Use **numbers** to justify choices.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.approach#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the four steps of a system design interview?
+    back: >
+      **Clarify requirements**, **estimate** scale, sketch a **high-level
+      design**, then **deep dive** into bottlenecks and trade-offs.
+    deeper: >
+      Roughly 5, 3, 15 and 15 minutes in a 45-minute interview, with a short
+      summary at the end.
+    teach: sd.cases.approach#02
+
+  - id: sd.cases.approach#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why start with a simple design and then evolve it?
+    back: >
+      It shows you add complexity **only for real bottlenecks**, and keeps
+      the design understandable and justified.
+    deeper: >
+      Jumping straight to microservices and sharding without a reason reads as
+      over-engineering.
+    teach: sd.cases.approach#03
+
+  - id: sd.cases.approach#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Silently drawing a complete diagram is the best interview strategy.
+    answer: false
+    explain: >
+      Interviewers grade reasoning; think aloud and check assumptions.
+    teach: sd.cases.approach#03
+
+  - id: sd.cases.approach#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What should you do first when given "design a chat app"?
+    options:
+      - "Pick Kafka"
+      - "Ask about features, scale and latency needs"
+      - "Draw the database schema"
+      - "Choose a programming language"
+    answer: 1
+    explain: >
+      Requirements decide everything that follows.
+    teach: sd.cases.approach#02

@@ -1,0 +1,188 @@
+concept: sd.cases.url-shortener
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 8 (Design a URL shortener)"
+  - "Bitly Engineering Blog — architecture posts"
+  - "MDN — HTTP redirections (301, 302)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.url-shortener#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The classic warm-up design
+    body: >
+      A URL shortener turns a long link into something like "sho.rt/aB3x9Q"
+      that redirects to the original. It sounds trivial, which is exactly why
+      interviewers love it: the features are tiny, so all the discussion is
+      about **ID generation**, **read-heavy scaling**, **caching** and
+      **redirects**.
+
+
+      Billions of links, and every click must redirect in milliseconds.
+    tools: [redis]
+    see: [sd.cases.approach]
+
+  - id: sd.cases.url-shortener#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Requirements and estimates
+    body: >
+      - **Functional**: create a short link; redirect; optional custom alias
+        and expiry.
+
+      - **Non-functional**: redirects under ~50 ms, highly available, links
+        must never collide.
+
+      - **Scale (assumed)**: 100M new links/month (~40 writes/s), 100:1
+        read/write ratio (~4,000 redirects/s, peaks higher).
+
+      - **Storage**: ~500 bytes/link × 100M × 12 × 5 years ≈ 3 TB.
+
+
+      Very **read-heavy**: optimise redirects.
+    tools: [postgresql]
+
+  - id: sd.cases.url-shortener#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Generating short codes
+    body: >
+      **Base62** (a–z, A–Z, 0–9) with 7 characters gives 62⁷ ≈ 3.5 trillion
+      codes.
+
+
+      - **Counter + base62**: a unique ID (from a database sequence or ID
+        service) encoded in base62. No collisions; codes are guessable, and
+        the counter must scale (hand out ranges to servers).
+
+      - **Hash + truncate**: hash the URL, take 7 characters; handle
+        **collisions** by checking and retrying.
+
+      - **Random**: generate and check uniqueness.
+    tools: [postgresql, redis]
+    see: [dsa.hashing.hash-function]
+
+  - id: sd.cases.url-shortener#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A redirect, end to end
+    intro: >
+      A user clicks sho.rt/aB3x9Q.
+    steps:
+      - text: "The request reaches a stateless redirect service via the load balancer."
+        state: "lookup aB3x9Q"
+      - text: "Redis cache hit returns the long URL (most clicks)."
+        state: "≈ 1 ms"
+      - text: "On a miss, read from the database and fill the cache."
+        state: "≈ 10 ms"
+      - text: "Reply 302 with a Location header; log the click asynchronously."
+        state: "user redirected ✓"
+    takeaway: >
+      Cache hot links and keep analytics off the redirect path.
+    tools: [redis, postgresql, kafka]
+
+  - id: sd.cases.url-shortener#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Deep-dive topics
+    body: >
+      - **301 vs 302**: 301 (permanent) lets browsers cache, cutting load but
+        hiding clicks from analytics; 302 sends every click to you.
+
+      - **Data store**: a simple key-value lookup fits DynamoDB or Cassandra;
+        Postgres works at this scale too.
+
+      - **Abuse**: rate-limit creation; scan for malicious URLs.
+
+      - **Expiry**: TTL on links, lazy deletion on access.
+    tools: [dynamodb, cassandra, postgresql]
+
+  - id: sd.cases.url-shortener#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Short-code strategies
+    columns: [Collisions, Predictable]
+    rows:
+      - [Counter + base62, None, "Yes"]
+      - [Hash + truncate, Possible; must check, "No"]
+      - [Random, Possible; must check, "No"]
+    takeaway: >
+      Counters avoid collisions; add randomness if guessable links matter.
+
+  - id: sd.cases.url-shortener#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Read-heavy (~100:1): **cache** redirects in Redis.
+
+      - **Base62**, 7 chars ≈ 3.5 trillion codes.
+
+      - Counter vs hash vs random IDs.
+
+      - **302** for analytics, **301** for less load.
+
+      - Log clicks **asynchronously**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.url-shortener#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How many short codes do 7 base62 characters give?
+    back: >
+      62⁷ ≈ **3.5 trillion**, enough for billions of links for many years.
+    deeper: >
+      Base62 uses a–z, A–Z and 0–9, which are URL-safe. 6 characters give
+      about 57 billion.
+    teach: sd.cases.url-shortener#03
+
+  - id: sd.cases.url-shortener#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might a URL shortener use 302 instead of 301 redirects?
+    back: >
+      With **302**, every click reaches the service, so it can **count
+      clicks**; 301 lets browsers cache the redirect and skip the service.
+    deeper: >
+      301 reduces load but loses analytics accuracy. The choice depends on
+      whether analytics is a requirement.
+    teach: sd.cases.url-shortener#05
+
+  - id: sd.cases.url-shortener#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Hashing the long URL and taking 7 characters guarantees unique codes.
+    answer: false
+    explain: >
+      Truncated hashes can collide; you must check and retry or add a salt.
+    teach: sd.cases.url-shortener#03
+
+  - id: sd.cases.url-shortener#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What most improves redirect latency at scale?
+    options:
+      - "Synchronous click logging"
+      - "Caching popular mappings in Redis"
+      - "Longer short codes"
+      - "Using 404 instead of 302"
+    answer: 1
+    explain: >
+      Most clicks hit a small set of links, served from memory.
+    teach: sd.cases.url-shortener#04

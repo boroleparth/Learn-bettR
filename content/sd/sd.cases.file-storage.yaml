@@ -1,0 +1,188 @@
+concept: sd.cases.file-storage
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 15 (Design Google Drive)"
+  - "Dropbox Tech Blog — Streaming file synchronization"
+  - "AWS Docs — Amazon S3 multipart upload"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.file-storage#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Change one slide, upload one slide
+    body: >
+      You edit one slide in a 200 MB presentation stored in Dropbox. It syncs
+      to your other laptop in seconds. It didn't re-upload 200 MB: it sent
+      only the **few changed blocks**.
+
+
+      Designing a **file storage and sync service** (Drive, Dropbox) combines
+      object storage, chunking, metadata databases, deduplication and
+      syncing many devices.
+    tools: [aws-s3]
+    see: [sd.data.object-storage, net.infra.cdn]
+
+  - id: sd.cases.file-storage#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Requirements and core idea
+    body: >
+      - **Functional**: upload, download, sync across devices, share, version
+        history.
+
+      - **Non-functional**: never lose data, handle large files on flaky
+        networks, sync quickly.
+
+
+      Core idea: split files into **chunks** (say 4 MB), identified by their
+      **content hash**. Store chunks in **object storage**; store each file's
+      **metadata** (name, owner, version, ordered chunk list) in a
+      **database**.
+    tools: [aws-s3, postgresql]
+
+  - id: sd.cases.file-storage#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why chunking pays off
+    body: >
+      - **Delta sync**: only changed chunks upload.
+
+      - **Resumable uploads**: a dropped connection resumes from the last
+        chunk (like S3 multipart upload).
+
+      - **Deduplication**: identical chunks (same hash), across versions or
+        even users, are stored **once**.
+
+      - **Parallel transfer** of chunks speeds big files.
+
+
+      A **notification service** (long polling or WebSockets) tells other
+      devices that a file changed so they fetch the new metadata and chunks.
+    tools: [aws-s3]
+    see: [sd.cases.notification-system]
+
+  - id: sd.cases.file-storage#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Syncing an edited file
+    intro: >
+      You edit report.docx on laptop A. Laptop B is online.
+    steps:
+      - text: "Client A splits the file into chunks and hashes each."
+        state: "50 chunks, 2 changed"
+      - text: "It uploads the 2 new chunks to object storage via presigned URLs."
+        state: "8 MB sent, not 200"
+      - text: "It commits a new version in the metadata DB with the chunk list."
+        state: "version 7 saved"
+      - text: "Laptop B is notified, fetches metadata and downloads the 2 chunks."
+        state: "in sync ✓"
+    takeaway: >
+      Chunks plus metadata make sync fast and versions cheap.
+    tools: [aws-s3, postgresql]
+
+  - id: sd.cases.file-storage#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Deep-dive topics
+    body: >
+      - **Conflicts**: two devices edit offline; keep both as "conflicted
+        copy" or merge.
+
+      - **Metadata DB** needs strong consistency; shard by user.
+
+      - **Cold storage**: move old versions to cheaper tiers.
+
+      - **Downloads and sharing** go through a CDN with signed URLs.
+
+      - **Dropbox** built its own storage system (Magic Pocket) at exabyte
+        scale.
+    tools: [aws-s3, cloudflare, postgresql]
+
+  - id: sd.cases.file-storage#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Where each kind of data lives
+    columns: [Store, Why]
+    rows:
+      - [File chunks, Object storage, Cheap and durable at scale]
+      - [Metadata and versions, Relational DB, Consistency and queries]
+      - [Change notifications, Pub/sub or WebSockets, Fast fan-out to devices]
+    takeaway: >
+      Separate bytes from metadata; each gets the store it needs.
+
+  - id: sd.cases.file-storage#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Split files into **hashed chunks** in object storage.
+
+      - **Metadata DB** holds versions and chunk lists.
+
+      - Gains: **delta sync, resumable uploads, dedup**.
+
+      - Notify devices of changes; handle **conflicts**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.file-storage#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do file sync services store files?
+    back: >
+      As **chunks** identified by **content hash** in object storage, with a
+      **metadata database** recording each file version's ordered chunk list.
+    deeper: >
+      This enables uploading only changed chunks, resuming interrupted
+      uploads, and storing identical chunks once.
+    teach: sd.cases.file-storage#02
+
+  - id: sd.cases.file-storage#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does chunking enable deduplication?
+    back: >
+      Chunks are named by their **content hash**, so identical chunks, in any
+      file or version, get the **same name** and are stored once.
+    deeper: >
+      Saving a new version that changes little reuses most existing chunks,
+      making version history cheap.
+    teach: sd.cases.file-storage#03
+
+  - id: sd.cases.file-storage#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A small edit to a large file requires re-uploading the whole file.
+    answer: false
+    explain: >
+      With chunking, only the changed chunks are uploaded.
+    teach: sd.cases.file-storage#04
+
+  - id: sd.cases.file-storage#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where should a file's version history and chunk list be stored?
+    options:
+      - "In the CDN"
+      - "In a metadata database"
+      - "Only on the client"
+      - "Inside each chunk"
+    answer: 1
+    explain: >
+      Metadata needs consistent, queryable storage separate from the bytes.
+    teach: sd.cases.file-storage#06

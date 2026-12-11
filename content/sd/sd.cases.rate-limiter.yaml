@@ -1,0 +1,185 @@
+concept: sd.cases.rate-limiter
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 4 (Design a rate limiter)"
+  - "Stripe Engineering — Scaling your API with rate limiters (2017)"
+  - "Redis Docs — INCR and rate limiter patterns"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.rate-limiter#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Limit 100 requests per minute, across 50 servers
+    body: >
+      Limiting one process is easy: keep a counter in memory. But your API
+      runs on 50 servers behind a load balancer. A client's 100 requests are
+      spread across all of them, and each server sees only 2.
+
+
+      Designing a **distributed rate limiter** means choosing an algorithm,
+      sharing counts quickly, staying correct under concurrency, and not
+      becoming a bottleneck or single point of failure yourself.
+    tools: [redis]
+    see: [sd.architecture.rate-limiting]
+
+  - id: sd.cases.rate-limiter#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Requirements and placement
+    body: >
+      - **Functional**: limit by user, API key or IP; different rules per
+        endpoint; return **429** with Retry-After.
+
+      - **Non-functional**: adds under a few ms; highly available; accurate
+        enough.
+
+      - **Where**: in the **API gateway** or a middleware library, before
+        expensive work. Client-side limits can't be trusted.
+
+      - **Rules** stored in config, cached by each limiter.
+    tools: [nginx, aws]
+
+  - id: sd.cases.rate-limiter#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Shared counters in Redis
+    body: >
+      Store counters in **Redis**, keyed by client and window:
+
+
+      - Use **atomic** operations (INCR with expiry, or a Lua script for token
+        bucket) so concurrent requests don't race.
+
+      - Redis handles very high ops per second with sub-millisecond latency.
+
+      - Shard keys across a Redis cluster for scale.
+
+
+      If Redis is unreachable, decide: **fail open** (allow traffic, risk
+      overload) or **fail closed** (reject, risk outage). Most APIs fail open.
+    tools: [redis]
+
+  - id: sd.cases.rate-limiter#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One request through the limiter
+    intro: >
+      Rule: 100 requests per minute per API key, sliding window counter in Redis.
+    steps:
+      - text: "Gateway extracts the API key and finds the matching rule."
+        state: "limit 100/min"
+      - text: "An atomic script updates and reads the window counts in Redis."
+        state: "count 87"
+      - text: "Under the limit: forward the request; add remaining-quota headers."
+        state: "allowed ✓"
+      - text: "At 101, return 429 with Retry-After; log the rejection."
+        state: "blocked"
+    takeaway: >
+      Atomic shared counters make limits consistent across every server.
+    tools: [redis, nginx]
+
+  - id: sd.cases.rate-limiter#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Deep-dive topics
+    body: >
+      - **Latency**: one Redis round trip per request; batch or use local
+        token caches for extreme scale.
+
+      - **Multi-region**: per-region limits, or async sync with some
+        inaccuracy.
+
+      - **Hot keys**: one huge customer can overload one Redis shard.
+
+      - **Layers**: CDN or WAF limits against DDoS, gateway limits per key,
+        service limits for fairness.
+    tools: [redis, cloudflare, aws]
+
+  - id: sd.cases.rate-limiter#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Fail open vs fail closed
+    columns: [Fail open, Fail closed]
+    rows:
+      - [When limiter is down, Allow all, Reject all]
+      - [Risk, Overload or abuse, Self-inflicted outage]
+      - [Typical for, Public APIs, Security-critical endpoints]
+    takeaway: >
+      Pick per endpoint; login may fail closed, normal APIs fail open.
+
+  - id: sd.cases.rate-limiter#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Place it at the **gateway**, before expensive work.
+
+      - Shared, **atomic** counters in **Redis**.
+
+      - Return **429** + Retry-After.
+
+      - Decide **fail open vs closed**; watch hot keys.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.rate-limiter#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Where should a rate limiter usually sit?
+    back: >
+      In the **API gateway** or server middleware, **before** the request
+      reaches expensive backend work.
+    deeper: >
+      Client-side limits can be bypassed. CDNs and WAFs can add an outer layer
+      against floods.
+    teach: sd.cases.rate-limiter#02
+
+  - id: sd.cases.rate-limiter#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why must Redis counter updates be atomic?
+    back: >
+      Many servers update the **same counter concurrently**; without
+      atomicity, increments race and the limit is exceeded.
+    deeper: >
+      INCR is atomic; multi-step logic like token buckets uses a Lua script
+      that Redis runs as one operation.
+    teach: sd.cases.rate-limiter#03
+
+  - id: sd.cases.rate-limiter#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Each server enforcing the limit with its own local counter gives an accurate global limit.
+    answer: false
+    explain: >
+      Requests are spread across servers; each sees only a fraction.
+    teach: sd.cases.rate-limiter#01
+
+  - id: sd.cases.rate-limiter#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Redis goes down. A public read API should most likely…
+    options:
+      - "Reject all requests"
+      - "Fail open and allow requests"
+      - "Crash the gateway"
+      - "Switch to client-side limits"
+    answer: 1
+    explain: >
+      Briefly losing limits is usually better than a full outage.
+    teach: sd.cases.rate-limiter#06

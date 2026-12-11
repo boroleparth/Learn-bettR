@@ -1,0 +1,188 @@
+concept: sd.cases.notification-system
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 10 (Design a notification system)"
+  - "Firebase Docs — Cloud Messaging architecture"
+  - "Apple Developer Docs — Sending notification requests to APNs"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.notification-system#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Your order has shipped
+    body: >
+      One event, "order shipped", should reach a user as a push notification,
+      an email and maybe an SMS, quickly, exactly once, respecting their
+      preferences and quiet hours. Now multiply that by millions of events a
+      day, three third-party providers that sometimes fail, and a marketing
+      team sending a blast to 20 million users.
+
+
+      A **notification system** is a classic queue-driven design.
+    tools: [aws-sqs, kafka]
+    see: [sd.async.message-queues]
+
+  - id: sd.cases.notification-system#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Components
+    body: >
+      - **Notification API**: services call it with user, type and data.
+
+      - **Preference and template service**: checks opt-outs, quiet hours,
+        language; renders the message.
+
+      - **Per-channel queues**: push, email, SMS, so one slow channel doesn't
+        block others.
+
+      - **Channel workers**: call providers like **APNs/FCM** (push),
+        **SES/SendGrid** (email), **Twilio** (SMS).
+
+      - **Log store**: status per notification for retries and analytics.
+    tools: [aws-sqs, aws]
+
+  - id: sd.cases.notification-system#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Reliability concerns
+    body: >
+      - **Retries** with backoff when providers fail; a **DLQ** for
+        persistent failures.
+
+      - **Deduplication** by notification ID so retries don't send twice.
+
+      - **Rate limits**: per user (don't spam) and per provider (their
+        quotas).
+
+      - **Priorities**: OTPs and security alerts jump ahead of marketing.
+
+      - **Bulk sends** are spread over time to avoid overloading providers
+        and your own app.
+    tools: [aws-sqs, redis]
+    see: [sd.async.idempotent-consumers]
+
+  - id: sd.cases.notification-system#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Sending a login OTP
+    intro: >
+      A user requests a one-time password by SMS.
+    steps:
+      - text: "Auth service calls the notification API with type OTP, high priority."
+        state: "request accepted"
+      - text: "Preference check passes; the template renders the message."
+        state: "message ready"
+      - text: "It goes onto the high-priority SMS queue."
+        state: "queued"
+      - text: "A worker sends via the SMS provider; on failure it retries via a backup provider."
+        state: "delivered in seconds ✓"
+    takeaway: >
+      Separate queues and priorities keep urgent messages fast.
+    tools: [aws-sqs]
+
+  - id: sd.cases.notification-system#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Deep-dive topics
+    body: >
+      - **Device tokens**: store per device; remove invalid ones reported by
+        APNs or FCM.
+
+      - **Tracking**: delivery, open and click events feed analytics.
+
+      - **Exactly-once is impossible end to end**: aim for at-least-once with
+        dedup.
+
+      - **Multi-provider failover** for SMS and email improves availability.
+    tools: [aws, kafka]
+
+  - id: sd.cases.notification-system#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Notification channels
+    columns: [Provider examples, Latency]
+    rows:
+      - [Push, "APNs, FCM", Seconds]
+      - [Email, "SES, SendGrid", Seconds to minutes]
+      - [SMS, "Twilio, local gateways", Seconds; costs per message]
+    takeaway: >
+      Each channel has its own queue, provider and limits.
+
+  - id: sd.cases.notification-system#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - API → preferences/templates → **per-channel queues** → workers →
+        providers.
+
+      - **Retries, DLQ, dedup**.
+
+      - **Priorities** for OTPs; **rate limits** for users and providers.
+
+      - Spread out bulk sends.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.notification-system#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the main parts of a notification system?
+    back: >
+      An **API**, a **preference and template** step, **per-channel queues**,
+      **workers** that call providers (APNs, FCM, email, SMS), and a
+      **status log**.
+    deeper: >
+      Queues decouple producers from slow providers and let each channel scale
+      and retry independently.
+    teach: sd.cases.notification-system#02
+
+  - id: sd.cases.notification-system#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use separate queues per channel and priority?
+    back: >
+      A slow or failing channel, or a huge marketing blast, **won't delay**
+      urgent messages like OTPs on other queues.
+    deeper: >
+      Each queue's workers scale to that channel's load and provider limits.
+    teach: sd.cases.notification-system#03
+
+  - id: sd.cases.notification-system#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Retrying a failed email send can never cause a duplicate email.
+    answer: false
+    explain: >
+      The first attempt may have succeeded before timing out; deduplicate by
+      ID.
+    teach: sd.cases.notification-system#03
+
+  - id: sd.cases.notification-system#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Marketing sends to 20M users and OTPs start arriving late. What fixes it?
+    options:
+      - "One shared queue"
+      - "A separate high-priority queue for OTPs"
+      - "Sending OTPs by email"
+      - "Removing retries"
+    answer: 1
+    explain: >
+      Priority separation keeps time-critical messages ahead of bulk sends.
+    teach: sd.cases.notification-system#04

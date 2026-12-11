@@ -1,0 +1,189 @@
+concept: sd.cases.chat-system
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 12 (Design a chat system)"
+  - "Discord Engineering — How Discord stores trillions of messages (2023)"
+  - "WhatsApp — Engineering talks on Erlang at scale"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.chat-system#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Delivering a message in under a second
+    body: >
+      You send "on my way" to a friend. Within half a second it appears on
+      their phone, with a tick when delivered and another when read. If
+      they're offline, it waits and arrives when they reconnect. Nothing is
+      ever lost or shown out of order.
+
+
+      Behind that: **persistent connections**, a way to route messages to the
+      right server, **durable storage**, and **ordering**. A chat app touches
+      most of system design.
+    tools: [cassandra, kafka]
+    see: [net.app.websockets, sd.async.message-queues]
+
+  - id: sd.cases.chat-system#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Requirements and connections
+    body: >
+      - **Functional**: 1:1 and group chat, online status, history, delivery
+        receipts, push to offline users.
+
+      - **Non-functional**: delivery under ~500 ms, no message loss, ordering
+        per chat, tens of millions online.
+
+
+      Clients keep a **WebSocket** open to a **chat server**. Servers are
+      stateful (they hold connections), so a **session registry** (often
+      Redis) records which server each online user is connected to.
+    tools: [redis]
+
+  - id: sd.cases.chat-system#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Storage and ordering
+    body: >
+      - **Message store**: huge write volume, read by chat and time: a
+        wide-column store like **Cassandra** partitioned by **chat ID**,
+        sorted by message ID.
+
+      - **Message IDs**: time-sortable unique IDs (Snowflake-style) give order
+        within a chat.
+
+      - **Offline delivery**: messages stay stored; the **push notification**
+        service alerts the device; it syncs on reconnect from its last seen
+        ID.
+
+      - **Groups**: fan out to each member's connection.
+    tools: [cassandra]
+    see: [sd.data.sharding]
+
+  - id: sd.cases.chat-system#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Alice messages Bob
+    intro: >
+      Alice is connected to chat server 3; Bob to chat server 7.
+    steps:
+      - text: "Alice's message arrives at server 3 over her WebSocket."
+        state: "received"
+      - text: "Server 3 assigns an ID, stores it in Cassandra, and acks Alice."
+        state: "durable ✓ (one tick)"
+      - text: "Server 3 looks up Bob in the registry: server 7."
+        state: "route found"
+      - text: "Server 3 forwards via a message broker; server 7 pushes to Bob."
+        state: "delivered (two ticks)"
+    takeaway: >
+      Store first, then route to whichever server holds the recipient.
+    tools: [cassandra, redis, kafka]
+
+  - id: sd.cases.chat-system#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Deep-dive topics
+    body: >
+      - **Presence**: heartbeats every few seconds; publish status changes only
+        to friends, with debouncing.
+
+      - **Large groups**: fan-out cost grows with members; cap size or use
+        pull for huge channels.
+
+      - **End-to-end encryption** (Signal protocol): servers store only
+        ciphertext.
+
+      - **Discord** moved message storage from Cassandra to ScyllaDB for
+        latency.
+    tools: [cassandra, redis]
+
+  - id: sd.cases.chat-system#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Delivery to online vs offline users
+    columns: [Online user, Offline user]
+    rows:
+      - [Path, Push over WebSocket, Stored; push notification]
+      - [Latency, Sub-second, On reconnect]
+      - [Client sync, Live, From last seen message ID]
+    takeaway: >
+      Always store first; delivery path depends on presence.
+
+  - id: sd.cases.chat-system#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **WebSockets** to stateful chat servers; **registry** maps user →
+        server.
+
+      - Store in **Cassandra** by chat ID; **sortable IDs** for order.
+
+      - Offline: store + **push notification** + sync.
+
+      - Deep dives: presence, big groups, encryption.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.chat-system#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does a chat server know where to deliver a message?
+    back: >
+      A **session registry** (often Redis) maps each online user to the chat
+      server holding their **WebSocket** connection.
+    deeper: >
+      The sender's server looks up the recipient and forwards the message,
+      often through a broker. Offline users get a push notification instead.
+    teach: sd.cases.chat-system#02
+
+  - id: sd.cases.chat-system#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why store chat messages in a wide-column store partitioned by chat ID?
+    back: >
+      Writes are **massive**, and reads fetch **one chat's recent messages in
+      order**: one partition, sorted by time.
+    deeper: >
+      Cassandra and ScyllaDB handle huge write rates and scale horizontally.
+      Large chats may be bucketed by time to keep partitions bounded.
+    teach: sd.cases.chat-system#03
+
+  - id: sd.cases.chat-system#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Chat servers can be fully stateless like a REST API.
+    answer: false
+    explain: >
+      They hold live WebSocket connections, so they're stateful and need a
+      registry.
+    teach: sd.cases.chat-system#02
+
+  - id: sd.cases.chat-system#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: When should the sender see the first "sent" tick?
+    options:
+      - "Before the server receives it"
+      - "After the server stores the message durably"
+      - "After the recipient reads it"
+      - "After a push notification"
+    answer: 1
+    explain: >
+      Once stored, the message won't be lost even if delivery is delayed.
+    teach: sd.cases.chat-system#04
