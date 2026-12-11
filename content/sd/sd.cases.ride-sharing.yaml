@@ -1,0 +1,198 @@
+concept: sd.cases.ride-sharing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Alex Xu & Sahn Lam — System Design Interview, vol. 2, ch. 1–2 (Proximity service; Nearby friends)"
+  - "Uber Engineering — H3: Uber's Hexagonal Hierarchical Spatial Index, 2018"
+  - "Redis documentation — Geospatial indexes (GEOADD, GEOSEARCH)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.ride-sharing#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Find a driver in seconds
+    body: >
+      You tap "Book" at Koramangala. Within seconds the app finds a nearby free
+      driver, sends them the request, and shows their car moving on your map.
+
+
+      Behind that: **hundreds of thousands of drivers** sending GPS updates
+      every few seconds, and a fast way to answer "who is near this point?".
+      The core problems are **location updates at high write volume** and
+      **geospatial search**.
+
+  - id: sd.cases.ride-sharing#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Location updates
+    body: >
+      - Driver apps send their position **every few seconds**.
+
+      - That's a huge write rate, so the **latest position** lives in **memory**
+        (for example Redis), not a row update in the main database each time.
+
+      - Trip history can be written **asynchronously** to durable storage via
+        a queue.
+
+      - Rider apps get live driver positions over **WebSockets** or push.
+    see: [net.app.websockets]
+
+  - id: sd.cases.ride-sharing#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Searching nearby
+    body: >
+      Checking the distance to every driver is far too slow. Instead, divide
+      the map into **cells**:
+
+
+      - **Geohash**: a string per square cell; nearby places share a prefix.
+
+      - **Quadtree**: split busy areas into smaller cells.
+
+      - **H3** (Uber): a grid of hexagons at several sizes.
+
+
+      To find nearby drivers, look up the rider's cell and its **neighbours**,
+      then compute exact distances for only those drivers.
+
+  - id: sd.cases.ride-sharing#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Booking a ride
+    intro: >
+      Rider requests a cab; drivers' cells are kept up to date.
+    steps:
+      - text: "Map the pickup point to its cell."
+        state: "cell + 8 neighbours"
+      - text: "Get available drivers in those cells."
+        state: "25 candidates"
+      - text: "Rank by ETA, then offer to the best driver."
+        state: "driver has 15 s to accept"
+      - text: "Driver accepts; trip state moves to 'matched'."
+        state: "rider sees the car ✓"
+    takeaway: >
+      Narrow by cell, then rank a small set.
+
+  - id: sd.cases.ride-sharing#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Trip as a state machine
+    body: >
+      A trip moves through **requested → matched → arriving → in progress →
+      completed** (or cancelled). Modelling it explicitly:
+
+
+      - Prevents impossible moves (paying for a cancelled trip).
+
+      - Makes **retries safe**: "accept" on an already matched trip is
+        rejected.
+
+      - Gives a clear audit trail for disputes.
+    see: [oop.patterns.behavioral.state]
+
+  - id: sd.cases.ride-sharing#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Uber, Ola, Rapido** for rides; **Swiggy, Zomato** for delivery
+        partners.
+
+      - **Redis GEO** commands store points and search by radius.
+
+      - **PostGIS** adds geospatial queries to PostgreSQL for less write-heavy
+        cases.
+
+      - **Sharding by city or region** keeps each partition's load manageable.
+    tools: [redis, postgresql, kafka]
+
+  - id: sd.cases.ride-sharing#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Finding nearby drivers
+    columns: [Scan all drivers, Grid cells]
+    rows:
+      - [Work per search, Every driver, Few cells]
+      - [Scales to a city, "No", "Yes"]
+      - [Exact distance, Computed for all, Only for candidates]
+    takeaway: >
+      Spatial indexes turn a full scan into a few lookups.
+
+  - id: sd.cases.ride-sharing#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Driver locations every few seconds: keep latest **in memory**.
+
+      - **Geohash, quadtree or H3** cells for nearby search.
+
+      - Search the **cell + neighbours**, then rank.
+
+      - Trips as a **state machine**; shard by region.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.ride-sharing#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does a ride-sharing system find nearby drivers quickly?
+    back: >
+      A **spatial index** (geohash, quadtree or H3) groups drivers into
+      **cells**; search the rider's cell and neighbours, then rank candidates.
+    deeper: >
+      Exact distance or ETA is computed only for the few drivers in those
+      cells.
+    teach: sd.cases.ride-sharing#03
+
+  - id: sd.cases.ride-sharing#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep the latest driver locations in memory rather than updating a database row each time?
+    back: >
+      Updates arrive **every few seconds from every driver**; an in-memory
+      store handles that write rate cheaply.
+    deeper: >
+      Only the latest position matters for matching; history can be written
+      asynchronously.
+    teach: sd.cases.ride-sharing#02
+
+  - id: sd.cases.ride-sharing#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Searching only the rider's own geohash cell is enough to find the nearest drivers.
+    answer: false
+    explain: >
+      A driver just across the cell border may be closer. Search neighbouring
+      cells too.
+    teach: sd.cases.ride-sharing#03
+
+  - id: sd.cases.ride-sharing#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: How should the rider's app receive the driver's live position?
+    options:
+      - "Reload the page every minute"
+      - "A persistent connection such as WebSockets"
+      - "Email updates"
+      - "Daily batch job"
+    answer: 1
+    explain: >
+      A persistent connection pushes frequent updates with low latency.
+    teach: sd.cases.ride-sharing#02

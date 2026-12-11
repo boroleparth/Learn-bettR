@@ -1,0 +1,195 @@
+concept: sd.cases.key-value-store
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Alex Xu — System Design Interview, vol. 1, ch. 6 (Design a key-value store)"
+  - "DeCandia et al. — Dynamo: Amazon's Highly Available Key-value Store, SOSP 2007"
+  - "Apache Cassandra documentation — Architecture (data distribution, replication, storage engine)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.key-value-store#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A giant hash map across machines
+    body: >
+      put(key, value) and get(key): the simplest possible API. On one machine
+      it's a hash map. Across hundreds of machines that crash, disagree and
+      sit in different data centres, it is one of the classic distributed
+      systems problems.
+
+
+      Designing one ties together **partitioning, replication, consistency
+      trade-offs, failure detection and storage engines**.
+
+  - id: sd.cases.key-value-store#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Spreading and copying data
+    body: >
+      - **Partitioning**: **consistent hashing** places nodes and keys on a
+        ring; each key belongs to the next node clockwise. **Virtual nodes**
+        even out the load.
+
+      - **Replication**: each key is stored on **N** nodes (often 3), the next
+        N on the ring, ideally in different racks or zones.
+
+      - Adding or removing a node moves only **a small share** of keys.
+    see: [sd.data.consistent-hashing, sd.data.replication]
+
+  - id: sd.cases.key-value-store#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Tunable consistency with quorums
+    body: >
+      With N replicas, a write waits for **W** acknowledgements and a read asks
+      **R** replicas.
+
+
+      - **W + R > N**: read and write sets overlap, so a read sees the latest
+        acknowledged write (strong-ish consistency).
+
+      - **Smaller W or R**: faster and more available, but reads may be
+        stale.
+
+
+      N = 3, W = 2, R = 2 is a common balanced choice.
+    see: [sd.data.cap-theorem]
+
+  - id: sd.cases.key-value-store#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Writing with a quorum
+    intro: >
+      put('user:42', profile) arrives at a coordinator node.
+    steps:
+      - text: "Hash the key; find its 3 replica nodes on the ring."
+        state: "A, B, C"
+      - text: "Send the write to all three."
+        state: "in flight"
+      - text: "A and B acknowledge; C is slow."
+        state: "W = 2 reached"
+      - text: "Reply success; C catches up later."
+        state: "write done ✓"
+    takeaway: >
+      Quorums let writes succeed despite a slow replica.
+
+  - id: sd.cases.key-value-store#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Handling failures and storage
+    body: >
+      - **Gossip**: nodes regularly share who they've heard from, to detect
+        failures.
+
+      - **Hinted handoff**: if a replica is down, another node holds its
+        writes and passes them on later.
+
+      - **Anti-entropy**: replicas compare data (with Merkle trees) and repair
+        differences.
+
+      - **Storage engine**: writes go to a **commit log** and an in-memory
+        table, flushed to sorted files (**LSM tree**), which makes writes fast.
+
+  - id: sd.cases.key-value-store#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Amazon's Dynamo paper** (2007) introduced many of these ideas.
+
+      - **Cassandra** and **Riak** follow the Dynamo style; **DynamoDB** is
+        AWS's managed service inspired by it.
+
+      - **Redis** is an in-memory key-value store, usually used as a cache.
+    tools: [cassandra, dynamodb, redis]
+
+  - id: sd.cases.key-value-store#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Quorum settings with N = 3
+    columns: [Behaviour, Trade-off]
+    rows:
+      - [W = 3 and R = 1, "Fast reads, consistent", Writes fail if any node is down]
+      - [W = 2 and R = 2, Overlap guaranteed, Balanced]
+      - [W = 1 and R = 1, "Fastest, most available", Stale reads possible]
+    takeaway: >
+      Tune W and R to the needs of the data.
+
+  - id: sd.cases.key-value-store#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Consistent hashing** + virtual nodes to partition.
+
+      - Replicate to **N** nodes; quorum **W + R > N** for overlap.
+
+      - **Gossip, hinted handoff, anti-entropy** for failures.
+
+      - **LSM tree** storage for fast writes.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.key-value-store#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does W + R > N guarantee in a quorum system?
+    back: >
+      Every read quorum **overlaps** every write quorum, so a read reaches at
+      least one replica with the latest acknowledged write.
+    deeper: >
+      With N = 3, W = 2 and R = 2 overlap. Lower values trade consistency for
+      speed and availability.
+    teach: sd.cases.key-value-store#03
+
+  - id: sd.cases.key-value-store#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use consistent hashing instead of hash(key) mod number-of-nodes?
+    back: >
+      With mod, adding a node **reshuffles almost every key**; consistent
+      hashing moves only the keys near the new node.
+    deeper: >
+      Virtual nodes give each server many points on the ring, spreading load
+      evenly.
+    teach: sd.cases.key-value-store#02
+
+  - id: sd.cases.key-value-store#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Setting W = 1 and R = 1 with N = 3 guarantees reads see the latest write.
+    answer: false
+    explain: >
+      1 + 1 isn't greater than 3, so a read may hit a replica that missed the
+      write.
+    teach: sd.cases.key-value-store#07
+
+  - id: sd.cases.key-value-store#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: A replica is down during a write. Which technique keeps the write and delivers it later?
+    options:
+      - "Hinted handoff"
+      - "Sharding"
+      - "Rate limiting"
+      - "Read repair only"
+    answer: 0
+    explain: >
+      Another node stores the write with a hint and forwards it when the
+      replica recovers.
+    teach: sd.cases.key-value-store#05

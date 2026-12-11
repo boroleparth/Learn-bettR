@@ -1,0 +1,195 @@
+concept: sd.cases.payment-system
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Alex Xu & Sahn Lam — System Design Interview, vol. 2, ch. 11 (Payment system)"
+  - "Stripe documentation — Idempotent requests; Webhooks"
+  - "Razorpay documentation — Payment flow, webhooks and settlements"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.payment-system#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Charged twice for one order
+    body: >
+      A user taps "Pay", the network hiccups, the app retries, and the card is
+      charged twice. Or the payment succeeds but the app never hears back, so
+      the order shows "failed".
+
+
+      Payment systems are where **retries, timeouts and money** meet. The
+      design goals are simple to say and hard to get right: **never lose or
+      duplicate money**, and always be able to explain every rupee.
+
+  - id: sd.cases.payment-system#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The main pieces
+    body: >
+      - **Payment service**: creates a payment record and talks to the
+        gateway.
+
+      - **Payment service provider (PSP)**: Razorpay, Stripe and others talk to
+        card networks and banks. Card details stay with the PSP's hosted
+        checkout, which keeps you out of most PCI DSS scope.
+
+      - **Ledger**: a record of every money movement.
+
+      - **Webhooks**: the PSP calls you back with the final status.
+
+  - id: sd.cases.payment-system#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Correctness tools
+    body: >
+      - **Idempotency key**: one unique key per payment attempt, sent with
+        every retry, so the PSP and your service process it **at most once**.
+
+      - **Payment states**: created → pending → succeeded or failed;
+        transitions are explicit.
+
+      - **Double-entry ledger**: every movement debits one account and
+        credits another; the entries always sum to zero.
+
+      - **Money as integers** (paise), never floats.
+    see: [web.apis.idempotency-safety, cs.data.money-decimals]
+
+  - id: sd.cases.payment-system#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Paying for an order
+    intro: >
+      Order #881 for ₹1,499.
+    steps:
+      - text: "Create payment row with idempotency key; state 'created'."
+        state: "149900 paise"
+      - text: "Redirect user to the PSP's checkout."
+        state: "state 'pending'"
+      - text: "Client times out; retry reuses the same key."
+        state: "no double charge"
+      - text: "PSP webhook says success; verify its signature."
+        state: "state 'succeeded'"
+      - text: "Write ledger entries; mark the order paid."
+        state: "balanced ✓"
+    takeaway: >
+      One key per attempt; trust the verified webhook for the final status.
+
+  - id: sd.cases.payment-system#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Reconciliation
+    body: >
+      Even with care, systems drift: a webhook is lost, a refund is processed
+      twice by the bank.
+
+
+      **Reconciliation** compares your ledger with the PSP's **settlement
+      report** (often daily). Mismatches are flagged for automatic fixes or
+      manual review. It is the safety net that catches what retries and
+      webhooks miss.
+
+  - id: sd.cases.payment-system#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **E-commerce, food delivery and SaaS billing** all integrate PSPs this
+        way.
+
+      - **UPI** payments in India also finish asynchronously; apps poll or wait
+        for callbacks.
+
+      - **Stripe and Razorpay** both support idempotency keys and signed
+        webhooks.
+    tools: [postgresql, kafka]
+
+  - id: sd.cases.payment-system#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Failure and defence
+    columns: [Risk, Defence]
+    rows:
+      - [Client retries, Double charge, Idempotency key]
+      - [Lost response, Wrong status, Webhooks and status polling]
+      - [Silent drift, Books don't match, Daily reconciliation]
+    takeaway: >
+      Layered defences, because each one misses something.
+
+  - id: sd.cases.payment-system#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **PSP** handles cards; you never store card numbers.
+
+      - **Idempotency keys** make retries safe.
+
+      - **Verified webhooks** set final status.
+
+      - **Double-entry ledger** + **reconciliation**; money in paise.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.payment-system#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a double-entry ledger?
+    back: >
+      A record where every money movement is written as a **debit to one
+      account and a credit to another**, so totals always balance to zero.
+    deeper: >
+      It makes errors visible: if entries don't sum to zero, something is
+      wrong. Reconciliation checks it against the PSP's reports.
+    teach: sd.cases.payment-system#03
+
+  - id: sd.cases.payment-system#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why send an idempotency key with every payment request?
+    back: >
+      Retries after timeouts would otherwise **charge twice**; the key lets the
+      PSP recognise a repeat and return the original result.
+    deeper: >
+      Generate one key per payment attempt and reuse it on every retry of that
+      attempt.
+    teach: sd.cases.payment-system#03
+
+  - id: sd.cases.payment-system#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The browser's redirect back to your site is a reliable signal that the payment succeeded.
+    answer: false
+    explain: >
+      Users can close the tab or forge redirects. Trust the signed webhook or
+      a server-side status check.
+    teach: sd.cases.payment-system#04
+
+  - id: sd.cases.payment-system#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your ledger and the PSP's daily report disagree on one payment. What process catches this?
+    options:
+      - "Load balancing"
+      - "Reconciliation"
+      - "Caching"
+      - "Sharding"
+    answer: 1
+    explain: >
+      Reconciliation compares internal records with the provider's settlement
+      data and flags mismatches.
+    teach: sd.cases.payment-system#05

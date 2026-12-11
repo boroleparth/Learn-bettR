@@ -1,0 +1,195 @@
+concept: sd.cases.ticket-booking
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Alex Xu & Sahn Lam — System Design Interview, vol. 2, ch. 7 (Hotel reservation system)"
+  - "PostgreSQL documentation — Explicit locking (SELECT FOR UPDATE) and unique constraints"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.ticket-booking#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Two people, one seat
+    body: >
+      Tickets for a big concert open at noon. Thousands of people tap the same
+      front-row seats within the same second. If two of them both get seat
+      A12, someone turns up to find it taken.
+
+
+      Ticket booking is a **concurrency problem first**: never sell a seat
+      twice, hold seats fairly while people pay, and survive a huge spike.
+
+  - id: sd.cases.ticket-booking#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Holds and confirmation
+    body: >
+      - Selecting seats creates a **hold** with an expiry (often around 10
+        minutes).
+
+      - Payment happens while the hold is active.
+
+      - On successful payment, the hold becomes a **booking**.
+
+      - If time runs out or payment fails, the hold **expires** and the seats
+        are released.
+
+
+      Seat state: **available → held → booked**.
+
+  - id: sd.cases.ticket-booking#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Preventing double booking
+    body: >
+      Let the **database** be the referee:
+
+
+      - A **unique constraint** on (show, seat) for active holds and bookings,
+        so a second insert fails.
+
+      - Or **row locks** (SELECT FOR UPDATE) on the seat rows while claiming
+        them.
+
+      - Or **optimistic locking**: a version column; the update succeeds only
+        if the version hasn't changed.
+
+
+      Checking "is it free?" in app code and then writing is a race.
+    see: [dbms.transactions.optimistic-pessimistic]
+
+  - id: sd.cases.ticket-booking#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two users, seat A12
+    intro: >
+      Users P and Q click seat A12 at the same moment.
+    steps:
+      - text: "Both requests try to insert a hold for (show 7, A12)."
+        state: "racing"
+      - text: "P's insert commits first."
+        state: "P holds A12"
+      - text: "Q's insert violates the unique constraint."
+        state: "Q gets 'seat taken'"
+      - text: "P pays within 10 minutes; hold becomes a booking."
+        state: "sold once ✓"
+    takeaway: >
+      The database constraint settles the race.
+
+  - id: sd.cases.ticket-booking#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Surviving the rush
+    body: >
+      - A **virtual waiting room** queues users before they reach the
+        booking flow, letting in a steady number.
+
+      - **Cache** read-heavy data (event pages, seat maps) and refresh seat
+        availability often.
+
+      - **Idempotent payments**: a retry must not charge or book twice.
+
+      - **Rate limit** bots per user and IP.
+
+  - id: sd.cases.ticket-booking#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **BookMyShow, IRCTC, Ticketmaster** for shows, trains and concerts.
+
+      - **Hotels and flights** use the same hold-then-confirm flow.
+
+      - **Redis** with TTL keys is often used for short-lived holds, with the
+        database as the source of truth for bookings.
+    tools: [postgresql, redis]
+
+  - id: sd.cases.ticket-booking#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Ways to stop double booking
+    columns: [How, Trade-off]
+    rows:
+      - [Unique constraint, Second insert fails, Simple; needs good schema]
+      - [Row lock, Lock seat rows while claiming, Blocks under contention]
+      - [Optimistic version, Update only if unchanged, Retries on conflict]
+    takeaway: >
+      Any of them works; app-level checks alone don't.
+
+  - id: sd.cases.ticket-booking#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Available → held → booked**, holds expire.
+
+      - The **database** prevents double booking.
+
+      - **Waiting room** and caching for spikes.
+
+      - **Idempotent** payment and booking.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.ticket-booking#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a seat hold in a booking system?
+    back: >
+      A **temporary reservation with an expiry** that keeps seats for a user
+      while they pay; it becomes a booking or is released.
+    deeper: >
+      Holds often last about 10 minutes and may be tracked with TTLs, with
+      bookings stored durably in the database.
+    teach: sd.cases.ticket-booking#02
+
+  - id: sd.cases.ticket-booking#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why isn't "check if the seat is free, then insert" in app code safe?
+    back: >
+      Two requests can both pass the check **before either writes**, so both
+      book the seat: a race condition.
+    deeper: >
+      Use a unique constraint, row lock or optimistic version check so the
+      database rejects the loser.
+    teach: sd.cases.ticket-booking#03
+
+  - id: sd.cases.ticket-booking#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Seats should be marked booked as soon as a user selects them.
+    answer: false
+    explain: >
+      Selection creates an expiring hold. Booking happens after payment, so
+      abandoned carts release seats.
+    teach: sd.cases.ticket-booking#02
+
+  - id: sd.cases.ticket-booking#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: A million users arrive when sales open. What protects the booking service?
+    options:
+      - "Let everyone in at once"
+      - "A virtual waiting room admitting users at a steady rate"
+      - "Remove seat holds"
+      - "Disable the database constraint"
+    answer: 1
+    explain: >
+      A waiting room smooths the spike so the booking flow isn't overwhelmed.
+    teach: sd.cases.ticket-booking#05

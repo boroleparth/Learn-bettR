@@ -1,0 +1,195 @@
+concept: sd.cases.web-crawler
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Alex Xu — System Design Interview, vol. 1, ch. 9 (Design a web crawler)"
+  - "Najork & Heydon — High-Performance Web Crawling (Mercator), 2001"
+  - "RFC 9309 — Robots Exclusion Protocol (2022)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.web-crawler#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Download the web, politely
+    body: >
+      A search engine needs billions of pages. A crawler starts from a few
+      URLs, downloads them, finds links, and follows those, forever.
+
+
+      Doing that at scale means not fetching the same page twice, not
+      hammering any single site, not getting stuck in infinite link loops,
+      and respecting what sites allow. That's the design problem.
+
+  - id: sd.cases.web-crawler#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The main loop
+    body: >
+      1. **Seed URLs** go into the **URL frontier** (a queue).
+
+      2. A worker takes a URL, resolves DNS and **downloads** the page.
+
+      3. **Parse** the HTML; store content; extract links.
+
+      4. **Filter** links: already seen? blocked by robots.txt? too deep?
+
+      5. Add new URLs to the frontier.
+
+
+      It's a **breadth-first search** over the web graph.
+    see: [dsa.graphs.bfs]
+
+  - id: sd.cases.web-crawler#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Politeness and priority
+    body: >
+      - **robots.txt** tells crawlers which paths they may fetch; respect it.
+
+      - **One queue per host**, each served by one worker with a delay, so no
+        site gets flooded.
+
+      - **Priority queues** in front: important or frequently changing pages
+        first.
+
+      - **Re-crawl** popular pages more often than rarely changing ones.
+
+  - id: sd.cases.web-crawler#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One URL's journey
+    intro: >
+      A worker takes example.com/blog from the frontier.
+    steps:
+      - text: "Check robots.txt rules for example.com (cached)."
+        state: "allowed"
+      - text: "Download the page; hash its content."
+        state: "new content, stored"
+      - text: "Extract 40 links; drop ones already seen."
+        state: "12 new URLs"
+      - text: "Add them to the host queues with priorities."
+        state: "frontier updated ✓"
+    takeaway: >
+      Check, fetch, dedupe, enqueue.
+
+  - id: sd.cases.web-crawler#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Deduplication and traps
+    body: >
+      - **Seen URLs**: a huge set, often a **Bloom filter** to save memory
+        (rare false positives skip a page, which is acceptable).
+
+      - **Duplicate content**: many URLs serve the same page; compare
+        **content hashes**.
+
+      - **Spider traps**: endless calendars or generated links; cap **depth**
+        and URLs per site.
+
+      - **DNS caching**: lookups are slow, so cache them.
+
+  - id: sd.cases.web-crawler#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Search engines**: Googlebot and Bingbot.
+
+      - **Common Crawl** publishes huge open web crawls used to train many
+        language models.
+
+      - **Monitoring and price tracking** tools crawl specific sites on a
+        schedule.
+
+      - **Libraries**: Scrapy (Python) handles queues, politeness and parsing.
+    tools: [python, kafka, aws-s3]
+
+  - id: sd.cases.web-crawler#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Crawler problems and fixes
+    columns: [Problem, Fix]
+    rows:
+      - [Duplicate URLs, Re-fetching pages, Seen set or Bloom filter]
+      - [Overloading a site, Getting blocked, Per-host queues and delays]
+      - [Spider traps, Endless crawling, Depth and per-site limits]
+    takeaway: >
+      Most of the design is about what not to fetch.
+
+  - id: sd.cases.web-crawler#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **BFS** from seeds via a **URL frontier**.
+
+      - **Politeness**: robots.txt, per-host queues, delays.
+
+      - **Dedupe** URLs (Bloom filter) and content (hashes).
+
+      - Guard against **spider traps**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.web-crawler#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the URL frontier in a web crawler?
+    back: >
+      The **queue of URLs waiting to be crawled**, usually split into
+      priority queues and **per-host** queues for politeness.
+    deeper: >
+      Per-host queues served by one worker with delays stop the crawler from
+      overloading any single site.
+    teach: sd.cases.web-crawler#03
+
+  - id: sd.cases.web-crawler#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a Bloom filter for seen URLs?
+    back: >
+      It stores billions of URLs in **far less memory** than a full set, at the
+      cost of rare false positives.
+    deeper: >
+      A false positive only means skipping one page, which is acceptable for a
+      crawler.
+    teach: sd.cases.web-crawler#05
+
+  - id: sd.cases.web-crawler#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Crawling as fast as possible from many workers to the same site is fine for big crawlers.
+    answer: false
+    explain: >
+      It overloads sites and gets you blocked. Crawlers rate-limit per host and
+      respect robots.txt.
+    teach: sd.cases.web-crawler#03
+
+  - id: sd.cases.web-crawler#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: A site generates endless calendar pages with 'next month' links. What protects the crawler?
+    options:
+      - "A bigger database"
+      - "Depth and per-site URL limits"
+      - "More workers"
+      - "Ignoring robots.txt"
+    answer: 1
+    explain: >
+      Spider traps are bounded by limiting depth and URLs per site.
+    teach: sd.cases.web-crawler#05

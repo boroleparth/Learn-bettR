@@ -1,0 +1,190 @@
+concept: sd.cases.search-autocomplete
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Alex Xu — System Design Interview, vol. 1, ch. 13 (Design a search autocomplete system)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 10 (Batch processing)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.search-autocomplete#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Suggestions in 100 ms
+    body: >
+      You type "how to le" and, before the next keystroke, the box suggests
+      "how to learn python" and "how to lead a team".
+
+
+      That means answering **millions of prefix lookups a second** in well
+      under the time between keystrokes. The trick is to do the heavy work
+      **ahead of time**, so each lookup is a quick read.
+
+  - id: sd.cases.search-autocomplete#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Requirements
+    body: >
+      - Return the **top 5–10** most popular queries starting with the prefix.
+
+      - **Fast**: results within about **100 ms** so typing feels smooth.
+
+      - **Popular first**, by recent query frequency.
+
+      - Suggestions can be **slightly stale** (updated hourly or daily).
+
+      - Filter offensive or unsafe terms.
+
+  - id: sd.cases.search-autocomplete#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Trie with cached top-k
+    body: >
+      - Store queries in a **trie**: each node is a prefix.
+
+      - At every node, **pre-store the top k queries** under it, so a lookup is
+        "walk to the prefix node, return its list": no searching the subtree.
+
+      - **Build offline**: aggregate search logs in batch jobs, rebuild the
+        trie, then swap it in.
+
+      - Serve from **memory or a cache**, sharded by prefix if it's too large.
+    see: [dsa.trees.trie, dsa.heaps.top-k]
+
+  - id: sd.cases.search-autocomplete#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: From logs to suggestions
+    intro: >
+      Two paths: an offline build and an online lookup.
+    steps:
+      - text: "Search logs flow into storage."
+        state: "raw queries"
+      - text: "Batch job counts queries per day or week."
+        state: "query → frequency"
+      - text: "Builder makes a trie with top-k per node."
+        state: "new trie snapshot"
+      - text: "User types 'how to le'; service walks to that node."
+        state: "returns cached top 5 ✓"
+    takeaway: >
+      Heavy work offline; online is a quick read.
+
+  - id: sd.cases.search-autocomplete#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Saving requests
+    body: >
+      - **Debounce** in the browser: wait ~100–300 ms after typing pauses
+        before calling.
+
+      - **Browser cache**: the same prefix within an hour uses a cached
+        response.
+
+      - **CDN or edge cache** for very common prefixes like "how".
+
+
+      Fewer requests mean fewer servers for the same users.
+
+  - id: sd.cases.search-autocomplete#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Search engines** and **shopping apps** (Amazon, Flipkart) suggest
+        as you type.
+
+      - **Elasticsearch** offers completion suggesters built on prefix
+        structures.
+
+      - **Redis** sorted sets are a common quick store for top-k suggestions.
+    tools: [elasticsearch, redis]
+
+  - id: sd.cases.search-autocomplete#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Computing top-k
+    columns: [At query time, Precomputed per node]
+    rows:
+      - [Lookup cost, Scan subtree and sort, Read a stored list]
+      - [Freshness, Instant, Next rebuild]
+      - [Storage, Smaller, Larger]
+    takeaway: >
+      Trade storage and freshness for speed.
+
+  - id: sd.cases.search-autocomplete#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Trie** with **top-k cached** at each node.
+
+      - Build **offline** from logs; swap in snapshots.
+
+      - Target **~100 ms**; debounce and cache on the client.
+
+      - Slight staleness is acceptable.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.search-autocomplete#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What data structure is central to autocomplete, and what's the key optimisation?
+    back: >
+      A **trie** of queries, with the **top-k suggestions precomputed and
+      stored at every node**.
+    deeper: >
+      A lookup walks to the prefix node and returns its list, with no subtree
+      scan. The trie is rebuilt offline from query logs.
+    teach: sd.cases.search-autocomplete#03
+
+  - id: sd.cases.search-autocomplete#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why build the autocomplete trie offline instead of updating on every search?
+    back: >
+      Updating counts and top-k lists on every search would make the hot read
+      path **slow and contended**; slight staleness is acceptable.
+    deeper: >
+      Batch jobs aggregate logs hourly or daily, then a new snapshot replaces
+      the old one.
+    teach: sd.cases.search-autocomplete#04
+
+  - id: sd.cases.search-autocomplete#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The client should call the autocomplete API on every keystroke.
+    answer: false
+    explain: >
+      Debouncing and client caching cut requests a lot without hurting the
+      experience.
+    teach: sd.cases.search-autocomplete#05
+
+  - id: sd.cases.search-autocomplete#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: What target latency makes autocomplete feel instant?
+    options:
+      - "About 100 ms"
+      - "About 2 seconds"
+      - "About 10 seconds"
+      - "Latency doesn't matter"
+    answer: 0
+    explain: >
+      Suggestions must arrive before the next keystroke, roughly within 100
+      ms.
+    teach: sd.cases.search-autocomplete#02

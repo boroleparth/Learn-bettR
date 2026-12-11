@@ -1,0 +1,195 @@
+concept: sd.cases.video-streaming
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Alex Xu — System Design Interview, vol. 1, ch. 14 (Design YouTube)"
+  - "Apple — HTTP Live Streaming (HLS) authoring specification; ISO/IEC 23009-1 (MPEG-DASH)"
+  - "Netflix Technology Blog — Open Connect overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.cases.video-streaming#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Smooth on 5G, smooth on 3G
+    body: >
+      The same cricket highlight plays in 4K on home Wi-Fi and in 360p on a
+      train, switching quality mid-video without stopping.
+
+
+      A streaming service must **process** every upload into many versions,
+      **store** them cheaply, and **deliver** huge amounts of data close to
+      viewers. Almost all of the bytes travel through a **CDN**, not your own
+      servers.
+
+  - id: sd.cases.video-streaming#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Upload and processing
+    body: >
+      1. The client uploads the original file to **object storage** (often
+         straight there using a pre-signed URL).
+
+      2. A queue triggers **transcoding** workers: convert to several
+         **resolutions and bitrates** (240p to 4K) and formats.
+
+      3. Each version is cut into **short segments** (a few seconds each).
+
+      4. Segments go to storage and the **CDN**; metadata (title, owner,
+         status) goes to a database.
+    see: [sd.data.object-storage, sd.async.message-queues]
+
+  - id: sd.cases.video-streaming#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Adaptive bitrate streaming
+    body: >
+      - The player downloads a **manifest** listing each quality and its
+        segments (**HLS** or **MPEG-DASH**).
+
+      - It fetches segments one by one over plain HTTP.
+
+      - For each next segment, it picks the quality the **current bandwidth**
+        can sustain.
+
+
+      That's why quality drops instead of buffering when the network weakens.
+
+  - id: sd.cases.video-streaming#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Watching a video
+    intro: >
+      A viewer taps a video on a phone.
+    steps:
+      - text: "App calls the API for metadata and a manifest URL."
+        state: "small request"
+      - text: "Player fetches the manifest from the CDN."
+        state: "qualities listed"
+      - text: "Starts with low-quality segments for a fast start."
+        state: "plays quickly"
+      - text: "Bandwidth is good, so it steps up to 1080p segments."
+        state: "adaptive ✓"
+    takeaway: >
+      Your servers handle metadata; the CDN moves the bytes.
+    see: [net.infra.cdn]
+
+  - id: sd.cases.video-streaming#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Cost is the big constraint
+    body: >
+      - **Bandwidth** dominates cost: popular videos are served from CDN
+        caches; Netflix even places its own cache servers (Open Connect) inside
+        ISPs.
+
+      - **Storage** multiplies with every resolution; rarely watched videos
+        can keep fewer versions or move to colder storage.
+
+      - **Transcoding** is CPU-heavy and runs in parallel across segments.
+
+  - id: sd.cases.video-streaming#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **YouTube, Netflix, Hotstar** use adaptive streaming over CDNs.
+
+      - **FFmpeg** is the standard open-source transcoding tool.
+
+      - **Cloud services** (AWS S3 + CloudFront, MediaConvert) package the
+        whole pipeline.
+
+      - **Live streaming** adds low-latency ingest but reuses segments and
+        CDNs.
+    tools: [aws-s3, cloudflare, aws]
+
+  - id: sd.cases.video-streaming#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Two very different paths
+    columns: [Upload path, Watch path]
+    rows:
+      - [Volume, Fewer, Vastly more]
+      - [Main work, Transcoding (CPU), Delivery (bandwidth)]
+      - [Key component, Queue and workers, CDN]
+    takeaway: >
+      Optimise the watch path for bandwidth, the upload path for throughput.
+
+  - id: sd.cases.video-streaming#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Upload → **object storage** → **transcode** → segments → **CDN**.
+
+      - **Adaptive bitrate** (HLS/DASH) picks quality per segment.
+
+      - Servers handle **metadata**; the CDN serves bytes.
+
+      - **Bandwidth and storage** drive cost.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.cases.video-streaming#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is adaptive bitrate streaming?
+    back: >
+      Video is split into short segments at several qualities; the player
+      picks the **quality for each segment** based on **current bandwidth**.
+    deeper: >
+      HLS and MPEG-DASH use a manifest listing the qualities and segment URLs,
+      all fetched over plain HTTP from a CDN.
+    teach: sd.cases.video-streaming#03
+
+  - id: sd.cases.video-streaming#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why transcode each upload into many versions?
+    back: >
+      Viewers have **different devices and network speeds**; multiple bitrates
+      let each get the best quality it can play smoothly.
+    deeper: >
+      Without them, slow connections would buffer constantly and fast ones
+      would waste quality.
+    teach: sd.cases.video-streaming#02
+
+  - id: sd.cases.video-streaming#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Video bytes should be served directly from the application servers.
+    answer: false
+    explain: >
+      App servers handle metadata; CDNs serve segments from caches near
+      viewers, which is cheaper and faster.
+    teach: sd.cases.video-streaming#04
+
+  - id: sd.cases.video-streaming#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where should a user's raw video upload go first?
+    options:
+      - "Into the relational database as a blob"
+      - "To object storage, then a queue triggers transcoding"
+      - "Straight to every CDN edge"
+      - "To the user's browser cache"
+    answer: 1
+    explain: >
+      Object storage holds large files cheaply; a queue decouples slow
+      transcoding.
+    teach: sd.cases.video-streaming#02
