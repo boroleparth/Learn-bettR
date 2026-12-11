@@ -4,7 +4,7 @@
 >
 > **Keep it current:** at the end of each session, update §6 (Progress) and §7 (Next steps), add any new decisions to §2, then commit it with the rest of the work.
 >
-> Last updated: 2026-12-11, 4:50 PM IST. All 568 packs are live on the site (`main` = `a3a475b`, content-only deploy after the owner chose "Live now"). Still pending: the owner's A/B/C design pick, Git as a top-level Map entry (ships with the design), and the Aptitude and Interview tabs (not built).
+> Last updated: 2026-12-11. All 568 packs are live (`main` = `a3a475b`). **Design picked: B Glow** (owner, 2026-12-11); it's the default on the work branch and goes live when the owner OKs updating `main`. Still pending: Git as a top-level Map entry, and the Aptitude and Interview tabs (not built).
 
 ---
 
@@ -64,7 +64,9 @@ Key documents:
 2. 2026-12-10: owner wanted the **black background of the original (before.png)** with **organised boxes and cards, but not cluttered**. Disliked the blue-grey background and the sparse unboxed layout. The black boxed version went live.
 3. 2026-12-11 morning: one box per card (header row: topic and lesson count; footer row: subject, star, flag). Owner approved and said to **put design changes live directly** instead of sending screenshots.
 4. 2026-12-11: owner asked for a **native iOS (Apple HIG) look**, a **subtler solid** subject strip (not dotted or dashed), and the bottom tab bar fixed on iPhone. Shipped: SF system font, iOS dark colours, inset grouped lists, then a floating glass (iOS 26-style) tab bar, large titles that collapse on scroll, press feedback, and a fix for the black gap under the tab bar (installed iPhone apps now size to screen height via `--app-h` in `main.tsx`).
-5. **2026-12-11 (latest, replaces item 3):** owner finds the look **too dark** and the **subject colour bar looks bad**. They now want **several design options shown as screenshots first**, and **nothing deployed until they pick one**. Three options were built (A Graphite, B Glow, C Light), all without the colour bar; the pick is pending (§7.2).
+5. **2026-12-11 (replaces item 3):** owner finds the look **too dark** and the **subject colour bar looks bad**. They now want **several design options shown as screenshots first**, and **nothing deployed until they pick one**. Three options were built (A Graphite, B Glow, C Light), all without the colour bar; the pick is pending (§7.2).
+
+6. **2026-12-11 (latest): the owner picked B Glow.** Deep blue-black background (`#0e1016`), cards with a soft glass look, a faint glow in the subject's colour at the top of each card, no colour strip: the subject is a small coloured title and dot, and lesson progress is a thin line under the card header. It lives in `app/src/styles/themes.css` (`[data-theme="b"]`) and is the default in `app/src/ui/theme.ts`; `?theme=a` (Graphite), `?theme=c` (Light) and `?theme=off` (the old pure black) still work as previews on one device, and `?theme=b` resets.
 
 **Content**
 - **OS scope (2026-12-10):** keep all 46 OS concepts as full packs; don't trim further.

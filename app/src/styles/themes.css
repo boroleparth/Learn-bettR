@@ -1,4 +1,5 @@
-/* Design preview themes, picked with ?theme=a|b|c (see ui/theme.ts). Without one, global.css applies unchanged.
+/* Looks. B Glow is the default (owner's pick, 2026-12-11); A and C stay as previews (?theme=a|c, see ui/theme.ts).
+   ?theme=off shows the plain global.css look (the old pure-black one).
    Shared by all three: no colour strip; the subject shows as a small coloured label and dot, and a lesson's
    progress is a thin line under the card header. */
 

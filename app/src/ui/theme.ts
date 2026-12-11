@@ -38,18 +38,20 @@ export function currentTheme(): ThemeId | null {
   return THEMES.includes(t as ThemeId) ? (t as ThemeId) : null;
 }
 
-/** Design preview: ?theme=a|b|c picks a look and remembers it on this device; ?theme=off goes back. */
+/** The chosen look is B Glow (owner, 2026-12-11). ?theme=a|c|off previews another look on this device; ?theme=b resets. */
+export const DEFAULT_THEME: ThemeId = "b";
+
 export function applyPreviewTheme(): void {
   const asked = new URLSearchParams(location.search).get("theme");
-  if (asked === "off") localStorage.removeItem("lb-theme");
-  else if (THEMES.includes(asked as ThemeId)) localStorage.setItem("lb-theme", asked!);
-  const t = localStorage.getItem("lb-theme");
-  if (t && THEMES.includes(t as ThemeId)) {
-    document.documentElement.dataset.theme = t;
-    const light = t === "c";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#f2f2f7" : t === "a" ? "#17171a" : "#0e1016");
-    document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", light ? "light" : "dark");
-  }
+  if (asked === "b") localStorage.removeItem("lb-theme");
+  else if (asked === "off" || THEMES.includes(asked as ThemeId)) localStorage.setItem("lb-theme", asked!);
+  const stored = localStorage.getItem("lb-theme");
+  if (stored === "off") return; // the old pure-black look
+  const t = THEMES.includes(stored as ThemeId) ? (stored as ThemeId) : DEFAULT_THEME;
+  document.documentElement.dataset.theme = t;
+  const light = t === "c";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#f2f2f7" : t === "a" ? "#17171a" : "#0e1016");
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", light ? "light" : "dark");
 }
 
 export const domainColor = (domain: string): string =>
