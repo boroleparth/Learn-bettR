@@ -1,0 +1,191 @@
+concept: sd.async.kafka-logs
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Apache Kafka Documentation — Introduction and Design"
+  - "Kreps — The Log: What every software engineer should know about real-time data's unifying abstraction (2013)"
+  - "Confluent Docs — Consumer groups and partitions"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.async.kafka-logs#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A queue you can rewind
+    body: >
+      A bug in the analytics service miscounted yesterday's orders. With a
+      normal queue, those messages were deleted once processed: gone. With
+      **Kafka**, you fix the bug, **rewind** the analytics consumer to
+      yesterday morning, and replay every event.
+
+
+      Kafka isn't a queue that deletes messages. It's a durable, ordered
+      **log** that many consumers read at their own pace, which is why it
+      became the backbone of event streaming.
+    tools: [kafka]
+    see: [sd.async.pub-sub]
+
+  - id: sd.async.kafka-logs#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Topics, partitions, offsets
+    body: >
+      - A **topic** is a named stream, such as "orders".
+
+      - Each topic is split into **partitions**: append-only logs spread
+        across brokers.
+
+      - Every message in a partition has a sequential **offset**.
+
+      - Messages with the same **key** (say, user ID) go to the same
+        partition, so they stay **in order**.
+
+      - Messages are **retained** for a set time (days, or forever), not
+        deleted on read.
+
+
+      Ordering is guaranteed **within** a partition, not across them.
+    tools: [kafka]
+
+  - id: sd.async.kafka-logs#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Consumer groups
+    body: >
+      - Consumers join a **consumer group**. Each partition is read by
+        **exactly one** consumer in the group, so the group shares the work.
+
+      - **Different groups** each read **all** messages independently: that's
+        pub/sub.
+
+      - Each group tracks its own **committed offset** per partition.
+
+
+      So **parallelism is capped by partition count**: 12 partitions mean at
+      most 12 active consumers in a group. Extra ones sit idle.
+    tools: [kafka]
+
+  - id: sd.async.kafka-logs#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Two groups read one topic
+    intro: >
+      The "orders" topic has 4 partitions. Billing has 2 consumers; analytics has 4.
+    steps:
+      - text: "Billing group: each consumer owns 2 partitions."
+        state: "work shared"
+      - text: "Analytics group: each consumer owns 1 partition."
+        state: "work shared"
+      - text: "Every order is processed once by billing and once by analytics."
+        state: "independent groups ✓"
+      - text: "A billing consumer dies; its partitions are rebalanced to the other."
+        state: "continues from committed offsets"
+    takeaway: >
+      Partitions split work within a group; groups each see everything.
+    tools: [kafka]
+
+  - id: sd.async.kafka-logs#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **LinkedIn** created Kafka; Uber, Netflix and most large tech firms run
+        it.
+
+      - **Use cases**: event streaming between services, activity tracking,
+        log aggregation, change data capture.
+
+      - **Consumer lag** (latest offset minus committed offset) is the key
+        metric.
+
+      - **Managed options**: Confluent Cloud, AWS MSK; Redpanda is a
+        compatible alternative.
+    tools: [kafka, aws, prometheus]
+
+  - id: sd.async.kafka-logs#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Kafka vs a traditional queue
+    columns: [Kafka log, Traditional queue]
+    rows:
+      - [After reading, Message kept, Message deleted]
+      - [Replay, "Yes, by offset", "No"]
+      - [Ordering, Per partition, Often none]
+      - [Multiple readers, Many groups, One consumer per message]
+    takeaway: >
+      Kafka is a replayable log; queues are disposable work lists.
+
+  - id: sd.async.kafka-logs#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Topic** → **partitions** (ordered logs) → **offsets**.
+
+      - Same **key** → same partition → ordered.
+
+      - **Consumer group** shares partitions; groups are independent.
+
+      - Retained and **replayable**; parallelism ≤ partitions.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.async.kafka-logs#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a Kafka consumer group?
+    back: >
+      A set of consumers sharing a topic's work: each **partition** is read by
+      **one consumer** in the group, and the group tracks its own offsets.
+    deeper: >
+      Different groups each receive every message independently. If a
+      consumer fails, its partitions are rebalanced to others.
+    teach: sd.async.kafka-logs#03
+
+  - id: sd.async.kafka-logs#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do messages for one user use the same partition key?
+    back: >
+      Kafka only guarantees **order within a partition**, so keying by user
+      keeps that user's events **in sequence**.
+    deeper: >
+      Events across different partitions can be processed in any order. A
+      very active key can also make its partition hot.
+    teach: sd.async.kafka-logs#02
+
+  - id: sd.async.kafka-logs#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding 20 consumers to a group reading a 6-partition topic gives 20-way parallelism.
+    answer: false
+    explain: >
+      At most one consumer per partition is active, so only 6 work; 14 idle.
+    teach: sd.async.kafka-logs#03
+
+  - id: sd.async.kafka-logs#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: An analytics bug is fixed. How can the service reprocess last week's Kafka events?
+    options:
+      - "It can't; events were deleted"
+      - "Reset its consumer group's offsets to last week"
+      - "Ask producers to resend"
+      - "Restart Kafka"
+    answer: 1
+    explain: >
+      Events are retained, so a consumer can rewind and replay.
+    teach: sd.async.kafka-logs#01

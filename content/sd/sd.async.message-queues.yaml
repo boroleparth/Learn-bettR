@@ -1,0 +1,187 @@
+concept: sd.async.message-queues
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS Docs — Amazon SQS Developer Guide: visibility timeout, dead-letter queues"
+  - "RabbitMQ Docs — Tutorials: Work queues"
+  - "Hohpe, Woolf — Enterprise Integration Patterns: Point-to-Point Channel"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.async.message-queues#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: 100,000 videos uploaded in an hour
+    body: >
+      A video site gets a sudden flood of uploads. Each needs several minutes
+      of transcoding. If the upload API transcoded inline, users would wait
+      minutes and servers would collapse.
+
+
+      Instead, the API drops a "transcode this" **message on a queue** and
+      replies instantly. A pool of workers pulls jobs at their own pace. The
+      queue **absorbs the spike**, and workers scale independently.
+    tools: [aws-sqs, rabbitmq]
+    see: [sd.async.sync-vs-async, dsa.stack-queue.queue]
+
+  - id: sd.async.message-queues#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How a queue works
+    body: >
+      - **Producers** send messages to a queue.
+
+      - The queue **stores** them durably until processed.
+
+      - **Consumers** (workers) receive messages; each message goes to **one**
+        consumer.
+
+      - After processing, the consumer **acknowledges** (deletes) it.
+
+      - If a consumer crashes before acking, the message becomes visible
+        again and **another worker retries** it.
+
+
+      More workers = more throughput: the **competing consumers** pattern.
+    tools: [aws-sqs, rabbitmq]
+
+  - id: sd.async.message-queues#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Handling failures
+    body: >
+      - **Visibility timeout**: a received message is hidden for N seconds; if
+        not acked by then, it's redelivered.
+
+      - **Retries with backoff** for transient errors.
+
+      - **Dead-letter queue (DLQ)**: after several failed attempts, move the
+        message aside for inspection, so one bad message ("poison pill")
+        doesn't block or loop forever.
+
+      - Because of redelivery, consumers may see a message **twice**: make
+        them **idempotent**.
+    tools: [aws-sqs, rabbitmq]
+    see: [sd.async.idempotent-consumers]
+
+  - id: sd.async.message-queues#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A worker crashes mid-job
+    intro: >
+      SQS queue with a 5-minute visibility timeout and a DLQ after 3 attempts.
+    steps:
+      - text: "Worker 1 receives job 17 and starts transcoding."
+        state: "job hidden"
+      - text: "Worker 1 crashes before acknowledging."
+        state: "no ack"
+      - text: "After 5 minutes, job 17 reappears; worker 2 processes and acks it."
+        state: "job done ✓"
+      - text: "A corrupt video fails 3 times and moves to the DLQ."
+        state: "poison pill isolated"
+    takeaway: >
+      Acks plus timeouts give at-least-once processing without losing jobs.
+    tools: [aws-sqs]
+
+  - id: sd.async.message-queues#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS SQS** is fully managed and scales automatically.
+
+      - **RabbitMQ** offers rich routing and acknowledgements.
+
+      - **Redis-backed queues** (Celery, Sidekiq, BullMQ) are common for
+        background jobs.
+
+      - **Queue depth** and **age of oldest message** are key alerts.
+    tools: [aws-sqs, rabbitmq, redis, prometheus]
+
+  - id: sd.async.message-queues#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Direct call vs queue
+    columns: [Direct call, Message queue]
+    rows:
+      - [Traffic spike, Overloads the service, Queue grows; workers catch up]
+      - [Worker down, Request fails, Message waits]
+      - [Scaling, Coupled, Workers scale independently]
+    takeaway: >
+      Queues smooth load and survive outages of consumers.
+
+  - id: sd.async.message-queues#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Producers → **queue** → competing consumers.
+
+      - Each message to **one** consumer; **ack** when done.
+
+      - Visibility timeout → **redelivery**; **DLQ** for poison pills.
+
+      - Expect duplicates: be **idempotent**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.async.message-queues#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a dead-letter queue?
+    back: >
+      A separate queue where messages go after **failing too many times**, so
+      they stop blocking or looping and can be inspected.
+    deeper: >
+      SQS and RabbitMQ support DLQs with a max-receive count. Teams alert on
+      DLQ depth and replay messages after fixing bugs.
+    teach: sd.async.message-queues#03
+
+  - id: sd.async.message-queues#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does a queue help during traffic spikes?
+    back: >
+      It **buffers** the extra work; consumers process at a steady rate
+      instead of being overwhelmed, and the backlog drains later.
+    deeper: >
+      This is load levelling. Workers can also autoscale on queue depth to
+      catch up faster.
+    teach: sd.async.message-queues#06
+
+  - id: sd.async.message-queues#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With a standard queue, each message is processed exactly once.
+    answer: false
+    explain: >
+      Crashes and timeouts cause redelivery, so duplicates happen. Design for
+      at-least-once.
+    teach: sd.async.message-queues#03
+
+  - id: sd.async.message-queues#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What happens to an SQS message if the worker crashes before deleting it?
+    options:
+      - "It's lost forever"
+      - "It becomes visible again after the visibility timeout"
+      - "It's sent to every worker"
+      - "The queue stops"
+    answer: 1
+    explain: >
+      Unacknowledged messages reappear so another worker can retry.
+    teach: sd.async.message-queues#04

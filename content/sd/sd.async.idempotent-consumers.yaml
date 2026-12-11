@@ -1,0 +1,188 @@
+concept: sd.async.idempotent-consumers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Stripe Docs — Idempotent requests"
+  - "AWS Builders' Library — Making retries safe with idempotent APIs"
+  - "Microservices.io — Idempotent Consumer pattern"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.async.idempotent-consumers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Duplicates will happen. Plan for them.
+    body: >
+      Queues redeliver. Clients retry after timeouts. Networks drop
+      acknowledgements. In any real distributed system, your consumer **will**
+      see some messages twice.
+
+
+      You can't prevent that, so you make it **harmless**: an **idempotent**
+      consumer produces the same result whether a message is processed once
+      or five times. Combined with safe **retries**, that's how reliable
+      systems are built on unreliable networks.
+    tools: [aws-sqs, kafka]
+    see: [sd.async.delivery-guarantees, web.apis.idempotency-safety]
+
+  - id: sd.async.idempotent-consumers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Making consumers idempotent
+    body: >
+      - **Dedup table**: record each processed message ID; skip if seen. Best
+        done in the **same transaction** as the work.
+
+      - **Natural idempotency**: "set balance to 500" or "upsert order 7" is
+        safe to repeat; "add 100" is not.
+
+      - **Unique constraints**: a unique key on order ID stops a second
+        insert.
+
+      - **Version checks**: apply an update only if it's newer than the stored
+        version.
+    tools: [postgresql, redis]
+
+  - id: sd.async.idempotent-consumers#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Retrying safely
+    body: >
+      - Retry only **transient** errors (timeouts, 503s), not bad input.
+
+      - Use **exponential backoff with jitter** to avoid retry storms.
+
+      - Cap attempts, then send to a **dead-letter queue**.
+
+      - For external APIs, pass an **idempotency key** so the provider
+        ignores duplicates, as Stripe does for charges.
+
+
+      Idempotency is what makes retries safe; without it, retries cause
+      double effects.
+    tools: [aws-sqs]
+    see: [sd.architecture.circuit-breaker]
+
+  - id: sd.async.idempotent-consumers#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A payment message delivered twice
+    intro: >
+      A consumer charges cards for "order 881 paid" messages and keeps a processed-messages table.
+    steps:
+      - text: "First delivery: ID not in table; charge via Stripe with idempotency key 881."
+        state: "charged once"
+      - text: "Insert ID 881 into the table in the same transaction as the order update."
+        state: "recorded"
+      - text: "The ack is lost; the message is redelivered."
+        state: "duplicate"
+      - text: "The consumer finds 881 in the table and acks without charging."
+        state: "no double charge ✓"
+    takeaway: >
+      Record what you've done, and check before doing it again.
+    tools: [postgresql]
+
+  - id: sd.async.idempotent-consumers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Stripe, PayPal and Razorpay** support idempotency keys on payment
+        APIs.
+
+      - **AWS SDKs** retry with backoff and jitter automatically.
+
+      - **Upserts** (INSERT ... ON CONFLICT) are a simple idempotent write in
+        Postgres.
+
+      - **Outbox pattern**: write the event and the data in one transaction,
+        then publish, avoiding lost or phantom events.
+    tools: [postgresql, aws]
+
+  - id: sd.async.idempotent-consumers#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Idempotent vs not
+    columns: ["Idempotent?", Why]
+    rows:
+      - [Set status to shipped, "Yes", Same end state]
+      - [Add 100 to balance, "No", Each run adds more]
+      - [Upsert by order ID, "Yes", One row per order]
+    takeaway: >
+      Prefer "set to" and upserts over "add" and blind inserts.
+
+  - id: sd.async.idempotent-consumers#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Duplicates are **inevitable**; make them harmless.
+
+      - Dedup by **message ID**, upserts, unique keys, versions.
+
+      - Retry with **backoff + jitter**, cap, then DLQ.
+
+      - Pass **idempotency keys** to external APIs.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.async.idempotent-consumers#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an idempotent consumer?
+    back: >
+      A message handler that gives the **same result** whether a message is
+      processed **once or many times**.
+    deeper: >
+      Techniques include tracking processed message IDs, upserts, unique
+      constraints and version checks. It's needed because at-least-once
+      delivery produces duplicates.
+    teach: sd.async.idempotent-consumers#02
+
+  - id: sd.async.idempotent-consumers#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why add jitter to retry backoff?
+    back: >
+      So many clients that failed together **don't retry at the same
+      instant**, overloading the recovering service again.
+    deeper: >
+      Exponential backoff spaces attempts out; random jitter spreads them
+      across time. AWS SDKs do this by default.
+    teach: sd.async.idempotent-consumers#03
+
+  - id: sd.async.idempotent-consumers#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: '"Increase stock by 5" is safe to apply twice.'
+    answer: false
+    explain: >
+      Applied twice, stock rises by 10. It needs dedup or an absolute value.
+    teach: sd.async.idempotent-consumers#02
+
+  - id: sd.async.idempotent-consumers#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: How do payment providers like Stripe make retried charge requests safe?
+    options:
+      - "They reject all retries"
+      - "Clients send an idempotency key; repeats return the first result"
+      - "They charge twice and refund later"
+      - "They require synchronous calls only"
+    answer: 1
+    explain: >
+      The provider remembers the key and won't perform the charge again.
+    teach: sd.async.idempotent-consumers#03

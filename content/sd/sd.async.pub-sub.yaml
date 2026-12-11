@@ -1,0 +1,190 @@
+concept: sd.async.pub-sub
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Hohpe, Woolf — Enterprise Integration Patterns: Publish-Subscribe Channel"
+  - "AWS Docs — Amazon SNS: fanout to SQS queues"
+  - "Google Cloud Docs — Pub/Sub overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.async.pub-sub#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Five teams want to know about every order
+    body: >
+      When an order is placed, the email team wants to send a receipt, the
+      warehouse wants to pack it, analytics wants to count it, fraud wants to
+      check it, and loyalty wants to award points. Should the order service
+      call all five? And add a sixth call next month?
+
+
+      With **publish/subscribe**, the order service **publishes one event**,
+      and every interested service **subscribes**. The publisher doesn't even
+      know who's listening.
+    tools: [kafka]
+    see: [sd.async.message-queues, oop.patterns.behavioral.observer]
+
+  - id: sd.async.pub-sub#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How pub/sub works
+    body: >
+      - **Publishers** send messages to a **topic**, such as "order-placed".
+
+      - Each **subscriber** gets its **own copy** of every message.
+
+      - Publishers and subscribers don't know about each other.
+
+
+      This is **fan-out**: one message, many receivers. Within one
+      subscriber, several workers can still share the load like a queue (for
+      example, SNS fanning out to one SQS queue per service).
+    tools: [aws-sqs, kafka, gcp]
+
+  - id: sd.async.pub-sub#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Benefits and pitfalls
+    body: >
+      Benefits:
+
+
+      - **Loose coupling**: add subscribers without touching the publisher.
+
+      - **Independent failure**: a slow subscriber doesn't block others.
+
+
+      Pitfalls:
+
+
+      - **Hidden flows**: hard to see who depends on an event.
+
+      - **Schema changes** can break unknown subscribers; version events.
+
+      - Some systems **drop** messages for offline subscribers unless they
+        have durable queues.
+    tools: [kafka]
+
+  - id: sd.async.pub-sub#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Adding a new subscriber
+    intro: >
+      An order-placed topic already feeds email and warehouse services. The loyalty team wants in.
+    steps:
+      - text: "Loyalty creates its own subscription to the topic."
+        state: "3 subscribers"
+      - text: "The next order publishes one event."
+        state: "1 publish"
+      - text: "Email, warehouse and loyalty each receive a copy."
+        state: "fan-out ✓"
+      - text: "The order service's code never changed."
+        state: "loose coupling ✓"
+    takeaway: >
+      New consumers plug in without coordinating with the publisher.
+    tools: [aws-sqs]
+
+  - id: sd.async.pub-sub#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS SNS + SQS** fan-out is a standard pattern.
+
+      - **Google Pub/Sub** and **Azure Service Bus topics** offer managed
+        pub/sub.
+
+      - **Kafka** topics with consumer groups give durable pub/sub.
+
+      - **Redis Pub/Sub** is fire-and-forget: offline subscribers miss
+        messages.
+    tools: [aws, gcp, azure, kafka, redis]
+
+  - id: sd.async.pub-sub#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Queue vs pub/sub
+    columns: [Queue, Pub/sub topic]
+    rows:
+      - [Each message goes to, One consumer, Every subscriber]
+      - [Typical use, Distribute work, Broadcast events]
+      - [Adding a consumer, Shares the work, Gets its own copy]
+    takeaway: >
+      Queues split work; topics broadcast facts.
+
+  - id: sd.async.pub-sub#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Publish to a **topic**; every **subscriber** gets a copy.
+
+      - **Fan-out** with loose coupling.
+
+      - Watch for hidden dependencies and **schema changes**.
+
+      - Queue = one consumer per message; topic = all subscribers.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.async.pub-sub#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is publish/subscribe messaging?
+    back: >
+      Publishers send messages to a **topic**, and **every subscriber**
+      receives its own copy, without publishers knowing the subscribers.
+    deeper: >
+      It enables fan-out of events like "order placed" to many services.
+      Examples: SNS, Google Pub/Sub, Kafka topics.
+    teach: sd.async.pub-sub#02
+
+  - id: sd.async.pub-sub#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does pub/sub reduce coupling between services?
+    back: >
+      The publisher just emits an event; new consumers **subscribe on their
+      own**, so the publisher's code doesn't change.
+    deeper: >
+      Without it, the publisher must call each downstream service directly and
+      be updated whenever one is added.
+    teach: sd.async.pub-sub#04
+
+  - id: sd.async.pub-sub#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: All pub/sub systems keep messages for subscribers that are offline.
+    answer: false
+    explain: >
+      Redis Pub/Sub, for example, drops them. Durable systems like Kafka or
+      SNS to SQS keep them.
+    teach: sd.async.pub-sub#05
+
+  - id: sd.async.pub-sub#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You want every service to react to "user signed up". Which pattern?
+    options:
+      - "A single work queue"
+      - "A pub/sub topic"
+      - "A synchronous call chain"
+      - "A shared database table"
+    answer: 1
+    explain: >
+      A topic delivers a copy of the event to each subscribing service.
+    teach: sd.async.pub-sub#06

@@ -1,0 +1,189 @@
+concept: sd.async.event-driven
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Martin Fowler — What do you mean by 'Event-Driven'? (2017)"
+  - "Richardson — Microservices Patterns, ch. 4 (Sagas), ch. 6 (Event sourcing)"
+  - "AWS — What is an Event-Driven Architecture?"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.async.event-driven#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Announce what happened, not what to do
+    body: >
+      In a command-driven system, the order service tells others what to do:
+      "email service, send receipt", "warehouse, ship this". Each new need
+      means changing the order service.
+
+
+      In an **event-driven architecture**, the order service just announces a
+      fact: "**OrderPlaced**". Every other service decides for itself how to
+      react. The system grows by adding listeners, not by editing the
+      producer.
+    tools: [kafka]
+    see: [sd.async.pub-sub]
+
+  - id: sd.async.event-driven#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Events vs commands
+    body: >
+      - A **command** asks for something: "ChargeCard". It has one intended
+        handler and can be refused.
+
+      - An **event** records a fact in the past tense: "PaymentSucceeded". It
+        has zero or many listeners and can't be refused.
+
+
+      **Event-driven architecture** builds workflows from services that
+      publish and react to events through a broker like Kafka or
+      EventBridge.
+    tools: [kafka, aws]
+
+  - id: sd.async.event-driven#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Choreography and its costs
+    body: >
+      - **Choreography**: services react to each other's events with no
+        central coordinator. Very loosely coupled.
+
+      - **Orchestration**: a central workflow service sends commands and tracks
+        progress. Easier to see and change the flow.
+
+      - **Sagas** manage multi-step processes across services, with
+        **compensating actions** (refund) instead of a global transaction.
+
+
+      Costs: flows are hard to trace, ordering and duplicates need care, and
+      data is **eventually** consistent.
+    tools: [kafka, opentelemetry]
+
+  - id: sd.async.event-driven#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: An order saga with compensation
+    intro: >
+      Services react to events to complete an order, with no central coordinator.
+    steps:
+      - text: "Order service publishes OrderPlaced."
+        state: "order pending"
+      - text: "Payment service charges the card and publishes PaymentSucceeded."
+        state: "paid"
+      - text: "Inventory finds the item is out of stock and publishes StockFailed."
+        state: "problem"
+      - text: "Payment refunds the card; order service marks the order cancelled."
+        state: "compensated ✓"
+    takeaway: >
+      Without a global transaction, failures are undone by compensating
+      events.
+    tools: [kafka]
+
+  - id: sd.async.event-driven#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS EventBridge**, **Kafka** and **Google Pub/Sub** are common event
+        buses.
+
+      - **Serverless** apps are often event-driven: an S3 upload triggers a
+        Lambda.
+
+      - **Distributed tracing** (OpenTelemetry) follows a request across
+        event hops.
+
+      - **Event sourcing** stores the events themselves as the source of
+        truth, rebuilding state by replay.
+    tools: [aws, kafka, aws-lambda, opentelemetry]
+
+  - id: sd.async.event-driven#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Choreography vs orchestration
+    columns: [Choreography, Orchestration]
+    rows:
+      - [Control, Distributed, Central coordinator]
+      - [Coupling, Very loose, Tighter to coordinator]
+      - [Seeing the flow, Hard, Easy]
+    takeaway: >
+      Choreograph simple flows; orchestrate complex ones.
+
+  - id: sd.async.event-driven#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Services **publish facts** (events); others react.
+
+      - **Event** = past fact; **command** = request.
+
+      - Choreography vs orchestration; **sagas** with compensation.
+
+      - Costs: tracing, duplicates, eventual consistency.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.async.event-driven#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between an event and a command?
+    back: >
+      An **event** states a fact that already happened, for any number of
+      listeners; a **command** asks one handler to do something and can fail.
+    deeper: >
+      Events are named in the past tense (OrderPlaced). Commands are
+      imperative (PlaceOrder).
+    teach: sd.async.event-driven#02
+
+  - id: sd.async.event-driven#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do sagas use compensating actions?
+    back: >
+      Services have **separate databases**, so there's no single transaction
+      to roll back; earlier steps must be **undone explicitly**, such as a
+      refund.
+    deeper: >
+      Each step publishes success or failure. On failure, compensating events
+      reverse completed steps, giving eventual consistency.
+    teach: sd.async.event-driven#04
+
+  - id: sd.async.event-driven#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Event-driven systems are easier to debug than synchronous ones.
+    answer: false
+    explain: >
+      Flows are spread across services and time; you need tracing to follow
+      them.
+    teach: sd.async.event-driven#03
+
+  - id: sd.async.event-driven#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is an event, not a command?
+    options:
+      - "SendWelcomeEmail"
+      - "ChargeCard"
+      - "UserRegistered"
+      - "ReserveStock"
+    answer: 2
+    explain: >
+      It reports a past fact; listeners decide what to do.
+    teach: sd.async.event-driven#02

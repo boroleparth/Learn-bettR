@@ -1,0 +1,190 @@
+concept: sd.async.sync-vs-async
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Hohpe, Woolf — Enterprise Integration Patterns, ch. 1–2"
+  - "Microsoft Azure Architecture Center — Asynchronous messaging options"
+  - "Newman — Building Microservices, 2nd ed., ch. 4"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.async.sync-vs-async#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Waiting on hold vs leaving a message
+    body: >
+      Call a company and you wait on hold until someone answers: you can't do
+      anything else, and if their line is down, you get nothing. Send an
+      email instead and you carry on with your day; they'll reply when they
+      can.
+
+
+      Services talk to each other in the same two ways: **synchronously**,
+      waiting for the answer, or **asynchronously**, handing off a message and
+      moving on. The choice shapes latency, coupling and failure behaviour.
+    tools: [rabbitmq, kafka]
+    see: [sd.basics.what-is-system-design]
+
+  - id: sd.async.sync-vs-async#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Synchronous calls
+    body: >
+      In **synchronous** communication (HTTP, gRPC), the caller sends a
+      request and **blocks** until a response or timeout.
+
+
+      - **Pros**: simple to reason about; immediate result and errors.
+
+      - **Cons**: **temporal coupling**: both services must be up at the same
+        time; latencies **add up** along a call chain; one slow service slows
+        everyone upstream.
+
+
+      Use it when the caller **needs the answer now**, such as checking a
+      password.
+    tools: [grpc, express]
+
+  - id: sd.async.sync-vs-async#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Asynchronous messaging
+    body: >
+      In **asynchronous** communication, the caller puts a **message** on a
+      queue or topic and continues. A consumer processes it **later**.
+
+
+      - **Pros**: services are **decoupled** in time; spikes are **buffered**;
+        slow or failed consumers don't block users; easy to add consumers.
+
+      - **Cons**: **eventual** results, harder debugging and tracing,
+        duplicate or out-of-order messages to handle.
+
+
+      Use it for work the user doesn't need to wait for.
+    tools: [rabbitmq, kafka, aws-sqs]
+    see: [sd.async.message-queues]
+
+  - id: sd.async.sync-vs-async#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Placing an order
+    intro: >
+      A customer clicks "Place order" in a shop.
+    steps:
+      - text: "Synchronously: check stock and charge the card; the user needs this result."
+        state: "≈ 400 ms"
+      - text: "Return 'Order placed' to the user."
+        state: "user done ✓"
+      - text: "Asynchronously: publish an OrderPlaced event."
+        state: "queued"
+      - text: "Email, invoice and warehouse services consume it in their own time."
+        state: "work happens in background"
+    takeaway: >
+      Do synchronously only what the user must wait for; queue the rest.
+    tools: [kafka, rabbitmq]
+
+  - id: sd.async.sync-vs-async#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Sending emails, resizing images, generating reports** are classic
+        async jobs.
+
+      - **Celery, Sidekiq and BullMQ** run background jobs from a queue.
+
+      - **HTTP 202 Accepted** tells clients a request was queued, not
+        finished.
+
+      - **Webhooks** notify callers when async work completes.
+    tools: [python, redis, rabbitmq]
+
+  - id: sd.async.sync-vs-async#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Synchronous vs asynchronous
+    columns: [Synchronous, Asynchronous]
+    rows:
+      - [Caller waits, "Yes", "No"]
+      - [Both services up at once, Required, Not required]
+      - [Handles spikes, Poorly, Buffers them]
+      - [Result, Immediate, Later]
+    takeaway: >
+      Sync for answers the user needs now; async for everything else.
+
+  - id: sd.async.sync-vs-async#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Sync**: wait for a response; simple but coupled.
+
+      - **Async**: send a message, move on; decoupled and buffered.
+
+      - Async costs: eventual results, duplicates, harder debugging.
+
+      - Keep the **user's critical path** short.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.async.sync-vs-async#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the key difference between synchronous and asynchronous communication?
+    back: >
+      In **sync**, the caller **waits** for a response; in **async**, it
+      sends a message and **continues**, with processing happening later.
+    deeper: >
+      Sync is HTTP or gRPC request-response. Async usually goes through a
+      queue or event stream like RabbitMQ, SQS or Kafka.
+    teach: sd.async.sync-vs-async#06
+
+  - id: sd.async.sync-vs-async#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do long synchronous call chains hurt reliability?
+    back: >
+      Every service must be **up and fast at the same time**; latencies **add
+      up** and one failure breaks the whole chain.
+    deeper: >
+      With five services each 99.9% available, the chain is about 99.5%.
+      Moving non-critical steps to async breaks the dependency.
+    teach: sd.async.sync-vs-async#02
+
+  - id: sd.async.sync-vs-async#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Making a call asynchronous makes the overall work finish faster.
+    answer: false
+    explain: >
+      It frees the caller sooner; the work itself still takes as long, or
+      longer.
+    teach: sd.async.sync-vs-async#03
+
+  - id: sd.async.sync-vs-async#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: After signup, which step should be asynchronous?
+    options:
+      - "Checking the email isn't already taken"
+      - "Hashing the password"
+      - "Sending the welcome email"
+      - "Creating the user record"
+    answer: 2
+    explain: >
+      The user doesn't need to wait for the email to be sent.
+    teach: sd.async.sync-vs-async#04

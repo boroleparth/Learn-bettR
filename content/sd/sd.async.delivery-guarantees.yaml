@@ -1,0 +1,189 @@
+concept: sd.async.delivery-guarantees
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Apache Kafka Documentation — Message Delivery Semantics"
+  - "AWS Docs — Amazon SQS standard and FIFO queues"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 11"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.async.delivery-guarantees#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Charged twice, or not at all?
+    body: >
+      A payment worker takes a message, charges the card, then crashes just
+      before telling the queue it's done. The queue redelivers. The card is
+      charged **twice**.
+
+
+      Flip the order: acknowledge first, then charge. Now a crash means the
+      charge **never happens**. Every messaging system must pick a delivery
+      guarantee, and none is free.
+    tools: [aws-sqs, kafka]
+    see: [sd.async.message-queues]
+
+  - id: sd.async.delivery-guarantees#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three guarantees
+    body: >
+      - **At-most-once**: acknowledge **before** processing. No duplicates,
+        but messages can be **lost**. Fine for metrics or logs.
+
+      - **At-least-once**: acknowledge **after** processing. Nothing lost, but
+        **duplicates** happen after crashes or timeouts. The usual default.
+
+      - **Exactly-once**: each message affects the result **once**. Very hard
+        end to end; achieved in practice with at-least-once plus
+        **idempotency** or transactions.
+    tools: [kafka, aws-sqs, rabbitmq]
+
+  - id: sd.async.delivery-guarantees#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Where exactly-once really comes from
+    body: >
+      Networks lose acknowledgements, so senders retry, so duplicates are
+      unavoidable at the transport level. Systems get **effectively
+      once** by:
+
+
+      - **Idempotent consumers**: processing the same message twice has the
+        same effect as once.
+
+      - **Deduplication** by message ID within a window (SQS FIFO).
+
+      - **Transactions** that commit processing and offset together (Kafka
+        transactions within Kafka).
+
+
+      Side effects outside the system (emails, card charges) still need
+      idempotency keys.
+    tools: [kafka, aws-sqs]
+    see: [sd.async.idempotent-consumers]
+
+  - id: sd.async.delivery-guarantees#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: When the acknowledgement is lost
+    intro: >
+      A consumer processes message 42 with at-least-once delivery.
+    steps:
+      - text: "The consumer processes message 42 and saves the result."
+        state: "work done"
+      - text: "Its acknowledgement is lost due to a network blip."
+        state: "broker unsure"
+      - text: "The broker redelivers message 42 to a consumer."
+        state: "duplicate"
+      - text: "The consumer sees ID 42 was already handled and skips it."
+        state: "effectively once ✓"
+    takeaway: >
+      At-least-once delivery plus deduplication gives exactly-once effects.
+    tools: [kafka]
+
+  - id: sd.async.delivery-guarantees#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **SQS standard** is at-least-once; **SQS FIFO** deduplicates within 5
+        minutes.
+
+      - **Kafka** supports idempotent producers and transactions for
+        exactly-once processing inside Kafka.
+
+      - **Stripe** accepts an idempotency key so retried charges happen once.
+
+      - **Telemetry** pipelines often accept at-most-once for speed.
+    tools: [aws-sqs, kafka]
+
+  - id: sd.async.delivery-guarantees#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Delivery guarantees
+    columns: ["Lost messages?", "Duplicates?"]
+    rows:
+      - [At-most-once, Possible, Never]
+      - [At-least-once, Never, Possible]
+      - [Exactly-once (effective), Never, Never]
+    takeaway: >
+      Default to at-least-once and make consumers idempotent.
+
+  - id: sd.async.delivery-guarantees#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **At-most-once**: ack first; may lose.
+
+      - **At-least-once**: ack after; may duplicate.
+
+      - **Exactly-once** = at-least-once + **idempotency/dedup**.
+
+      - External side effects need **idempotency keys**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.async.delivery-guarantees#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does at-least-once delivery guarantee?
+    back: >
+      Every message is **eventually processed**, but some may be processed
+      **more than once**.
+    deeper: >
+      Consumers acknowledge only after processing, so crashes or lost acks
+      lead to redelivery. It's the default for most queues.
+    teach: sd.async.delivery-guarantees#02
+
+  - id: sd.async.delivery-guarantees#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is true exactly-once delivery so hard?
+    back: >
+      Acknowledgements can be **lost**, so the sender can't tell if a message
+      was processed and must **retry**, creating duplicates.
+    deeper: >
+      Systems achieve exactly-once effects with idempotent processing,
+      deduplication by ID, or transactions, not by the network alone.
+    teach: sd.async.delivery-guarantees#03
+
+  - id: sd.async.delivery-guarantees#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Acknowledging a message before processing it prevents data loss.
+    answer: false
+    explain: >
+      If the consumer crashes after acking, the message is gone: that's
+      at-most-once.
+    teach: sd.async.delivery-guarantees#02
+
+  - id: sd.async.delivery-guarantees#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which guarantee suits non-critical metrics where speed matters more than completeness?
+    options:
+      - "At-most-once"
+      - "At-least-once"
+      - "Exactly-once"
+      - "Two-phase commit"
+    answer: 0
+    explain: >
+      Losing an occasional data point is acceptable and avoids duplicates and
+      retries.
+    teach: sd.async.delivery-guarantees#06
