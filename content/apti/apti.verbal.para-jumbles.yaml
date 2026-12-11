@@ -1,0 +1,180 @@
+concept: apti.verbal.para-jumbles
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Arun Sharma & Meenakshi Upadhyay — How to Prepare for Verbal Ability and Reading Comprehension for the CAT (Para jumbles)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.verbal.para-jumbles#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Four shuffled sentences
+    body: >
+      A. It was later adopted by hospitals across the region.
+
+      B. A small clinic once began sending SMS reminders to patients.
+
+      C. As a result, missed appointments fell by almost half.
+
+      D. The idea was simple: one text the day before each visit.
+
+
+      Read them twice and you'll feel the order: **B D C A**. Para jumbles test
+      that feeling, but you can make it systematic with a few clues.
+
+  - id: apti.verbal.para-jumbles#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Clues to the order
+    body: >
+      - **Opener**: introduces the topic, names things in full, and doesn't
+        start with a pronoun or a link word.
+
+      - **Pronouns and "the"** point back: "It", "This idea", "The idea" need
+        something before them.
+
+      - **Connectors** link pairs: "However" contrasts, "As a result" follows a
+        cause, "Also" adds.
+
+      - **Time order**: earlier events, then later ones.
+
+      - **Closer**: a result or a conclusion.
+
+  - id: apti.verbal.para-jumbles#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Ordering B D C A
+    intro: >
+      Use the four sentences about SMS reminders.
+    steps:
+      - text: "B introduces the clinic and the reminders; no back-reference."
+        state: "opener: B"
+      - text: "D says 'The idea', which needs the reminders first."
+        state: "pair B → D"
+      - text: "C opens with 'As a result', so it follows the idea."
+        state: "D → C"
+      - text: "A uses 'later' and 'It': the wider follow-up."
+        state: "B D C A ✓"
+    takeaway: >
+      Find the opener, then chain the mandatory pairs.
+
+  - id: apti.verbal.para-jumbles#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Using the options
+    body: >
+      In multiple choice, you rarely need the full order.
+
+
+      - Find **one sure pair** (like "the idea" right after the sentence
+        that introduces it).
+
+      - Drop every option that breaks it.
+
+      - Then check the opener among the options left.
+
+
+      Two checks usually leave a single option.
+
+  - id: apti.verbal.para-jumbles#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** (Infosys, AMCAT, Capgemini) include sentence
+        rearrangement in the verbal section.
+
+      - **At work**: ordering a design doc or incident report so each point
+        builds on the last is the same skill.
+
+      - **Interviews**: structured answers (situation, action, result) follow
+        the same logic.
+
+  - id: apti.verbal.para-jumbles#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Opener or follower?
+    columns: [Likely opener, Likely follower]
+    rows:
+      - [Starts with, Full noun or topic, "It, This, However"]
+      - [Names, Introduced in full, Shortened or referred back]
+      - [Role, Sets up the topic, Adds detail or result]
+    takeaway: >
+      Back-references can't come first.
+
+  - id: apti.verbal.para-jumbles#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Opener: **no pronoun or connector** at the start.
+
+      - Pronouns and "the" **point back**.
+
+      - Connectors fix **pairs**; time order fixes sequence.
+
+      - In MCQs, use **one sure pair** to eliminate.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.verbal.para-jumbles#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you identify the opening sentence of a para jumble?
+    back: >
+      It introduces the topic in full and **doesn't start with a pronoun or
+      connector** that refers back.
+    deeper: >
+      Sentences starting with It, This, However or As a result depend on
+      something earlier, so they can't open.
+    teach: apti.verbal.para-jumbles#02
+
+  - id: apti.verbal.para-jumbles#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why are mandatory pairs more useful than finding the full order?
+    back: >
+      One certain pair can **eliminate most options** quickly, without
+      solving the whole sequence.
+    deeper: >
+      If D must follow B, every option without 'B D' adjacent is wrong.
+    teach: apti.verbal.para-jumbles#04
+
+  - id: apti.verbal.para-jumbles#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A sentence starting with 'However' is a good choice for the opening sentence.
+    answer: false
+    explain: >
+      'However' contrasts with something already said, so it needs a sentence
+      before it.
+    teach: apti.verbal.para-jumbles#02
+
+  - id: apti.verbal.para-jumbles#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which sentence is most likely to open a paragraph?
+    options:
+      - "This made the team rethink its plan."
+      - "However, costs kept rising."
+      - "A startup in Bengaluru built a cheap water filter."
+      - "As a result, sales doubled."
+    answer: 2
+    explain: >
+      It introduces a subject in full with no back-reference. The others start
+      with This, However or As a result.
+    teach: apti.verbal.para-jumbles#03

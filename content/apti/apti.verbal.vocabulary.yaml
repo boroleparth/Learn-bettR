@@ -1,0 +1,200 @@
+concept: apti.verbal.vocabulary
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Norman Lewis — Word Power Made Easy"
+  - "Merriam-Webster Dictionary (definitions and usage notes)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.verbal.vocabulary#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Guessing a word you don't know
+    body: >
+      Synonym of **benevolent**: (a) cruel (b) kind (c) clever (d) silent.
+
+
+      Even if you've never seen it, **bene** means good (as in benefit) and
+      **vol** means wish (as in volunteer). Someone who wishes good is
+      **kind**. Vocabulary questions reward a few dozen word roots and smart
+      elimination as much as memorised lists.
+
+  - id: apti.verbal.vocabulary#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Roots worth knowing
+    body: >
+      - **bene** good, **mal** bad: benefit, malicious.
+
+      - **anti / contra** against: antidote, contradict.
+
+      - **chron** time, **graph** write, **phil** love, **phob** fear.
+
+      - **ver** truth (verify), **loqu** speak (eloquent), **voc** call (vocal).
+
+      - **a / in / un / dis** often mean not: atypical, inactive.
+
+  - id: apti.verbal.vocabulary#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Answering under time pressure
+    body: >
+      - **Use the sentence**: context usually narrows the meaning.
+
+      - **Check tone**: is the word positive or negative? Drop options of the
+        wrong tone.
+
+      - **Antonym traps**: an option that is related but not opposite (for
+        frugal: poor) is a common distractor.
+
+      - Don't overthink: the plainest meaning usually wins.
+
+  - id: apti.verbal.vocabulary#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Antonym of frugal
+    intro: >
+      Options: careful, poor, extravagant, simple.
+    steps:
+      - text: "Frugal means spending little, sparing."
+        state: "positive or neutral"
+      - text: "Careful and simple lean the same way."
+        state: "not opposites"
+      - text: "Poor is about having little, not spending habits."
+        state: "related trap"
+      - text: "Extravagant means spending freely."
+        state: "opposite ✓"
+    takeaway: >
+      Eliminate same-direction and merely related words first.
+
+  - id: apti.verbal.vocabulary#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Confusable pairs
+    body: >
+      - **Affect** (verb, to influence) vs **effect** (noun, the result).
+
+      - **Principal** (main; head of school) vs **principle** (a rule).
+
+      - **Complement** (completes) vs **compliment** (praise).
+
+      - **Stationary** (not moving) vs **stationery** (paper and pens).
+
+      - **Loose** (not tight) vs **lose** (misplace).
+
+  - id: apti.verbal.vocabulary#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: synonyms, antonyms, fill in the blank and word usage
+        appear in most verbal sections.
+
+      - **Reading comprehension**: knowing words speeds up every passage.
+
+      - **At work**: precise words in tickets and docs cut back-and-forth,
+        for example "deprecated" vs "removed".
+
+  - id: apti.verbal.vocabulary#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Synonym vs antonym questions
+    columns: [Synonym, Antonym]
+    rows:
+      - [Look for, Same meaning and tone, Opposite meaning]
+      - [Common trap, Opposite word, Related but not opposite]
+      - [For candid, Frank, Secretive]
+    takeaway: >
+      Check both meaning and tone before choosing.
+
+  - id: apti.verbal.vocabulary#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Learn **roots**: bene, mal, chron, phil, phob, ver, loqu.
+
+      - Use **context and tone** to eliminate.
+
+      - Antonym trap: **related isn't opposite**.
+
+      - Know the **confusable pairs**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.verbal.vocabulary#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between affect and effect?
+    back: >
+      **Affect** is usually the verb (to influence); **effect** is usually the
+      noun (the result).
+    deeper: >
+      'The outage affected users; the effect was a spike in tickets.'
+    teach: apti.verbal.vocabulary#05
+
+  - id: apti.verbal.vocabulary#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do word roots help with unfamiliar words?
+    back: >
+      Many English words are built from **Latin and Greek parts**; knowing a
+      root gives you the core meaning.
+    deeper: >
+      Benevolent: bene (good) + vol (wish) means wishing good, so kind. The
+      opposite, malevolent, swaps in mal (bad).
+    teach: apti.verbal.vocabulary#02
+
+  - id: apti.verbal.vocabulary#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Poor is a good antonym of frugal.
+    answer: false
+    explain: >
+      Frugal is about spending little. Its opposite is extravagant; poor is
+      only related.
+    teach: apti.verbal.vocabulary#04
+
+  - id: apti.verbal.vocabulary#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Choose the synonym of candid.
+    options:
+      - "Frank"
+      - "Shy"
+      - "Sweet"
+      - "Careful"
+    answer: 0
+    explain: >
+      Candid means open and honest, so frank.
+    teach: apti.verbal.vocabulary#03
+
+  - id: apti.verbal.vocabulary#13
+    phase: recall
+    slot: check
+    type: mcq
+    question: Fill the blank. The new policy will not ___ existing users.
+    options:
+      - "effect"
+      - "affect"
+      - "infect"
+      - "effects"
+    answer: 1
+    explain: >
+      A verb meaning to influence is needed: affect.
+    teach: apti.verbal.vocabulary#05

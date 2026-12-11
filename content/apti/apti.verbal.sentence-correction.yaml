@@ -1,0 +1,189 @@
+concept: apti.verbal.sentence-correction
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Wren & Martin — High School English Grammar and Composition (subject-verb agreement, tenses, prepositions)"
+  - "Swan — Practical English Usage, 4th ed."
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.verbal.sentence-correction#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Spot the error
+    body: >
+      "Each of the students have submitted their assignment."
+
+
+      It sounds fine when spoken quickly, but the subject is **each**, which is
+      singular, so the verb should be **has**. Sentence-correction questions
+      recycle a small set of errors. Learn to find the **real subject**, check
+      tense, and test the usual suspects, and most questions take seconds.
+
+  - id: apti.verbal.sentence-correction#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Subject-verb agreement
+    body: >
+      - Find the real subject; ignore phrases like "of the boys": **One of the
+        boys is** late.
+
+      - **Each, every, either, neither, everyone** take a singular verb.
+
+      - **Neither ... nor / either ... or**: the verb agrees with the
+        **nearer** subject.
+
+      - **The number of** is singular; **a number of** is plural.
+
+  - id: apti.verbal.sentence-correction#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Other usual suspects
+    body: >
+      - **Since vs for**: since + a point in time (since 2022), for + a
+        duration (for three years).
+
+      - **Senior, junior, prefer** take **to**, not "than".
+
+      - **Tense consistency**: don't switch past and present without reason.
+
+      - **Parallelism**: "likes reading, writing and **swimming**", not "to
+        swim".
+
+      - **Pronoun case**: "between you and **me**".
+
+  - id: apti.verbal.sentence-correction#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Correcting a sentence
+    intro: >
+      Fix: 'Neither the manager nor the employees was informed since two days.'
+    steps:
+      - text: "Find the subjects joined by neither ... nor."
+        state: "manager, employees"
+      - text: "The verb agrees with the nearer one: employees, plural."
+        state: "was → were"
+      - text: "Two days is a duration, so use for, not since."
+        state: "since → for"
+      - text: "Also check tense: a duration up to now needs the present perfect."
+        state: "have not been informed for two days ✓"
+    takeaway: >
+      Subject first, then tense and prepositions.
+
+  - id: apti.verbal.sentence-correction#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Quick fixes
+    body: >
+      - "He is senior **than** me" → senior **to** me.
+
+      - "I have been working here **since** three years" → **for** three years.
+
+      - "The number of applicants **are** rising" → **is** rising.
+
+      - "She enjoys cooking, reading and **to travel**" → **travelling**.
+
+      - "This is between **you and I**" → **you and me**.
+
+  - id: apti.verbal.sentence-correction#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests** (Infosys, Accenture, AMCAT) have a verbal section
+        with error-spotting and sentence-improvement questions.
+
+      - **At work**: PR descriptions, design docs and client emails are judged
+        partly by how clean the writing is.
+
+      - **Interviews**: clear, correct spoken English helps in HR and
+        communication rounds.
+
+  - id: apti.verbal.sentence-correction#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Commonly confused
+    columns: [Correct, Wrong]
+    rows:
+      - [Duration, for three years, since three years]
+      - [Comparison word, senior to him, senior than him]
+      - [After between, you and me, you and I]
+      - [Each, Each has, Each have]
+    takeaway: >
+      Most errors are one of a dozen patterns.
+
+  - id: apti.verbal.sentence-correction#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Find the **real subject** first.
+
+      - Each, every, neither: **singular**; neither ... nor: **nearer subject**.
+
+      - **For** a duration, **since** a point in time.
+
+      - Senior/junior/prefer **to**; keep lists **parallel**.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.verbal.sentence-correction#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: With "neither ... nor", which subject does the verb agree with?
+    back: >
+      The **nearer** subject, the one just before the verb.
+    deeper: >
+      'Neither the manager nor the employees were informed' but 'Neither the
+      employees nor the manager was informed'.
+    teach: apti.verbal.sentence-correction#02
+
+  - id: apti.verbal.sentence-correction#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is "One of the boys are late" wrong?
+    back: >
+      The subject is **one**, which is singular; "of the boys" just describes
+      it.
+    deeper: >
+      Cover the phrase between subject and verb and re-read: 'One ... is late'.
+    teach: apti.verbal.sentence-correction#02
+
+  - id: apti.verbal.sentence-correction#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: The sentence 'I have lived here since five years' is correct.
+    answer: false
+    explain: >
+      Five years is a duration, so it needs 'for': I have lived here for five
+      years.
+    teach: apti.verbal.sentence-correction#03
+
+  - id: apti.verbal.sentence-correction#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which sentence is correct?
+    options:
+      - "The number of users are growing."
+      - "Each of the servers have a backup."
+      - "Either the leads or the manager approves it."
+      - "She is junior than me."
+    answer: 2
+    explain: >
+      With either ... or, the verb agrees with the nearer subject, manager,
+      so 'approves'. The others need is, has and 'junior to'.
+    teach: apti.verbal.sentence-correction#05

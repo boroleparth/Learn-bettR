@@ -1,0 +1,188 @@
+concept: apti.di.caselets-data-sufficiency
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, Section II (Data Sufficiency)"
+  - "Arun Sharma — How to Prepare for Data Interpretation for the CAT (Caselets)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.di.caselets-data-sufficiency#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Enough to answer?
+    body: >
+      What is x? (I) x² = 25. (II) x > 0.
+
+
+      You're not asked for x. You're asked whether the statements are
+      **enough** to find it. (I) alone gives 5 or −5; (II) alone gives nothing
+      specific; together, x = 5. So **both are needed**. Data sufficiency
+      tests judgement, not arithmetic.
+
+  - id: apti.di.caselets-data-sufficiency#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The five answers
+    body: >
+      - **A**: (I) alone is enough, (II) alone isn't.
+
+      - **B**: (II) alone is enough, (I) alone isn't.
+
+      - **C**: neither alone, but **both together** are enough.
+
+      - **D**: **each alone** is enough.
+
+      - **E**: even together they **aren't enough**.
+
+
+      Check (I) alone, then (II) alone, and only then combine. Option letters
+      vary by test, so read them.
+
+  - id: apti.di.caselets-data-sufficiency#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Caselets
+    body: >
+      A **caselet** is a short paragraph full of numbers instead of a chart.
+
+
+      - **Turn it into a table or Venn diagram** before reading the questions.
+
+      - Note what's given as a count versus a percent.
+
+      - For overlaps, use **total = A + B − both + neither**.
+
+  - id: apti.di.caselets-data-sufficiency#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Is n even?
+    intro: >
+      (I) n is a multiple of 4. (II) n² is even.
+    steps:
+      - text: "(I) alone: every multiple of 4 is even."
+        state: "enough"
+      - text: "(II) alone: odd × odd is odd, so n² even means n even."
+        state: "enough"
+      - text: "Each statement alone answers the question."
+        state: "answer D ✓"
+    takeaway: >
+      A yes-or-no question is sufficient when the answer is always the same.
+
+  - id: apti.di.caselets-data-sufficiency#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: A Venn caselet
+    body: >
+      In a class of 60, 35 play cricket, 25 play football and 10 play both. How
+      many play neither?
+
+
+      Players of at least one = 35 + 25 − 10 = 50. Neither = 60 − 50 = **10**.
+
+
+      Draw the two circles with 10 in the overlap, 25 only cricket, 15 only
+      football; the rest of the 60 are outside.
+
+  - id: apti.di.caselets-data-sufficiency#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus and bank-style tests** use data sufficiency and caselets as
+        DI sets.
+
+      - **Requirements gathering**: deciding whether you have enough
+        information to estimate a task is the same judgement.
+
+      - **Debugging**: asking "would this log line alone tell me the cause?"
+        before collecting more data.
+
+  - id: apti.di.caselets-data-sufficiency#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Choosing the DS answer
+    columns: [(I) alone, (II) alone]
+    rows:
+      - [A, Enough, Not enough]
+      - [B, Not enough, Enough]
+      - [D, Enough, Enough]
+      - [C or E, Not enough, Not enough]
+    takeaway: >
+      Only when both fail alone do you test them together (C vs E).
+
+  - id: apti.di.caselets-data-sufficiency#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - DS asks **whether** you can answer, not the answer.
+
+      - Test (I), then (II), then **together**.
+
+      - Yes/no is sufficient if it's **always** yes or always no.
+
+      - Caselets: **build a table or Venn** first.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.di.caselets-data-sufficiency#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does data sufficiency ask you to decide?
+    back: >
+      Whether the given statements are **enough to answer** the question,
+      alone or together, not the answer itself.
+    deeper: >
+      Answers: (I) alone, (II) alone, both together, either alone, or
+      neither even together.
+    teach: apti.di.caselets-data-sufficiency#02
+
+  - id: apti.di.caselets-data-sufficiency#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is x² = 25 alone not sufficient to find x?
+    back: >
+      It gives **two** values, 5 and −5; sufficiency needs a **single**
+      answer.
+    deeper: >
+      Adding x > 0 removes −5, so both statements together are sufficient.
+    teach: apti.di.caselets-data-sufficiency#01
+
+  - id: apti.di.caselets-data-sufficiency#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: In data sufficiency, you must work out the final numerical answer.
+    answer: false
+    explain: >
+      You only need to know that a unique answer exists. Stopping there saves
+      time.
+    teach: apti.di.caselets-data-sufficiency#02
+
+  - id: apti.di.caselets-data-sufficiency#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Of 100 employees, 60 use Java, 50 use Python and 20 use both. How many use neither?
+    options:
+      - "0"
+      - "10"
+      - "20"
+      - "30"
+    answer: 1
+    explain: >
+      At least one = 60 + 50 − 20 = 90; neither = 100 − 90 = 10.
+    teach: apti.di.caselets-data-sufficiency#05

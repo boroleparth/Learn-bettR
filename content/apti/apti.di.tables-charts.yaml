@@ -1,0 +1,185 @@
+concept: apti.di.tables-charts
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "R. S. Aggarwal — Quantitative Aptitude for Competitive Examinations, Section II (Data Interpretation: tabulation, bar graphs, pie charts, line graphs)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: apti.di.tables-charts#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Read the axis first
+    body: >
+      A bar chart shows sales of 400 in 2022 and 500 in 2023. Up 25%. Then you
+      notice the axis label: **"in thousands"**. The percent is the same, but
+      every absolute answer is off by 1,000×.
+
+
+      Data interpretation is mostly percentages and ratios applied to a chart.
+      The traps are in **reading** it: units, scales and what the base is.
+
+  - id: apti.di.tables-charts#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How to read any chart
+    body: >
+      - Read the **title, units and scale** before any question.
+
+      - **Bar**: compare categories. **Line**: trend over time. **Pie**: share
+        of a whole. **Table**: exact values.
+
+      - **Growth %** = (new − old) ÷ old × 100.
+
+      - **Pie**: 360° = 100%, so **1% = 3.6°**.
+
+      - **Approximate**: options are usually far enough apart.
+
+  - id: apti.di.tables-charts#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A pie chart question
+    intro: >
+      A company spends ₹1,80,000. R&D's slice is 54°. How much is R&D?
+    steps:
+      - text: "Turn degrees into a percent: 54 ÷ 3.6."
+        state: "15%"
+      - text: "15% of 1,80,000."
+        state: "₹27,000"
+      - text: "Check by fraction: 54 ÷ 360 = 3/20."
+        state: "₹27,000 ✓"
+    takeaway: >
+      Degrees ÷ 360 gives the share of the total.
+
+  - id: apti.di.tables-charts#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Growth, both ways
+    body: >
+      Sales go 400 → 500 → 400 over three years.
+
+
+      - 400 → 500 is **+25%** (100 on a base of 400).
+
+      - 500 → 400 is **−20%** (100 on a base of 500).
+
+
+      Same gap, different percent, because the base changed. DI questions
+      often ask "in which year was the growth highest", so compute on the
+      **previous** year's value each time.
+    see: [apti.quant.percentages]
+
+  - id: apti.di.tables-charts#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Campus tests**: DI sets of 4–5 questions on one chart or table.
+
+      - **Dashboards**: reading Grafana panels during an incident is DI under
+        pressure: units, scale and time range first.
+
+      - **Reports**: misleading axes (not starting at zero) are a classic
+        way charts exaggerate.
+    tools: [grafana]
+
+  - id: apti.di.tables-charts#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Which chart shows what?
+    columns: [Best for, Typical question]
+    rows:
+      - [Bar, Comparing categories, "Which is largest?"]
+      - [Line, Trend over time, "Highest growth year?"]
+      - [Pie, Share of a whole, "Amount for a slice?"]
+    takeaway: >
+      Match the question to the chart's strength.
+
+  - id: apti.di.tables-charts#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Units and scale** first.
+
+      - Growth on the **previous** value.
+
+      - Pie: **1% = 3.6°**.
+
+      - **Approximate** when options are far apart.
+
+  # ───────────── RECALL ─────────────
+  - id: apti.di.tables-charts#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you turn a pie chart angle into an amount?
+    back: >
+      Amount = **angle ÷ 360 × total**; equivalently 1% = 3.6°.
+    deeper: >
+      54° of ₹1,80,000: 54 ÷ 360 = 15%, so ₹27,000.
+    teach: apti.di.tables-charts#03
+
+  - id: apti.di.tables-charts#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why read units and scale before answering DI questions?
+    back: >
+      A missed "in thousands" or a non-zero axis makes every absolute answer
+      wrong, even if your method is right.
+    deeper: >
+      Percent changes survive a unit mistake; absolute values and differences
+      don't.
+    teach: apti.di.tables-charts#01
+
+  - id: apti.di.tables-charts#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A rise from 400 to 500 and a fall from 500 to 400 are the same percent change.
+    answer: false
+    explain: >
+      +25% on 400, but −20% on 500. The base is the starting value.
+    teach: apti.di.tables-charts#04
+
+  - id: apti.di.tables-charts#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a pie chart of 2,400 students, a club's slice is 90°. How many students are in the club?
+    options:
+      - "400"
+      - "480"
+      - "600"
+      - "900"
+    answer: 2
+    explain: >
+      90 ÷ 360 = 1/4, and 1/4 of 2,400 = 600.
+    teach: apti.di.tables-charts#03
+
+  - id: apti.di.tables-charts#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Revenue was 80, 100 and 120 over three years. Which year-on-year growth was higher?
+    options:
+      - "Year 1 to 2"
+      - "Year 2 to 3"
+      - "Equal"
+      - "Cannot tell"
+    answer: 0
+    explain: >
+      20 ÷ 80 = 25% versus 20 ÷ 100 = 20%. Same rise, smaller base, bigger
+      percent.
+    teach: apti.di.tables-charts#04
