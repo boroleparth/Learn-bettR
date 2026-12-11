@@ -1,0 +1,185 @@
+concept: sd.basics.what-is-system-design
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 1"
+  - "Xu — System Design Interview: An Insider's Guide, vol. 1, ch. 1"
+  - "Google SRE Book — Introduction"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.basics.what-is-system-design#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Works for ten users, dies at ten million
+    body: >
+      A student builds a photo-sharing app: one server, one database. It works
+      beautifully for friends. Then it goes viral. Pages time out, the
+      database maxes out, uploads fill the disk, and one crashed server takes
+      everything down.
+
+
+      The code was fine. The **design** wasn't ready. **System design** is
+      deciding how the pieces of a large system fit together so it keeps
+      working as users, data and failures grow.
+    tools: [aws]
+    see: [web.foundations.client-server]
+
+  - id: sd.basics.what-is-system-design#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What system design covers
+    body: >
+      System design is the **architecture** level, above individual classes
+      and functions:
+
+
+      - **Components**: clients, load balancers, services, databases, caches,
+        queues, storage, CDNs.
+
+      - **How they connect**: APIs, protocols, sync vs async calls.
+
+      - **Where data lives** and how it's replicated and partitioned.
+
+      - **Qualities**: scalability, availability, latency, consistency, cost
+        and security.
+
+
+      The output is usually a **diagram** plus reasoning about **trade-offs**.
+    tools: [aws]
+
+  - id: sd.basics.what-is-system-design#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Everything is a trade-off
+    body: >
+      There is rarely a single right design. Each choice buys something and
+      costs something:
+
+
+      - A **cache** cuts latency but risks stale data.
+
+      - **Replicas** add availability but complicate consistency.
+
+      - **Microservices** let teams move independently but add network
+        failures.
+
+
+      Good designers state the **requirements**, choose **deliberately**, and
+      explain **what they gave up**. That reasoning is exactly what interviews
+      assess.
+    tools: [redis]
+    see: [sd.basics.requirements]
+
+  - id: sd.basics.what-is-system-design#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Growing the photo app
+    intro: >
+      The photo app's traffic grows step by step. Each stage adds one piece.
+    steps:
+      - text: "One server runs the app and database."
+        state: "simple, single point of failure"
+      - text: "Move the database to its own machine; add more app servers behind a load balancer."
+        state: "app tier scales"
+      - text: "Put photos in object storage served through a CDN."
+        state: "disk and bandwidth solved"
+      - text: "Add a cache and read replicas for hot reads."
+        state: "database load drops ✓"
+    takeaway: >
+      Designs evolve: add each component when a real bottleneck appears.
+    tools: [aws-s3, cloudflare, redis, postgresql]
+
+  - id: sd.basics.what-is-system-design#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Design docs** (RFCs) are written before big features, reviewed by
+        senior engineers.
+
+      - **System design interviews** are standard for mid-level and above,
+        and increasingly for new grads.
+
+      - **Cloud services** (managed databases, queues, CDNs) are the building
+        blocks most designs use today.
+
+      - **Postmortems** often trace outages to design choices, not bugs.
+    tools: [aws, gcp, azure]
+
+  - id: sd.basics.what-is-system-design#06
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - System design = how **components** fit to meet **requirements** at
+        scale.
+
+      - Covers data, communication, scaling and failure.
+
+      - **Every choice is a trade-off**; say what you gave up.
+
+      - Add complexity only for **real bottlenecks**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.basics.what-is-system-design#07
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is system design?
+    back: >
+      Deciding the **components** of a system, how they **connect**, and where
+      **data lives**, so it meets its requirements for scale, reliability and
+      cost.
+    deeper: >
+      It works above code level: load balancers, services, databases, caches,
+      queues and storage, plus the trade-offs between them.
+    teach: sd.basics.what-is-system-design#02
+
+  - id: sd.basics.what-is-system-design#08
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do interviewers care more about trade-offs than the final diagram?
+    back: >
+      Real designs have **no single right answer**; reasoning about what each
+      choice **costs and buys** shows judgement.
+    deeper: >
+      Two good engineers can draw different diagrams. What matters is that
+      choices follow from the requirements and their downsides are known.
+    teach: sd.basics.what-is-system-design#03
+
+  - id: sd.basics.what-is-system-design#09
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A good design should include caches, queues and microservices from day one.
+    answer: false
+    explain: >
+      Each adds complexity. Add components when requirements or real
+      bottlenecks call for them.
+    teach: sd.basics.what-is-system-design#04
+
+  - id: sd.basics.what-is-system-design#10
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is a system design concern rather than a coding concern?
+    options:
+      - "Naming a local variable"
+      - "Choosing where user data is replicated"
+      - "Indenting a loop"
+      - "Writing a unit test for a helper"
+    answer: 1
+    explain: >
+      Data placement and replication shape the whole system's behaviour.
+    teach: sd.basics.what-is-system-design#02

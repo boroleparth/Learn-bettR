@@ -1,0 +1,198 @@
+concept: sd.basics.requirements
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 3 (A framework for system design interviews)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 1"
+  - "ISO/IEC 25010 — Software product quality model"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.basics.requirements#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Designing the wrong thing perfectly
+    body: >
+      An interviewer says "design Twitter". One candidate immediately draws
+      Kafka, Cassandra and twelve microservices. Another asks: "Which
+      features? How many users? Is it okay if a tweet takes a few seconds to
+      show up for followers?"
+
+
+      The second candidate is far more likely to pass. Every design decision
+      flows from the **requirements**, and there are two very different
+      kinds.
+    tools: [kafka, cassandra]
+    see: [sd.basics.what-is-system-design]
+
+  - id: sd.basics.requirements#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Functional requirements
+    body: >
+      **Functional requirements** say **what the system does**: the features
+      and behaviours users see.
+
+
+      For a URL shortener:
+
+
+      - Create a short link from a long URL.
+
+      - Redirect a short link to the original.
+
+      - Optionally: custom aliases, expiry, click analytics.
+
+
+      In interviews, agree on a **small core set** and explicitly put the rest
+      **out of scope**.
+    tools: [postman]
+
+  - id: sd.basics.requirements#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Non-functional requirements
+    body: >
+      **Non-functional requirements** say **how well** it must work. They
+      drive the architecture:
+
+
+      - **Scale**: users, requests per second, data size.
+
+      - **Latency**: such as redirects under 50 ms at p99.
+
+      - **Availability**: such as 99.99% uptime.
+
+      - **Consistency**: must everyone see the latest data instantly?
+
+      - **Durability, security, cost.**
+
+
+      Put numbers on them where you can; "fast" isn't a requirement.
+    tools: [prometheus]
+    see: [sd.basics.availability, sd.basics.latency-throughput]
+
+  - id: sd.basics.requirements#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Scoping a chat app
+    intro: >
+      You're asked to design a chat app in an interview.
+    steps:
+      - text: "Functional: one-to-one and group messages, online status, history."
+        state: "features agreed"
+      - text: "Out of scope: voice calls, payments, stories."
+        state: "scope narrowed"
+      - text: "Non-functional: 50M daily users, delivery under 500 ms, messages never lost."
+        state: "targets set"
+      - text: "These numbers point to WebSockets, durable storage and partitioning."
+        state: "design direction ✓"
+    takeaway: >
+      Requirements turn a vague prompt into decisions you can justify.
+    tools: [cassandra]
+
+  - id: sd.basics.requirements#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Product specs** list features; **engineering design docs** add
+        non-functional targets.
+
+      - **SLOs** turn latency and availability goals into measured targets.
+
+      - **Missed non-functional requirements** cause many outages: a feature
+        works but can't handle launch-day load.
+
+      - **Interviewers** expect the first 5 minutes on requirements.
+    tools: [jira, prometheus, grafana]
+
+  - id: sd.basics.requirements#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Functional vs non-functional
+    columns: [Functional, Non-functional]
+    rows:
+      - [Describes, What it does, How well it does it]
+      - [Example, Users can post photos, Feed loads under 200 ms]
+      - [Drives, Features and APIs, Architecture choices]
+    takeaway: >
+      Functional sets the features; non-functional shapes the design.
+
+  - id: sd.basics.requirements#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Functional**: features and behaviours.
+
+      - **Non-functional**: scale, latency, availability, consistency,
+        durability, cost.
+
+      - Put **numbers** on non-functional targets.
+
+      - Agree on scope **before** drawing boxes.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.basics.requirements#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What's the difference between functional and non-functional requirements?
+    back: >
+      **Functional** = what the system does (features); **non-functional** =
+      how well it does it (scale, latency, availability, consistency).
+    deeper: >
+      Non-functional requirements usually drive the architecture: a feature
+      for 100 users and the same feature for 100 million need very different
+      designs.
+    teach: sd.basics.requirements#06
+
+  - id: sd.basics.requirements#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why clarify requirements before designing?
+    back: >
+      Every design choice depends on them; without numbers and scope you may
+      build something **too complex or too weak**.
+    deeper: >
+      Interviewers deliberately leave prompts vague to see if you ask. Agreeing
+      on scope also keeps the discussion focused.
+    teach: sd.basics.requirements#01
+
+  - id: sd.basics.requirements#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: '"The system should be fast" is a good non-functional requirement.'
+    answer: false
+    explain: >
+      It's untestable. Say something measurable, like p99 latency under
+      200 ms.
+    teach: sd.basics.requirements#03
+
+  - id: sd.basics.requirements#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is a non-functional requirement?
+    options:
+      - "Users can upload a profile picture"
+      - "99.9% of requests succeed each month"
+      - "Users can follow other users"
+      - "Admins can delete posts"
+    answer: 1
+    explain: >
+      Availability targets describe quality, not a feature.
+    teach: sd.basics.requirements#03

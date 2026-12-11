@@ -1,0 +1,189 @@
+concept: sd.basics.latency-numbers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Jeff Dean — Latency Numbers Every Programmer Should Know"
+  - "Colin Scott — Interactive latency numbers (updated by year)"
+  - "Brendan Gregg — Systems Performance, 2nd ed., ch. 2"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.basics.latency-numbers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: If a CPU cycle took one second
+    body: >
+      Scale time up so one CPU cycle (about 0.3 ns) takes **one second**.
+      Then reading main memory takes about **5 minutes**. An SSD read takes
+      **a few days**. A round trip from India to the US takes **about 20
+      years**.
+
+
+      Those gaps explain most design choices: why caches exist, why we batch,
+      why data sits close to users. Knowing the **rough** numbers lets you
+      sanity-check any design in your head.
+    tools: [linux]
+    see: [sd.basics.latency-throughput]
+
+  - id: sd.basics.latency-numbers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The numbers, roughly
+    body: >
+      Orders of magnitude matter, not exact values:
+
+
+      - **L1 cache**: ~1 ns. **Main memory**: ~100 ns.
+
+      - **Compress 1 KB**: ~2 µs. **Read 1 MB from RAM**: ~10 µs.
+
+      - **SSD random read**: ~100 µs. **Read 1 MB from SSD**: ~0.5–1 ms.
+
+      - **Round trip in a data centre**: ~0.5 ms.
+
+      - **HDD seek**: ~5–10 ms.
+
+      - **Cross-continent round trip**: ~100–150 ms.
+    tools: [linux]
+
+  - id: sd.basics.latency-numbers#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Lessons they teach
+    body: >
+      - **Memory is ~1,000× faster than SSD**, which is why caches like Redis
+        hold hot data in RAM.
+
+      - **Network within a data centre is fast**; across continents it's
+        slow. Put data and CDNs **near users**.
+
+      - **Sequential beats random** on disks: logs and batches are fast.
+
+      - **Avoid chatty designs**: ten sequential cross-region calls cost over
+        a second.
+
+      - **Compressing** before sending over a network is usually worth it.
+    tools: [redis, cloudflare]
+    see: [sd.caching.why-cache]
+
+  - id: sd.basics.latency-numbers#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Budgeting a 200 ms page
+    intro: >
+      A user in Mumbai loads a page served from a US data centre. Target: 200 ms.
+    steps:
+      - text: "One round trip Mumbai to the US."
+        state: "≈ 200 ms used already"
+      - text: "Plus TLS handshake round trips and the app's database queries."
+        state: "≈ 500 ms ✗"
+      - text: "Serve static assets from a CDN edge in Mumbai."
+        state: "assets ≈ 20 ms"
+      - text: "Deploy the API in an Asia region with a local replica."
+        state: "page ≈ 120 ms ✓"
+    takeaway: >
+      You can't beat the speed of light; move data closer instead.
+    tools: [cloudflare, aws]
+
+  - id: sd.basics.latency-numbers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Design reviews** use these numbers to spot impossible latency
+        targets.
+
+      - **Multi-region** deployments exist mainly to cut user round trips.
+
+      - **N+1 query problems** hurt because each query adds a network round
+        trip.
+
+      - **ping** and **traceroute** show real round-trip times between hosts.
+    tools: [aws, cloudflare, linux]
+
+  - id: sd.basics.latency-numbers#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Rough access times
+    columns: [Typical time, Relative to RAM]
+    rows:
+      - [Main memory read, ~100 ns, 1×]
+      - [SSD random read, ~100 µs, "~1,000×"]
+      - [Same-datacentre round trip, ~0.5 ms, "~5,000×"]
+      - [Cross-continent round trip, ~150 ms, "~1,500,000×"]
+    takeaway: >
+      Each step down the list is orders of magnitude slower.
+
+  - id: sd.basics.latency-numbers#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - RAM ~100 ns, SSD ~100 µs, datacentre RTT ~0.5 ms, cross-continent
+        ~150 ms.
+
+      - Memory ≈ **1,000×** faster than SSD.
+
+      - Keep data **close to users**; avoid chatty calls.
+
+      - Know **orders of magnitude**, not exact values.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.basics.latency-numbers#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: Roughly how long does a cross-continent network round trip take?
+    back: >
+      About **100–150 ms**, limited mainly by the speed of light in fibre.
+    deeper: >
+      Within one data centre a round trip is about 0.5 ms. That's why global
+      apps use CDNs and regional deployments.
+    teach: sd.basics.latency-numbers#02
+
+  - id: sd.basics.latency-numbers#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do caches keep hot data in RAM rather than on SSD?
+    back: >
+      RAM access is roughly **1,000 times faster** than an SSD read.
+    deeper: >
+      About 100 ns versus 100 µs. For data read thousands of times a second,
+      that gap is the difference between fast and overloaded.
+    teach: sd.basics.latency-numbers#03
+
+  - id: sd.basics.latency-numbers#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Faster servers can bring a Mumbai-to-US round trip under 10 ms.
+    answer: false
+    explain: >
+      Distance and the speed of light set a floor of well over 100 ms.
+    teach: sd.basics.latency-numbers#04
+
+  - id: sd.basics.latency-numbers#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which is fastest?
+    options:
+      - "Reading 1 MB from SSD"
+      - "A cross-region round trip"
+      - "Reading from main memory"
+      - "An HDD seek"
+    answer: 2
+    explain: >
+      Main memory is about 100 ns, far faster than the others.
+    teach: sd.basics.latency-numbers#06

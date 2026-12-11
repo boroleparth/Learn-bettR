@@ -1,0 +1,187 @@
+concept: sd.basics.latency-throughput
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Dean, Barroso — The Tail at Scale (CACM, 2013)"
+  - "Google SRE Book — ch. 6 (Monitoring Distributed Systems)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 1 (Describing performance)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.basics.latency-throughput#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The average lied
+    body: >
+      A dashboard shows average response time: 80 ms. Looks great. Yet
+      support tickets pile up: "the app freezes for seconds". Both are true.
+      Most requests take 50 ms, but 1 in 100 takes 3 seconds, and the average
+      hides them.
+
+
+      Worse, a page that makes 50 backend calls hits that slow 1% on almost
+      every load. That's why engineers measure **percentiles**, especially
+      the **tail**.
+    tools: [grafana, prometheus]
+    see: [net.basics.bandwidth-latency]
+
+  - id: sd.basics.latency-throughput#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Latency vs throughput
+    body: >
+      - **Latency**: how long **one request** takes, from send to response.
+
+      - **Throughput**: how many requests the system handles **per second**
+        (QPS or RPS).
+
+
+      They're related but different. A system can have high throughput and
+      poor latency (a batch pipeline), or low latency at low load that
+      collapses as throughput rises, because requests start **queueing**.
+    tools: [prometheus]
+
+  - id: sd.basics.latency-throughput#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Percentiles and tail latency
+    body: >
+      Sort all request times:
+
+
+      - **p50** (median): half are faster.
+
+      - **p95 / p99**: 95% or 99% are faster. The slow end is the **tail**.
+
+      - **p99.9**: matters at huge scale.
+
+
+      **Tail latency** comes from garbage collection pauses, cache misses,
+      slow disks, retries and noisy neighbours. With **fan-out** (one request
+      calling many services), the slowest call sets the total, so tails
+      dominate. SLOs are usually written on **p95 or p99**.
+    tools: [prometheus, grafana]
+
+  - id: sd.basics.latency-throughput#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Why fan-out amplifies the tail
+    intro: >
+      Each backend call is slow (over 1 s) 1% of the time. A page makes several calls in parallel and waits for all.
+    steps:
+      - text: "1 call: chance the page is slow is 1%."
+        state: "1% slow pages"
+      - text: "10 calls: about 10% of pages hit at least one slow call."
+        state: "≈ 10% slow"
+      - text: "100 calls: about 63% of pages are slow."
+        state: "most pages slow ✗"
+      - text: "Fixes: cut fan-out, cache, or send backup requests to another replica."
+        state: "tail tamed ✓"
+    takeaway: >
+      At scale, a rare slow call becomes the common user experience.
+    tools: [grpc]
+
+  - id: sd.basics.latency-throughput#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Prometheus histograms** and **Grafana** dashboards show p50, p95 and
+        p99.
+
+      - **Amazon** famously found every 100 ms of latency cost measurable
+        sales.
+
+      - **Load tests** raise throughput until latency bends upward: that's
+        capacity.
+
+      - **Hedged requests** (Google) send a second copy if the first is slow.
+    tools: [prometheus, grafana, opentelemetry]
+
+  - id: sd.basics.latency-throughput#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Latency vs throughput
+    columns: [Latency, Throughput]
+    rows:
+      - [Measures, Time per request, Requests per second]
+      - [Unit, Milliseconds, QPS or RPS]
+      - [Improved by, Caching and fewer hops, More servers and parallelism]
+    takeaway: >
+      Scaling out raises throughput; it doesn't automatically cut latency.
+
+  - id: sd.basics.latency-throughput#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Latency** = time per request; **throughput** = requests per second.
+
+      - Use **percentiles**, not averages.
+
+      - **p99 tail** dominates with fan-out.
+
+      - Queueing makes latency climb as load nears capacity.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.basics.latency-throughput#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does p99 latency mean?
+    back: >
+      **99% of requests** are faster than this value; it captures the slow
+      **tail** that averages hide.
+    deeper: >
+      p50 is the median. SLOs are usually on p95 or p99 because users notice
+      the slow requests, and fan-out makes tails common.
+    teach: sd.basics.latency-throughput#03
+
+  - id: sd.basics.latency-throughput#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does tail latency matter more in systems with fan-out?
+    back: >
+      A request waits for its **slowest** sub-call, so with many sub-calls,
+      even a rare slow one becomes **likely** on each request.
+    deeper: >
+      With 100 parallel calls each slow 1% of the time, about 63% of requests
+      hit a slow call. Reduce fan-out or use hedged requests.
+    teach: sd.basics.latency-throughput#04
+
+  - id: sd.basics.latency-throughput#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A low average latency means almost all users get fast responses.
+    answer: false
+    explain: >
+      Averages hide a slow tail. Check p95 and p99.
+    teach: sd.basics.latency-throughput#01
+
+  - id: sd.basics.latency-throughput#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Adding more identical servers behind a load balancer mainly improves what?
+    options:
+      - "Single-request latency"
+      - "Throughput"
+      - "Disk speed"
+      - "Code readability"
+    answer: 1
+    explain: >
+      More servers handle more requests per second; each request still takes
+      similar time.
+    teach: sd.basics.latency-throughput#06

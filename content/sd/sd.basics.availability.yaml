@@ -1,0 +1,191 @@
+concept: sd.basics.availability
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Google SRE Book — ch. 3 (Embracing Risk), ch. 4 (Service Level Objectives)"
+  - "AWS — Amazon EC2 Service Level Agreement"
+  - "Google SRE Workbook — Implementing SLOs"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.basics.availability#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: How much downtime is "four nines"?
+    body: >
+      A cloud provider promises **99.9%** uptime. Sounds nearly perfect. But
+      that still allows about **43 minutes of downtime a month**. Bump it to
+      **99.99%** and you get just 4 minutes.
+
+
+      Each extra nine is ten times harder and usually far more expensive. So
+      teams pick a target deliberately, and track it with three acronyms
+      every engineer meets: **SLI, SLO and SLA**.
+    tools: [aws]
+    see: [sd.basics.requirements]
+
+  - id: sd.basics.availability#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Availability and the nines
+    body: >
+      **Availability** is the fraction of time (or of requests) a system
+      works correctly.
+
+
+      - **99%** ("two nines"): about 7.3 hours down per month.
+
+      - **99.9%**: about 43 minutes per month.
+
+      - **99.99%**: about 4.3 minutes per month.
+
+      - **99.999%**: about 26 seconds per month.
+
+
+      Components in **series** multiply: two 99.9% services that both must
+      work give about 99.8%. **Redundancy** in parallel raises it.
+    tools: [aws]
+    see: [sd.reliability.redundancy-failover]
+
+  - id: sd.basics.availability#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: SLI, SLO, SLA
+    body: >
+      - **SLI** (indicator): what you **measure**, such as the percentage of
+        requests that succeed under 300 ms.
+
+      - **SLO** (objective): the **internal target** for the SLI, such as
+        99.9% over 30 days.
+
+      - **SLA** (agreement): a **contract** with customers, with penalties
+        like service credits if missed. Usually looser than the SLO.
+
+
+      The gap between 100% and the SLO is the **error budget**: room to ship
+      changes and take risks.
+    tools: [prometheus, grafana]
+
+  - id: sd.basics.availability#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Spending an error budget
+    intro: >
+      An API's SLO is 99.9% successful requests per 30 days. It serves 100 million requests a month.
+    steps:
+      - text: "Error budget: 0.1% of 100M requests can fail."
+        state: "budget: 100,000 errors"
+      - text: "A bad deploy causes 60,000 errors before rollback."
+        state: "40% of budget left"
+      - text: "Another incident uses the rest."
+        state: "budget exhausted"
+      - text: "Policy: freeze risky launches; focus on reliability work."
+        state: "back on track ✓"
+    takeaway: >
+      Error budgets turn reliability into a number teams can plan around.
+    tools: [prometheus]
+
+  - id: sd.basics.availability#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS, GCP and Azure** publish SLAs per service, often 99.9% to
+        99.99%.
+
+      - **SRE teams** set SLOs and alert on fast error-budget burn rather than
+        every blip.
+
+      - **Status pages** report incidents against these targets.
+
+      - **Planned maintenance** may or may not count, depending on the SLA's
+        wording.
+    tools: [aws, gcp, azure, prometheus, grafana]
+
+  - id: sd.basics.availability#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: SLI vs SLO vs SLA
+    columns: [What it is, Audience]
+    rows:
+      - [SLI, A measured metric, Engineers]
+      - [SLO, Internal target for the SLI, Team and product]
+      - [SLA, Contract with penalties, Customers]
+    takeaway: >
+      Measure SLIs, aim for SLOs, promise SLAs with a safety margin.
+
+  - id: sd.basics.availability#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - 99.9% ≈ **43 min/month**; 99.99% ≈ **4 min/month**.
+
+      - Serial dependencies **multiply** down availability.
+
+      - **SLI** measured, **SLO** target, **SLA** contract.
+
+      - **Error budget** = 100% − SLO.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.basics.availability#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between an SLO and an SLA?
+    back: >
+      An **SLO** is an **internal reliability target**; an **SLA** is a
+      **contract with customers** that carries penalties if missed.
+    deeper: >
+      SLAs are usually looser than SLOs so the team gets warning before
+      breaching the contract. Both are based on SLIs, the measured metrics.
+    teach: sd.basics.availability#03
+
+  - id: sd.basics.availability#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does each extra "nine" of availability cost so much more?
+    back: >
+      Allowed downtime drops **tenfold** each time, so you need more
+      redundancy, automation and faster recovery to stay within it.
+    deeper: >
+      99.99% leaves about 4 minutes a month: too short for a human to even
+      respond, so failover must be automatic.
+    teach: sd.basics.availability#02
+
+  - id: sd.basics.availability#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A service that depends on two 99.9% services can itself reach 99.9% availability.
+    answer: false
+    explain: >
+      In series, availabilities multiply: about 99.8% at best, without
+      redundancy.
+    teach: sd.basics.availability#02
+
+  - id: sd.basics.availability#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: An SLO is 99.9%. What is the error budget?
+    options:
+      - "99.9%"
+      - "0.1% of requests or time"
+      - "1%"
+      - "Zero errors"
+    answer: 1
+    explain: >
+      The budget is everything between the SLO and 100%.
+    teach: sd.basics.availability#03

@@ -1,0 +1,182 @@
+concept: sd.basics.estimation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Xu — System Design Interview, vol. 1, ch. 2 (Back-of-the-envelope estimation)"
+  - "Jeff Dean — Designs, Lessons and Advice from Building Large Distributed Systems (2009)"
+  - "Google SRE Book — ch. 18 (Software engineering in SRE: capacity planning)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.basics.estimation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One server or a thousand?
+    body: >
+      "Design a photo app for 10 million users." Before choosing anything,
+      you need to know: is this one database's worth of data, or a
+      thousand? A few hundred requests a second, or a few hundred thousand?
+
+
+      **Back-of-the-envelope estimation** gets rough numbers in two minutes
+      using simple arithmetic. Being off by 2× is fine; being off by 1,000×
+      leads to a wildly wrong design.
+    tools: [aws]
+    see: [sd.basics.latency-numbers]
+
+  - id: sd.basics.estimation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What to estimate
+    body: >
+      - **Traffic**: daily active users × actions per user ÷ 86,400 seconds
+        gives average **QPS**. Peak is often **2–5×** average.
+
+      - **Read/write ratio**: most apps read far more than they write.
+
+      - **Storage**: items per day × size per item × days retained.
+
+      - **Bandwidth**: QPS × response size.
+
+      - **Memory for cache**: often the hot 20% of daily data.
+    tools: [aws]
+
+  - id: sd.basics.estimation#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Handy shortcuts
+    body: >
+      - A day has about **100,000 seconds** (86,400): round it.
+
+      - **1 million requests/day ≈ 12 QPS** average.
+
+      - Powers of ten: KB = 10³, MB = 10⁶, GB = 10⁹, TB = 10¹², PB = 10¹⁵
+        bytes.
+
+      - A single modern server handles **thousands** of simple QPS; a single
+        Postgres box, **thousands to tens of thousands** of simple queries.
+
+
+      State assumptions out loud, round aggressively, and keep units.
+    tools: [postgresql]
+
+  - id: sd.basics.estimation#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Estimating a photo app
+    intro: >
+      10M daily users; each views 50 photos and uploads 1 photo per day; photos average 1 MB.
+    steps:
+      - text: "Reads: 10M × 50 = 500M/day ÷ 100k s."
+        state: "≈ 5,000 QPS, peak ~15k"
+      - text: "Writes: 10M uploads/day ÷ 100k s."
+        state: "≈ 100 QPS"
+      - text: "Storage: 10M × 1 MB per day."
+        state: "10 TB/day ≈ 3.6 PB/year"
+      - text: "Conclusion: object storage + CDN for photos; reads dominate."
+        state: "design direction ✓"
+    takeaway: >
+      Rough numbers immediately rule designs in or out.
+    tools: [aws-s3, cloudflare]
+
+  - id: sd.basics.estimation#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Capacity planning** before launches uses the same arithmetic.
+
+      - **Cloud cost estimates** start from storage and bandwidth numbers.
+
+      - **Load tests** verify the estimates.
+
+      - **Interviewers** care that you can reason with numbers, not that you
+        get exact values.
+    tools: [aws, grafana]
+
+  - id: sd.basics.estimation#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Daily volume to average QPS
+    columns: [Average QPS, Peak at 3×]
+    rows:
+      - [1 million per day, ~12, ~36]
+      - [100 million per day, "~1,200", "~3,600"]
+      - [1 billion per day, "~12,000", "~36,000"]
+    takeaway: >
+      Divide daily counts by about 100,000; then multiply for peak.
+
+  - id: sd.basics.estimation#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Estimate **QPS, storage, bandwidth, cache size**.
+
+      - 1 day ≈ **10⁵ s**; 1M/day ≈ **12 QPS**.
+
+      - Peak ≈ **2–5× average**.
+
+      - State assumptions, round, keep units.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.basics.estimation#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How do you estimate average QPS from daily users?
+    back: >
+      Daily users × actions per user ÷ **~100,000 seconds** per day; then
+      multiply by **2–5×** for peak.
+    deeper: >
+      86,400 seconds rounds to 100,000 for quick maths. 1 million requests per
+      day is about 12 per second on average.
+    teach: sd.basics.estimation#02
+
+  - id: sd.basics.estimation#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do rough estimates matter if they can be off by 2×?
+    back: >
+      Design choices change at **orders of magnitude**; a 2× error rarely
+      changes the design, but a 1,000× error does.
+    deeper: >
+      Knowing whether you need gigabytes or petabytes, or hundreds or
+      hundreds of thousands of QPS, decides databases, sharding and caching.
+    teach: sd.basics.estimation#01
+
+  - id: sd.basics.estimation#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Designing for average QPS is enough.
+    answer: false
+    explain: >
+      Traffic peaks at 2–5× average or more; design for peak plus headroom.
+    teach: sd.basics.estimation#02
+
+  - id: sd.basics.estimation#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: 5 million uploads a day of 2 MB each. Roughly how much new storage per day?
+    options:
+      - "10 GB"
+      - "1 TB"
+      - "10 TB"
+      - "1 PB"
+    answer: 2
+    explain: >
+      5M × 2 MB = 10M MB = 10 TB.
+    teach: sd.basics.estimation#04
