@@ -1,0 +1,172 @@
+concept: ai.patterns.evaluator-optimizer
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024 (evaluator-optimizer)"
+  - "Madaan et al. — Self-Refine: Iterative Refinement with Self-Feedback, 2023"
+  - "Shinn et al. — Reflexion: Language Agents with Verbal Reinforcement Learning, 2023"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.patterns.evaluator-optimizer#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Write, review, rewrite
+    body: >
+      Good writers don't publish first drafts: they review and revise. LLMs
+      benefit from the same loop.
+
+
+      In **evaluator-optimizer**, one call **generates** an answer, another
+      **evaluates** it against clear criteria and gives feedback, and the
+      generator **revises**. The loop repeats until the evaluator passes it or
+      a limit is reached.
+
+  - id: ai.patterns.evaluator-optimizer#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Making the loop work
+    body: >
+      - **Clear criteria**: the evaluator needs a checklist or rubric, not
+        "is this good?".
+
+      - **Actionable feedback**: specific problems the generator can fix.
+
+      - **Stop conditions**: pass, or a maximum of 2–3 rounds.
+
+      - **Use real checks when you can**: tests, compilers and schema
+        validators beat an LLM's opinion.
+
+  - id: ai.patterns.evaluator-optimizer#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Generating a SQL query
+    intro: >
+      'Monthly revenue per region for 2026.'
+    steps:
+      - text: "Generator writes a query."
+        state: "draft 1"
+      - text: "Evaluator runs it on a test DB: error, unknown column."
+        state: "feedback"
+      - text: "Generator fixes the column name."
+        state: "draft 2"
+      - text: "Evaluator: runs, and the rubric checks the date filter."
+        state: "pass ✓"
+    takeaway: >
+      Concrete feedback from a real check drives the fix.
+
+  - id: ai.patterns.evaluator-optimizer#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: When it helps, and when it doesn't
+    body: >
+      It works when **feedback clearly improves the output** and an evaluator
+      can judge it reliably: code with tests, translations with a style guide,
+      answers with a citation check.
+
+
+      It helps less when the evaluator is as unsure as the generator. A model
+      grading its own work can **miss its own mistakes**; a different prompt,
+      a stronger model or a real check is better.
+
+  - id: ai.patterns.evaluator-optimizer#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Coding agents** run tests, read failures and fix code in a loop.
+
+      - **Research**: Self-Refine and Reflexion showed models improving
+        outputs through their own feedback.
+
+      - **Content pipelines** grade drafts against a rubric before publishing;
+        this app's own review step works this way.
+    tools: [claude-code, pytest]
+
+  - id: ai.patterns.evaluator-optimizer#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Kinds of evaluator
+    columns: [Reliability, Example]
+    rows:
+      - [Real check, Highest, Tests or a compiler]
+      - [Separate LLM with rubric, Medium, Style or policy review]
+      - [Same model, Lowest, "Is your answer correct?"]
+    takeaway: >
+      Ground the evaluator in real checks wherever possible.
+
+  - id: ai.patterns.evaluator-optimizer#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Generate → evaluate → revise**, in a loop.
+
+      - Evaluator needs **clear criteria** and gives **specific feedback**.
+
+      - Cap the loop at **2–3 rounds**.
+
+      - Prefer **tests and validators** over model opinion.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.patterns.evaluator-optimizer#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the evaluator-optimizer pattern?
+    back: >
+      One call **generates**, another **evaluates** against criteria and gives
+      feedback, and the generator **revises** until it passes or hits a limit.
+    deeper: >
+      Also called reflection or a critique loop. Coding agents do it with
+      tests: run, read failures, fix.
+    teach: ai.patterns.evaluator-optimizer#02
+
+  - id: ai.patterns.evaluator-optimizer#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a test suite a better evaluator than asking the model "is this right?"?
+    back: >
+      Tests are **objective and repeatable**; a model judging its own work can
+      share the same blind spots.
+    deeper: >
+      Use LLM evaluators for subjective criteria like tone, with a written
+      rubric.
+    teach: ai.patterns.evaluator-optimizer#04
+
+  - id: ai.patterns.evaluator-optimizer#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An evaluator-optimizer loop should run until the output is perfect.
+    answer: false
+    explain: >
+      Set a round limit. Loops can stall or oscillate, and each round costs
+      time and tokens.
+    teach: ai.patterns.evaluator-optimizer#02
+
+  - id: ai.patterns.evaluator-optimizer#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which task suits evaluator-optimizer best?
+    options:
+      - "Generating code that must pass a test suite"
+      - "Picking a random greeting"
+      - "Looking up a user's email by ID"
+      - "Counting words"
+    answer: 0
+    explain: >
+      Tests give clear, actionable feedback that reliably improves each draft.
+    teach: ai.patterns.evaluator-optimizer#04

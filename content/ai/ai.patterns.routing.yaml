@@ -1,0 +1,180 @@
+concept: ai.patterns.routing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024 (routing)"
+  - "OpenAI — A practical guide to building agents, 2025 (model selection and routing)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.patterns.routing#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One prompt for every question
+    body: >
+      A support bot uses one prompt for refunds, bug reports and "what are
+      your opening hours?". Tuning it for refunds makes bug answers worse, and
+      the simple questions run on an expensive model.
+
+
+      **Routing** classifies each input first, then sends it to a
+      **specialised handler**: its own prompt, tools or even a different model.
+
+  - id: ai.patterns.routing#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How routing works
+    body: >
+      1. A **router** decides the category. It can be an LLM call with
+         structured output, a small classifier model, or plain rules.
+
+      2. Each category has its **own handler**, tuned independently.
+
+      3. A **fallback** route handles low-confidence or unknown inputs, often a
+         general prompt or a human.
+
+
+      Routing also enables **model routing**: easy inputs go to a small, cheap
+      model; hard ones to a large one.
+
+  - id: ai.patterns.routing#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Routing a support message
+    intro: >
+      'I was charged twice for my order #4521.'
+    steps:
+      - text: "Router call returns JSON with category and confidence."
+        state: "billing, 0.93"
+      - text: "Confidence above the threshold, so use the billing route."
+        state: "route chosen"
+      - text: "Billing handler has refund tools and the refund policy."
+        state: "specialised prompt"
+      - text: "Below threshold would go to a human queue."
+        state: "safe fallback ✓"
+    takeaway: >
+      Classify, dispatch, and always have a fallback.
+
+  - id: ai.patterns.routing#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Routing to save cost
+    body: >
+      Most queries in many apps are simple. A router can send:
+
+
+      - FAQ-style questions to a **small, fast model**.
+
+      - Multi-step reasoning to a **larger model**.
+
+      - Known intents to **no model at all**: a database lookup or a canned
+        answer.
+
+
+      Measure routing accuracy on real traffic; a wrong route is a wrong
+      answer.
+
+  - id: ai.patterns.routing#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Customer support** assistants route by intent to separate flows.
+
+      - **Model routers** in AI gateways pick a model per request by cost or
+        difficulty.
+
+      - **RAG systems** route a question to the right index: docs, tickets or
+        code.
+
+      - **Agents** route to sub-agents with different tools.
+    tools: [claude-api, openai-api, langgraph]
+
+  - id: ai.patterns.routing#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Ways to build the router
+    columns: [Strength, Weakness]
+    rows:
+      - [Rules or keywords, "Fast, free, predictable", Brittle with varied wording]
+      - [Small classifier, "Cheap, fast", Needs labelled data]
+      - [LLM call, Handles nuance, Adds cost and latency]
+    takeaway: >
+      Use the simplest router that is accurate enough.
+
+  - id: ai.patterns.routing#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Classify first**, then dispatch to a specialised handler.
+
+      - Router: **rules, classifier or LLM**.
+
+      - Always a **fallback** for low confidence.
+
+      - Also used to route to **cheaper models**.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.patterns.routing#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the routing pattern?
+    back: >
+      A **router classifies each input** and sends it to a **specialised
+      handler** with its own prompt, tools or model.
+    deeper: >
+      The router may be rules, a small classifier or an LLM call. A fallback
+      route handles unclear inputs.
+    teach: ai.patterns.routing#02
+
+  - id: ai.patterns.routing#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does routing often improve quality as well as cost?
+    back: >
+      Each handler can be **tuned for one kind of input** without hurting the
+      others.
+    deeper: >
+      One shared prompt forces trade-offs between categories; separate prompts
+      avoid them, and easy inputs can use cheaper models.
+    teach: ai.patterns.routing#01
+
+  - id: ai.patterns.routing#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A router only needs routes for the expected categories.
+    answer: false
+    explain: >
+      Real traffic includes unexpected and ambiguous inputs. A fallback route
+      (general prompt or human) is essential.
+    teach: ai.patterns.routing#03
+
+  - id: ai.patterns.routing#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: 80% of queries are simple FAQs. What routing change cuts cost most safely?
+    options:
+      - "Send everything to the largest model"
+      - "Route simple queries to a small model, hard ones to a large one"
+      - "Drop the fallback route"
+      - "Remove the router"
+    answer: 1
+    explain: >
+      Model routing keeps quality on hard queries while making the common case
+      cheap.
+    teach: ai.patterns.routing#04

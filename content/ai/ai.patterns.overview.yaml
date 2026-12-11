@@ -1,0 +1,200 @@
+concept: ai.patterns.overview
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024 (augmented LLM; workflow and agent patterns)"
+  - "LangGraph documentation — Workflows and agents"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.patterns.overview#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Lego bricks for LLM apps
+    body: >
+      Classic design patterns gave developers names for shapes that keep
+      recurring: factory, observer, strategy. LLM apps now have their own:
+      **chain** a few calls, **route** inputs, **fan out** in parallel, let one
+      model **orchestrate** others, or have one model **critique** another.
+
+
+      Knowing these few bricks lets you design an AI feature in minutes and
+      explain it in an interview, instead of reaching for a fully autonomous
+      agent every time.
+
+  - id: ai.patterns.overview#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The base brick
+    body: >
+      Every pattern is built from an **augmented LLM**: one model call that can
+      use **retrieval** (fetch context), **tools** (call functions) and
+      **memory** (past state).
+
+
+      Patterns differ in **how these calls are wired together** and **who
+      decides the wiring**: your code (a workflow) or the model itself (an
+      agent).
+    see: [ai.agents.workflows-vs-agents]
+
+  - id: ai.patterns.overview#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The five workflow patterns
+    body: >
+      - **Prompt chaining**: fixed steps, each feeding the next.
+
+      - **Routing**: classify first, then send to a specialised handler.
+
+      - **Parallelization**: split into independent parts, or run the same
+        task several times and vote.
+
+      - **Orchestrator-workers**: one model plans sub-tasks at run time and
+        hands them to workers.
+
+      - **Evaluator-optimizer**: one call drafts, another grades, repeat.
+
+
+      An **agent** is the open-ended case: the model loops with tools until done.
+
+  - id: ai.patterns.overview#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Picking a pattern
+    intro: >
+      Ask these questions in order for any new AI feature.
+    steps:
+      - text: "Can one well-written call with context do it?"
+        state: "yes → stop there"
+      - text: "Are the steps fixed and known in advance?"
+        state: "yes → chaining"
+      - text: "Do inputs fall into distinct types?"
+        state: "yes → routing"
+      - text: "Are parts independent, or is one answer unreliable?"
+        state: "yes → parallelization"
+      - text: "Are sub-tasks only known at run time?"
+        state: "yes → orchestrator or agent ✓"
+    takeaway: >
+      Climb the ladder only as far as the task needs.
+
+  - id: ai.patterns.overview#05
+    phase: learn
+    slot: example
+    type: explainer
+    title: Patterns combine
+    body: >
+      A support assistant might use several at once:
+
+
+      - **Routing** sends billing, technical and refund questions to
+        different prompts.
+
+      - The refund path is a **chain**: extract the order, check the policy,
+        draft a reply.
+
+      - An **evaluator** checks the draft for tone and policy before sending.
+
+
+      Real systems are compositions of small, testable patterns.
+
+  - id: ai.patterns.overview#06
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where you'll see them
+    body: >
+      - **Anthropic's "Building effective agents"** popularised these names;
+        many teams use them in design docs.
+
+      - **LangGraph** models each pattern as a graph of nodes and edges.
+
+      - **Coding agents** like Claude Code use orchestrator-workers
+        (subagents) and evaluator loops (run tests, fix, repeat).
+    tools: [langgraph, claude-api, claude-code]
+
+  - id: ai.patterns.overview#07
+    phase: learn
+    slot: compare
+    type: compare
+    front: Who decides the steps?
+    columns: [Workflow patterns, Agent]
+    rows:
+      - [Steps decided by, Your code, The model]
+      - [Predictability, High, Lower]
+      - [Cost and latency, Bounded, Can grow]
+      - [Best for, Known structure, Open-ended tasks]
+    takeaway: >
+      Prefer workflows; reach for agents when steps can't be planned.
+
+  - id: ai.patterns.overview#08
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Building block: the **augmented LLM** (retrieval, tools, memory).
+
+      - Five patterns: **chain, route, parallelize, orchestrate, evaluate**.
+
+      - Agents are the **open-ended** case.
+
+      - Start simple; **combine** patterns as needed.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.patterns.overview#09
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the five common agentic workflow patterns?
+    back: >
+      **Prompt chaining, routing, parallelization, orchestrator-workers and
+      evaluator-optimizer.**
+    deeper: >
+      All are built from augmented LLM calls. Agents go further, letting the
+      model choose its own steps in a loop.
+    teach: ai.patterns.overview#03
+
+  - id: ai.patterns.overview#10
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why prefer a workflow pattern over a fully autonomous agent?
+    back: >
+      Workflows are **more predictable, cheaper and easier to test**, because
+      your code fixes the steps.
+    deeper: >
+      Agents pay off only when the steps genuinely can't be known in advance.
+    teach: ai.patterns.overview#07
+
+  - id: ai.patterns.overview#11
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Every AI feature should be built as an autonomous agent to be future-proof.
+    answer: false
+    explain: >
+      Start with one call or a simple workflow; add autonomy only when the
+      task requires it.
+    teach: ai.patterns.overview#04
+
+  - id: ai.patterns.overview#12
+    phase: recall
+    slot: check
+    type: mcq
+    question: Tickets must be sorted into billing, bugs or sales, each with its own prompt. Which pattern?
+    options:
+      - "Prompt chaining"
+      - "Routing"
+      - "Evaluator-optimizer"
+      - "Parallelization"
+    answer: 1
+    explain: >
+      Distinct input types sent to specialised handlers is routing.
+    teach: ai.patterns.overview#04

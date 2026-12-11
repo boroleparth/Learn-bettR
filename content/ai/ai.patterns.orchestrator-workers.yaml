@@ -1,0 +1,181 @@
+concept: ai.patterns.orchestrator-workers
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024 (orchestrator-workers)"
+  - "Anthropic Engineering — How we built our multi-agent research system, 2025"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.patterns.orchestrator-workers#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Steps you can't list in advance
+    body: >
+      "Add dark mode to this app." Which files change? Ten? Forty? You don't
+      know until you look. A fixed chain can't handle that.
+
+
+      In **orchestrator-workers**, a lead model **plans the sub-tasks at run
+      time**, hands each to a **worker** call, and combines their results. It
+      sits between a rigid workflow and a free-running agent.
+
+  - id: ai.patterns.orchestrator-workers#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How it works
+    body: >
+      1. The **orchestrator** reads the task and outputs a list of sub-tasks
+         (often as structured output).
+
+      2. Each **worker** gets one sub-task and **only the context it needs**.
+
+      3. Workers often run **in parallel**.
+
+      4. The orchestrator (or a final call) **synthesises** the results, and
+         may plan another round.
+
+
+      Unlike parallelization, the sub-tasks are **not fixed in code**.
+    see: [ai.agents.multi-agent]
+
+  - id: ai.patterns.orchestrator-workers#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A research question
+    intro: >
+      'Compare the pricing of three cloud vector databases.'
+    steps:
+      - text: "Orchestrator plans: one sub-task per product."
+        state: "3 sub-tasks"
+      - text: "Workers search and summarise their product, in parallel."
+        state: "3 short reports"
+      - text: "Orchestrator spots a gap: one report lacks free-tier info."
+        state: "plans 1 follow-up"
+      - text: "Final call merges reports into a table."
+        state: "answer ✓"
+    takeaway: >
+      The plan comes from the model, the structure from your code.
+
+  - id: ai.patterns.orchestrator-workers#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Why workers get small contexts
+    body: >
+      Each worker sees only its sub-task, not the whole history. That:
+
+
+      - Keeps each context **short and focused**, which improves quality.
+
+      - Lets workers run **in parallel**.
+
+      - Lets the orchestrator receive **summaries**, not raw dumps.
+
+
+      The cost: many more tokens overall. Anthropic reported its multi-agent
+      research system used far more tokens than a single chat, so it fits
+      high-value tasks.
+
+  - id: ai.patterns.orchestrator-workers#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Coding agents** like Claude Code spawn **subagents** to explore or
+        edit parts of a codebase.
+
+      - **Deep research** features plan searches, run them in parallel and
+        write a report.
+
+      - **LangGraph** has a built-in pattern for sending sub-tasks to worker
+        nodes.
+    tools: [claude-code, langgraph, claude-api]
+
+  - id: ai.patterns.orchestrator-workers#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Parallelization vs orchestrator-workers
+    columns: [Parallelization, Orchestrator-workers]
+    rows:
+      - [Sub-tasks chosen by, Your code, The orchestrator model]
+      - [Number of sub-tasks, Fixed, Varies per input]
+      - [Best for, Known splits, Unknown splits]
+    takeaway: >
+      If you can't write the split in code, let a model plan it.
+
+  - id: ai.patterns.orchestrator-workers#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Orchestrator **plans sub-tasks at run time**.
+
+      - Workers get **small, focused contexts**, often in parallel.
+
+      - Results are **synthesised**, maybe with another round.
+
+      - Powerful but **token-hungry**: use for valuable tasks.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.patterns.orchestrator-workers#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the orchestrator-workers pattern?
+    back: >
+      A lead model **breaks a task into sub-tasks at run time**, workers handle
+      each, and the results are **combined**.
+    deeper: >
+      Unlike sectioning, the split isn't fixed in code; it depends on the
+      input, like which files a change touches.
+    teach: ai.patterns.orchestrator-workers#02
+
+  - id: ai.patterns.orchestrator-workers#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why give each worker only its own sub-task?
+    back: >
+      Short, focused contexts **improve quality**, allow **parallel** work and
+      keep the orchestrator's context clean.
+    deeper: >
+      Workers return summaries, so the orchestrator isn't flooded with raw
+      search results or file contents.
+    teach: ai.patterns.orchestrator-workers#04
+
+  - id: ai.patterns.orchestrator-workers#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Orchestrator-workers is cheaper than a single call because each worker's context is small.
+    answer: false
+    explain: >
+      Total tokens usually rise a lot across many calls. It buys quality and
+      breadth, not savings.
+    teach: ai.patterns.orchestrator-workers#04
+
+  - id: ai.patterns.orchestrator-workers#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which task best fits orchestrator-workers?
+    options:
+      - "Translate one sentence"
+      - "Classify a ticket into three categories"
+      - "Fix a bug whose affected files are unknown"
+      - "Check JSON validity"
+    answer: 2
+    explain: >
+      The sub-tasks (which files to inspect and change) are only known at run
+      time.
+    teach: ai.patterns.orchestrator-workers#01

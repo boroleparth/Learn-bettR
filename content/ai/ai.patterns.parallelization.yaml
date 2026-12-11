@@ -1,0 +1,171 @@
+concept: ai.patterns.parallelization
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024 (parallelization: sectioning and voting)"
+  - "Wang et al. — Self-Consistency Improves Chain of Thought Reasoning in Language Models, 2022"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.patterns.parallelization#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Five reviewers at once
+    body: >
+      Reviewing a pull request for security, performance, style, tests and
+      docs in one prompt is slow and patchy. Five focused calls, **run at the
+      same time**, each finish in seconds and each does its one job well.
+
+
+      **Parallelization** runs independent LLM calls concurrently, then
+      combines the results in code.
+
+  - id: ai.patterns.parallelization#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Two flavours
+    body: >
+      - **Sectioning**: split a task into **independent parts** and run them
+        side by side. Example: one call checks for security issues while
+        another writes the summary.
+
+      - **Voting**: run the **same task several times** (or with different
+        prompts) and combine answers, by majority or by a threshold.
+
+
+      Both need an **aggregator**: code (or one more call) that merges the
+      outputs.
+
+  - id: ai.patterns.parallelization#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Sectioned code review
+    intro: >
+      Review a diff with focused checks running at once.
+    steps:
+      - text: "Fan out: security, performance and tests prompts get the same diff."
+        state: "3 calls in parallel"
+      - text: "Each returns findings as JSON."
+        state: "structured results"
+      - text: "Aggregator merges and de-duplicates findings."
+        state: "one report"
+      - text: "Total time ≈ the slowest call, not the sum."
+        state: "fast ✓"
+    takeaway: >
+      Independent checks run side by side; code merges them.
+
+  - id: ai.patterns.parallelization#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Voting for reliability
+    body: >
+      Is this user message trying to jailbreak the bot? One call may be
+      wrong. Run **three** classifier calls and flag the message if **two or
+      more** say yes.
+
+
+      The research version is **self-consistency**: sample several reasoning
+      paths and take the most common final answer, which improves accuracy on
+      maths and logic. Voting costs **N times** the tokens, so use it where
+      errors are expensive.
+
+  - id: ai.patterns.parallelization#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Guardrails**: a safety check runs in parallel with the main answer
+        instead of before it, saving latency.
+
+      - **Evals**: several judge calls score one output.
+
+      - **Code**: async calls with asyncio in Python or Promise.all in
+        JavaScript; watch provider **rate limits** when fanning out.
+    tools: [python, javascript, claude-api]
+
+  - id: ai.patterns.parallelization#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Sectioning vs voting
+    columns: [Sectioning, Voting]
+    rows:
+      - [Each call does, A different part, The same task]
+      - [Goal, Speed and focus, Reliability]
+      - [Combine by, Merging parts, Majority or threshold]
+    takeaway: >
+      Different jobs at once, or the same job several times.
+
+  - id: ai.patterns.parallelization#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Sectioning**: independent parts in parallel.
+
+      - **Voting**: same task N times, combine answers.
+
+      - Latency ≈ the **slowest call**; cost grows with N.
+
+      - Watch **rate limits** when fanning out.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.patterns.parallelization#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are the two forms of the parallelization pattern?
+    back: >
+      **Sectioning** (independent sub-tasks at once) and **voting** (the same
+      task several times, then combine).
+    deeper: >
+      An aggregator, usually code, merges sectioned results or counts votes.
+    teach: ai.patterns.parallelization#02
+
+  - id: ai.patterns.parallelization#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why can voting improve accuracy?
+    back: >
+      Independent samples make **different mistakes**; the majority answer is
+      more often right than any single one.
+    deeper: >
+      Self-consistency applies this to reasoning: sample several chains of
+      thought and take the most common answer.
+    teach: ai.patterns.parallelization#04
+
+  - id: ai.patterns.parallelization#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Running five calls in parallel takes five times as long as one call.
+    answer: false
+    explain: >
+      Wall-clock time is roughly the slowest call. Cost and token usage, not
+      latency, grow five times.
+    teach: ai.patterns.parallelization#03
+
+  - id: ai.patterns.parallelization#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: You need a moderation check without slowing replies. Best approach?
+    options:
+      - "Run moderation after the reply is sent"
+      - "Run moderation in parallel with generating the reply"
+      - "Skip moderation"
+      - "Put moderation and the reply in one long prompt"
+    answer: 1
+    explain: >
+      Sectioning runs both at once; hold the reply until the check passes.
+    teach: ai.patterns.parallelization#05

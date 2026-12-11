@@ -1,0 +1,182 @@
+concept: ai.patterns.prompt-chaining
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic — Building effective agents, 2024 (prompt chaining)"
+  - "Anthropic documentation — Chain complex prompts for stronger performance"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.patterns.prompt-chaining#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One giant prompt, one giant mess
+    body: >
+      "Read this meeting transcript, extract decisions, assign owners, write a
+      summary email in Hindi and English, and flag risks." One prompt doing
+      five jobs does each of them a bit worse, and when it fails you can't tell
+      which part broke.
+
+
+      **Prompt chaining** splits the job into steps, each a focused call whose
+      output feeds the next, with **checks in between**.
+
+  - id: ai.patterns.prompt-chaining#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How chaining works
+    body: >
+      - Break the task into **fixed, ordered steps**.
+
+      - Each step is one LLM call with a **narrow instruction**.
+
+      - Pass **structured output** (often JSON) from one step to the next.
+
+      - Add **gates**: plain code checks between steps (is the JSON valid, is
+        the list non-empty) that stop or retry early.
+
+
+      You trade a little latency for **accuracy and debuggability**.
+
+  - id: ai.patterns.prompt-chaining#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Meeting notes as a chain
+    intro: >
+      Turn a transcript into a reviewed summary email.
+    steps:
+      - text: "Call 1: extract decisions and action items as JSON."
+        state: "structured data"
+      - text: "Gate: code checks every action item has an owner."
+        state: "retry if missing"
+      - text: "Call 2: write the summary email from the JSON."
+        state: "draft email"
+      - text: "Call 3: translate the email."
+        state: "second language"
+      - text: "Log each step's input and output."
+        state: "easy to debug ✓"
+    takeaway: >
+      Narrow steps plus code gates beat one sprawling prompt.
+
+  - id: ai.patterns.prompt-chaining#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Choosing step boundaries
+    body: >
+      Good places to split a chain:
+
+
+      - Where the **kind of work changes** (extract, then write).
+
+      - Where you can **check the result with code**.
+
+      - Where a **cheaper model** can handle part of the work.
+
+
+      Keep chains short: each extra call adds latency and another place for
+      errors to compound.
+
+  - id: ai.patterns.prompt-chaining#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Document pipelines**: extract fields from invoices, validate,
+        then summarise.
+
+      - **Content tools**: outline, check the outline, then write the draft.
+
+      - **Code generation**: write a spec, then the code, then the tests.
+
+      - **Frameworks**: LangChain and LangGraph express chains as sequences of
+        nodes, but a few function calls in plain code work just as well.
+    tools: [langchain, langgraph, claude-api]
+
+  - id: ai.patterns.prompt-chaining#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: One prompt vs a chain
+    columns: [One prompt, Chain]
+    rows:
+      - [Accuracy on multi-part tasks, Lower, Higher]
+      - [Debugging, Hard to localise, Inspect each step]
+      - [Latency, One call, Several calls]
+    takeaway: >
+      Chain when a task has distinct, checkable stages.
+
+  - id: ai.patterns.prompt-chaining#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Fixed steps**, each a narrow call.
+
+      - Pass **structured output** between steps.
+
+      - Add **code gates** to catch failures early.
+
+      - Trades **latency** for accuracy and debuggability.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.patterns.prompt-chaining#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is prompt chaining?
+    back: >
+      Splitting a task into **fixed sequential LLM calls**, each feeding the
+      next, often with **code checks (gates)** in between.
+    deeper: >
+      Example: extract action items as JSON, verify owners in code, then write
+      the email from the JSON.
+    teach: ai.patterns.prompt-chaining#02
+
+  - id: ai.patterns.prompt-chaining#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why add gates between chain steps?
+    back: >
+      To **catch a bad output early** and retry or stop, instead of passing the
+      error down the chain.
+    deeper: >
+      Gates are plain code: schema validation, length checks, required fields.
+      They are cheap and deterministic.
+    teach: ai.patterns.prompt-chaining#02
+
+  - id: ai.patterns.prompt-chaining#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Longer chains are always more accurate, so split tasks into as many steps as possible.
+    answer: false
+    explain: >
+      Each step adds latency, cost and a chance for errors to compound. Split
+      only where the work changes or can be checked.
+    teach: ai.patterns.prompt-chaining#04
+
+  - id: ai.patterns.prompt-chaining#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: In a chain, what is the best format to pass data from an extraction step to a writing step?
+    options:
+      - "Free-form prose"
+      - "Structured output such as JSON"
+      - "A screenshot"
+      - "Nothing; re-send the original input"
+    answer: 1
+    explain: >
+      Structured output can be validated by code and used reliably by the next
+      step.
+    teach: ai.patterns.prompt-chaining#03

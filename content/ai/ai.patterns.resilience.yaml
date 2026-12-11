@@ -1,0 +1,178 @@
+concept: ai.patterns.resilience
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Anthropic documentation — Errors and rate limits; Prompt caching"
+  - "OpenAI documentation — Rate limits; Prompt caching"
+  - "Google SRE Book — ch. 22 (Addressing cascading failures: retries and backoff)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: ai.patterns.resilience#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The demo that timed out
+    body: >
+      An AI feature works perfectly in testing. On launch day, the provider
+      returns rate-limit errors, a few calls hang for a minute, and a model
+      gets overloaded. Users see spinners and errors.
+
+
+      LLM APIs are **remote, slow and sometimes unavailable**, like any
+      network dependency. The usual reliability patterns apply, with a few
+      LLM-specific twists.
+
+  - id: ai.patterns.resilience#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The toolkit
+    body: >
+      - **Timeouts** on every call, so nothing hangs forever.
+
+      - **Retries with exponential backoff and jitter** for rate limits (429)
+        and overloads; never retry bad requests (400).
+
+      - **Fallbacks**: another model or provider, a cached answer, or a
+        graceful "try again" message.
+
+      - **Caching**: reuse answers to repeated requests, and use **prompt
+        caching** for long shared prefixes.
+
+      - **Streaming** so users see progress.
+
+  - id: ai.patterns.resilience#03
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One call, made robust
+    intro: >
+      Summarise a document for a user.
+    steps:
+      - text: "Call the main model with a 30 s timeout."
+        state: "429 rate limited"
+      - text: "Wait 1 s, then 2 s, plus jitter; retry."
+        state: "still overloaded"
+      - text: "Fall back to a smaller model."
+        state: "summary returned"
+      - text: "Log the fallback and stream the answer."
+        state: "user served ✓"
+    takeaway: >
+      Timeout, back off, fall back, and record it.
+    see: [sd.architecture.circuit-breaker]
+
+  - id: ai.patterns.resilience#04
+    phase: learn
+    slot: example
+    type: explainer
+    title: Prompt caching
+    body: >
+      A chatbot sends the same 10,000-token system prompt and documents with
+      every request. Providers such as Anthropic and OpenAI offer **prompt
+      caching**: the shared **prefix** is processed once and reused, cutting
+      cost and latency for later calls.
+
+
+      To benefit, put **stable content first** (instructions, documents) and
+      **changing content last** (the user's question).
+
+  - id: ai.patterns.resilience#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: Where it shows up
+    body: >
+      - **Official SDKs** for Claude and OpenAI retry some errors
+        automatically; check the defaults.
+
+      - **AI gateways** add provider fallback, caching and rate limiting in
+        front of model APIs.
+
+      - **Observability**: track latency, error rate, token use and fallback
+        rate per model.
+    tools: [claude-api, openai-api, opentelemetry]
+
+  - id: ai.patterns.resilience#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Which errors to retry?
+    columns: ["Retry?", Why]
+    rows:
+      - [429 rate limited, Yes with backoff, Capacity frees up]
+      - [5xx or overloaded, Yes with backoff, Often temporary]
+      - [400 bad request, "No", Same input fails again]
+      - [Timeout, Once or twice, May be a slow call]
+    takeaway: >
+      Retry temporary errors; fix permanent ones.
+
+  - id: ai.patterns.resilience#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Timeouts** everywhere.
+
+      - Retry 429/5xx with **exponential backoff + jitter**.
+
+      - **Fallback** model or message.
+
+      - **Prompt caching**: stable prefix first.
+
+  # ───────────── RECALL ─────────────
+  - id: ai.patterns.resilience#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is prompt caching?
+    back: >
+      Reusing the processed **shared prefix** of a prompt across calls, so
+      later calls with the same prefix are **cheaper and faster**.
+    deeper: >
+      Put stable instructions and documents first and the changing user input
+      last to get cache hits.
+    teach: ai.patterns.resilience#04
+
+  - id: ai.patterns.resilience#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use exponential backoff with jitter for retries?
+    back: >
+      Spreading retries out **avoids hammering** an overloaded API; jitter
+      stops many clients retrying **at the same moment**.
+    deeper: >
+      Immediate retries from many users can turn a brief overload into a
+      longer outage.
+    teach: ai.patterns.resilience#02
+
+  - id: ai.patterns.resilience#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A 400 bad request error should be retried a few times.
+    answer: false
+    explain: >
+      400 means the request itself is wrong; retrying sends the same broken
+      input. Fix it instead.
+    teach: ai.patterns.resilience#06
+
+  - id: ai.patterns.resilience#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Your app sends a long fixed system prompt plus a short user question. How do you get prompt-cache hits?
+    options:
+      - "Put the user question first"
+      - "Put the fixed system prompt first, the question last"
+      - "Shuffle the prompt each time"
+      - "Use a new system prompt per user"
+    answer: 1
+    explain: >
+      Caching works on a shared prefix, so stable content must come first.
+    teach: ai.patterns.resilience#04
