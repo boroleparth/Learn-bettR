@@ -255,7 +255,7 @@ cards:
 **Live state (verified 2026-12-11):**
 - https://boroleparth.github.io/Learn-bettR/, deployed by `.github/workflows/pages.yml` on every push to `main`. One-time setup done by the owner on 2026-12-10: Settings → Pages → Source: GitHub Actions, and a deployment-branch rule allowing `main` on the `github-pages` environment.
 - Supabase project `tegslbpusexvalhwqchn` (`https://tegslbpusexvalhwqchn.supabase.co`): schema run, sign-ups off, row-level security checked (verified 2026-12-10). The owner added their own user. The cloud sandbox can't reach `*.supabase.co`, so sync can only be tested on the owner's devices.
-- Auto-update: new versions load by themselves on reopen (`autoUpdate`), plus a check every 30 minutes. Phones that had an older version may need the app fully closed and reopened once or twice.
+- Auto-update: new versions load by themselves on reopen (`autoUpdate`), plus a check every 30 minutes. Phones that had an older version may need the app fully closed and reopened once or twice. Confirmed 2026-12-11: the owner's installed app showed the old look until a full close and reopen. A preview look (`?theme=a|c|off`) is stored on the device; `?theme=b` resets it.
 - 27 Vitest tests pass. The design was checked in an emulated iPhone; real-device checks are the owner's.
 
 **Waiting on the owner:**
