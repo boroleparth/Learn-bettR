@@ -1,0 +1,196 @@
+concept: sd.caching.why-cache
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS — Caching Overview (Caching Best Practices whitepaper)"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 3"
+  - "Redis Docs — Caching use case"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.caching.why-cache#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The same question, a million times
+    body: >
+      A cricket score page gets a million views during a match. Without a
+      cache, that's a million identical database queries for data that
+      changes once a minute. The database melts.
+
+
+      With a cache, the first request queries the database and stores the
+      answer in memory; the next 999,999 are served from RAM in under a
+      millisecond. Caching is the single most powerful performance tool in
+      system design.
+    tools: [redis]
+    see: [sd.basics.latency-numbers]
+
+  - id: sd.caching.why-cache#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why caching works
+    body: >
+      A **cache** stores copies of data in a faster place, closer to where
+      it's needed. It works because access is **skewed**:
+
+
+      - **Temporal locality**: recently used data is used again soon.
+
+      - **Popularity skew**: a small fraction of items gets most of the
+        traffic, often the famous **80/20** pattern.
+
+
+      Key measure: **hit ratio** (hits ÷ requests). At 95% hits, the backend
+      sees only 5% of traffic.
+    tools: [redis, memcached]
+
+  - id: sd.caching.why-cache#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Where caches live
+    body: >
+      Caches exist at every layer, from user to database:
+
+
+      - **Browser cache**: static assets, via HTTP headers.
+
+      - **CDN**: files and pages at edge servers near users.
+
+      - **Reverse proxy**: nginx or Varnish in front of the app.
+
+      - **Application cache**: in-process memory or a distributed cache like
+        Redis.
+
+      - **Database cache**: buffer pool and query caches.
+
+
+      The closer to the user, the faster, but the harder to invalidate.
+    tools: [cloudflare, nginx, redis, postgresql]
+    see: [web.performance.http-caching]
+
+  - id: sd.caching.why-cache#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A product page with a cache
+    intro: >
+      A product page needs a 40 ms database query. Redis sits in front.
+    steps:
+      - text: "First request: cache miss; query the database and store the result in Redis."
+        state: "≈ 42 ms"
+      - text: "Next requests: cache hit from Redis."
+        state: "≈ 1 ms"
+      - text: "Hit ratio settles at 95%."
+        state: "DB load ÷ 20"
+      - text: "After the TTL expires, the next request refreshes the entry."
+        state: "fresh again ✓"
+    takeaway: >
+      A high hit ratio both speeds users up and shields the database.
+    tools: [redis, postgresql]
+
+  - id: sd.caching.why-cache#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Redis and Memcached** are the go-to application caches.
+
+      - **CDNs** like Cloudflare and CloudFront cache static and some
+        dynamic content.
+
+      - **Facebook** runs one of the largest Memcached deployments.
+
+      - **Costs**: stale data, memory spend, and extra failure modes such as
+        a cold cache after restart.
+    tools: [redis, memcached, cloudflare, aws]
+    see: [sd.caching.invalidation]
+
+  - id: sd.caching.why-cache#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Cache layers
+    columns: [Speed for user, Easy to invalidate]
+    rows:
+      - [Browser, Fastest, Hardest]
+      - [CDN edge, Very fast, Hard]
+      - [App cache (Redis), Fast, Easier]
+      - [Database buffer, Slower, Automatic]
+    takeaway: >
+      Cache as close to users as freshness requirements allow.
+
+  - id: sd.caching.why-cache#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Caches keep **copies** in faster storage.
+
+      - Work because of **locality** and **popularity skew**.
+
+      - Measure the **hit ratio**.
+
+      - Layers: browser, CDN, proxy, app, database.
+
+      - Cost: **stale data** and complexity.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.caching.why-cache#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a cache hit ratio?
+    back: >
+      The fraction of requests **served from the cache** rather than the
+      backend: hits divided by total requests.
+    deeper: >
+      At a 95% hit ratio, the backend handles only 5% of requests. Small
+      improvements at high ratios make big differences to backend load.
+    teach: sd.caching.why-cache#02
+
+  - id: sd.caching.why-cache#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why does caching work so well for most apps?
+    back: >
+      Access is **skewed**: a small set of popular or recent items gets most
+      requests, so a small cache serves most traffic.
+    deeper: >
+      This is temporal locality plus popularity skew, often described as the
+      80/20 rule.
+    teach: sd.caching.why-cache#02
+
+  - id: sd.caching.why-cache#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding a cache has no downside if you have spare memory.
+    answer: false
+    explain: >
+      Caches can serve stale data and add failure modes like cold starts and
+      stampedes.
+    teach: sd.caching.why-cache#05
+
+  - id: sd.caching.why-cache#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which cache layer is closest to the user?
+    options:
+      - "Database buffer pool"
+      - "Redis"
+      - "Browser cache"
+      - "Reverse proxy"
+    answer: 2
+    explain: >
+      The browser cache lives on the user's own device.
+    teach: sd.caching.why-cache#03

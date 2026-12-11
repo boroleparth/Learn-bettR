@@ -1,0 +1,185 @@
+concept: sd.caching.cache-problems
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Nishtala et al. — Scaling Memcache at Facebook (NSDI 2013), leases"
+  - "Redis Docs — Client-side caching and patterns"
+  - "AWS Builders' Library — Caching challenges and strategies"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.caching.cache-problems#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The cache that took down the database
+    body: >
+      The home page is cached with a 60-second TTL and serves 20,000 requests
+      a second. At 12:00:00 the entry expires. In that instant, thousands of
+      requests miss together and all hit the database with the same heavy
+      query. The database falls over.
+
+
+      Caches protect the backend, but they also create **new failure modes**:
+      stampedes, penetration and hot keys.
+    tools: [redis, postgresql]
+    see: [sd.caching.distributed-cache]
+
+  - id: sd.caching.cache-problems#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Stampede and penetration
+    body: >
+      - **Cache stampede** (thundering herd): a popular key expires and many
+        requests rebuild it at once. Fixes: a **lock** so only one request
+        rebuilds while others wait or serve stale; **early refresh** before
+        expiry; **TTL jitter**.
+
+      - **Cache penetration**: requests for keys that **don't exist** (often
+        malicious) always miss and hit the database. Fixes: **cache the
+        "not found"** result briefly; a **Bloom filter** of valid keys.
+    tools: [redis]
+    see: [sd.caching.eviction]
+
+  - id: sd.caching.cache-problems#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Hot keys
+    body: >
+      A **hot key** gets a huge share of traffic, such as a celebrity's
+      profile or a flash-sale product. Since one key lives on **one cache
+      node**, that node is overloaded while others idle.
+
+
+      Fixes:
+
+
+      - a **local cache** on app servers for the hottest keys;
+
+      - **replicate** the key under several names (key plus suffix 1 to N)
+        and read a random copy;
+
+      - **read replicas** of the cache shard.
+    tools: [redis]
+
+  - id: sd.caching.cache-problems#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Stopping a stampede with a lock
+    intro: >
+      A hot key expires while 5,000 requests a second need it.
+    steps:
+      - text: "The first request misses and takes a short lock in Redis."
+        state: "1 rebuilder"
+      - text: "Other requests see the lock and serve the slightly stale copy."
+        state: "no DB flood"
+      - text: "The rebuilder queries the database once and writes the new value."
+        state: "1 DB query"
+      - text: "It releases the lock; everyone reads the fresh value."
+        state: "stampede avoided ✓"
+    takeaway: >
+      Let one request rebuild; make the rest wait or use stale data.
+    tools: [redis, postgresql]
+
+  - id: sd.caching.cache-problems#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Facebook's leases** stop both stampedes and stale writes.
+
+      - **CDNs** offer request collapsing and stale-while-revalidate.
+
+      - **Twitter** and others mirror hot keys across cache nodes.
+
+      - **Cold start**: after a cache restart, every request misses; warm the
+        cache or throttle traffic.
+    tools: [memcached, cloudflare, redis]
+
+  - id: sd.caching.cache-problems#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Cache problems
+    columns: [Cause, Fix]
+    rows:
+      - [Stampede, Hot key expires, Lock; early refresh; jitter]
+      - [Penetration, Missing keys always miss, Cache nulls; Bloom filter]
+      - [Hot key, One key overloads a node, Local cache; replicate key]
+    takeaway: >
+      Each problem has a standard, cheap mitigation.
+
+  - id: sd.caching.cache-problems#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Stampede**: many rebuild at once → lock, early refresh, jitter.
+
+      - **Penetration**: non-existent keys → cache nulls, Bloom filter.
+
+      - **Hot key**: one node overloaded → local cache, replicas.
+
+      - Watch for **cold starts**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.caching.cache-problems#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a cache stampede?
+    back: >
+      When a popular cached item **expires** and many requests **miss at
+      once**, all hitting the backend to rebuild it.
+    deeper: >
+      Also called the thundering herd. Fixes include a rebuild lock, serving
+      stale data while one request refreshes, and TTL jitter.
+    teach: sd.caching.cache-problems#02
+
+  - id: sd.caching.cache-problems#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why cache "not found" results?
+    back: >
+      To stop repeated requests for **non-existent keys** from always missing
+      and hammering the database (cache penetration).
+    deeper: >
+      Use a short TTL so newly created items appear soon. A Bloom filter of
+      valid keys is another defence.
+    teach: sd.caching.cache-problems#02
+
+  - id: sd.caching.cache-problems#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding more cache nodes fixes a hot key problem.
+    answer: false
+    explain: >
+      A single key still lives on one node. Replicate the key or cache it
+      locally.
+    teach: sd.caching.cache-problems#03
+
+  - id: sd.caching.cache-problems#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Attackers request random product IDs that don't exist, overloading the DB. Best defence?
+    options:
+      - "Longer TTLs on real products"
+      - "Cache empty results and use a Bloom filter"
+      - "More app servers"
+      - "Disable the cache"
+    answer: 1
+    explain: >
+      That stops repeated misses for missing keys from reaching the
+      database.
+    teach: sd.caching.cache-problems#06

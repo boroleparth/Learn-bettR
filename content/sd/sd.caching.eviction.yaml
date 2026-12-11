@@ -1,0 +1,183 @@
+concept: sd.caching.eviction
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Redis Docs — Key eviction (maxmemory-policy)"
+  - "Memcached Wiki — LRU and slab allocation"
+  - "Megiddo, Modha — ARC: A Self-Tuning, Low Overhead Replacement Cache (2003)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.caching.eviction#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The cache is full. Now what?
+    body: >
+      Your Redis cache has 8 GB and it's full. A new item needs space.
+      Something has to go. Throw out the oldest item? The one nobody's
+      touched in a while? The one used least often overall?
+
+
+      The rule you pick is the **eviction policy**, and the right choice can
+      mean the difference between a 95% hit ratio and a 60% one.
+    tools: [redis]
+    see: [os.memory.page-replacement]
+
+  - id: sd.caching.eviction#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The main policies
+    body: >
+      - **LRU** (least recently used): evict what hasn't been accessed for
+        the longest. Great default; fits most workloads.
+
+      - **LFU** (least frequently used): evict what's accessed **least
+        often**. Keeps long-term favourites, but can cling to items that were
+        popular once.
+
+      - **FIFO**: evict the oldest inserted. Simple, often worse.
+
+      - **Random**: cheap and surprisingly decent.
+    tools: [redis, memcached]
+
+  - id: sd.caching.eviction#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: "TTL: expiry, not eviction"
+    body: >
+      A **TTL** (time to live) makes an entry **expire** after a set time,
+      whether or not memory is full.
+
+
+      - Eviction handles **space**; TTL handles **freshness**.
+
+      - Short TTLs: fresher data, more misses. Long TTLs: more hits, staler
+        data.
+
+      - Add **jitter** (random variation) so many keys don't expire at once.
+
+
+      Most caches combine both: a TTL on each key plus LRU or LFU when full.
+    tools: [redis]
+    see: [sd.caching.cache-problems]
+
+  - id: sd.caching.eviction#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: LRU vs LFU during a viral spike
+    intro: >
+      A news cache holds 3 articles. Article A is read steadily all day. A burst of hits on old article B, then new articles C and D arrive.
+    steps:
+      - text: "B gets 10,000 hits in 5 minutes, then nobody reads it."
+        state: "B very frequent, now cold"
+      - text: "C arrives; the cache is full."
+        state: "eviction needed"
+      - text: "LFU keeps B (high count) and may evict a newer useful article."
+        state: "LFU clings to B ✗"
+      - text: "LRU evicts B, the least recently used."
+        state: "LRU adapts ✓"
+    takeaway: >
+      LRU adapts quickly; LFU needs decay to forget past popularity.
+    tools: [redis]
+
+  - id: sd.caching.eviction#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Redis maxmemory-policy**: allkeys-lru, allkeys-lfu, volatile-ttl,
+        noeviction, and more. Redis LFU counts decay over time.
+
+      - **Memcached** uses LRU per slab class.
+
+      - **Caffeine** (Java) uses W-TinyLFU, combining recency and frequency.
+
+      - **CDNs** combine TTLs from Cache-Control with LRU-style eviction.
+    tools: [redis, memcached, java, cloudflare]
+
+  - id: sd.caching.eviction#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: LRU vs LFU vs TTL
+    columns: [Removes, Best for]
+    rows:
+      - [LRU, Least recently used, General workloads]
+      - [LFU, Least frequently used, Stable popularity]
+      - [TTL, Entries past their age, Freshness control]
+    takeaway: >
+      Pick LRU or LFU for space; always set TTLs for freshness.
+
+  - id: sd.caching.eviction#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **LRU**: least recently used; best default.
+
+      - **LFU**: least frequently used; keeps steady favourites.
+
+      - **TTL** controls freshness, not space.
+
+      - Add **jitter** to TTLs.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.caching.eviction#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does an LFU eviction policy remove?
+    back: >
+      The entry **accessed least often**, based on a frequency count.
+    deeper: >
+      It keeps consistently popular items. Without decay, items that were
+      popular once can stay forever; Redis decays LFU counts over time.
+    teach: sd.caching.eviction#02
+
+  - id: sd.caching.eviction#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why add random jitter to cache TTLs?
+    back: >
+      So many keys set at the same time **don't expire together**, causing a
+      sudden flood of misses to the database.
+    deeper: >
+      For example, set TTL to 10 minutes plus or minus 1 minute. It spreads
+      refreshes out and helps prevent cache stampedes.
+    teach: sd.caching.eviction#03
+
+  - id: sd.caching.eviction#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A TTL is only applied when the cache runs out of memory.
+    answer: false
+    explain: >
+      TTL expires entries by age regardless of memory. Eviction handles
+      space.
+    teach: sd.caching.eviction#03
+
+  - id: sd.caching.eviction#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which policy is the usual safe default for a general web cache?
+    options:
+      - "FIFO"
+      - "LRU"
+      - "No eviction"
+      - "Evict the largest item"
+    answer: 1
+    explain: >
+      LRU adapts to changing access patterns and works well for most apps.
+    teach: sd.caching.eviction#06

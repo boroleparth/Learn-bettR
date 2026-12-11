@@ -1,0 +1,181 @@
+concept: sd.caching.strategies
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS — Database Caching Strategies Using Redis (whitepaper)"
+  - "Microsoft Azure Architecture Center — Cache-Aside pattern"
+  - "Redis Docs — Caching patterns"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.caching.strategies#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Who updates the cache?
+    body: >
+      You've added Redis in front of your database. Now the real questions
+      start. On a read, who fetches from the database: your code or the cache?
+      On a write, do you update the cache, delete from it, or write to it
+      first and let it update the database later?
+
+
+      These are **caching strategies**. Each answer trades **freshness**,
+      **speed** and **risk of data loss** differently.
+    tools: [redis]
+    see: [sd.caching.why-cache]
+
+  - id: sd.caching.strategies#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Read strategies
+    body: >
+      - **Cache-aside** (lazy loading): the **app** checks the cache; on a
+        miss, it reads the database and puts the result in the cache. Most
+        common. Only requested data is cached, and a cache failure just means
+        slower reads.
+
+      - **Read-through**: the app asks only the **cache**, which loads from
+        the database on a miss itself. Cleaner app code, but needs a cache
+        that supports it.
+    tools: [redis]
+
+  - id: sd.caching.strategies#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Write strategies
+    body: >
+      - **Write-through**: write to the cache and database **together**,
+        synchronously. Cache is always fresh; writes are slower.
+
+      - **Write-back** (write-behind): write to the **cache only**, flush to
+        the database later in batches. Very fast writes, but data is **lost**
+        if the cache dies before flushing.
+
+      - **Write-around**: write to the database only; the cache fills on
+        later reads. Common with cache-aside, usually plus **deleting** the
+        cached key.
+    tools: [redis, postgresql]
+
+  - id: sd.caching.strategies#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Cache-aside for a user profile
+    intro: >
+      An app uses cache-aside with Redis for profiles. A user views, then edits, their profile.
+    steps:
+      - text: "Read: Redis miss, so the app queries Postgres and stores the profile with a TTL."
+        state: "cached"
+      - text: "Next reads hit Redis."
+        state: "fast reads"
+      - text: "Edit: the app updates Postgres, then deletes the Redis key."
+        state: "cache entry removed"
+      - text: "Next read misses and reloads the fresh profile."
+        state: "fresh ✓"
+    takeaway: >
+      Delete on write is simpler and safer than trying to update the cache.
+    tools: [redis, postgresql]
+
+  - id: sd.caching.strategies#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Cache-aside with Redis** is the default in most web backends.
+
+      - **CPU caches and disks** use write-back internally.
+
+      - **DynamoDB Accelerator (DAX)** is a read-through, write-through cache.
+
+      - **Write-back** suits counters and analytics where losing a few
+        updates is acceptable.
+    tools: [redis, dynamodb, aws]
+
+  - id: sd.caching.strategies#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Write strategies
+    columns: [Write speed, Data-loss risk]
+    rows:
+      - [Write-through, Slower, Low]
+      - [Write-back, Fastest, Higher]
+      - [Write-around, Normal, Low]
+    takeaway: >
+      Write-back trades durability for speed; the others favour safety.
+
+  - id: sd.caching.strategies#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Cache-aside**: app loads on miss; most common.
+
+      - **Read-through**: cache loads on miss.
+
+      - **Write-through**: cache and DB together; fresh but slower.
+
+      - **Write-back**: cache first, DB later; fast but risky.
+
+      - On writes, **delete** the cached key.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.caching.strategies#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does cache-aside work?
+    back: >
+      The app checks the cache; on a **miss** it reads the database, returns
+      the data, and **stores it in the cache** for next time.
+    deeper: >
+      Also called lazy loading. On writes, the app updates the database and
+      usually deletes the cached key so the next read reloads it.
+    teach: sd.caching.strategies#02
+
+  - id: sd.caching.strategies#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is write-back caching risky?
+    back: >
+      Writes sit **only in the cache** until flushed; if the cache crashes
+      first, those writes are **lost**.
+    deeper: >
+      It gives very fast writes and batching, so it suits data where small
+      losses are acceptable, or caches with their own durability.
+    teach: sd.caching.strategies#03
+
+  - id: sd.caching.strategies#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With cache-aside, updating the cached value on every write is safer than deleting it.
+    answer: false
+    explain: >
+      Concurrent writes can race and leave a stale value. Deleting lets the
+      next read reload the truth.
+    teach: sd.caching.strategies#04
+
+  - id: sd.caching.strategies#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Which strategy keeps the cache always in sync with the database on writes?
+    options:
+      - "Write-back"
+      - "Write-through"
+      - "Write-around"
+      - "No caching"
+    answer: 1
+    explain: >
+      Write-through updates both together before confirming the write.
+    teach: sd.caching.strategies#03

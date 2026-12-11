@@ -1,0 +1,186 @@
+concept: sd.caching.invalidation
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Nishtala et al. — Scaling Memcache at Facebook (NSDI 2013)"
+  - "Martin Fowler — TwoHardThings (Phil Karlton quote)"
+  - "AWS — Caching Best Practices"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.caching.invalidation#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: One of the two hard things
+    body: >
+      A famous joke: "There are only two hard things in computer science:
+      cache invalidation and naming things."
+
+
+      A user changes their profile photo. The database updates instantly, but
+      the old photo keeps showing for some users for ten minutes, because
+      copies live in Redis, a CDN and their browser. Making every copy
+      **notice the change** is **cache invalidation**.
+    tools: [redis, cloudflare]
+    see: [sd.caching.strategies]
+
+  - id: sd.caching.invalidation#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Ways to invalidate
+    body: >
+      - **TTL expiry**: entries expire after N seconds. Simple; data can be
+        stale for up to N seconds.
+
+      - **Explicit delete on write**: when data changes, delete its cache
+        key. Fresh, but every write path must remember to do it.
+
+      - **Event-driven**: publish a change event (or stream database changes)
+        and let caches invalidate themselves.
+
+      - **Versioned keys**: include a version in the key or URL, so new data
+        gets a new key and old entries simply age out.
+    tools: [redis, kafka]
+
+  - id: sd.caching.invalidation#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Races that leave stale data
+    body: >
+      Even with delete-on-write, **races** can re-insert old data:
+
+
+      - Reader A misses, reads the **old** value from the database.
+
+      - Writer B updates the database and deletes the key.
+
+      - Reader A, slow, now writes its **old** value into the cache.
+
+
+      The stale entry lives until its TTL. Defences: always set a **TTL** as a
+      safety net, use **delayed double delete**, or use version checks.
+    tools: [redis, postgresql]
+
+  - id: sd.caching.invalidation#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Updating a product price
+    intro: >
+      A price changes from ₹999 to ₹799. The page is cached in Redis (TTL 5 min) and at the CDN (TTL 1 min).
+    steps:
+      - text: "The service updates the price in Postgres."
+        state: "DB: ₹799"
+      - text: "It deletes the product key in Redis."
+        state: "Redis: empty"
+      - text: "It calls the CDN purge API for the product URL."
+        state: "CDN: purged"
+      - text: "The next request rebuilds both caches from the database."
+        state: "everyone sees ₹799 ✓"
+    takeaway: >
+      Every cache layer holding a copy needs its own invalidation step.
+    tools: [postgresql, redis, cloudflare]
+
+  - id: sd.caching.invalidation#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Facebook's memcache** used leases to prevent stale sets from
+        racing reads.
+
+      - **Change data capture** (Debezium reading the database log into Kafka)
+        drives invalidations automatically.
+
+      - **Hashed asset filenames** sidestep invalidation for static files.
+
+      - **CDN purge APIs** remove cached pages on demand.
+    tools: [memcached, kafka, cloudflare, vite]
+
+  - id: sd.caching.invalidation#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Invalidation approaches
+    columns: [Freshness, Complexity]
+    rows:
+      - [TTL only, Stale up to TTL, Lowest]
+      - [Delete on write, Near-immediate, Medium]
+      - [Event-driven, Near-immediate, Higher]
+      - [Versioned keys, Immediate, Low for static content]
+    takeaway: >
+      Combine delete-on-write with a TTL safety net.
+
+  - id: sd.caching.invalidation#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Invalidation = making caches **drop stale copies**.
+
+      - Options: **TTL, delete on write, events, versioned keys**.
+
+      - Races can re-insert old values; **always keep a TTL**.
+
+      - Every layer (Redis, CDN, browser) needs handling.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.caching.invalidation#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is cache invalidation?
+    back: >
+      Removing or updating cached copies when the **source data changes**,
+      so users don't see stale values.
+    deeper: >
+      Approaches include TTL expiry, deleting keys on write, change events
+      and versioned keys. Each cache layer needs its own handling.
+    teach: sd.caching.invalidation#02
+
+  - id: sd.caching.invalidation#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep a TTL even when you delete keys on every write?
+    back: >
+      Races or missed deletes can leave **stale entries**; a TTL guarantees
+      they **eventually expire**.
+    deeper: >
+      A slow reader can write an old value back after a delete. The TTL caps
+      how long that mistake lasts.
+    teach: sd.caching.invalidation#03
+
+  - id: sd.caching.invalidation#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Deleting a key from Redis also clears the same data from the CDN and browsers.
+    answer: false
+    explain: >
+      Each layer holds its own copy; CDNs need purges, browsers need headers
+      or new URLs.
+    teach: sd.caching.invalidation#04
+
+  - id: sd.caching.invalidation#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Why do hashed filenames like app.3f9a.js avoid invalidation problems?
+    options:
+      - "They are smaller"
+      - "Changed content gets a new URL, so old caches are never consulted"
+      - "Browsers never cache them"
+      - "CDNs purge them automatically"
+    answer: 1
+    explain: >
+      A new URL is a new cache key, so stale copies are simply unused.
+    teach: sd.caching.invalidation#02

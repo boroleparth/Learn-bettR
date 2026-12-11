@@ -1,0 +1,186 @@
+concept: sd.caching.distributed-cache
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Redis Docs — Redis Cluster specification"
+  - "Memcached Wiki — Overview"
+  - "Nishtala et al. — Scaling Memcache at Facebook (NSDI 2013)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.caching.distributed-cache#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Twenty servers, twenty caches
+    body: >
+      An app runs on 20 servers, each with its own in-memory cache. A popular
+      item is fetched from the database **20 times**, once per server. When
+      it changes, you must invalidate **20 copies**. And each server can only
+      cache as much as its own RAM holds.
+
+
+      A **distributed cache** is one shared cache, spread across several
+      dedicated machines, that every app server uses.
+    tools: [redis, memcached]
+    see: [sd.caching.strategies]
+
+  - id: sd.caching.distributed-cache#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How it works
+    body: >
+      - A cluster of cache nodes holds key-value data in **RAM**.
+
+      - Keys are **partitioned** across nodes, usually by hashing, so
+        capacity grows by adding nodes.
+
+      - App servers reach it over the network (about 0.5 ms), slower than
+        local memory but shared by all.
+
+      - **Replicas** of each partition keep data available if a node fails.
+
+
+      **Redis** adds rich data types and persistence; **Memcached** is a
+      simpler, multi-threaded pure cache.
+    tools: [redis, memcached]
+    see: [sd.data.consistent-hashing]
+
+  - id: sd.caching.distributed-cache#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Local vs distributed
+    body: >
+      - **Local (in-process) cache**: nanoseconds, no network, but duplicated
+        per server, limited by one machine's RAM, hard to invalidate
+        everywhere.
+
+      - **Distributed cache**: one copy per key, shared, large, easy to
+        invalidate, but adds a **network hop** and another system to run.
+
+
+      Many systems use **both**: a small local cache for the hottest keys in
+      front of a distributed cache.
+    tools: [redis, java]
+
+  - id: sd.caching.distributed-cache#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A node fails in a Redis Cluster
+    intro: >
+      A 3-shard Redis Cluster has one replica per shard. Shard 2's primary dies.
+    steps:
+      - text: "Clients get errors for keys hashed to shard 2."
+        state: "partial misses"
+      - text: "The cluster detects the failure and promotes shard 2's replica."
+        state: "failover in seconds"
+      - text: "Clients refresh their slot map and reconnect."
+        state: "shard 2 serving again"
+      - text: "Shards 1 and 3 kept serving throughout."
+        state: "most traffic unaffected ✓"
+    takeaway: >
+      Partitioning limits the blast radius; replicas restore service.
+    tools: [redis]
+
+  - id: sd.caching.distributed-cache#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS ElastiCache** and **Azure Cache** run managed Redis or
+        Memcached.
+
+      - **Redis** doubles as a session store, rate limiter and queue.
+
+      - **Facebook** and **Twitter** run huge Memcached and Redis fleets.
+
+      - **Caffeine** (Java) is a popular local cache in front of Redis.
+    tools: [redis, memcached, aws, azure, java]
+
+  - id: sd.caching.distributed-cache#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Local vs distributed cache
+    columns: [Local cache, Distributed cache]
+    rows:
+      - [Access time, Nanoseconds, About 0.5 ms]
+      - [Copies per key, One per server, One (plus replicas)]
+      - [Capacity, One server's RAM, Whole cluster]
+      - [Invalidation, Hard, Easy]
+    takeaway: >
+      Distributed caches share and scale; local caches are fastest.
+
+  - id: sd.caching.distributed-cache#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Distributed cache = **shared** in-memory cache across nodes.
+
+      - Keys **partitioned** by hash; **replicas** for failover.
+
+      - Redis (rich features) vs Memcached (simple, fast).
+
+      - Often paired with a small **local** cache.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.caching.distributed-cache#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a distributed cache?
+    back: >
+      An in-memory key-value cache **spread across several machines** and
+      **shared** by all application servers.
+    deeper: >
+      Keys are partitioned by hashing, often with replicas. Redis Cluster and
+      Memcached pools are common examples.
+    teach: sd.caching.distributed-cache#02
+
+  - id: sd.caching.distributed-cache#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use a distributed cache instead of each server's own memory?
+    back: >
+      One **shared copy** per key: fewer database loads, easy invalidation,
+      and capacity beyond one machine's RAM.
+    deeper: >
+      With per-server caches, each server fetches and stores its own copy,
+      and invalidating means reaching every server.
+    teach: sd.caching.distributed-cache#03
+
+  - id: sd.caching.distributed-cache#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A distributed cache is always faster than an in-process cache.
+    answer: false
+    explain: >
+      It adds a network hop. Local memory is faster but not shared.
+    teach: sd.caching.distributed-cache#03
+
+  - id: sd.caching.distributed-cache#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: How do distributed caches usually decide which node holds a key?
+    options:
+      - "Alphabetical order"
+      - "Hashing the key"
+      - "The newest node gets everything"
+      - "Random each time"
+    answer: 1
+    explain: >
+      Hashing maps each key to a node consistently, so any client can find
+      it.
+    teach: sd.caching.distributed-cache#02
