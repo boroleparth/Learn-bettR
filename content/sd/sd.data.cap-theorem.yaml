@@ -1,0 +1,191 @@
+concept: sd.data.cap-theorem
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Brewer — CAP Twelve Years Later: How the 'Rules' Have Changed (IEEE Computer, 2012)"
+  - "Gilbert, Lynch — Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services (2002)"
+  - "Abadi — Consistency Tradeoffs in Modern Distributed Database System Design (PACELC, 2012)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.data.cap-theorem#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The cable between data centres is cut
+    body: >
+      A bank keeps your balance in Mumbai and Delhi. The network link between
+      them breaks. You try to withdraw money in Delhi. Should Delhi allow it,
+      risking that Mumbai also allows a withdrawal and you overdraw? Or
+      refuse until the link returns?
+
+
+      There's no option that's both **always correct** and **always
+      available**. That dilemma is the **CAP theorem**.
+    tools: [cassandra, postgresql]
+    see: [sd.data.replication]
+
+  - id: sd.data.cap-theorem#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The three letters
+    body: >
+      - **C, consistency**: every read sees the **latest write** (as if there
+        were one copy).
+
+      - **A, availability**: every request to a working node gets a
+        **response**, not an error.
+
+      - **P, partition tolerance**: the system keeps working despite
+        **network splits** between nodes.
+
+
+      The theorem: **during a partition**, a distributed system must choose
+      **C or A**. You can't have both.
+    tools: [cassandra]
+
+  - id: sd.data.cap-theorem#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What it really means
+    body: >
+      "Pick 2 of 3" is misleading. Networks **do** partition, so P isn't
+      optional. The real choice is what happens **during** a partition:
+
+
+      - **CP**: refuse or error on some requests to stay consistent (HBase,
+        ZooKeeper, etcd, a single-leader SQL setup).
+
+      - **AP**: keep answering, possibly with stale data, and reconcile later
+        (Cassandra, DynamoDB by default).
+
+
+      **PACELC** adds: **Else**, when there's no partition, you trade
+      **Latency vs Consistency**.
+    tools: [cassandra, dynamodb, kubernetes]
+    see: [sd.data.consistency-models]
+
+  - id: sd.data.cap-theorem#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: One partition, two choices
+    intro: >
+      A shopping cart service runs in two regions. The link between them fails.
+    steps:
+      - text: "A user adds an item in region 1; region 2 can't hear about it."
+        state: "partition"
+      - text: "CP choice: region 2 refuses cart edits until the link heals."
+        state: "consistent, some errors"
+      - text: "AP choice: both regions accept edits independently."
+        state: "available, carts diverge"
+      - text: "When the link heals, the AP system merges the carts."
+        state: "reconciled ✓"
+    takeaway: >
+      Carts favour availability; bank balances favour consistency.
+    tools: [dynamodb]
+
+  - id: sd.data.cap-theorem#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Amazon's Dynamo** paper chose AP for shopping carts: never refuse
+        an "add to cart".
+
+      - **etcd and ZooKeeper** choose CP: Kubernetes needs a correct source of
+        truth.
+
+      - **Many databases are tunable**: Cassandra and DynamoDB let you pick
+        consistency per request.
+
+      - **Interviews** expect you to name which side your design takes, and
+        why.
+    tools: [dynamodb, kubernetes, cassandra]
+
+  - id: sd.data.cap-theorem#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: CP vs AP during a partition
+    columns: [CP, AP]
+    rows:
+      - [Behaviour, Rejects some requests, Answers everything]
+      - [Risk, Downtime, Stale or conflicting data]
+      - [Good for, Payments and locks, Carts and feeds]
+    takeaway: >
+      Pick per feature, based on what being wrong or down would cost.
+
+  - id: sd.data.cap-theorem#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **C**onsistency, **A**vailability, **P**artition tolerance.
+
+      - During a partition: choose **C or A**.
+
+      - P isn't optional in real networks.
+
+      - **PACELC**: otherwise, latency vs consistency.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.data.cap-theorem#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What does the CAP theorem say?
+    back: >
+      When a **network partition** occurs, a distributed system must choose
+      between **consistency** and **availability**.
+    deeper: >
+      Consistency means every read sees the latest write; availability means
+      every request gets a non-error response. Partitions can't be avoided in
+      practice.
+    teach: sd.data.cap-theorem#02
+
+  - id: sd.data.cap-theorem#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is "pick any two of CAP" misleading?
+    back: >
+      Partitions **will** happen, so partition tolerance isn't optional; the
+      real choice is **C or A during a partition**.
+    deeper: >
+      A "CA" system just means one that hasn't considered partitions. PACELC
+      extends CAP to the normal case: latency versus consistency.
+    teach: sd.data.cap-theorem#03
+
+  - id: sd.data.cap-theorem#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: An AP system is never consistent.
+    answer: false
+    explain: >
+      AP systems are usually consistent in normal operation; they relax it
+      only during partitions or briefly after writes.
+    teach: sd.data.cap-theorem#03
+
+  - id: sd.data.cap-theorem#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: For a distributed lock service, which CAP choice fits?
+    options:
+      - "AP: always grant locks"
+      - "CP: refuse during partitions to avoid two holders"
+      - "Neither: use no replication"
+      - "Always pick the fastest node"
+    answer: 1
+    explain: >
+      Two clients holding the same lock is worse than a brief outage.
+    teach: sd.data.cap-theorem#06

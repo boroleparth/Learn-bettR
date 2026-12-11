@@ -1,0 +1,190 @@
+concept: sd.data.choosing-storage
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 2–3"
+  - "AWS — Choosing an AWS database service"
+  - "Xu — System Design Interview, vol. 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.data.choosing-storage#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: '"Which database?" is a design question'
+    body: >
+      In a design interview, saying "I'll use MongoDB because it scales" is a
+      red flag. Saying "Orders need transactions and joins, so Postgres;
+      sessions are simple lookups needing speed, so Redis; product photos are
+      big blobs, so S3" is what they want to hear.
+
+
+      Real systems usually use **several stores**, each chosen for its data's
+      **shape** and **access pattern**.
+    tools: [postgresql, redis, aws-s3, mongodb]
+    see: [dbms.nosql.sql-vs-nosql]
+
+  - id: sd.data.choosing-storage#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Questions to ask
+    body: >
+      - **Shape**: structured with relations? Documents? Key-value? Graph?
+        Big files?
+
+      - **Access pattern**: lookups by key, complex queries, range scans,
+        full-text search, aggregations?
+
+      - **Consistency**: need ACID transactions (money, inventory) or is
+        eventual consistency fine (likes, views)?
+
+      - **Scale**: data size, read/write ratio, write rate.
+
+      - **Team and ops**: what does the team know? Managed options?
+    tools: [postgresql]
+
+  - id: sd.data.choosing-storage#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Common picks
+    body: >
+      - **Relational** (Postgres, MySQL): default for business data; joins,
+        transactions, flexible queries.
+
+      - **Key-value** (Redis, DynamoDB): fast lookups, sessions, caches.
+
+      - **Document** (MongoDB): flexible, nested records.
+
+      - **Wide-column** (Cassandra): huge write volumes, time series.
+
+      - **Search** (Elasticsearch): full-text and faceted search.
+
+      - **Object storage** (S3): files, images, backups.
+
+      - **Graph** (Neo4j): deep relationship queries.
+    tools: [postgresql, redis, dynamodb, mongodb, cassandra]
+
+  - id: sd.data.choosing-storage#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Storage for a food delivery app
+    intro: >
+      You're designing the data layer for a food delivery app.
+    steps:
+      - text: "Orders, payments, restaurants: relational with transactions."
+        state: "Postgres"
+      - text: "Live rider locations, updated every few seconds: fast key-value with expiry."
+        state: "Redis"
+      - text: "Menu photos and receipts: large files."
+        state: "S3 + CDN"
+      - text: "Search dishes by name and cuisine: full-text with filters."
+        state: "Elasticsearch ✓"
+    takeaway: >
+      Match each kind of data to the store built for it.
+    tools: [postgresql, redis, aws-s3, elasticsearch]
+
+  - id: sd.data.choosing-storage#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **"Just use Postgres"** is common advice: it covers JSON, full-text
+        and even vectors (pgvector) well enough for many apps.
+
+      - **Polyglot persistence** (many stores) adds sync and ops cost.
+
+      - **Managed services** (RDS, DynamoDB, Atlas) shift the choice towards
+        what your cloud offers.
+
+      - **Discord** moved messages from MongoDB to Cassandra, then ScyllaDB,
+        as scale grew.
+    tools: [postgresql, pgvector, aws-rds, dynamodb, cassandra]
+
+  - id: sd.data.choosing-storage#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Store types by strength
+    columns: [Strength, Weakness]
+    rows:
+      - [Relational, Joins and transactions, Harder to scale writes]
+      - [Key-value, Very fast lookups, Few query options]
+      - [Wide-column, Massive writes, Query by design only]
+      - [Search engine, Text relevance, Not a source of truth]
+    takeaway: >
+      Start relational; add specialised stores for clear needs.
+
+  - id: sd.data.choosing-storage#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Choose by **data shape, access pattern, consistency, scale**.
+
+      - Relational is the **safe default**.
+
+      - Add Redis, S3, search, etc. for specific needs.
+
+      - Justify each choice with requirements.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.data.choosing-storage#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What factors decide which database to use in a design?
+    back: >
+      Data **shape**, **access patterns**, **consistency** needs, **scale**,
+      and team or operational constraints.
+    deeper: >
+      For example, transactions and joins point to relational; simple
+      high-speed lookups to key-value; full-text queries to a search engine.
+    teach: sd.data.choosing-storage#02
+
+  - id: sd.data.choosing-storage#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a relational database often the default choice?
+    back: >
+      It handles **transactions, joins and flexible queries**, and scales
+      further than many teams ever need.
+    deeper: >
+      Postgres also supports JSON, full-text search and extensions like
+      pgvector, delaying the need for extra specialised stores.
+    teach: sd.data.choosing-storage#03
+
+  - id: sd.data.choosing-storage#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: NoSQL databases are always the better choice for large-scale systems.
+    answer: false
+    explain: >
+      It depends on access patterns and consistency needs; many huge systems
+      run on relational databases.
+    teach: sd.data.choosing-storage#05
+
+  - id: sd.data.choosing-storage#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where should a video-sharing app store the uploaded video files?
+    options:
+      - "In a relational table as blobs"
+      - "In object storage like S3"
+      - "In Redis"
+      - "In a graph database"
+    answer: 1
+    explain: >
+      Object storage is cheap, durable and built for large files.
+    teach: sd.data.choosing-storage#03

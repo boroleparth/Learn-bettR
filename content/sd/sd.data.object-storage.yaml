@@ -1,0 +1,186 @@
+concept: sd.data.object-storage
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS Docs — What is Amazon S3?"
+  - "AWS Docs — Uploading objects using presigned URLs"
+  - "Google Cloud Docs — Cloud Storage classes"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.data.object-storage#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Don't put photos in the database
+    body: >
+      A startup stores every uploaded photo as a blob column in Postgres. A
+      year later the database is 4 TB, backups take all night, and image
+      requests compete with queries for the same CPU.
+
+
+      Big files belong in **object storage** like Amazon S3: practically
+      unlimited, extremely durable, cheap per gigabyte, and served straight to
+      users. The database just keeps the file's **key** or URL.
+    tools: [aws-s3, postgresql]
+    see: [eng.cloud.storage-types]
+
+  - id: sd.data.object-storage#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What object storage is
+    body: >
+      - Data is stored as **objects** (bytes plus metadata) in **buckets**,
+        addressed by a **key** like "users/42/avatar.jpg".
+
+      - Accessed over **HTTP APIs** (PUT, GET, DELETE), not mounted as a
+        disk.
+
+      - **Flat** namespace: "folders" are just key prefixes.
+
+      - **Durability** of eleven nines (S3) via copies across data centres.
+
+      - Objects are written **whole**; you can't edit bytes in the middle.
+    tools: [aws-s3, gcp, azure]
+
+  - id: sd.data.object-storage#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Design patterns
+    body: >
+      - **Presigned URLs**: the server signs a short-lived URL; the client
+        uploads or downloads **directly** to S3, bypassing app servers.
+
+      - **CDN in front** for fast, cheap global delivery.
+
+      - **Metadata in the database**: owner, size, key; bytes in the bucket.
+
+      - **Storage classes and lifecycle rules**: move old objects to cheaper
+        archive tiers automatically.
+
+      - **Events**: an upload can trigger a function, such as making
+        thumbnails.
+    tools: [aws-s3, aws-lambda, cloudflare]
+    see: [net.infra.cdn]
+
+  - id: sd.data.object-storage#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Uploading a profile photo
+    intro: >
+      A mobile app user picks a new 5 MB profile photo.
+    steps:
+      - text: "The app asks the API for an upload URL."
+        state: "API checks auth"
+      - text: "The API returns a presigned S3 PUT URL valid for 5 minutes."
+        state: "URL issued"
+      - text: "The app uploads the photo directly to S3."
+        state: "5 MB skips app servers"
+      - text: "S3 triggers a function that makes thumbnails; the API saves the key."
+        state: "served via CDN ✓"
+    takeaway: >
+      Keep large bytes off your servers; let storage and CDN carry them.
+    tools: [aws-s3, aws-lambda]
+
+  - id: sd.data.object-storage#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **S3**, **Google Cloud Storage**, **Azure Blob** and **Cloudflare R2**
+        are the main services; MinIO is self-hosted.
+
+      - **Data lakes** store analytics data as files (Parquet) in S3.
+
+      - **Backups and logs** land in object storage with lifecycle rules.
+
+      - **Public bucket leaks** are a classic security incident: block public
+        access by default.
+    tools: [aws-s3, gcp, azure, cloudflare]
+
+  - id: sd.data.object-storage#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Object storage vs database for files
+    columns: [Object storage, Database blob]
+    rows:
+      - [Cost per GB, Low, High]
+      - [Scale, Practically unlimited, Bloats DB and backups]
+      - [Delivery, Direct or via CDN, Through app servers]
+      - [Querying, By key only, With SQL]
+    takeaway: >
+      Bytes in object storage; searchable metadata in the database.
+
+  - id: sd.data.object-storage#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Objects in **buckets**, by **key**, over **HTTP**.
+
+      - Huge scale, high durability, low cost.
+
+      - **Presigned URLs** for direct upload/download.
+
+      - **CDN** in front; **metadata** in the database.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.data.object-storage#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is object storage?
+    back: >
+      Storage that keeps **whole files as objects** with metadata in
+      **buckets**, accessed by **key** over an HTTP API.
+    deeper: >
+      Examples: S3, Google Cloud Storage, Azure Blob. It's flat, extremely
+      durable and cheap, but objects are replaced whole rather than edited.
+    teach: sd.data.object-storage#02
+
+  - id: sd.data.object-storage#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use presigned URLs for uploads?
+    back: >
+      Clients upload **directly to storage**, so large files don't pass
+      through and load your app servers, while access stays controlled.
+    deeper: >
+      The server signs a URL for one object and a short time window. Anyone
+      with the URL can use it until it expires, so keep lifetimes short.
+    teach: sd.data.object-storage#03
+
+  - id: sd.data.object-storage#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: You can efficiently update 10 bytes in the middle of an S3 object.
+    answer: false
+    explain: >
+      Objects are written whole; changing part means uploading a new version.
+    teach: sd.data.object-storage#02
+
+  - id: sd.data.object-storage#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Where should a design keep the list of a user's uploaded files with their names and sizes?
+    options:
+      - "In the S3 object bytes"
+      - "In a database table, pointing to S3 keys"
+      - "In the CDN"
+      - "In the browser cache"
+    answer: 1
+    explain: >
+      Queryable metadata goes in the database; bytes stay in object storage.
+    teach: sd.data.object-storage#06

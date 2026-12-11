@@ -1,0 +1,191 @@
+concept: sd.data.search-index
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Elasticsearch Guide — What is Elasticsearch?"
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 3, 11 (derived data)"
+  - "Debezium Docs — Change data capture overview"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.data.search-index#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: LIKE '%phone%' at a million rows
+    body: >
+      A shop's search box runs a SQL query matching any product name that
+      contains the typed word. With 1,000 products it's instant. With
+      10 million, every search scans the table, ignores typos, can't rank
+      results, and slows the database for everyone else.
+
+
+      Large systems move search into a **separate search engine** that keeps
+      its own index, built for relevance, typo tolerance and filters.
+    tools: [elasticsearch, postgresql]
+    see: [dbms.indexing.full-text-search]
+
+  - id: sd.data.search-index#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What a search engine adds
+    body: >
+      Engines like **Elasticsearch** or **OpenSearch** build an **inverted
+      index**: for each word, the list of documents containing it.
+
+
+      - **Relevance ranking** (BM25), boosting fields like title.
+
+      - **Typo tolerance**, stemming, synonyms.
+
+      - **Facets and filters**: brand, price ranges, counts per category.
+
+      - **Autocomplete**, and often **vector search** for semantic matching.
+
+
+      It scales out by sharding the index across nodes.
+    tools: [elasticsearch]
+
+  - id: sd.data.search-index#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Keeping it in sync
+    body: >
+      The search index is **derived data**: the database remains the **source
+      of truth**. Ways to keep the index updated:
+
+
+      - **Dual writes** from the app: simple but can drift on failures.
+
+      - **Change data capture**: stream database changes (via Kafka) into the
+        indexer. Reliable and decoupled.
+
+      - **Periodic re-index** for recovery.
+
+
+      Expect **slight lag**: a new product may take seconds to appear in
+      search.
+    tools: [kafka, elasticsearch, postgresql]
+
+  - id: sd.data.search-index#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A product appears in search
+    intro: >
+      A seller adds "Wireless Earbuds Pro" to an online shop.
+    steps:
+      - text: "The product is saved in Postgres."
+        state: "source of truth"
+      - text: "A change-data-capture connector publishes the insert to Kafka."
+        state: "event emitted"
+      - text: "An indexer consumes it and indexes the product in Elasticsearch."
+        state: "≈ 1–2 s later"
+      - text: "A shopper types 'earbud wirless' and still finds it, ranked first."
+        state: "typo-tolerant hit ✓"
+    takeaway: >
+      Write to the database; let a pipeline feed the search index.
+    tools: [postgresql, kafka, elasticsearch]
+
+  - id: sd.data.search-index#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Elasticsearch / OpenSearch** power search at GitHub, Wikipedia,
+        Uber and many shops.
+
+      - **The ELK stack** uses Elasticsearch for log search.
+
+      - **Algolia** and **Typesense** are hosted alternatives.
+
+      - **Postgres full-text** or **pgvector** may be enough for small apps,
+        avoiding another system.
+    tools: [elasticsearch, elk, github, postgresql, pgvector]
+
+  - id: sd.data.search-index#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Database query vs search engine
+    columns: [SQL LIKE query, Search engine]
+    rows:
+      - [Relevance ranking, "No", "Yes"]
+      - [Typos and stemming, "No", "Yes"]
+      - [Freshness, Immediate, Slight lag]
+      - [Source of truth, "Yes", "No"]
+    takeaway: >
+      Search engines are for finding; databases are for truth.
+
+  - id: sd.data.search-index#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Search engines use an **inverted index**.
+
+      - Add **ranking, typos, facets, autocomplete**.
+
+      - Index is **derived**; DB stays source of truth.
+
+      - Sync via **CDC + Kafka**; expect small lag.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.data.search-index#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is an inverted index?
+    back: >
+      A map from each **word** to the list of **documents containing it**, so
+      text searches don't scan every document.
+    deeper: >
+      Search engines like Elasticsearch build them, plus statistics used for
+      relevance ranking such as BM25.
+    teach: sd.data.search-index#02
+
+  - id: sd.data.search-index#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use change data capture to feed a search index?
+    back: >
+      It reliably streams **every committed database change** to the indexer,
+      avoiding drift from failed dual writes.
+    deeper: >
+      Tools like Debezium read the database log and publish to Kafka. The
+      indexer can replay events to rebuild the index.
+    teach: sd.data.search-index#03
+
+  - id: sd.data.search-index#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Elasticsearch should be the primary store for orders and payments.
+    answer: false
+    explain: >
+      It's a derived index without full transactional guarantees; keep the
+      truth in the database.
+    teach: sd.data.search-index#06
+
+  - id: sd.data.search-index#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A new product doesn't appear in search for two seconds. Is this expected?
+    options:
+      - "No, it's data loss"
+      - "Yes, the index updates asynchronously from the database"
+      - "No, search should be synchronous"
+      - "Yes, because of the CDN"
+    answer: 1
+    explain: >
+      Indexing pipelines lag slightly behind the source of truth.
+    teach: sd.data.search-index#03

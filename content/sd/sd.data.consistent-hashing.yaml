@@ -1,0 +1,186 @@
+concept: sd.data.consistent-hashing
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Karger et al. — Consistent Hashing and Random Trees (STOC 1997)"
+  - "DeCandia et al. — Dynamo: Amazon's Highly Available Key-value Store (2007)"
+  - "Apache Cassandra Docs — Data distribution and vnodes"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.data.consistent-hashing#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Add one server, move everything?
+    body: >
+      You spread cache keys across 4 servers with "hash(key) mod 4". It works
+      until you add a fifth. Now it's "mod 5", and about **80% of keys** map
+      to a different server. Nearly the whole cache misses at once, and the
+      database is flooded.
+
+
+      **Consistent hashing** fixes this: adding or removing a server moves
+      only about **1/N** of the keys.
+    tools: [memcached, redis]
+    see: [sd.data.sharding]
+
+  - id: sd.data.consistent-hashing#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: The hash ring
+    body: >
+      - Imagine the hash space as a **ring** (0 up to the maximum, wrapping
+        around).
+
+      - Hash each **server** to a point on the ring.
+
+      - Hash each **key** to a point, then walk **clockwise** to the first
+        server: that server owns the key.
+
+
+      When a server is **added**, it takes keys only from its clockwise
+      neighbour. When one is **removed**, its keys move only to the next
+      server. Everything else stays put.
+    tools: [cassandra, dynamodb]
+    see: [dsa.hashing.hash-function]
+
+  - id: sd.data.consistent-hashing#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Virtual nodes
+    body: >
+      With few servers, random ring positions give **uneven** slices: one
+      server might own 40% of keys.
+
+
+      **Virtual nodes** fix this: each physical server is placed at **many
+      points** on the ring (say 100–256). Load evens out statistically, and
+      when a server leaves, its load spreads over **many** others instead of
+      one neighbour.
+
+
+      Bigger machines can get more virtual nodes to take more load.
+    tools: [cassandra]
+
+  - id: sd.data.consistent-hashing#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Adding a server to the ring
+    intro: >
+      Servers A, B and C sit on a ring. Keys are spread across them. Server D is added between A and B.
+    steps:
+      - text: "D hashes to a point between A and B."
+        state: "D joins ring"
+      - text: "Keys between A and D (clockwise) now map to D instead of B."
+        state: "only B's slice shrinks"
+      - text: "All keys owned by A and C stay where they are."
+        state: "~1/4 keys moved"
+      - text: "With mod-N hashing, about 3/4 of keys would have moved."
+        state: "far less churn ✓"
+    takeaway: >
+      Consistent hashing limits reshuffling to the affected slice.
+    tools: [cassandra]
+
+  - id: sd.data.consistent-hashing#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Amazon Dynamo** and **DynamoDB**, **Cassandra** and **Riak**
+        partition data with consistent hashing.
+
+      - **Memcached client libraries** (ketama) use it to spread keys.
+
+      - **Load balancers** like Envoy use ring hash and Maglev for sticky
+        routing.
+
+      - **Discord** and **Akamai** use it for routing and caching.
+    tools: [dynamodb, cassandra, memcached]
+
+  - id: sd.data.consistent-hashing#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Modulo hashing vs consistent hashing
+    columns: [hash mod N, Consistent hashing]
+    rows:
+      - [Keys moved when N changes, Most of them, About 1/N]
+      - [Complexity, Trivial, Moderate]
+      - [Balance, Even, Even with virtual nodes]
+    takeaway: >
+      Use consistent hashing whenever the server set changes over time.
+
+  - id: sd.data.consistent-hashing#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Servers and keys hashed onto a **ring**; key → next server
+        clockwise.
+
+      - Adding/removing a node moves only **~1/N** of keys.
+
+      - **Virtual nodes** balance load.
+
+      - Used by DynamoDB, Cassandra, Memcached clients.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.data.consistent-hashing#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does consistent hashing assign a key to a server?
+    back: >
+      Servers and keys are hashed onto a **ring**; each key belongs to the
+      **first server clockwise** from its position.
+    deeper: >
+      Each server owns the arc between itself and the previous server.
+      Virtual nodes place each server at many points for better balance.
+    teach: sd.data.consistent-hashing#02
+
+  - id: sd.data.consistent-hashing#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is "hash mod N" bad for a cache cluster that grows?
+    back: >
+      Changing N **remaps most keys**, so nearly the whole cache misses at
+      once and floods the backend.
+    deeper: >
+      Going from 4 to 5 servers moves about 80% of keys. Consistent hashing
+      moves only about 1/N.
+    teach: sd.data.consistent-hashing#01
+
+  - id: sd.data.consistent-hashing#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: With consistent hashing, a few servers always get perfectly equal shares of keys.
+    answer: false
+    explain: >
+      Random positions can be uneven; virtual nodes are needed to balance.
+    teach: sd.data.consistent-hashing#03
+
+  - id: sd.data.consistent-hashing#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A server is removed from a consistent hash ring. Where do its keys go?
+    options:
+      - "Everywhere, reshuffled"
+      - "To the next server clockwise (or spread via virtual nodes)"
+      - "They are deleted"
+      - "To the newest server"
+    answer: 1
+    explain: >
+      Only the removed server's keys move; other assignments stay the same.
+    teach: sd.data.consistent-hashing#02

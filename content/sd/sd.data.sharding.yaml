@@ -1,0 +1,186 @@
+concept: sd.data.sharding
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 6"
+  - "MongoDB Docs — Sharding"
+  - "Instagram Engineering — Sharding & IDs at Instagram"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.data.sharding#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: When one database isn't enough
+    body: >
+      You've scaled your database up to the largest machine and added read
+      replicas. But **writes** keep growing, and the data no longer fits on
+      one disk. Replicas don't help: each holds a full copy and all writes
+      still hit one leader.
+
+
+      The next step is to **split the data itself** across several databases,
+      each holding a slice. That's **sharding**, and it's powerful but
+      painful.
+    tools: [postgresql, mongodb]
+    see: [sd.data.replication]
+
+  - id: sd.data.sharding#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Partitioning vs sharding
+    body: >
+      - **Partitioning**: splitting a large table into pieces, often within
+        **one database** (Postgres table partitioning by date).
+
+      - **Sharding**: partitioning across **separate database servers**
+        (shards), each with its own CPU, memory and disk.
+
+
+      Each row belongs to exactly one shard, chosen by a **shard key**.
+      Writes and storage now scale with the number of shards. Each shard is
+      usually also replicated.
+    tools: [postgresql, mongodb]
+
+  - id: sd.data.sharding#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Shard keys and hot spots
+    body: >
+      - **Range sharding**: by key ranges (A–M, N–Z, or by date). Good for
+        range queries; risks hot spots (all new data on the last shard).
+
+      - **Hash sharding**: hash the key; even spread, but range queries hit
+        all shards.
+
+      - **Directory**: a lookup table maps keys to shards; flexible.
+
+
+      A good shard key has **high cardinality**, **even traffic**, and keeps
+      data queried **together** on one shard. A celebrity user can still
+      create a **hot spot**.
+    tools: [mongodb, cassandra]
+    see: [sd.data.consistent-hashing]
+
+  - id: sd.data.sharding#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Sharding a messages table by user
+    intro: >
+      A chat app shards messages across 4 databases by hash of user ID.
+    steps:
+      - text: "A user's messages all land on one shard."
+        state: "user queries hit 1 shard ✓"
+      - text: "Writes spread evenly across 4 shards."
+        state: "4× write capacity"
+      - text: "A report counting messages per day must query all 4 shards."
+        state: "scatter-gather"
+      - text: "Adding a 5th shard means moving data between shards."
+        state: "resharding effort ⚠"
+    takeaway: >
+      Shard on how you query; cross-shard work and resharding are the costs.
+    tools: [postgresql]
+
+  - id: sd.data.sharding#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **MongoDB**, **Cassandra** and **DynamoDB** shard automatically by a
+        partition key.
+
+      - **Vitess** (YouTube) and **Citus** shard MySQL and Postgres.
+
+      - **Instagram** sharded Postgres by user ID into thousands of logical
+        shards.
+
+      - **Cross-shard transactions and joins** are hard; designs avoid them.
+    tools: [mongodb, cassandra, dynamodb, mysql, postgresql]
+
+  - id: sd.data.sharding#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Range vs hash sharding
+    columns: [Range, Hash]
+    rows:
+      - [Data spread, Can be uneven, Even]
+      - [Range queries, Efficient, Hit all shards]
+      - [Hot spot risk, High for sequential keys, Low]
+    takeaway: >
+      Hash for even load; range when range scans dominate.
+
+  - id: sd.data.sharding#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Sharding** splits data across servers by a **shard key**.
+
+      - Scales **writes and storage**, unlike replicas.
+
+      - Range vs hash vs directory.
+
+      - Costs: **hot spots**, cross-shard queries, **resharding**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.data.sharding#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is sharding?
+    back: >
+      Splitting a dataset across **multiple database servers**, each holding
+      a subset of rows chosen by a **shard key**.
+    deeper: >
+      It scales write throughput and storage beyond one machine. Each shard is
+      typically replicated for availability.
+    teach: sd.data.sharding#02
+
+  - id: sd.data.sharding#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is choosing the shard key so important?
+    back: >
+      It decides whether load spreads **evenly** and whether common queries
+      hit **one shard** or **all of them**; changing it later is costly.
+    deeper: >
+      Good keys have high cardinality and match access patterns, such as user
+      ID for per-user data. Sequential keys like timestamps cause hot spots
+      with range sharding.
+    teach: sd.data.sharding#03
+
+  - id: sd.data.sharding#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Sharding by timestamp ranges spreads new writes evenly across shards.
+    answer: false
+    explain: >
+      All new writes land in the latest range, creating a hot shard.
+    teach: sd.data.sharding#03
+
+  - id: sd.data.sharding#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Data is sharded by user ID. Which query is expensive?
+    options:
+      - "Fetch one user's orders"
+      - "Count all orders placed today across all users"
+      - "Update one user's profile"
+      - "Fetch one user's settings"
+    answer: 1
+    explain: >
+      It needs data from every shard, a scatter-gather query.
+    teach: sd.data.sharding#04

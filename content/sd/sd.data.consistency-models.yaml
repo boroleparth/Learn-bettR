@@ -1,0 +1,184 @@
+concept: sd.data.consistency-models
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 5, 9"
+  - "Vogels — Eventually Consistent (CACM, 2009)"
+  - "AWS Docs — DynamoDB read consistency"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.data.consistency-models#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Like counts that disagree
+    body: >
+      A post shows 1,203 likes on your phone and 1,198 on your laptop. A
+      minute later both say 1,210. Nobody minds.
+
+
+      Now imagine your bank app showing two different balances. That
+      **would** matter. Systems choose how quickly and strictly copies must
+      agree: their **consistency model**. Stronger guarantees cost speed and
+      availability, so you match the model to the data.
+    tools: [dynamodb, postgresql]
+    see: [sd.data.cap-theorem]
+
+  - id: sd.data.consistency-models#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Strong vs eventual
+    body: >
+      - **Strong consistency** (linearizability): once a write succeeds,
+        **every** later read, from anywhere, sees it. Behaves like one copy.
+        Needs coordination, so higher latency and less availability during
+        failures.
+
+      - **Eventual consistency**: replicas may briefly disagree, but if
+        writes stop, they **converge**. Fast and highly available; readers may
+        see **stale** data.
+    tools: [dynamodb, cassandra]
+    see: [dbms.nosql.base]
+
+  - id: sd.data.consistency-models#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Useful in-between guarantees
+    body: >
+      - **Read-your-writes**: you always see your own updates.
+
+      - **Monotonic reads**: you never see data go **backwards** in time.
+
+      - **Causal consistency**: if B depends on A (a reply to a comment),
+        everyone sees A before B.
+
+
+      These fix the most visible user annoyances cheaply. **Quorums** in
+      leaderless stores (read and write a majority) can also give strong
+      reads.
+    tools: [cassandra, mongodb]
+
+  - id: sd.data.consistency-models#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Choosing per feature
+    intro: >
+      A social app decides consistency for three features.
+    steps:
+      - text: "Like counts: brief disagreement is harmless."
+        state: "eventual"
+      - text: "Editing your own bio: you must see your change immediately."
+        state: "read-your-writes"
+      - text: "Username uniqueness: two people must never claim the same name."
+        state: "strong"
+      - text: "Comment replies must not appear before the comment."
+        state: "causal ✓"
+    takeaway: >
+      Use the weakest model each feature can tolerate; pay for strength only
+      where needed.
+    tools: [postgresql, dynamodb]
+
+  - id: sd.data.consistency-models#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **DynamoDB** reads are eventually consistent by default; strongly
+        consistent reads cost double.
+
+      - **Cassandra** offers per-query levels such as ONE, QUORUM and ALL.
+
+      - **Google Spanner** gives strong consistency globally using
+        synchronised clocks.
+
+      - **DNS and CDNs** are classic eventually consistent systems.
+    tools: [dynamodb, cassandra, gcp, cloudflare]
+
+  - id: sd.data.consistency-models#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Strong vs eventual consistency
+    columns: [Strong, Eventual]
+    rows:
+      - [Reads see, Latest write, Possibly stale data]
+      - [Latency, Higher, Lower]
+      - [Availability in failures, Lower, Higher]
+      - [Use for, Money and uniqueness, Counts and feeds]
+    takeaway: >
+      Strength costs latency and availability; spend it where it matters.
+
+  - id: sd.data.consistency-models#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Strong**: reads always see the latest write.
+
+      - **Eventual**: replicas converge; reads may be stale.
+
+      - Middle ground: **read-your-writes, monotonic, causal**.
+
+      - Choose **per feature**.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.data.consistency-models#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is eventual consistency?
+    back: >
+      Replicas may **temporarily disagree**, but if no new writes arrive, they
+      all **converge** to the same value.
+    deeper: >
+      It allows fast, highly available reads and writes. Readers may see stale
+      data for a short window.
+    teach: sd.data.consistency-models#02
+
+  - id: sd.data.consistency-models#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why not make everything strongly consistent?
+    back: >
+      Strong consistency needs **coordination**, which adds **latency** and
+      reduces **availability** during failures.
+    deeper: >
+      Many features, like view counts or feeds, tolerate brief staleness, so
+      paying for strength everywhere wastes performance.
+    teach: sd.data.consistency-models#06
+
+  - id: sd.data.consistency-models#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Eventual consistency means data may never become consistent.
+    answer: false
+    explain: >
+      It guarantees convergence once writes stop; only the timing is not
+      immediate.
+    teach: sd.data.consistency-models#02
+
+  - id: sd.data.consistency-models#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A user edits their profile and immediately sees the old version. Which guarantee is missing?
+    options:
+      - "Read-your-writes"
+      - "Partition tolerance"
+      - "Durability"
+      - "Monotonic writes"
+    answer: 0
+    explain: >
+      Read-your-writes ensures users always see their own updates.
+    teach: sd.data.consistency-models#03

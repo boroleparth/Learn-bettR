@@ -1,0 +1,185 @@
+concept: sd.data.replication
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 5"
+  - "PostgreSQL Documentation — High Availability, Load Balancing, and Replication"
+  - "AWS Docs — Amazon RDS Read Replicas"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.data.replication#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Posted a comment, then it vanished
+    body: >
+      You post a comment, the page reloads, and your comment isn't there.
+      Refresh again and it appears. Nothing was lost: your write went to the
+      **primary** database, but the reload read from a **replica** that
+      hadn't caught up yet.
+
+
+      **Replication** keeps copies of data on several machines for speed and
+      safety, and that brief lag is the price.
+    tools: [postgresql, mysql]
+    see: [dbms.transactions.wal-recovery]
+
+  - id: sd.data.replication#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Leader-follower replication
+    body: >
+      The most common setup:
+
+
+      - One **leader** (primary) accepts **all writes**.
+
+      - It streams changes (its write-ahead log) to **followers** (replicas).
+
+      - Followers apply the changes and serve **reads**.
+
+
+      Benefits: **read scaling** (spread reads across replicas),
+      **availability** (promote a follower if the leader dies) and
+      **durability** (data on several machines).
+    tools: [postgresql, mysql, aws-rds]
+
+  - id: sd.data.replication#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Sync, async and lag
+    body: >
+      - **Synchronous**: the leader waits for a follower to confirm before
+        acknowledging. No data loss on failover, but slower writes.
+
+      - **Asynchronous**: the leader acknowledges immediately. Fast, but
+        followers **lag**, and a leader crash can lose the latest writes.
+
+
+      **Replication lag** causes stale reads. Fix with **read-your-writes**:
+      route a user's reads to the leader shortly after they write.
+    tools: [postgresql, mysql]
+    see: [sd.data.consistency-models]
+
+  - id: sd.data.replication#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Failing over a primary
+    intro: >
+      A Postgres primary with two async replicas crashes at 2 AM.
+    steps:
+      - text: "Health checks notice the primary is unreachable."
+        state: "writes failing"
+      - text: "The most up-to-date replica is promoted to primary."
+        state: "new leader"
+      - text: "The other replica and the apps are pointed at the new primary."
+        state: "writes resume"
+      - text: "Writes that hadn't reached the replica before the crash are lost."
+        state: "small data loss ⚠"
+    takeaway: >
+      Async replication gives speed but can lose the last few writes on
+      failover.
+    tools: [postgresql, aws-rds]
+
+  - id: sd.data.replication#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS RDS Multi-AZ** keeps a synchronous standby; **read replicas**
+        are async.
+
+      - **MySQL and Postgres** stream their logs to replicas.
+
+      - **Multi-leader** and **leaderless** (Cassandra, DynamoDB) designs
+        accept writes on many nodes, at the cost of conflict handling.
+
+      - **Lag monitoring** is a standard database alert.
+    tools: [aws-rds, mysql, postgresql, cassandra, dynamodb]
+
+  - id: sd.data.replication#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Synchronous vs asynchronous replication
+    columns: [Synchronous, Asynchronous]
+    rows:
+      - [Write latency, Higher, Lower]
+      - [Data loss on failover, None, Recent writes]
+      - [Follower freshness, Up to date, Lagging]
+    takeaway: >
+      Many setups use one sync standby plus several async read replicas.
+
+  - id: sd.data.replication#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Leader** takes writes; **followers** copy and serve reads.
+
+      - Gains: read scaling, failover, durability.
+
+      - **Async** → lag and possible loss; **sync** → slower writes.
+
+      - Use **read-your-writes** to hide lag from users.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.data.replication#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does leader-follower replication work?
+    back: >
+      One **leader** handles all writes and streams changes to **followers**,
+      which apply them and serve reads.
+    deeper: >
+      Followers can be promoted if the leader fails. Postgres, MySQL and
+      most managed databases use this model.
+    teach: sd.data.replication#02
+
+  - id: sd.data.replication#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why might a user not see their own update right after saving it?
+    back: >
+      Their read went to an **asynchronous replica** that hadn't yet received
+      the write: **replication lag**.
+    deeper: >
+      Fix with read-your-writes consistency, such as routing that user's
+      reads to the leader for a short time after writing.
+    teach: sd.data.replication#03
+
+  - id: sd.data.replication#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Adding read replicas increases a database's write capacity.
+    answer: false
+    explain: >
+      All writes still go to the single leader. Replicas scale reads only.
+    teach: sd.data.replication#02
+
+  - id: sd.data.replication#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: What's the main risk of asynchronous replication during failover?
+    options:
+      - "Reads become slower"
+      - "The most recent writes may be lost"
+      - "Indexes are deleted"
+      - "Replicas reject reads"
+    answer: 1
+    explain: >
+      Writes acknowledged by the leader may not have reached the replica yet.
+    teach: sd.data.replication#04
