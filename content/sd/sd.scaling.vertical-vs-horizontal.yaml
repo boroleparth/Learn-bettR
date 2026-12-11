@@ -1,0 +1,186 @@
+concept: sd.scaling.vertical-vs-horizontal
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kleppmann — Designing Data-Intensive Applications, ch. 1 (Approaches for coping with load)"
+  - "AWS Well-Architected Framework — Performance Efficiency pillar"
+  - "Xu — System Design Interview, vol. 1, ch. 1"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.scaling.vertical-vs-horizontal#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: A bigger truck or more trucks?
+    body: >
+      A delivery company is overwhelmed. Option one: buy a **bigger truck**.
+      Easy, nothing else changes, but there's a largest truck on the market,
+      and if it breaks down, nothing gets delivered. Option two: buy **more
+      trucks**. No real upper limit and one breakdown isn't fatal, but now
+      you need routes, dispatch and coordination.
+
+
+      Servers face the same choice: **vertical** or **horizontal** scaling.
+    tools: [aws-ec2]
+    see: [sd.basics.what-is-system-design]
+
+  - id: sd.scaling.vertical-vs-horizontal#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Vertical scaling (scale up)
+    body: >
+      **Vertical scaling** means a **more powerful machine**: more CPU cores,
+      RAM, faster disks.
+
+
+      - **Pros**: no code changes, no distributed-systems problems, simple
+        operations.
+
+      - **Cons**: a hard **ceiling** (the biggest instance available), cost
+        grows faster than capacity at the top end, and it's still a **single
+        point of failure**. Resizing often means a restart.
+
+
+      Databases are usually scaled up first.
+    tools: [aws-ec2, aws-rds, postgresql]
+
+  - id: sd.scaling.vertical-vs-horizontal#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Horizontal scaling (scale out)
+    body: >
+      **Horizontal scaling** means **more machines** sharing the load,
+      usually behind a **load balancer**.
+
+
+      - **Pros**: near-unlimited growth, **redundancy** (one dies, others
+        carry on), cheap commodity machines, scale in and out with demand.
+
+      - **Cons**: services must be **stateless** or share state carefully;
+        data must be replicated or sharded; more moving parts to operate.
+    tools: [aws-elb, kubernetes]
+    see: [sd.scaling.stateless-services, net.infra.load-balancer]
+
+  - id: sd.scaling.vertical-vs-horizontal#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Scaling a growing API
+    intro: >
+      An API runs on one 4-core server and is hitting 90% CPU.
+    steps:
+      - text: "Scale up to a 16-core server: quick fix, no code change."
+        state: "CPU 25%"
+      - text: "Traffic keeps growing; the largest instance will soon be full."
+        state: "ceiling ahead"
+      - text: "Make the API stateless and put 4 servers behind a load balancer."
+        state: "scaled out"
+      - text: "One server fails; the others absorb its traffic."
+        state: "no outage ✓"
+    takeaway: >
+      Scale up for quick relief; scale out for growth and resilience.
+    tools: [aws-ec2, aws-elb]
+
+  - id: sd.scaling.vertical-vs-horizontal#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Web and API tiers** scale out behind load balancers or Kubernetes.
+
+      - **Relational databases** often scale up first, then add read
+        replicas, and shard only when necessary.
+
+      - **Stack Overflow** famously ran on a handful of large servers for
+        years.
+
+      - **NoSQL stores** like Cassandra and DynamoDB are built to scale out.
+    tools: [kubernetes, postgresql, cassandra, dynamodb]
+
+  - id: sd.scaling.vertical-vs-horizontal#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Vertical vs horizontal scaling
+    columns: [Vertical, Horizontal]
+    rows:
+      - [How, Bigger machine, More machines]
+      - [Limit, Largest instance, Practically none]
+      - [Failure impact, Total outage, Partial capacity loss]
+      - [Complexity, Low, Higher]
+    takeaway: >
+      Simplicity vs headroom and resilience; real systems use both.
+
+  - id: sd.scaling.vertical-vs-horizontal#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Vertical**: bigger box; simple, but capped and a SPOF.
+
+      - **Horizontal**: more boxes; unlimited and resilient, but complex.
+
+      - Horizontal needs **stateless** services and a **load balancer**.
+
+      - Databases scale up first; app tiers scale out.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.scaling.vertical-vs-horizontal#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is the difference between vertical and horizontal scaling?
+    back: >
+      **Vertical** adds power to one machine (CPU, RAM); **horizontal** adds
+      more machines that share the load.
+    deeper: >
+      Vertical is simpler but has a ceiling and a single point of failure.
+      Horizontal scales further and survives failures but needs load
+      balancing and stateless design.
+    teach: sd.scaling.vertical-vs-horizontal#06
+
+  - id: sd.scaling.vertical-vs-horizontal#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is horizontal scaling better for availability?
+    back: >
+      With several machines, **one failure removes only part of the
+      capacity**; the load balancer routes around it.
+    deeper: >
+      A single big server is a single point of failure. Horizontal setups also
+      allow rolling deploys with no downtime.
+    teach: sd.scaling.vertical-vs-horizontal#03
+
+  - id: sd.scaling.vertical-vs-horizontal#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Any application can be scaled horizontally just by adding servers.
+    answer: false
+    explain: >
+      Apps that keep state in local memory or disk must be redesigned first.
+    teach: sd.scaling.vertical-vs-horizontal#03
+
+  - id: sd.scaling.vertical-vs-horizontal#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A startup's Postgres server is slow. What's usually the simplest first step?
+    options:
+      - "Shard across 10 servers"
+      - "Move to a bigger instance"
+      - "Rewrite in microservices"
+      - "Switch to a graph database"
+    answer: 1
+    explain: >
+      Scaling up is quick and needs no code changes; shard later if needed.
+    teach: sd.scaling.vertical-vs-horizontal#05

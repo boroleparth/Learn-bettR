@@ -1,0 +1,184 @@
+concept: sd.scaling.lb-algorithms
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "NGINX Docs — HTTP Load Balancing (methods)"
+  - "AWS Docs — Elastic Load Balancing: routing algorithms"
+  - "HAProxy Configuration Manual — balance"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.scaling.lb-algorithms#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Choosing a checkout lane
+    body: >
+      At a supermarket, a staff member directs shoppers to checkouts. Send
+      people to each lane in turn? Send them to the shortest queue? Always
+      send the same regular to the same cashier?
+
+
+      Each rule works best in different situations. Load balancers make the
+      same choice for every request, and the **algorithm** they use affects
+      latency, fairness and caching.
+    tools: [nginx, aws-elb]
+    see: [net.infra.load-balancer]
+
+  - id: sd.scaling.lb-algorithms#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Simple algorithms
+    body: >
+      - **Round robin**: send requests to servers in turn. Simple; good when
+        servers and requests are similar.
+
+      - **Weighted round robin**: bigger servers get proportionally more.
+
+      - **Random**: surprisingly effective at scale.
+
+      - **Least connections**: send to the server with the fewest active
+        connections. Better when request durations vary a lot, such as
+        long uploads or WebSockets.
+
+      - **Least response time**: favour the fastest-responding server.
+    tools: [nginx, haproxy]
+
+  - id: sd.scaling.lb-algorithms#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Hash-based routing
+    body: >
+      **Hashing** maps a key, such as the client IP, user ID or URL, to a
+      server, so the **same key always goes to the same server**.
+
+
+      - Useful for **cache locality** (each server caches its own users) and
+        for stateful connections.
+
+      - Plain modulo hashing remaps almost everything when servers change;
+        **consistent hashing** moves only a small fraction.
+
+      - Risk: a very popular key creates a **hot server**.
+    tools: [nginx, haproxy]
+    see: [sd.data.consistent-hashing]
+
+  - id: sd.scaling.lb-algorithms#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Round robin meets slow requests
+    intro: >
+      Three servers. Every 3rd request is a 10-second report; others take 50 ms.
+    steps:
+      - text: "Round robin sends every report to server C."
+        state: "C overloaded ✗"
+      - text: "Requests queue on C while A and B sit mostly idle."
+        state: "uneven load"
+      - text: "Switch to least connections; new requests avoid busy C."
+        state: "load evens out"
+      - text: "Latency for quick requests drops back to normal."
+        state: "balanced ✓"
+    takeaway: >
+      When request costs vary, balance on current load, not turn order.
+    tools: [nginx]
+
+  - id: sd.scaling.lb-algorithms#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **nginx** defaults to round robin; least_conn and ip_hash are options.
+
+      - **AWS ALB** offers round robin and least outstanding requests.
+
+      - **Envoy** supports ring hash and Maglev for consistent hashing.
+
+      - **Health checks** remove dead servers from every algorithm's pool.
+    tools: [nginx, aws-elb, haproxy]
+
+  - id: sd.scaling.lb-algorithms#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Load-balancing algorithms
+    columns: [Best when, Weakness]
+    rows:
+      - [Round robin, Similar requests and servers, Ignores current load]
+      - [Least connections, Request times vary, Needs connection tracking]
+      - [Hashing, Cache or session affinity, Hot keys; uneven spread]
+    takeaway: >
+      Default to round robin; switch when load or affinity demands it.
+
+  - id: sd.scaling.lb-algorithms#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Round robin**: take turns; simple default.
+
+      - **Least connections**: for uneven request durations.
+
+      - **Hashing**: same key, same server; use **consistent hashing**.
+
+      - Health checks keep every algorithm honest.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.scaling.lb-algorithms#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: How does the least-connections algorithm choose a server?
+    back: >
+      It sends each new request to the server with the **fewest active
+      connections** right now.
+    deeper: >
+      It adapts to uneven request durations, such as long uploads or
+      WebSockets, which round robin ignores.
+    teach: sd.scaling.lb-algorithms#02
+
+  - id: sd.scaling.lb-algorithms#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why use hash-based load balancing?
+    back: >
+      So the **same key** (user, IP, URL) always hits the **same server**,
+      improving cache hits or keeping session affinity.
+    deeper: >
+      Consistent hashing limits how many keys move when servers are added or
+      removed. Watch for hot keys overloading one server.
+    teach: sd.scaling.lb-algorithms#03
+
+  - id: sd.scaling.lb-algorithms#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Round robin always spreads load evenly across servers.
+    answer: false
+    explain: >
+      It spreads requests evenly, not work. Mixed request costs can overload
+      one server.
+    teach: sd.scaling.lb-algorithms#04
+
+  - id: sd.scaling.lb-algorithms#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: A chat service holds long-lived WebSocket connections. Which algorithm fits best?
+    options:
+      - "Round robin"
+      - "Least connections"
+      - "Random by time of day"
+      - "Always the first server"
+    answer: 1
+    explain: >
+      Connection counts reflect real load when connections last a long time.
+    teach: sd.scaling.lb-algorithms#02

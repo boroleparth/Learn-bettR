@@ -1,0 +1,187 @@
+concept: sd.scaling.sticky-sessions
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "AWS Docs — Sticky sessions for your Application Load Balancer"
+  - "NGINX Docs — Session persistence"
+  - "Redis Docs — Session management use case"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.scaling.sticky-sessions#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: The quick fix that bites later
+    body: >
+      An app keeps login sessions in server memory, and adding servers logs
+      people out. A one-line load balancer setting makes it go away: **sticky
+      sessions**, which pin each user to "their" server.
+
+
+      It works, until that server crashes and everyone pinned to it is logged
+      out at once, or one server ends up with all the heavy users. The more
+      robust option is a **shared session store**.
+    tools: [aws-elb, redis]
+    see: [sd.scaling.stateless-services]
+
+  - id: sd.scaling.sticky-sessions#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Sticky sessions
+    body: >
+      With **sticky sessions** (session affinity), the load balancer routes
+      all of a client's requests to the **same server**, usually via a
+      cookie it sets or a hash of the client IP.
+
+
+      - **Pros**: no app changes; in-memory sessions keep working; local
+        caches stay warm.
+
+      - **Cons**: **uneven load**, sessions **lost** when a server dies or is
+        deployed, harder autoscaling (new servers get no existing users).
+    tools: [aws-elb, nginx]
+
+  - id: sd.scaling.sticky-sessions#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Shared session store
+    body: >
+      Store sessions **outside** the app servers, in a fast shared store such
+      as **Redis** or a database. Each request carries a session ID cookie;
+      any server looks it up.
+
+
+      - **Pros**: servers stay stateless; survives server failure; even load.
+
+      - **Cons**: an extra network hop per request; the store must itself be
+        highly available.
+
+
+      Alternatively, **signed tokens** (JWTs) carry session data in the
+      request itself.
+    tools: [redis, postgresql]
+    see: [web.auth.sessions-vs-tokens]
+
+  - id: sd.scaling.sticky-sessions#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A server dies under each design
+    intro: >
+      Three servers each handle 1,000 logged-in users. Server B crashes.
+    steps:
+      - text: "Sticky sessions: B's users are routed to A or C."
+        state: "1,000 users rerouted"
+      - text: "A and C have no record of their sessions in memory."
+        state: "1,000 users logged out ✗"
+      - text: "Shared Redis store: B's users are routed to A or C."
+        state: "1,000 users rerouted"
+      - text: "A and C look up the session IDs in Redis and carry on."
+        state: "nobody notices ✓"
+    takeaway: >
+      Sticky sessions tie user state to a machine's fate.
+    tools: [redis, aws-elb]
+
+  - id: sd.scaling.sticky-sessions#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **AWS ALB** supports duration-based and app-cookie stickiness.
+
+      - **Spring Session**, **express-session** and **Django** can store
+        sessions in Redis.
+
+      - **WebSocket** connections are naturally sticky for their lifetime.
+
+      - **Stickiness is still useful** for warm local caches, as an
+        optimisation, not a correctness requirement.
+    tools: [aws-elb, spring, express, django, redis]
+
+  - id: sd.scaling.sticky-sessions#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Sticky sessions vs shared store
+    columns: [Sticky sessions, Shared session store]
+    rows:
+      - [App changes, None, Use external store]
+      - [Server failure, Sessions lost, Sessions survive]
+      - [Load spread, Can be uneven, Even]
+      - [Extra latency, None, One lookup]
+    takeaway: >
+      Prefer shared stores; use stickiness only as a performance boost.
+
+  - id: sd.scaling.sticky-sessions#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - **Sticky**: pin a user to one server; quick but fragile.
+
+      - **Shared store** (Redis): any server, survives failures.
+
+      - Stickiness → uneven load, lost sessions on crash.
+
+      - Tokens are another stateless option.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.scaling.sticky-sessions#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What are sticky sessions?
+    back: >
+      A load balancer setting that sends all of a client's requests to the
+      **same backend server**, usually via a cookie or IP hash.
+    deeper: >
+      Also called session affinity. It lets in-memory sessions work across a
+      server pool, at the cost of resilience and even load.
+    teach: sd.scaling.sticky-sessions#02
+
+  - id: sd.scaling.sticky-sessions#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why is a shared session store more resilient than sticky sessions?
+    back: >
+      Sessions live **outside** any one server, so a crash or deploy doesn't
+      lose them; any server can continue.
+    deeper: >
+      The trade-off is a lookup per request and making the store itself
+      highly available, for example with Redis replication.
+    teach: sd.scaling.sticky-sessions#04
+
+  - id: sd.scaling.sticky-sessions#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Sticky sessions make an app stateless.
+    answer: false
+    explain: >
+      They hide the state problem; each server still holds sessions in
+      memory.
+    teach: sd.scaling.sticky-sessions#02
+
+  - id: sd.scaling.sticky-sessions#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Autoscaling adds new servers, but they stay nearly idle. Likely cause?
+    options:
+      - "Sticky sessions keep users on old servers"
+      - "Redis is too fast"
+      - "The servers are stateless"
+      - "Round robin is enabled"
+    answer: 0
+    explain: >
+      Existing users stay pinned; only brand-new users reach new servers.
+    teach: sd.scaling.sticky-sessions#02

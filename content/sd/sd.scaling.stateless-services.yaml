@@ -1,0 +1,195 @@
+concept: sd.scaling.stateless-services
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "The Twelve-Factor App — VI. Processes"
+  - "Kubernetes Docs — Deployments vs StatefulSets"
+  - "Xu — System Design Interview, vol. 1, ch. 1 (Stateless web tier)"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.scaling.stateless-services#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Logged out at random
+    body: >
+      A team adds a second web server behind a load balancer. Suddenly users
+      complain they're logged out every few clicks, and shopping carts
+      empty themselves.
+
+
+      The cause: the app kept sessions and carts in **each server's
+      memory**. Requests bounced between servers, and the other server had
+      never heard of the user. The fix is to make the servers
+      **stateless**.
+    tools: [aws-elb]
+    see: [net.app.http-statelessness]
+
+  - id: sd.scaling.stateless-services#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: What stateless means
+    body: >
+      A **stateless service** keeps **no client-specific data between
+      requests** in its own memory or disk. Every request carries, or can
+      fetch, everything needed to handle it.
+
+
+      State still exists, but lives **outside** the service:
+
+
+      - sessions in **Redis** or a signed token;
+
+      - data in a **database**;
+
+      - files in **object storage**.
+
+
+      Any instance can then serve any request.
+    tools: [redis, postgresql, aws-s3]
+
+  - id: sd.scaling.stateless-services#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Why it unlocks scaling
+    body: >
+      Stateless instances are **interchangeable**, so you can:
+
+
+      - **add or remove** instances freely (autoscaling);
+
+      - **route** any request to any instance with simple load balancing;
+
+      - **replace** a crashed instance without losing anything;
+
+      - do **rolling deploys** with no downtime.
+
+
+      The hard scaling problems move to the **state stores**, which are
+      fewer and specialised.
+    tools: [kubernetes, aws]
+    see: [sd.scaling.autoscaling]
+
+  - id: sd.scaling.stateless-services#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: Making a web app stateless
+    intro: >
+      An app stores sessions in memory and uploaded avatars on its local disk.
+    steps:
+      - text: "Move sessions to Redis; every server reads the same store."
+        state: "sessions shared"
+      - text: "Upload avatars to S3 and store the URL in the database."
+        state: "files shared"
+      - text: "Read configuration from environment variables."
+        state: "identical instances"
+      - text: "Scale to 5 instances behind a round-robin load balancer."
+        state: "any server, any request ✓"
+    takeaway: >
+      Push state into shared stores; keep app servers disposable.
+    tools: [redis, aws-s3, aws-elb]
+
+  - id: sd.scaling.stateless-services#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Kubernetes Deployments** are for stateless pods; **StatefulSets**
+        for databases and other stateful ones.
+
+      - **Serverless functions** (Lambda) are stateless by design.
+
+      - **JWTs** let APIs authenticate without a session lookup.
+
+      - **The Twelve-Factor App** lists stateless processes as a core rule.
+    tools: [kubernetes, aws-lambda]
+
+  - id: sd.scaling.stateless-services#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Stateless vs stateful service
+    columns: [Stateless, Stateful]
+    rows:
+      - [Holds client data, "No", "Yes"]
+      - [Any instance can serve, "Yes", Only the owner]
+      - [Scaling, Add instances, Needs replication or sharding]
+      - [Example, API server, Database]
+    takeaway: >
+      Keep most services stateless; concentrate state in a few stores.
+
+  - id: sd.scaling.stateless-services#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Stateless = **no per-client data kept between requests**.
+
+      - State moves to **Redis, databases, object storage**.
+
+      - Instances become **interchangeable** and disposable.
+
+      - Enables autoscaling, simple load balancing, rolling deploys.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.scaling.stateless-services#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is a stateless service?
+    back: >
+      A service that keeps **no client-specific state between requests**
+      locally, so any instance can handle any request.
+    deeper: >
+      State still exists in shared stores like Redis, databases or object
+      storage. The service itself is disposable and identical across
+      instances.
+    teach: sd.scaling.stateless-services#02
+
+  - id: sd.scaling.stateless-services#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why do stateless services make autoscaling easy?
+    back: >
+      New instances are **identical and need no handover**, and removed ones
+      lose nothing, so capacity can change freely.
+    deeper: >
+      With in-memory state, adding or removing servers would lose sessions or
+      require moving data between them.
+    teach: sd.scaling.stateless-services#03
+
+  - id: sd.scaling.stateless-services#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: A stateless architecture has no state anywhere.
+    answer: false
+    explain: >
+      State lives in external stores; only the service instances are
+      stateless.
+    teach: sd.scaling.stateless-services#02
+
+  - id: sd.scaling.stateless-services#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Users get logged out randomly after a second server is added. Best fix?
+    options:
+      - "Remove the load balancer"
+      - "Store sessions in a shared store like Redis"
+      - "Give each server more RAM"
+      - "Restart servers nightly"
+    answer: 1
+    explain: >
+      A shared session store lets every server recognise every user.
+    teach: sd.scaling.stateless-services#04

@@ -1,0 +1,189 @@
+concept: sd.scaling.autoscaling
+version: 1
+status: draft
+drafted_by: claude
+reviewed_by: []
+sources:
+  - "Kubernetes Docs — Horizontal Pod Autoscaling"
+  - "AWS Docs — Amazon EC2 Auto Scaling: scaling policies"
+  - "Google SRE Workbook — Managing Load"
+retired: []
+
+cards:
+  # ───────────── LEARN ─────────────
+  - id: sd.scaling.autoscaling#01
+    phase: learn
+    slot: hook
+    type: explainer
+    title: Paying for Diwali all year
+    body: >
+      An Indian e-commerce site gets 20× normal traffic during its Diwali
+      sale. If it keeps enough servers for that peak all year, it pays for
+      hardware that sits idle 360 days out of 365. If it keeps only enough
+      for a normal day, the sale crashes.
+
+
+      **Autoscaling** adds capacity automatically when load rises and removes
+      it when load falls, so you pay roughly for what you use.
+    tools: [aws, kubernetes]
+    see: [sd.scaling.stateless-services]
+
+  - id: sd.scaling.autoscaling#02
+    phase: learn
+    slot: concept
+    type: explainer
+    title: How autoscaling works
+    body: >
+      An autoscaler watches a **metric** and adjusts the number of instances
+      between a **minimum** and **maximum**:
+
+
+      - **Target tracking**: keep average CPU near 60%, or requests per
+        instance near 1,000.
+
+      - **Step scaling**: add 2 instances if CPU exceeds 80%.
+
+      - **Scheduled**: add capacity every weekday at 9 AM.
+
+      - **Predictive**: forecast from past patterns.
+
+
+      **Cooldowns** stop it flapping up and down.
+    tools: [aws-ec2, kubernetes]
+
+  - id: sd.scaling.autoscaling#03
+    phase: learn
+    slot: concept
+    type: explainer
+    title: Limits and pitfalls
+    body: >
+      - **Startup time**: new instances take seconds to minutes; sudden
+        spikes can arrive faster. Keep **headroom** or pre-scale.
+
+      - **Bottlenecks move**: scaling app servers can overload the database.
+
+      - **Stateful services** (databases) don't autoscale easily.
+
+      - **Wrong metric**: CPU may stay low while a queue grows; scale on queue
+        depth instead.
+
+      - **Runaway cost**: always set a **maximum**.
+    tools: [aws, kubernetes, postgresql]
+
+  - id: sd.scaling.autoscaling#04
+    phase: learn
+    slot: walkthrough
+    type: steps
+    title: A traffic spike, minute by minute
+    intro: >
+      A Kubernetes deployment targets 60% CPU, with 4 to 40 pods. A marketing email goes out.
+    steps:
+      - text: "Traffic triples; average CPU hits 95%."
+        state: "4 pods overloaded"
+      - text: "The autoscaler computes the needed count and adds pods."
+        state: "scaling to 7"
+      - text: "New pods start, pass health checks and join the load balancer."
+        state: "CPU back to 60% ✓"
+      - text: "An hour later traffic drops; after the cooldown, pods scale back down."
+        state: "cost back to normal"
+    takeaway: >
+      Autoscaling tracks demand, but only as fast as new instances can start.
+    tools: [kubernetes]
+
+  - id: sd.scaling.autoscaling#05
+    phase: learn
+    slot: in-the-wild
+    type: explainer
+    title: On the job
+    body: >
+      - **Kubernetes HPA** scales pods; **Cluster Autoscaler** or Karpenter
+        adds nodes.
+
+      - **AWS Auto Scaling groups** scale EC2 instances behind a load
+        balancer.
+
+      - **Serverless** (Lambda, Cloud Run) autoscales per request, down to
+        zero.
+
+      - **KEDA** scales Kubernetes workers on queue length from Kafka or SQS.
+    tools: [kubernetes, aws-ec2, aws-lambda, kafka, aws-sqs]
+
+  - id: sd.scaling.autoscaling#06
+    phase: learn
+    slot: compare
+    type: compare
+    front: Fixed capacity vs autoscaling
+    columns: [Fixed capacity, Autoscaling]
+    rows:
+      - [Cost at low traffic, Paying for peak, Pays for current use]
+      - [Sudden spike, Fine if sized for it, Lags by startup time]
+      - [Complexity, Low, Moderate]
+    takeaway: >
+      Autoscale with a sensible minimum, a maximum and some headroom.
+
+  - id: sd.scaling.autoscaling#07
+    phase: learn
+    slot: summary
+    type: explainer
+    title: Remember this
+    body: >
+      - Autoscaling adjusts instance count to a **metric**.
+
+      - Set **min, max, target**, and cooldowns.
+
+      - Needs **stateless** services and fast startup.
+
+      - Watch for **moved bottlenecks** and runaway cost.
+
+  # ───────────── RECALL ─────────────
+  - id: sd.scaling.autoscaling#08
+    phase: recall
+    slot: what
+    type: flashcard
+    front: What is autoscaling?
+    back: >
+      Automatically **adding or removing instances** based on a metric like
+      CPU, request rate or queue depth, within set limits.
+    deeper: >
+      Policies include target tracking, step and scheduled scaling. Kubernetes
+      HPA and AWS Auto Scaling groups are common implementations.
+    teach: sd.scaling.autoscaling#02
+
+  - id: sd.scaling.autoscaling#09
+    phase: recall
+    slot: why
+    type: flashcard
+    front: Why keep headroom even with autoscaling?
+    back: >
+      New instances take **time to start**; a sudden spike can overload the
+      current ones before help arrives.
+    deeper: >
+      Targeting 60% CPU rather than 90%, or pre-scaling for known events,
+      absorbs bursts while new capacity spins up.
+    teach: sd.scaling.autoscaling#03
+
+  - id: sd.scaling.autoscaling#10
+    phase: recall
+    slot: gotcha
+    type: truefalse
+    statement: Autoscaling the web tier fixes all performance problems under load.
+    answer: false
+    explain: >
+      The bottleneck may just move to the database or another shared
+      dependency.
+    teach: sd.scaling.autoscaling#03
+
+  - id: sd.scaling.autoscaling#11
+    phase: recall
+    slot: check
+    type: mcq
+    question: Workers pull jobs from a queue; CPU stays low but the backlog grows. Scale on what?
+    options:
+      - "CPU"
+      - "Queue depth"
+      - "Disk size"
+      - "Time of day only"
+    answer: 1
+    explain: >
+      Queue depth reflects pending work directly.
+    teach: sd.scaling.autoscaling#03
